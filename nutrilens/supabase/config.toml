@@ -1,0 +1,32 @@
+# Configuração do Supabase CLI (desenvolvimento local: `npx supabase start`).
+project_id = "nutrilens"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[storage]
+file_size_limit = "5MiB"
+
+[auth]
+site_url = "http://localhost:8081"
+# Expo Go usa exp://..., o build usa nutrilens://. Adicione aqui (e no painel
+# do Supabase em Authentication → URL Configuration) a URL do app web publicado.
+additional_redirect_urls = ["nutrilens://**", "exp://**", "http://localhost:8081/**"]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
+
+# Webhook do RevenueCat autentica por segredo próprio, não por JWT de usuário.
+[functions.revenuecat-webhook]
+verify_jwt = false
