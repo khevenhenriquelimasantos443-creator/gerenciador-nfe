@@ -5,6 +5,11 @@ Especificação completa em [SPEC.md](./SPEC.md).
 
 **Stack:** Expo SDK 58 + React Native + TypeScript + Expo Router + NativeWind · Supabase (Auth, Postgres com RLS, Storage, Edge Functions) · RevenueCat (desligado por enquanto) · Claude (visão) via Edge Function.
 
+## Onde está publicado
+
+- **App web:** https://nutrilens-br.vercel.app (Vercel, projeto `nutrilens`, build a partir de `nutrilens/` com `vercel.json`)
+- **Backend:** projeto Supabase `nutrilens` (`sgduvvjkwviqumgnhgxq`, São Paulo), com as migrations 1–6, a amostra de alimentos e as funções `analyze-meal`, `lookup-barcode` e `delete-account`
+
 ## O que tem nesta fase
 
 | Passo | Onde |
