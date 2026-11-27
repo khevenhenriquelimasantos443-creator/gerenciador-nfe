@@ -24,3 +24,7 @@
 /sw (1).js
 /version.json
 /version (1).json
+
+# App mobile NutriLens (Expo/React Native) — tem build próprio, não é página
+# estática do hub. Sem isso o código-fonte e o node_modules subiriam como asset.
+/nutrilens

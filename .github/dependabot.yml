@@ -14,3 +14,12 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "ci"
+
+  # NutriLens (app Expo) é o único com package.json.
+  - package-ecosystem: "npm"
+    directory: "/nutrilens"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "nutrilens"
