@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Confirme seu novo e-mail no NutriLens</title>
+</head>
+<body style="margin:0;padding:0;background:#F8FAFC;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F8FAFC;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+        <!-- Logo -->
+        <tr>
+          <td align="center" style="padding-bottom:20px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="56" height="56" align="center" valign="middle" style="width:56px;height:56px;background:#16A34A;border-radius:16px;"><span style="font-size:26px;line-height:56px;">&#129367;</span></td>
+              </tr>
+            </table>
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;color:#0F172A;padding-top:10px;">NutriLens</div>
+          </td>
+        </tr>
+        <!-- Cartão -->
+        <tr>
+          <td style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:32px 28px;">
+            <h1 style="margin:0 0 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;line-height:30px;font-weight:800;color:#0F172A;">Confirme o novo e-mail</h1>
+            <p style="margin:0 0 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#64748B;">Você pediu para trocar o e-mail da sua conta de <strong>{{ .Email }}</strong> para <strong>{{ .NewEmail }}</strong>. Toque no botão abaixo para confirmar.</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="border-radius:14px;background:#16A34A;">
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:16px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:14px;">Confirmar novo e-mail</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:24px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#64748B;">
+              Se o botão não funcionar, copie e cole este endereço no navegador:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#16A34A;word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+              <tr>
+                <td style="background:#ECFDF3;border-radius:12px;padding:12px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;color:#0F172A;">Se você não pediu essa troca, ignore este e-mail e sua conta continua como está.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <!-- Rodapé -->
+        <tr>
+          <td align="center" style="padding:20px 8px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#64748B;">
+            Tire uma foto do prato e saiba o que está comendo. O NutriLens não substitui nutricionista ou médico.<br>
+            Este é um e-mail automático, não precisa responder.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

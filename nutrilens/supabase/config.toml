@@ -18,14 +18,35 @@ sql_paths = ["./seed.sql"]
 file_size_limit = "5MiB"
 
 [auth]
-site_url = "http://localhost:8081"
+site_url = "https://nutrilens-br.vercel.app"
 # Expo Go usa exp://..., o build usa nutrilens://. Adicione aqui (e no painel
 # do Supabase em Authentication → URL Configuration) a URL do app web publicado.
-additional_redirect_urls = ["nutrilens://**", "exp://**", "http://localhost:8081/**"]
+additional_redirect_urls = ["https://nutrilens-br.vercel.app/**", "nutrilens://**", "exp://**", "http://localhost:8081/**"]
 enable_signup = true
 
 [auth.email]
 enable_confirmations = false
+
+# Modelos de e-mail em português com a identidade do NutriLens
+[auth.email.template.confirmation]
+subject = "Confirme seu e-mail no NutriLens"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Redefina sua senha do NutriLens"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.magic_link]
+subject = "Seu link de acesso ao NutriLens"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = "Confirme seu novo e-mail no NutriLens"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.invite]
+subject = "Você foi convidado para o NutriLens"
+content_path = "./supabase/templates/invite.html"
 
 # Webhook do RevenueCat autentica por segredo próprio, não por JWT de usuário.
 [functions.revenuecat-webhook]

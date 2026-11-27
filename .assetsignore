@@ -28,3 +28,6 @@
 # App mobile NutriLens (Expo/React Native) — tem build próprio, não é página
 # estática do hub. Sem isso o código-fonte e o node_modules subiriam como asset.
 /nutrilens
+
+# Modelos de e-mail do Finn (colados no painel do Supabase, não são páginas do site)
+/finn-emails
