@@ -1,0 +1,53 @@
+Descrição dos alimentos;Categoria do alimento;Energia (kcal);Proteína (g);Lipídeos (g);Carboidrato (g);Fibra Alimentar (g);Sódio (mg);Saturados (g);Sinônimos
+Arroz, tipo 1, cozido;Cereais e derivados;128;2,5;0,2;28,1;1,6;1;0,1;arroz branco|arroz
+Arroz, integral, cozido;Cereais e derivados;124;2,6;1,0;25,8;2,7;1;0,3;arroz integral
+Feijão, carioca, cozido;Leguminosas e derivados;76;4,8;0,5;13,6;8,5;2;0,1;feijao|feijao carioca
+Feijão, preto, cozido;Leguminosas e derivados;77;4,5;0,5;14,0;8,4;2;0,1;feijao preto
+Feijoada;Alimentos preparados;117;8,7;6,5;11,6;5,1;459;2,3;feijoada completa
+Macarrão, trigo, cozido;Cereais e derivados;157;5,8;0,9;30,9;1,8;1;0,2;macarrao|espaguete|massa
+Farinha, de mandioca, torrada;Cereais e derivados;365;1,2;0,3;89,2;6,5;10;0,1;farofa|farinha de mandioca
+Cuscuz, de milho, cozido com sal;Cereais e derivados;113;2,2;0,7;25,3;2,1;247;0,1;cuscuz|cuscuz nordestino
+Pão, trigo, francês;Cereais e derivados;300;8,0;3,1;58,6;2,3;648;0,9;pao frances|pao de sal|pao careca
+Pão, de queijo, assado;Cereais e derivados;363;5,1;24,6;34,2;0,6;773;8,4;pao de queijo
+Tapioca, com manteiga;Alimentos preparados;348;0,1;10,9;63,6;0,0;125;6,6;tapioca|beiju
+Aveia, flocos, crua;Cereais e derivados;394;13,9;8,5;66,6;9,1;5;1,5;aveia
+Biscoito, salgado, cream cracker;Cereais e derivados;432;10,1;14,4;68,7;2,5;854;6,0;bolacha agua e sal|cream cracker
+Ovo, de galinha, inteiro, cozido/10minutos;Ovos e derivados;146;13,3;9,5;0,6;0,0;146;2,9;ovo cozido|ovo
+Ovo, de galinha, inteiro, frito;Ovos e derivados;240;15,6;18,6;1,2;0,0;162;4,4;ovo frito
+Ovo, de galinha, inteiro, mexido;Ovos e derivados;197;13,6;14,9;0,6;0,0;245;4,0;ovo mexido|ovos mexidos
+Frango, peito, sem pele, grelhado;Carnes e derivados;159;32,0;2,5;0,0;0,0;50;0,8;frango grelhado|peito de frango|file de frango
+Frango, coxa, com pele, assada;Carnes e derivados;215;28,5;10,4;0,0;0,0;82;3,0;coxa de frango|frango assado
+Carne, bovina, patinho, sem gordura, grelhado;Carnes e derivados;219;35,9;7,3;0,0;0,0;60;3,2;bife|bife grelhado|carne grelhada
+Carne, bovina, acém, moído, cozido;Carnes e derivados;212;26,7;10,9;0,0;0,0;52;4,7;carne moida
+Carne, bovina, picanha, com gordura, grelhada;Carnes e derivados;289;26,4;19,5;0,0;0,0;60;8,4;picanha|churrasco
+Porco, lombo, assado;Carnes e derivados;210;35,7;6,4;0,0;0,0;39;2,4;lombo|carne de porco
+Linguiça, porco, grelhada;Carnes e derivados;296;23,2;21,9;0,0;0,0;1175;7,9;linguica|calabresa
+Atum, conserva em óleo;Pescados e frutos do mar;166;26,2;6,0;0,0;0,0;362;1,1;atum
+Sardinha, assada;Pescados e frutos do mar;164;32,2;3,0;0,0;0,0;69;1,3;sardinha
+Coxinha de frango, frita;Alimentos preparados;283;9,6;11,8;34,5;0,9;532;3,4;coxinha
+Pastel, de carne, frito;Alimentos preparados;388;10,1;20,1;43,8;1,0;1040;5,5;pastel
+Batata, inglesa, cozida;Verduras, hortaliças e derivados;52;1,2;0,0;11,9;1,3;2;0,0;batata cozida|batata
+Batata, inglesa, frita;Verduras, hortaliças e derivados;267;5,0;13,1;35,6;8,1;2;2,4;batata frita|fritas
+Purê de batata;Alimentos preparados;99;1,8;3,7;15,1;1,0;225;2,2;pure
+Mandioca, cozida;Verduras, hortaliças e derivados;125;0,6;0,3;30,1;1,6;1;0,1;aipim|macaxeira|mandioca
+Alface, crespa, crua;Verduras, hortaliças e derivados;11;1,3;0,2;1,7;1,8;3;0,0;alface|salada verde
+Tomate, com semente, cru;Verduras, hortaliças e derivados;15;1,1;0,2;3,1;1,2;1;0,0;tomate
+Cenoura, crua;Verduras, hortaliças e derivados;34;1,3;0,2;7,7;3,2;3;0,0;cenoura ralada|cenoura
+Brócolis, cozido;Verduras, hortaliças e derivados;25;2,1;0,5;4,4;3,4;2;0,1;brocolis
+Banana, prata, crua;Frutas e derivados;98;1,3;0,1;26,0;2,0;0;0,0;banana
+Maçã, Fuji, com casca, crua;Frutas e derivados;56;0,3;0,0;15,2;1,3;0;0,0;maca
+Mamão, Papaya, cru;Frutas e derivados;40;0,5;0,1;10,4;1,0;2;0,0;mamao|papaia
+Laranja, pêra, crua;Frutas e derivados;37;1,0;0,1;8,9;0,8;0;0,0;laranja
+Abacate, cru;Frutas e derivados;96;1,2;8,4;6,0;6,3;0;2,0;abacate
+Melancia, crua;Frutas e derivados;33;0,9;0,0;8,1;0,1;0;0,0;melancia
+Açaí, polpa, com xarope de guaraná e glucose;Frutas e derivados;110;0,7;3,7;21,5;1,7;15;0,6;acai|acai na tigela
+Leite, de vaca, integral;Leite e derivados;61;2,9;3,2;4,3;0,0;64;1,8;leite
+Iogurte, natural;Leite e derivados;51;4,1;3,0;1,9;0,0;52;1,8;iogurte|iogurte natural
+Queijo, minas, frescal;Leite e derivados;264;17,4;20,2;3,2;0,0;31;11,3;queijo branco|queijo minas
+Queijo, mozarela;Leite e derivados;330;22,6;25,2;3,0;0,0;581;14,7;mussarela|muçarela|queijo
+Requeijão, cremoso;Leite e derivados;257;9,6;23,4;2,4;0,0;558;14,1;requeijao
+Manteiga, com sal;Leite e derivados;726;0,4;82,4;0,1;0,0;579;48,0;manteiga
+Café, infusão 10%;Bebidas;9;0,7;0,1;1,5;0,0;1;0,0;cafe|cafezinho|cafe preto
+Açúcar, refinado;Produtos açucarados;387;0,3;0,0;99,5;0,0;12;0,0;acucar
+Azeite, de oliva, extra virgem;Gorduras e óleos;884;0,0;100,0;0,0;0,0;0;14,9;azeite
+Óleo, de soja;Gorduras e óleos;884;0,0;100,0;0,0;0,0;0;15,2;oleo
