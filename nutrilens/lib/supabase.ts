@@ -37,6 +37,9 @@ export function mensagemDeErro(e: unknown): string {
     if (/email not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar.';
     if (/user already registered/i.test(m)) return 'Já existe uma conta com esse e-mail.';
     if (/password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+    if (/signups? (are|is)? ?(disabled|not allowed)/i.test(m))
+      return 'Cadastro por e-mail desativado no servidor. Ative o provedor Email no painel do Supabase.';
+    if (/rate limit|too many requests/i.test(m)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
     if (/network request failed|failed to fetch/i.test(m)) return 'Sem conexão. Verifique sua internet.';
     return m;
   }
