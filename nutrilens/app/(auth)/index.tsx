@@ -5,14 +5,16 @@ import { Alert, Platform, Pressable, Text, View } from 'react-native';
 
 import { Botao, Campo, Tela } from '@/components/ui';
 import { appleDisponivel, entrarComApple, entrarComEmail, entrarComGoogle, recuperarSenha } from '@/lib/auth';
-import { mensagemDeErro } from '@/lib/supabase';
+import { erroDoLink, mensagemDeErro } from '@/lib/supabase';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
+  // Ex.: link de confirmação/nova senha expirado
+  const [erro, setErro] = useState<string | null>(erroDoLink ? mensagemDeErro({ message: erroDoLink }) : null);
   const [carregando, setCarregando] = useState<'email' | 'google' | 'apple' | null>(null);
   const [apple, setApple] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.resolve(appleDisponivel()).then((ok) => setApple(Boolean(ok)));
@@ -38,7 +40,10 @@ export default function Login() {
     }
     try {
       await recuperarSenha(email);
-      Alert.alert('Pronto', 'Se existir uma conta com esse e-mail, você vai receber um link para criar uma nova senha.');
+      const msg = 'Se existir uma conta com esse e-mail, você vai receber um link para criar uma nova senha. Abra o link neste mesmo aparelho.';
+      setErro(null);
+      Alert.alert('Pronto', msg); // no navegador o Alert não aparece; o aviso abaixo sim
+      setAviso(msg);
     } catch (e) {
       setErro(mensagemDeErro(e));
     }
@@ -73,6 +78,7 @@ export default function Login() {
         onSubmitEditing={() => executar('email', () => entrarComEmail(email, senha))}
       />
       {erro ? <Text className="mb-3 text-sm text-red-600">{erro}</Text> : null}
+      {aviso ? <Text className="mb-3 text-sm text-brand-700">{aviso}</Text> : null}
 
       <Botao
         titulo="Entrar"

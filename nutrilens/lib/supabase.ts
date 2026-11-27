@@ -6,6 +6,14 @@ import { AppState, Platform } from 'react-native';
 
 import { env } from './env';
 
+// Lido ANTES de criar o cliente: o supabase-js consome e limpa o #hash da URL.
+const hashInicial =
+  Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.hash.slice(1)) : null;
+/** O app foi aberto pelo link de "esqueci minha senha". */
+export const abertoPorRecuperacao = hashInicial?.get('type') === 'recovery';
+/** Erro devolvido pelo link do e-mail (ex.: link expirado). */
+export const erroDoLink = hashInicial?.get('error_description')?.replace(/\+/g, ' ') ?? null;
+
 export const supabase = createClient(
   env.supabaseUrl || 'https://configure-o-env.supabase.co',
   env.supabaseAnonKey || 'configure-o-env',
@@ -16,7 +24,9 @@ export const supabase = createClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: Platform.OS === 'web',
-      flowType: 'pkce',
+      // Web: fluxo implícito, para o link do e-mail (confirmação, nova senha)
+      // funcionar mesmo se abrir em outro navegador. Celular: PKCE (OAuth).
+      flowType: Platform.OS === 'web' ? 'implicit' : 'pkce',
     },
   },
 );
@@ -40,6 +50,9 @@ export function mensagemDeErro(e: unknown): string {
     if (/signups? (are|is)? ?(disabled|not allowed)/i.test(m))
       return 'Cadastro por e-mail desativado no servidor. Ative o provedor Email no painel do Supabase.';
     if (/rate limit|too many requests/i.test(m)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+    if (/for security purposes/i.test(m)) return 'Por segurança, espere 1 minuto antes de pedir de novo.';
+    if (/expired|invalid.*(link|token)|otp/i.test(m)) return 'Este link expirou ou já foi usado. Peça um novo.';
+    if (/same.*password|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da anterior.';
     if (/network request failed|failed to fetch/i.test(m)) return 'Sem conexão. Verifique sua internet.';
     return m;
   }

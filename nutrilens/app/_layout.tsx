@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NovaSenha } from '@/components/NovaSenha';
 import { Carregando } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { envConfigurado } from '@/lib/env';
@@ -20,7 +21,7 @@ const queryClient = new QueryClient({
 });
 
 function Rotas() {
-  const { session, carregando } = useAuth();
+  const { session, carregando, recuperandoSenha } = useAuth();
   const perfil = useProfile();
   const logado = Boolean(session);
   const aguardando = carregando || (logado && perfil.isPending);
@@ -33,6 +34,8 @@ function Rotas() {
     if (session) configurarCompras(session.user.id);
   }, [session]);
 
+  // Link de "esqueci minha senha": a tela de nova senha vem antes de tudo.
+  if (recuperandoSenha) return <NovaSenha />;
   if (aguardando) return <Carregando />;
 
   const onboarding = Boolean(perfil.data?.onboarding_completo);

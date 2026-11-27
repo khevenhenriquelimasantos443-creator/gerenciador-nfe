@@ -6,27 +6,48 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, type PropsWithChildren, useContext, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { supabase } from './supabase';
+import { abertoPorRecuperacao, supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
 
-type AuthCtx = { session: Session | null; carregando: boolean };
-const Ctx = createContext<AuthCtx>({ session: null, carregando: true });
+type AuthCtx = {
+  session: Session | null;
+  carregando: boolean;
+  /** Entrou pelo link de recuperação: mostrar a tela de nova senha. */
+  recuperandoSenha: boolean;
+  concluirRecuperacao: () => void;
+};
+const Ctx = createContext<AuthCtx>({
+  session: null,
+  carregando: true,
+  recuperandoSenha: false,
+  concluirRecuperacao: () => {},
+});
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [recuperandoSenha, setRecuperandoSenha] = useState(abertoPorRecuperacao);
 
   useEffect(() => {
     supabase.auth
       .getSession()
       .then(({ data }) => setSession(data.session))
       .finally(() => setCarregando(false));
-    const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      setSession(s);
+      if (evento === 'PASSWORD_RECOVERY') setRecuperandoSenha(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return <Ctx.Provider value={{ session, carregando }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider
+      value={{ session, carregando, recuperandoSenha, concluirRecuperacao: () => setRecuperandoSenha(false) }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export const useAuth = () => useContext(Ctx);
@@ -114,6 +135,11 @@ export async function entrarComApple() {
   if (nome && data.user) {
     await supabase.from('profiles').update({ nome }).eq('id', data.user.id).is('nome', null);
   }
+}
+
+export async function definirNovaSenha(senha: string) {
+  const { error } = await supabase.auth.updateUser({ password: senha });
+  if (error) throw error;
 }
 
 export async function sair() {
