@@ -11,10 +11,13 @@ import { NovaSenha } from '@/components/NovaSenha';
 import { Carregando } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { envConfigurado } from '@/lib/env';
+import { configurarHandlerNotificacoes, registrarServiceWorker } from '@/lib/lembretes';
 import { configurarCompras } from '@/lib/purchases';
 import { useProfile } from '@/lib/queries';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+configurarHandlerNotificacoes();
+registrarServiceWorker();
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -57,6 +60,10 @@ function Rotas() {
         <Stack.Screen name="barcode" />
         <Stack.Screen name="peso" />
         <Stack.Screen name="metas" />
+        <Stack.Screen name="plano" />
+        <Stack.Screen name="jejum" />
+        <Stack.Screen name="licoes" />
+        <Stack.Screen name="lembretes" />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

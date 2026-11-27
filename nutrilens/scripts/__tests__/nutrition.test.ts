@@ -46,3 +46,11 @@ test('porção calculada a partir dos valores por 100 g', () => {
   assert.equal(v.kcal, 192);
   assert.ok(Math.abs(v.carb - 42.15) < 1e-9);
 });
+
+test('ritmo escolhido define o déficit, com teto de segurança', () => {
+  const base = { sexo: 'masculino' as const, idade: 30, peso_kg: 80, altura_cm: 180, nivel_atividade: 'moderado' as const, objetivo: 'emagrecer' as const };
+  // gasto 2759; 0,5 kg/semana = 550 kcal/dia → 2209 → 2210
+  assert.equal(calcularMeta({ ...base, ritmo_semanal_kg: 0.5 }).kcal, 2210);
+  // 1 kg/semana pediria 1100, mas o teto é 25% do gasto (690) → 2069 → 2070
+  assert.equal(calcularMeta({ ...base, ritmo_semanal_kg: 1 }).kcal, 2070);
+});

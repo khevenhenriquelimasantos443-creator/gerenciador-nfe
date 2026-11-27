@@ -54,6 +54,7 @@ function FormMetas({ perfil: p, meta: m, pesoAtual }: { perfil: Profile; meta: G
       altura_cm: p.altura_cm!,
       nivel_atividade: atividade!,
       objetivo: objetivo!,
+      ritmo_semanal_kg: objetivo === 'manter' ? null : p.ritmo_semanal_kg,
     });
     setF((x) => ({
       ...x,

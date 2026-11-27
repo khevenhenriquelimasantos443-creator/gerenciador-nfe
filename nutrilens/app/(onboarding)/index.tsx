@@ -1,33 +1,75 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 
-import { Botao, Campo, Cartao, Chip, cores, Opcao, Tela } from '@/components/ui';
+import { Botao, Campo, Carregando, Cartao, Chip, cores, Opcao, Tela } from '@/components/ui';
+import { metaAguaMl } from '@/lib/agua';
 import { useAuth } from '@/lib/auth';
-import { AVISO_SAUDE, NIVEIS_ATIVIDADE, OBJETIVOS, RESTRICOES } from '@/lib/constants';
-import { brParaISO, dataISO } from '@/lib/dates';
+import {
+  AVALIACOES_ALIMENTACAO,
+  AVISO_SAUDE,
+  DIFICULDADES,
+  MOTIVACOES,
+  NIVEIS_ATIVIDADE,
+  OBJETIVOS,
+  OPCOES_AGUA,
+  OPCOES_COZINHA,
+  OPCOES_SONO,
+  RESTRICOES,
+  RITMOS,
+  TREINOS,
+} from '@/lib/constants';
+import { brParaISO, dataISO, horaValida, mascaraHora } from '@/lib/dates';
 import { env } from '@/lib/env';
+import { agendarLembretesAgua, pedirPermissaoNotificacoes } from '@/lib/lembretes';
+import { ordemDasLicoes } from '@/lib/licoes';
 import { calcularMeta, fmt, idade } from '@/lib/nutrition';
-import { inserirMeta, registrarPeso } from '@/lib/queries';
+import { inserirMeta, registrarPeso, usePesos, useProfile } from '@/lib/queries';
 import { useApp } from '@/lib/store';
 import { mensagemDeErro, supabase } from '@/lib/supabase';
-import type { NivelAtividade, Objetivo, Sexo } from '@/lib/types';
+import type { NivelAtividade, Objetivo, Profile, Sexo } from '@/lib/types';
 
 type Respostas = {
   objetivo: Objetivo | null;
+  ritmo: number | null;
+  motivacoes: string[];
   sexo: Sexo | null;
   nascimento: string; // dd/mm/aaaa
   altura: string;
   peso: string;
   pesoMeta: string;
   atividade: NivelAtividade | null;
+  treinos: string[];
+  treinoDias: number | null;
+  avaliacao: number | null;
+  refeicoes: number | null;
+  cozinha: Profile['cozinha'];
+  aguaCopos: number | null;
+  sono: number | null;
+  acorda: string;
+  dorme: string;
+  lembreteAgua: boolean;
+  dificuldades: string[];
   restricoes: string[];
   consentiu: boolean;
 };
 
-const PASSOS = ['objetivo', 'sexo', 'nascimento', 'medidas', 'atividade', 'restricoes', 'consentimento', 'meta'] as const;
-type Passo = (typeof PASSOS)[number];
+type Passo =
+  | 'objetivo'
+  | 'ritmo'
+  | 'motivacoes'
+  | 'sexo'
+  | 'nascimento'
+  | 'medidas'
+  | 'atividade'
+  | 'treino'
+  | 'alimentacao'
+  | 'rotina'
+  | 'dificuldades'
+  | 'restricoes'
+  | 'consentimento'
+  | 'meta';
 
 function mascaraData(v: string) {
   const d = v.replace(/\D/g, '').slice(0, 8);
@@ -35,36 +77,82 @@ function mascaraData(v: string) {
   if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
   return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
 }
-
+const isoParaBr = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '');
 const num = (s: string) => Number(s.replace(',', '.'));
+const alternar = (lista: string[], x: string) => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x]);
 
+/** Espera perfil e peso para pré-preencher (quem refaz o questionário não começa do zero). */
 export default function Onboarding() {
+  const perfil = useProfile();
+  const pesos = usePesos();
+  if (!perfil.data || pesos.isPending) return <Carregando />;
+  return <Questionario perfil={perfil.data} pesoAtual={pesos.data?.[0]?.peso_kg ?? null} />;
+}
+
+function Questionario({ perfil: p, pesoAtual }: { perfil: Profile; pesoAtual: number | null }) {
   const { session } = useAuth();
   const qc = useQueryClient();
+  const refazendo = Boolean(p.consentimento_saude_em);
   const [i, setI] = useState(0);
   const [r, setR] = useState<Respostas>({
-    objetivo: null,
-    sexo: null,
-    nascimento: '',
-    altura: '',
-    peso: '',
+    objetivo: p.objetivo,
+    ritmo: p.ritmo_semanal_kg ?? null,
+    motivacoes: p.motivacoes,
+    sexo: p.sexo,
+    nascimento: isoParaBr(p.nascimento),
+    altura: p.altura_cm ? String(p.altura_cm) : '',
+    peso: pesoAtual ? String(pesoAtual).replace('.', ',') : '',
     pesoMeta: '',
-    atividade: null,
-    restricoes: [],
-    consentiu: false,
+    atividade: p.nivel_atividade,
+    treinos: p.treino_tipos,
+    treinoDias: p.treino_dias_semana,
+    avaliacao: p.avaliacao_alimentacao,
+    refeicoes: p.refeicoes_dia,
+    cozinha: p.cozinha,
+    aguaCopos: p.agua_copos_atual,
+    sono: p.horas_sono,
+    acorda: p.acorda?.slice(0, 5) ?? '07:00',
+    dorme: p.dorme?.slice(0, 5) ?? '23:00',
+    lembreteAgua: p.lembrete_agua,
+    dificuldades: p.dificuldades,
+    restricoes: p.restricoes,
+    consentiu: refazendo,
   });
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const passo: Passo = PASSOS[i];
   const set = <K extends keyof Respostas>(k: K, v: Respostas[K]) => setR((x) => ({ ...x, [k]: v }));
+
+  // "ritmo" só faz sentido para quem quer perder ou ganhar peso
+  const passos = useMemo<Passo[]>(
+    () =>
+      [
+        'objetivo',
+        r.objetivo && r.objetivo !== 'manter' ? 'ritmo' : null,
+        'motivacoes',
+        'sexo',
+        'nascimento',
+        'medidas',
+        'atividade',
+        'treino',
+        'alimentacao',
+        'rotina',
+        'dificuldades',
+        'restricoes',
+        'consentimento',
+        'meta',
+      ].filter(Boolean) as Passo[],
+    [r.objetivo],
+  );
+  const passo = passos[Math.min(i, passos.length - 1)];
 
   const nascISO = brParaISO(r.nascimento);
   const anos = nascISO ? idade(nascISO) : null;
   const altura = num(r.altura);
   const peso = num(r.peso);
   const pesoMeta = r.pesoMeta ? num(r.pesoMeta) : null;
+  const ritmo = r.objetivo === 'manter' ? null : r.ritmo;
 
-  const errosPasso: Partial<Record<Passo, string | null>> = {
+  const erros: Partial<Record<Passo, string | null>> = {
     nascimento: !r.nascimento
       ? null
       : !nascISO
@@ -76,15 +164,27 @@ export default function Onboarding() {
       (r.altura && (altura < 120 || altura > 230) && 'Altura deve estar entre 120 e 230 cm.') ||
       (r.peso && (peso < 30 || peso > 300) && 'Peso deve estar entre 30 e 300 kg.') ||
       (pesoMeta != null && (pesoMeta < 30 || pesoMeta > 300) && 'Peso desejado deve estar entre 30 e 300 kg.') ||
+      (pesoMeta != null && r.objetivo === 'emagrecer' && pesoMeta >= peso && 'Para emagrecer, o peso desejado precisa ser menor que o atual.') ||
+      (pesoMeta != null && r.objetivo === 'ganhar_massa' && pesoMeta <= peso && 'Para ganhar massa, o peso desejado precisa ser maior que o atual.') ||
+      null,
+    rotina:
+      (!horaValida(r.acorda) && 'Hora de acordar inválida (HH:MM).') ||
+      (!horaValida(r.dorme) && 'Hora de dormir inválida (HH:MM).') ||
       null,
   };
 
-  const podeAvancar: Record<Passo, boolean> = {
+  const pode: Record<Passo, boolean> = {
     objetivo: Boolean(r.objetivo),
+    ritmo: Boolean(r.ritmo),
+    motivacoes: r.motivacoes.length > 0,
     sexo: Boolean(r.sexo),
-    nascimento: Boolean(nascISO) && !errosPasso.nascimento,
-    medidas: Boolean(r.altura && r.peso) && !errosPasso.medidas,
+    nascimento: Boolean(nascISO) && !erros.nascimento,
+    medidas: Boolean(r.altura && r.peso) && !erros.medidas,
     atividade: Boolean(r.atividade),
+    treino: r.treinoDias != null,
+    alimentacao: Boolean(r.avaliacao && r.refeicoes && r.cozinha),
+    rotina: Boolean(r.aguaCopos && r.sono) && !erros.rotina,
+    dificuldades: true,
     restricoes: true,
     consentimento: r.consentiu,
     meta: true,
@@ -99,8 +199,12 @@ export default function Onboarding() {
       altura_cm: altura,
       nivel_atividade: r.atividade,
       objetivo: r.objetivo,
+      ritmo_semanal_kg: ritmo,
     });
-  }, [r.sexo, r.atividade, r.objetivo, anos, altura, peso]);
+  }, [r.sexo, r.atividade, r.objetivo, anos, altura, peso, ritmo]);
+
+  const semanasAteMeta = pesoMeta && ritmo ? Math.ceil(Math.abs(peso - pesoMeta) / ritmo) : null;
+  const primeirasLicoes = ordemDasLicoes(r.dificuldades).slice(0, 3);
 
   async function concluir() {
     if (!meta || !session || !nascISO) return;
@@ -108,13 +212,15 @@ export default function Onboarding() {
     setErro(null);
     try {
       const hoje = dataISO();
-      await registrarPeso({ data: hoje, peso_kg: peso, cintura_cm: null, gordura_pct: null });
+      // O navegador só pede permissão de notificação a partir de um toque — é este.
+      if (r.lembreteAgua) await pedirPermissaoNotificacoes().catch(() => false);
+      if (peso !== pesoAtual) await registrarPeso({ data: hoje, peso_kg: peso, cintura_cm: null, gordura_pct: null });
       await inserirMeta({
         kcal: meta.kcal,
         proteina_g: meta.proteina_g,
         carbo_g: meta.carbo_g,
         gordura_g: meta.gordura_g,
-        agua_ml: meta.agua_ml,
+        agua_ml: metaAguaMl(peso),
         peso_meta_kg: pesoMeta,
         vigente_desde: hoje,
       });
@@ -126,23 +232,47 @@ export default function Onboarding() {
           altura_cm: altura,
           nivel_atividade: r.atividade,
           objetivo: r.objetivo,
+          ritmo_semanal_kg: ritmo,
+          motivacoes: r.motivacoes,
+          treino_tipos: r.treinos,
+          treino_dias_semana: r.treinoDias,
+          avaliacao_alimentacao: r.avaliacao,
+          refeicoes_dia: r.refeicoes,
+          cozinha: r.cozinha,
+          agua_copos_atual: r.aguaCopos,
+          horas_sono: r.sono,
+          acorda: r.acorda,
+          dorme: r.dorme,
+          lembrete_agua: r.lembreteAgua,
+          dificuldades: r.dificuldades,
           restricoes: r.restricoes,
-          consentimento_saude_em: new Date().toISOString(),
+          consentimento_saude_em: p.consentimento_saude_em ?? new Date().toISOString(),
           onboarding_completo: true,
         })
         .eq('id', session.user.id);
       if (error) throw error;
+      await agendarLembretesAgua({ ativo: r.lembreteAgua, acorda: r.acorda, dorme: r.dorme, metaMl: metaAguaMl(peso) }).catch(() => 0);
+      if (env.paywallAtivo && !refazendo) useApp.getState().setPaywallPendente(true);
       // Ao recarregar o perfil, o guard do layout raiz leva para as abas.
-      // Fim do onboarding = paywall (quando ativo); a aba Hoje abre ao entrar.
-      if (env.paywallAtivo) useApp.getState().setPaywallPendente(true);
-      await qc.invalidateQueries({ queryKey: ['profile'] });
+      await qc.invalidateQueries();
     } catch (e) {
       setErro(mensagemDeErro(e));
       setSalvando(false);
     }
   }
 
-  const ultimo = i === PASSOS.length - 1;
+  async function voltarOuSair() {
+    if (i > 0) return setI(i - 1);
+    if (refazendo) {
+      // Desistiu de refazer: volta para o app com as respostas antigas.
+      await supabase.from('profiles').update({ onboarding_completo: true }).eq('id', p.id);
+      await qc.invalidateQueries({ queryKey: ['profile'] });
+    } else {
+      await supabase.auth.signOut();
+    }
+  }
+
+  const ultimo = passo === 'meta';
 
   return (
     <Tela
@@ -150,8 +280,8 @@ export default function Onboarding() {
         <>
           {erro ? <Text className="mb-2 text-center text-sm text-red-600">{erro}</Text> : null}
           <Botao
-            titulo={ultimo ? 'Começar a usar' : 'Continuar'}
-            desabilitado={!podeAvancar[passo]}
+            titulo={ultimo ? (refazendo ? 'Salvar e voltar' : 'Começar a usar') : 'Continuar'}
+            desabilitado={!pode[passo]}
             carregando={salvando}
             onPress={() => (ultimo ? concluir() : setI(i + 1))}
           />
@@ -159,18 +289,14 @@ export default function Onboarding() {
       }
     >
       <View className="mb-6 flex-row items-center">
-        <Pressable
-          onPress={() => (i > 0 ? setI(i - 1) : supabase.auth.signOut())}
-          accessibilityLabel={i > 0 ? 'Voltar' : 'Sair'}
-          className="-ml-2 p-2"
-        >
+        <Pressable onPress={voltarOuSair} accessibilityLabel={i > 0 ? 'Voltar' : 'Sair'} className="-ml-2 p-2">
           <Ionicons name={i > 0 ? 'chevron-back' : 'close'} size={24} color={cores.ink} />
         </Pressable>
         <View className="ml-2 h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
-          <View className="h-2 rounded-full bg-brand-500" style={{ width: `${((i + 1) / PASSOS.length) * 100}%` }} />
+          <View className="h-2 rounded-full bg-brand-500" style={{ width: `${((i + 1) / passos.length) * 100}%` }} />
         </View>
         <Text className="ml-3 text-sm text-ink-muted">
-          {i + 1}/{PASSOS.length}
+          {i + 1}/{passos.length}
         </Text>
       </View>
 
@@ -190,12 +316,35 @@ export default function Onboarding() {
         </>
       )}
 
-      {passo === 'sexo' && (
+      {passo === 'ritmo' && (
         <>
           <Pergunta
-            titulo="Qual seu sexo biológico?"
-            sub="A fórmula de gasto calórico (Mifflin-St Jeor) é diferente para cada um."
+            titulo={r.objetivo === 'emagrecer' ? 'Em que ritmo quer emagrecer?' : 'Em que ritmo quer ganhar peso?'}
+            sub="Ritmos mais lentos são mais fáceis de manter e preservam mais massa muscular."
           />
+          {RITMOS.filter((x) => r.objetivo && x.objetivos.includes(r.objetivo)).map((x) => (
+            <Opcao
+              key={x.valor}
+              titulo={x.rotulo}
+              descricao={x.descricao}
+              selecionado={r.ritmo === x.valor}
+              onPress={() => set('ritmo', x.valor)}
+              icone="speedometer-outline"
+            />
+          ))}
+        </>
+      )}
+
+      {passo === 'motivacoes' && (
+        <>
+          <Pergunta titulo="O que te motiva?" sub="Escolha quantas quiser." />
+          <Chips opcoes={MOTIVACOES} marcadas={r.motivacoes} onToggle={(x) => set('motivacoes', alternar(r.motivacoes, x))} />
+        </>
+      )}
+
+      {passo === 'sexo' && (
+        <>
+          <Pergunta titulo="Qual seu sexo biológico?" sub="A fórmula de gasto calórico (Mifflin-St Jeor) é diferente para cada um." />
           <Opcao titulo="Feminino" selecionado={r.sexo === 'feminino'} onPress={() => set('sexo', 'feminino')} icone="female" />
           <Opcao titulo="Masculino" selecionado={r.sexo === 'masculino'} onPress={() => set('sexo', 'masculino')} icone="male" />
         </>
@@ -211,9 +360,9 @@ export default function Onboarding() {
             keyboardType="number-pad"
             placeholder="dd/mm/aaaa"
             maxLength={10}
-            erro={errosPasso.nascimento}
+            erro={erros.nascimento}
           />
-          {anos != null && !errosPasso.nascimento ? <Text className="text-ink-muted">{anos} anos</Text> : null}
+          {anos != null && !erros.nascimento ? <Text className="text-ink-muted">{anos} anos</Text> : null}
         </>
       )}
 
@@ -242,11 +391,11 @@ export default function Onboarding() {
               value={r.pesoMeta}
               onChangeText={(v) => set('pesoMeta', v.replace(/[^\d,.]/g, '').slice(0, 5))}
               keyboardType="decimal-pad"
-              placeholder="65"
+              placeholder={r.objetivo === 'emagrecer' ? '65' : '75'}
               sufixo="kg"
             />
           ) : null}
-          {errosPasso.medidas ? <Text className="text-sm text-red-600">{errosPasso.medidas}</Text> : null}
+          {erros.medidas ? <Text className="text-sm text-red-600">{erros.medidas}</Text> : null}
         </>
       )}
 
@@ -265,21 +414,96 @@ export default function Onboarding() {
         </>
       )}
 
-      {passo === 'restricoes' && (
+      {passo === 'treino' && (
         <>
-          <Pergunta titulo="Alguma restrição ou condição?" sub="Opcional. Ajuda nas sugestões futuras." />
-          <View className="flex-row flex-wrap">
-            {RESTRICOES.map((x) => (
-              <Chip
-                key={x}
-                rotulo={x}
-                ativo={r.restricoes.includes(x)}
-                onPress={() =>
-                  set('restricoes', r.restricoes.includes(x) ? r.restricoes.filter((y) => y !== x) : [...r.restricoes, x])
-                }
-              />
+          <Pergunta titulo="Você treina?" sub="Quantos dias por semana, em média." />
+          <View className="mb-4 flex-row flex-wrap">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((d) => (
+              <Chip key={d} rotulo={d === 0 ? 'Não treino' : `${d}x`} ativo={r.treinoDias === d} onPress={() => set('treinoDias', d)} />
             ))}
           </View>
+          {r.treinoDias ? (
+            <>
+              <Text className="mb-2 text-base font-semibold text-ink">O que você pratica?</Text>
+              <Chips opcoes={TREINOS} marcadas={r.treinos} onToggle={(x) => set('treinos', alternar(r.treinos, x))} />
+            </>
+          ) : null}
+        </>
+      )}
+
+      {passo === 'alimentacao' && (
+        <>
+          <Pergunta titulo="Como está sua alimentação hoje?" sub="Sem julgamento: é só para saber de onde partimos." />
+          {AVALIACOES_ALIMENTACAO.map((a) => (
+            <Opcao key={a.valor} titulo={a.rotulo} descricao={a.descricao} selecionado={r.avaliacao === a.valor} onPress={() => set('avaliacao', a.valor)} />
+          ))}
+          <Text className="mb-2 mt-3 text-base font-semibold text-ink">Quantas refeições você faz por dia?</Text>
+          <View className="flex-row flex-wrap">
+            {[2, 3, 4, 5, 6].map((n) => (
+              <Chip key={n} rotulo={n === 6 ? '6 ou mais' : String(n)} ativo={r.refeicoes === n} onPress={() => set('refeicoes', n)} />
+            ))}
+          </View>
+          <Text className="mb-2 mt-3 text-base font-semibold text-ink">Você cozinha?</Text>
+          <View className="flex-row flex-wrap">
+            {OPCOES_COZINHA.map((c) => (
+              <Chip key={c.valor} rotulo={c.rotulo} ativo={r.cozinha === c.valor} onPress={() => set('cozinha', c.valor)} />
+            ))}
+          </View>
+        </>
+      )}
+
+      {passo === 'rotina' && (
+        <>
+          <Pergunta titulo="Sua rotina" sub="Usamos para os lembretes de água e para entender seu dia." />
+          <Text className="mb-2 text-base font-semibold text-ink">Quanta água você bebe por dia hoje?</Text>
+          <View className="mb-3 flex-row flex-wrap">
+            {OPCOES_AGUA.map((a) => (
+              <Chip key={a.valor} rotulo={a.rotulo} ativo={r.aguaCopos === a.valor} onPress={() => set('aguaCopos', a.valor)} />
+            ))}
+          </View>
+          <Text className="mb-2 text-base font-semibold text-ink">Quantas horas você dorme?</Text>
+          <View className="mb-3 flex-row flex-wrap">
+            {OPCOES_SONO.map((s) => (
+              <Chip key={s.valor} rotulo={s.rotulo} ativo={r.sono === s.valor} onPress={() => set('sono', s.valor)} />
+            ))}
+          </View>
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <Campo rotulo="Costumo acordar às" value={r.acorda} onChangeText={(v) => set('acorda', mascaraHora(v))} keyboardType="number-pad" maxLength={5} />
+            </View>
+            <View className="flex-1">
+              <Campo rotulo="Costumo dormir às" value={r.dorme} onChangeText={(v) => set('dorme', mascaraHora(v))} keyboardType="number-pad" maxLength={5} />
+            </View>
+          </View>
+          {erros.rotina ? <Text className="mb-2 text-sm text-red-600">{erros.rotina}</Text> : null}
+          <Cartao>
+            <View className="flex-row items-center">
+              <Ionicons name="water" size={22} color={cores.agua} />
+              <View className="ml-2 flex-1">
+                <Text className="text-base font-semibold text-ink">Lembrete para beber água</Text>
+                <Text className="text-sm text-ink-muted">
+                  {peso
+                    ? `Meta de ${fmt(metaAguaMl(peso) / 1000, 1)} L por dia, calculada pelo seu peso.`
+                    : 'Meta calculada pelo seu peso.'}
+                </Text>
+              </View>
+              <Switch value={r.lembreteAgua} onValueChange={(v) => set('lembreteAgua', v)} trackColor={{ true: cores.brand, false: cores.linha }} />
+            </View>
+          </Cartao>
+        </>
+      )}
+
+      {passo === 'dificuldades' && (
+        <>
+          <Pergunta titulo="O que mais atrapalha você hoje?" sub="Opcional. Suas lições diárias começam por esses temas." />
+          <Chips opcoes={DIFICULDADES} marcadas={r.dificuldades} onToggle={(x) => set('dificuldades', alternar(r.dificuldades, x))} />
+        </>
+      )}
+
+      {passo === 'restricoes' && (
+        <>
+          <Pergunta titulo="Alguma restrição ou condição?" sub="Opcional. O plano alimentar respeita o que você marcar." />
+          <Chips opcoes={RESTRICOES} marcadas={r.restricoes} onToggle={(x) => set('restricoes', alternar(r.restricoes, x))} />
         </>
       )}
 
@@ -288,9 +512,9 @@ export default function Onboarding() {
           <Pergunta titulo="Seus dados de saúde" />
           <Cartao>
             <Text className="text-base leading-6 text-ink">
-              Para calcular suas metas, o NutriLens guarda peso, altura, idade, refeições e fotos dos pratos. Pela LGPD
-              esses são dados sensíveis: usamos só para o funcionamento do app, nunca vendemos, e você pode apagar tudo
-              em Perfil → Apagar conta.
+              Para calcular suas metas, o NutriLens guarda peso, altura, idade, rotina, refeições e fotos dos pratos. Pela
+              LGPD esses são dados sensíveis: usamos só para o funcionamento do app, nunca vendemos, e você pode apagar
+              tudo em Perfil → Apagar conta.
             </Text>
           </Cartao>
           <Cartao className="bg-amber-50">
@@ -303,16 +527,14 @@ export default function Onboarding() {
             className="mt-2 flex-row items-center"
           >
             <Ionicons name={r.consentiu ? 'checkbox' : 'square-outline'} size={26} color={r.consentiu ? cores.brand : cores.muted} />
-            <Text className="ml-3 flex-1 text-base text-ink">
-              Concordo com o uso dos meus dados de saúde para essa finalidade.
-            </Text>
+            <Text className="ml-3 flex-1 text-base text-ink">Concordo com o uso dos meus dados de saúde para essa finalidade.</Text>
           </Pressable>
         </>
       )}
 
       {passo === 'meta' && meta && (
         <>
-          <Pergunta titulo="Sua meta diária" sub="Calculada com Mifflin-St Jeor, seu nível de atividade e objetivo." />
+          <Pergunta titulo="Sua meta diária" sub="Calculada com Mifflin-St Jeor, seu nível de atividade, objetivo e ritmo." />
           <Cartao className="items-center">
             <Text className="text-5xl font-bold text-brand-600">{fmt(meta.kcal)}</Text>
             <Text className="text-base text-ink-muted">kcal por dia</Text>
@@ -325,9 +547,20 @@ export default function Onboarding() {
           <Cartao>
             <Linha rotulo="Metabolismo basal" valor={`${fmt(meta.tmb)} kcal`} />
             <Linha rotulo="Gasto total estimado" valor={`${fmt(meta.gasto_total)} kcal`} />
-            <Linha rotulo="Água" valor={`${fmt(meta.agua_ml / 1000, 1)} L`} />
+            <Linha rotulo="Água (35 ml/kg)" valor={`${fmt(metaAguaMl(peso) / 1000, 1)} L`} />
+            {semanasAteMeta ? (
+              <Linha rotulo={`Até ${fmt(pesoMeta!, 1)} kg`} valor={`≈ ${semanasAteMeta} semanas`} />
+            ) : null}
           </Cartao>
-          <Text className="text-center text-sm text-ink-muted">Você pode ajustar essas metas depois em Perfil.</Text>
+          {primeirasLicoes.length ? (
+            <Cartao>
+              <Text className="mb-1 text-base font-semibold text-ink">Suas primeiras lições</Text>
+              {primeirasLicoes.map((l) => (
+                <Text key={l.id} className="text-sm text-ink-muted">• {l.titulo}</Text>
+              ))}
+            </Cartao>
+          ) : null}
+          <Text className="text-center text-sm text-ink-muted">Você pode ajustar tudo depois em Perfil.</Text>
         </>
       )}
     </Tela>
@@ -339,6 +572,16 @@ function Pergunta({ titulo, sub }: { titulo: string; sub?: string }) {
     <View className="mb-5">
       <Text className="text-2xl font-bold text-ink">{titulo}</Text>
       {sub ? <Text className="mt-1.5 text-base text-ink-muted">{sub}</Text> : null}
+    </View>
+  );
+}
+
+function Chips({ opcoes, marcadas, onToggle }: { opcoes: string[]; marcadas: string[]; onToggle: (x: string) => void }) {
+  return (
+    <View className="flex-row flex-wrap">
+      {opcoes.map((x) => (
+        <Chip key={x} rotulo={x} ativo={marcadas.includes(x)} onPress={() => onToggle(x)} />
+      ))}
     </View>
   );
 }

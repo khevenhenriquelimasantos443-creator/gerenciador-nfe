@@ -1,9 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
+import { aguaEsperadaAte } from '@/lib/agua';
 import { COPO_ML } from '@/lib/constants';
+import { dataISO } from '@/lib/dates';
+import { hhmm } from '@/lib/lembretes';
 import { fmt } from '@/lib/nutrition';
-import { useAgua, useRegistrarAgua } from '@/lib/queries';
+import { useAgua, useProfile, useRegistrarAgua } from '@/lib/queries';
 
 import { Cartao, cores } from './ui';
 
@@ -14,6 +17,12 @@ export function WaterCounter({ data, metaMl }: { data: string; metaMl: number })
   const copos = Math.ceil(metaMl / COPO_ML);
   const cheios = Math.floor(total / COPO_ML);
   const ultimo = agua.data?.registros.at(-1);
+  const perfil = useProfile();
+  const esperado =
+    data === dataISO()
+      ? aguaEsperadaAte(new Date(), hhmm(perfil.data?.acorda, '07:00'), hhmm(perfil.data?.dorme, '23:00'), metaMl)
+      : 0;
+  const atrasado = esperado - total >= COPO_ML;
 
   return (
     <Cartao>
@@ -37,6 +46,11 @@ export function WaterCounter({ data, metaMl }: { data: string; metaMl: number })
           />
         ))}
       </View>
+      {atrasado ? (
+        <Text className="mb-1 text-sm text-sky-700">
+          💧 Até agora o ideal seria {fmt(esperado / 1000, 1)} L. Que tal um copo?
+        </Text>
+      ) : null}
       <View className="mt-2 flex-row">
         <Pressable
           onPress={() => ultimo && registrar.mutate({ tipo: 'remover', id: ultimo.id })}

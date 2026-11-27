@@ -46,6 +46,18 @@ export default function Perfil() {
     qc.clear();
   }
 
+  async function refazerQuestionario() {
+    const ok = await confirmar(
+      'Refazer o questionário?',
+      'Você revê suas respostas (já preenchidas) e sua meta é recalculada no final. Seu diário não muda.',
+      'Refazer',
+    );
+    if (!ok || !p) return;
+    const { error } = await supabase.from('profiles').update({ onboarding_completo: false }).eq('id', p.id);
+    if (error) Alert.alert('Erro', mensagemDeErro(error));
+    else qc.invalidateQueries({ queryKey: ['profile'] });
+  }
+
   async function apagarConta() {
     const ok = await confirmar(
       'Apagar conta?',
@@ -148,6 +160,8 @@ export default function Perfil() {
         <Text className="text-sm leading-5 text-amber-900">{AVISO_SAUDE}</Text>
       </Cartao>
 
+      <Linha icone="water-outline" rotulo="Lembrete de água" onPress={() => router.push('/lembretes')} />
+      <Linha icone="clipboard-outline" rotulo="Refazer questionário" onPress={refazerQuestionario} />
       <Linha icone="log-out-outline" rotulo="Sair" onPress={deslogar} />
       <Linha icone="trash-outline" rotulo={apagando ? 'Apagando…' : 'Apagar conta e dados'} perigo onPress={apagarConta} />
     </Tela>

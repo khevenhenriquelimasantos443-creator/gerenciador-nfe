@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { type ColorValue, Pressable, View } from 'react-native';
 
 import { cores, type NomeIcone } from '@/components/ui';
+import { useLembretesAgua } from '@/lib/useLembretesAgua';
 
 function icone(nome: NomeIcone, ativo: NomeIcone) {
   // eslint-disable-next-line react/display-name
@@ -12,6 +13,7 @@ function icone(nome: NomeIcone, ativo: NomeIcone) {
 }
 
 export default function TabsLayout() {
+  useLembretesAgua();
   return (
     <Tabs
       screenOptions={{

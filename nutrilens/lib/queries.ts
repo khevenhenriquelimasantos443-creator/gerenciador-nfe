@@ -67,12 +67,22 @@ export function useProfile() {
     queryFn: async (): Promise<Profile> => {
       const { data, error } = await supabase.from('profiles').select('*').eq('id', uid!).single();
       if (error) throw error;
-      return { ...data, altura_cm: data.altura_cm == null ? null : n(data.altura_cm) } as Profile;
+      return {
+        ...data,
+        altura_cm: data.altura_cm == null ? null : n(data.altura_cm),
+        ritmo_semanal_kg: data.ritmo_semanal_kg == null ? null : n(data.ritmo_semanal_kg),
+        horas_sono: data.horas_sono == null ? null : n(data.horas_sono),
+        motivacoes: data.motivacoes ?? [],
+        treino_tipos: data.treino_tipos ?? [],
+        dificuldades: data.dificuldades ?? [],
+        lembrete_agua: data.lembrete_agua ?? true,
+        fuso: data.fuso ?? 'America/Sao_Paulo',
+      } as Profile;
     },
   });
 }
 
-type CamposPerfil = Partial<Omit<Profile, 'id' | 'plano'>>;
+type CamposPerfil = Partial<Omit<Profile, 'id' | 'plano' | 'created_at'>>;
 
 export function useAtualizarPerfil() {
   const qc = useQueryClient();

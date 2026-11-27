@@ -17,6 +17,23 @@ export type Profile = {
   plano: 'free' | 'premium';
   onboarding_completo: boolean;
   consentimento_saude_em: string | null;
+  created_at: string;
+  // questionário detalhado
+  ritmo_semanal_kg: number | null;
+  motivacoes: string[];
+  avaliacao_alimentacao: number | null;
+  refeicoes_dia: number | null;
+  agua_copos_atual: number | null;
+  horas_sono: number | null;
+  treino_tipos: string[];
+  treino_dias_semana: number | null;
+  dificuldades: string[];
+  cozinha: 'sempre' | 'as_vezes' | 'raramente' | null;
+  // rotina e lembrete de água
+  acorda: string | null; // HH:MM:SS
+  dorme: string | null;
+  lembrete_agua: boolean;
+  fuso: string;
 };
 
 export type Goal = {
@@ -35,6 +52,7 @@ export type Food = {
   nome: string;
   marca: string | null;
   fonte: 'TACO' | 'TBCA' | 'OFF' | 'usuario';
+  fonte_id?: string | null;
   codigo_barras: string | null;
   categoria: string | null;
   kcal_100g: number;

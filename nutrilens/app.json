@@ -60,7 +60,13 @@
           "cameraPermission": "O NutriLens usa a câmera para fotografar seus pratos."
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#16A34A"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

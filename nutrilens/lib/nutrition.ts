@@ -29,7 +29,12 @@ export type DadosMeta = {
   altura_cm: number;
   nivel_atividade: NivelAtividade;
   objetivo: Objetivo;
+  /** kg por semana desejados (emagrecer ou ganhar). Sem isso, usa o ajuste padrão. */
+  ritmo_semanal_kg?: number | null;
 };
+
+/** ~7.700 kcal por kg de peso corporal. */
+const KCAL_POR_KG = 7700;
 
 export type MetaCalculada = {
   tmb: number;
@@ -60,7 +65,15 @@ export function calcularMeta(d: DadosMeta): MetaCalculada {
   const gasto = tmb * FATOR_ATIVIDADE[d.nivel_atividade];
   // Nunca abaixo de um piso seguro nem abaixo da própria TMB.
   const piso = Math.max(d.sexo === 'masculino' ? 1500 : 1200, tmb);
-  const alvo = gasto * (1 + AJUSTE_OBJETIVO[d.objetivo]);
+  let alvo = gasto * (1 + AJUSTE_OBJETIVO[d.objetivo]);
+  if (d.ritmo_semanal_kg && d.objetivo !== 'manter') {
+    // Ritmo escolhido → kcal por dia, com teto de segurança (25% para perder, 15% para ganhar).
+    const ajuste = (d.ritmo_semanal_kg * KCAL_POR_KG) / 7;
+    alvo =
+      d.objetivo === 'emagrecer'
+        ? gasto - Math.min(ajuste, gasto * 0.25)
+        : gasto + Math.min(ajuste, gasto * 0.15);
+  }
   const kcal = arred(d.objetivo === 'emagrecer' ? Math.max(alvo, piso) : alvo, 10);
 
   // Proteína por kg, limitada a 35% das calorias.

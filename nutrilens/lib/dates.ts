@@ -58,3 +58,11 @@ export function brParaISO(s: string): string | null {
   if (dt.getFullYear() !== a || dt.getMonth() !== mes - 1 || dt.getDate() !== d) return null;
   return dataISO(dt);
 }
+
+/** Máscara HH:MM para campos de hora. */
+export function mascaraHora(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 4);
+  return d.length <= 2 ? d : `${d.slice(0, 2)}:${d.slice(2)}`;
+}
+
+export const horaValida = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
