@@ -70,6 +70,11 @@ grava cada PNG. Para cada ícone da parte:
 - Não use nem copie a arte original do mod: desenho próprio que só lembra o original.
 
 ## Regras
+- **Desenhe cada ícone de verdade, um por um.** O `base64` de cada ícone tem de ser o PNG pronto, escrito no script.
+  Não escreva código que desenha (funções, fórmulas, modelos repetidos, "mkMachine", mapas de cor): da última vez
+  isso deixou todos os blocos com o mesmo cubo e as comidas com a mesma bolinha.
+- Cada ícone diferente do outro, pelo nome: a máquina mostra o que ela faz, a comida mostra o prato.
+- Se a parte for grande demais para uma resposta, divida em lotes de 25 ícones (lote 1, lote 2...) e eu peço o próximo.
 - Não renomear arquivos nem IDs (quebraria os mundos salvos).
 - Responda só com o script, em um bloco de código, sem explicação.
 """
