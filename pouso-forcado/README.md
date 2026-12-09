@@ -155,6 +155,12 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.60.1 (95 ícones novos)
+
+- **95 dos 106 ícones de item que ainda eram do ChatGPT** trocados pelas versões novas (AI Studio ou Antigravity, a que
+  ficou melhor em cada um), no mesmo estilo 16×16 dos outros ícones do pack. Ficaram para a rodada 2 o motor da nave e
+  10 sementes. Script: `tools/artes/gerar-artes-chatgpt-95.mjs`.
+
 ## Novidades da 1.60.0 (mobs com textura nova)
 
 - **Texturas novas dos 10 mobs do pack**, desenhadas pelo Google AI Studio e pelo Antigravity a partir do mapa de cada
