@@ -155,6 +155,13 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.60.0 (mobs com textura nova)
+
+- **Texturas novas dos 10 mobs do pack**, desenhadas pelo Google AI Studio e pelo Antigravity a partir do mapa de cada
+  modelo (`docs/mobs-refazer`): Múmia, Faraó Amaldiçoado, Golem de Areia, Escorpião do Deserto, Aldeão Lunar,
+  Slime-do-Céu, Slime-do-Ender, Terracubo, Robit e Robô Minerador. O modelo de cada um não mudou.
+  O script com as texturas fica em `tools/artes/gerar-mobs.mjs`.
+
 ## Novidades da 1.59.0 (música, cápsulas a cada 10 dias e a lista de todos os ícones)
 
 - **Música de fundo**, uma para cada momento: dia, noite, mina e Nether, e a Lua (5 faixas de domínio público do

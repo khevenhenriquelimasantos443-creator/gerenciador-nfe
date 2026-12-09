@@ -5,6 +5,8 @@ Os scripts desta pasta gravam PNG 16×16 em `RP/textures/items/cl/` e `RP/textur
 - `gerar-artes.mjs`: mochilas, melhorias das mochilas, lingotes, blocos de liga, pedregulho comprimido e algumas ferramentas;
 - `gerar-comidas.mjs`: águas e comidas;
 - `gerar-galacticraft.mjs`: placas, tanques de oxigênio, foguete, minérios e blocos lunares;
+- `gerar-mobs.mjs` (1.60.0): as texturas dos 10 mobs do pack (`RP/textures/entity/cl/`). Rode de novo depois de
+  `tools/gerar-vila-lunar.py`, que também grava a textura do Aldeão Lunar;
 - `gerar-artes-555.mjs` (1.55.1): os 555 ícones da lista `docs/icones-refazer` (gerados por fórmula, HarvestCraft 2 e os desenhados por script).
 
 Os caminhos foram ajustados de `cl/c/` para `cl/arte/`: o `gerar-conteudo.mjs` reescreve `cl/c/` (ícones gerados) em todo build, e `cl/arte/` é a camada de arte desenhada, que o `aplicar-icones.mjs` liga sozinho aos itens e blocos.
