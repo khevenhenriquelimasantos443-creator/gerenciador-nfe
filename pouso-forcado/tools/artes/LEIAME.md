@@ -5,6 +5,7 @@ Os scripts desta pasta gravam PNG 16×16 em `RP/textures/items/cl/` e `RP/textur
 - `gerar-artes.mjs`: mochilas, melhorias das mochilas, lingotes, blocos de liga, pedregulho comprimido e algumas ferramentas;
 - `gerar-comidas.mjs`: águas e comidas;
 - `gerar-galacticraft.mjs`: placas, tanques de oxigênio, foguete, minérios e blocos lunares;
+- `gerar-rodada2-parte1.mjs` (1.60.2): motor da nave e 10 sementes (pedido em `docs/icones-refazer-2`);
 - `gerar-artes-chatgpt-95.mjs` (1.60.1): 95 ícones que ainda eram do ChatGPT, trocados pela versão do AI Studio ou do
   Antigravity;
 - `gerar-mobs.mjs` (1.60.0): as texturas dos 10 mobs do pack (`RP/textures/entity/cl/`). Rode de novo depois de

@@ -155,6 +155,12 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.60.2 (rodada 2 dos ícones: motor da nave e sementes)
+
+- **Motor da Nave** redesenhado (turbina a jato com o bocal em brasa) e as **10 sementes** que faltavam (alho,
+  amendoim, arroz, cebola, feijão, fruta do cacto, milho, pimenta, pimentão e tomate) no pacotinho de papel, igual às
+  outras sementes do jogo. Script: `tools/artes/gerar-rodada2-parte1.mjs` (AI Studio).
+
 ## Novidades da 1.60.1 (95 ícones novos)
 
 - **95 dos 106 ícones de item que ainda eram do ChatGPT** trocados pelas versões novas (AI Studio ou Antigravity, a que
