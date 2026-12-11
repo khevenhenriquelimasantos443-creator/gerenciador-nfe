@@ -155,6 +155,11 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.60.3
+
+- Ícones novos de 6 blocos (Catálogo e menus): Armazém de Corpos, Assadeira, Barril de Armazenamento, Barris de Madeira
+  e de Pedra e Bateria. Os outros 77 vêm nos próximos lotes. Script: `tools/artes/gerar-rodada2-blocos-lote1.mjs`.
+
 ## Novidades da 1.60.2 (rodada 2 dos ícones: motor da nave e sementes)
 
 - **Motor da Nave** redesenhado (turbina a jato com o bocal em brasa) e as **10 sementes** que faltavam (alho,
