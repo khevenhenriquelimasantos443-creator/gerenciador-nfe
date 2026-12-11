@@ -155,6 +155,14 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.60.5
+
+- Ícones novos de mais 22 blocos (lote 2, blocos 26 a 50): os 3 Cubos de Energia, Empacotador, Esgoto, Estante,
+  as 2 Esteiras, Estrutura de Máquina, Estufa, Expositor, Extrusora Ígnea, Fertilizadora, Fornalha de Redstone,
+  Frigideira, Fundidora de Indução, Gerador, Gerador Blaze, Gerador de Monstros, Ídolo Amaldiçoado e os 2 Infusores.
+  Dínamo de Redstone, Espremedor e Folha Infestada ficaram com o ícone antigo (os novos saíram piores). Faltam 33
+  blocos + esses 3. Script: `tools/artes/gerar-rodada2-blocos-lote2.mjs`.
+
 ## Novidades da 1.60.4
 
 - Ícones novos de mais 19 blocos (Catálogo e menus), lote 1 completo (blocos 1 a 25): Bloco de Máquina, Cabide de
