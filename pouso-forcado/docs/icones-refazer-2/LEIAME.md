@@ -4,6 +4,8 @@ Add-on de Minecraft Bedrock (jogado no celular) que recria o modpack Crash Landi
 e nenhuma versão ficou boa. Cada um tem agora a **descrição do que desenhar**. Nas imagens `parte-1.png` e `parte-2.png`,
 cada número tem dois desenhos: **à esquerda o de hoje** e **à direita o que veio na última tentativa** (não repita esse).
 
+> **A Parte 1 já está pronta** (entrou na versão 1.60.2). Peça só a **Parte 2 (os 83 blocos)**, em lotes de 25.
+
 ## O que pedir (uma parte por vez; se for grande, em lotes de 25)
 Faça um script Node.js (`.mjs`) com uma lista `ARTES` de `{ "path", "base64" }` e um laço que grava cada PNG.
 - **Parte 1 (itens):** `path`: `RP/textures/items/cl/arte/<arquivo>.png`; PNG **16×16**, fundo transparente.
