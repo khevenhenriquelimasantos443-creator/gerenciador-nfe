@@ -837,6 +837,13 @@ function db(table, method, body, query, _retried){
   });
 }
 
+// Funil mínimo de uso (ver supabase/14_event_log.sql). Fire-and-forget de
+// propósito: nunca pode travar nem aparecer erro pro usuário por causa disso.
+function trackEvent(nome, meta){
+  if(!currentSession) return;
+  db("event_log", "POST", { event: nome, meta: meta || null }).catch(function(){});
+}
+
 var state = { tab: "dashboard", txs: [], limits: [], goals: [], fixed: [], goalMovements: [], splits: [], splitParticipants: [], splitError: null, customCategories: [], cards: [], cardsError: null, debts: [], debtsError: null, debtExtraPayment: "", debtSim: null, expandedGoal: null, expandedAnalysisCat: null, expandedAnalysisCard: null, loading: true, loadError: null, filterMonth: thisMonth(), filterCategory: "all", filterText: "", analysisPeriod: "month", aiLoading: false, aiResult: null, aiError: null, importPreview: [], importParsing: false, importError: null, importDone: null, importAviso: null, configMsg: null, pushStatus: null, bulkCatPrompt: null, priceAlert: null, receiptUploadingId: null, receiptMsg: null, txSaveError: null, limitSaveError: null, goalSaveError: null, fixedSaveError: null, debtSaveError: null, plan: "free", planLoaded: false, checkoutError: null, checkoutLoading: null, adminSubs: null, adminLoading: false, adminError: null, adminUnlocked: false, adminPassword: "", adminLoginLoading: false, adminLoginError: null, telegramLinkCode: null, telegramLinking: false, telegramLinkMsg: null, waLinkCode: null, waLinking: false, waLinkMsg: null, waLinkVerified: false, analyticsData: null, analyticsLoading: false, analyticsError: null, intrusions: null, intrusionsLoading: false, intrusionsError: null, igStatus: null, igStatusLoading: false, igPublishLoading: false, igPublishResult: null, igMetrics: null, igMetricsLoading: false, igMetricsError: null, screenerData: null, screenerLoading: false, screenerError: null, screenerProgress: null, screenerTokenMissing: false, screenerSort: "score", screenerSortDir: "desc", screenerExpandedTicker: null, betaAdminData: null, betaAdminLoading: false, betaAdminError: null, adminIaData: null, adminIaLoading: false, adminIaError: null, metaAdsData: null, metaAdsLoading: false, metaAdsError: null, dashboardMonth: null, expandedConquistas: false, adminMode: false, conteudoLista: null, conteudoLoading: false, conteudoErro: null, conteudoMsg: null, conteudoEnviando: false, conteudoKind: "feed", conteudoLegenda: "", conteudoArquivo: null, conteudoCapa: null, storyTesteLoading: false, storyTesteResultado: null, templateStatusLoading: false, templateStatusResultado: null, templateTestePhone: "", templateTesteLoading: false, templateTesteResultado: null, entregasLoading: false, entregasResultado: null, planilhaToken: null, planilhaLoading: false, planilhaMsg: null, planilhaErro: null, aprenderLicao: null, planilhaComprou: false, planilhaPreco: 36.90, planilhaComprando: false, planilhaCopia: null, planilhaLink: null, planilhaLinkRascunho: "", planilhaLinkSalvando: false, planilhaLinkMsg: null, embutidos: null, reenfileirando: false, reenfileirarMsg: null };
 
 // Atalho da tela inicial ("Novo lançamento", ver manifest.json) abre com
@@ -940,6 +947,7 @@ function stopWaPoll(){
 
 function connectWhatsApp(){
   if(state.waLinking) return;
+  trackEvent("whatsapp_connect_click");
   state.waLinking = true;
   state.waLinkMsg = null;
   render();
@@ -8741,6 +8749,7 @@ function bindContentEvents(){
     if(btnDismissPriceAlertDash) btnDismissPriceAlertDash.addEventListener("click", dismissPriceAlert);
     var btnGoAdicionar = document.getElementById("btnGoAdicionar");
     if(btnGoAdicionar) btnGoAdicionar.addEventListener("click", function(){
+      trackEvent("novo_lancamento_click");
       state.tab = "adicionar";
       render();
     });
@@ -9800,6 +9809,7 @@ function loadPlan(){
 function showApp(){
   document.body.classList.add("finn-authed");
   document.getElementById("loginScreen").style.display = "none";
+  trackEvent("app_loaded");
   loadData();
   loadCards();
   loadDebts();
@@ -10083,6 +10093,7 @@ document.querySelectorAll(".tab-btn").forEach(function(btn){
     // na transação antiga em vez de criar uma nova.
     if(formState.editingId && btn.dataset.tab !== "adicionar") resetForm();
     state.tab = btn.dataset.tab;
+    trackEvent("tab_click", { tab: state.tab });
     render();
     document.getElementById("navMenu").classList.remove("open");
   });
