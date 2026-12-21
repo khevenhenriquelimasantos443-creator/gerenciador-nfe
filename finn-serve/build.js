@@ -2429,8 +2429,31 @@ function _betaConfirmEmailHtml(name, confirmUrl) {
 var REENGAJAMENTO_MOTIVOS = {
   tempo: 'Não tive tempo',
   confuso: 'Achei confuso',
+  esqueci: 'Esqueci de lançar',
   nao_era: 'Não era o que eu buscava',
   outro: 'Outro motivo'
+};
+
+// Dois públicos, dois textos: "novo" nunca lançou nada (a chamada da
+// conquista 🌱 faz sentido), "parou" já usou e sumiu (pra esse, falar de
+// "primeira conquista" seria mentira).
+var REENGAJAMENTO_TIPOS = {
+  novo: {
+    subject: 'Tem uma conquista esperando por você 🌱',
+    titulo: 'Sua primeira conquista está a um lançamento de distância',
+    texto: 'No Finn, o primeiro gasto ou receita que você registra desbloqueia a conquista <b>🌱 Primeiro lançamento</b>. Sua conta já está pronta — só falta esse passo.',
+    cta: 'Desbloquear minha conquista →',
+    pergunta: '<b>Algo te impediu de começar?</b> Um clique já ajuda a melhorar o Finn:',
+    motivos: ['tempo', 'confuso', 'nao_era', 'outro']
+  },
+  parou: {
+    subject: 'Seus lançamentos continuam guardados no Finn',
+    titulo: 'Faz um tempo que você não aparece por aqui',
+    texto: 'Seu histórico no Finn continua do jeito que você deixou. Um lançamento novo e o resumo do mês volta a mostrar pra onde está indo o seu dinheiro.',
+    cta: 'Voltar pro Finn →',
+    pergunta: '<b>O que fez você parar?</b> Um clique já ajuda a melhorar o Finn:',
+    motivos: ['tempo', 'esqueci', 'nao_era', 'outro']
+  }
 };
 
 // hasOwnProperty, não REENGAJAMENTO_MOTIVOS[m]: "constructor" ou
@@ -2439,10 +2462,11 @@ function _motivoReengajamentoOk(m) {
   return Object.prototype.hasOwnProperty.call(REENGAJAMENTO_MOTIVOS, m);
 }
 
-function _reengajamentoEmailHtml(nome, token) {
+function _reengajamentoEmailHtml(nome, token, tipo) {
+  var def = REENGAJAMENTO_TIPOS[tipo === 'parou' ? 'parou' : 'novo'];
   var safeNome = _escapeBetaHtml(nome || '');
   var saudacao = safeNome ? 'Olá, ' + safeNome + '.' : 'Olá.';
-  var botoesMotivo = Object.keys(REENGAJAMENTO_MOTIVOS).map(function(k){
+  var botoesMotivo = def.motivos.map(function(k){
     var url = 'https://finn.dev.br/r/reengajamento?t=' + encodeURIComponent(token) + '&m=' + k;
     return '<tr><td style="padding:0 0 8px">' +
       '<a href="' + url + '" style="display:block;text-align:center;background:#ffffff;color:#1E293B;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #CBD5E1;border-radius:10px;padding:12px">' +
@@ -2450,7 +2474,7 @@ function _reengajamentoEmailHtml(nome, token) {
   }).join('');
   var p = function(txt){ return '<p style="margin:0 0 14px;font-size:14.5px;line-height:1.6;color:#334155">' + txt + '</p>'; };
   return {
-    subject: 'Tem uma conquista esperando por você 🌱',
+    subject: def.subject,
     html: '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">' +
       '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
       '</head>' +
@@ -2464,15 +2488,15 @@ function _reengajamentoEmailHtml(nome, token) {
         '</tr></table>' +
       '</td></tr>' +
       '<tr><td style="padding:20px 28px 0">' +
-        '<h1 style="margin:0 0 14px;font-size:22px;font-weight:800;color:#0F172A;letter-spacing:-.02em">Sua primeira conquista está a um lançamento de distância</h1>' +
+        '<h1 style="margin:0 0 14px;font-size:22px;font-weight:800;color:#0F172A;letter-spacing:-.02em">' + def.titulo + '</h1>' +
         p(saudacao) +
-        p('No Finn, o primeiro gasto ou receita que você registra desbloqueia a conquista <b>🌱 Primeiro lançamento</b>. Sua conta já está pronta — só falta esse passo.') +
+        p(def.texto) +
       '</td></tr>' +
       '<tr><td style="padding:0 28px 24px">' +
-        '<a href="https://finn.dev.br" style="display:block;text-align:center;background:#F97316;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;border-radius:10px;padding:14px">Desbloquear minha conquista →</a>' +
+        '<a href="https://finn.dev.br" style="display:block;text-align:center;background:#F97316;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;border-radius:10px;padding:14px">' + def.cta + '</a>' +
       '</td></tr>' +
       '<tr><td style="padding:20px 28px 8px;border-top:1px solid #E2E8F0">' +
-        '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155"><b>Algo te impediu de começar?</b> Um clique já ajuda a melhorar o Finn:</p>' +
+        '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155">' + def.pergunta + '</p>' +
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + botoesMotivo + '</table>' +
       '</td></tr>' +
       '<tr><td style="padding:12px 28px 28px">' +
@@ -2552,13 +2576,114 @@ async function _listarRespostasReengajamento(request, env) {
       var v = await env.FINN_KV.get(lista.keys[i].name);
       if (!v) continue;
       var r = JSON.parse(v);
-      envios.push({ to: r.to, nome: r.nome, enviado_em: r.enviado_em, motivo: r.motivo ? REENGAJAMENTO_MOTIVOS[r.motivo] : null, respondido_em: r.respondido_em || null });
+      envios.push({ to: r.to, nome: r.nome, tipo: r.tipo || 'novo', origem: r.origem || 'manual', enviado_em: r.enviado_em, motivo: r.motivo ? REENGAJAMENTO_MOTIVOS[r.motivo] : null, respondido_em: r.respondido_em || null });
     }
     envios.sort(function(a, b){ return String(b.enviado_em).localeCompare(String(a.enviado_em)); });
     return new Response(JSON.stringify({ envios: envios }), { headers: cors });
   } catch (e) {
     return _serverError(cors, e, 'listar reengajamento');
   }
+}
+
+async function _dispararReengajamento(env, to, nome, tipo, origem) {
+  var token = crypto.randomUUID();
+  if (env.FINN_KV) {
+    await env.FINN_KV.put('reeng_' + token, JSON.stringify({ to: to, nome: nome, tipo: tipo, origem: origem, enviado_em: new Date().toISOString(), motivo: null }), { expirationTtl: 60 * 60 * 24 * 180 });
+  }
+  var email = _reengajamentoEmailHtml(nome, token, tipo);
+  var resendResp = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'Finn <contato@finn.dev.br>',
+      to: [to],
+      reply_to: 'Finn.controle01@gmail.com',
+      subject: email.subject,
+      html: email.html
+    })
+  });
+  var resendText = await resendResp.text();
+  return { ok: resendResp.ok, status: resendResp.status, response: resendText.slice(0, 500) };
+}
+
+// ── Envio automático (cron das 11h UTC = 08h BRT) ──
+// Quem recebe: conta criada há mais de REENGAJAMENTO_DIAS dias, sem login
+// nesse período e sem lançamento recente. Cada e-mail recebe uma vez só
+// (inclusive os mandados à mão pelo admin — o dedupe lê os registros reeng_).
+var REENGAJAMENTO_DIAS = 5;
+var REENGAJAMENTO_MAX_POR_DIA = 15;
+// "parou" (já usou e sumiu) fica desligado até o Kheven aprovar o texto.
+var REENGAJAMENTO_PAROU_ATIVO = false;
+// Contas que não são usuário de verdade: as do próprio Kheven, a do Finn e
+// a segunda conta de uma mesma pessoa (só uma recebe). Por id, não por
+// e-mail, pra não deixar endereço de usuário no código.
+var REENGAJAMENTO_IGNORAR = {
+  '8729011f-903f-4872-81dd-2d00ba8ea670': 1,
+  '37f6b540-7208-41b3-ac47-12b98c07905f': 1,
+  '2a786550-fed8-4bb3-b9b7-67230891cf4c': 1,
+  'd77f1a26-9e82-423d-bbec-e071fca268ad': 1,
+  '028d006d-c0ee-48e0-b0d4-8b128408cf50': 1,
+  'ffa1d1e6-8aba-4b9f-93ee-b9fa608c62a8': 1,
+  '0afe4b34-3716-4ea1-8626-f56f651ba534': 1,
+  'caca3364-ca38-4364-b672-4ddb00a38e90': 1
+};
+
+function _primeiroNome(n) {
+  var p = String(n || '').trim().split(/\\s+/)[0] || '';
+  return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : '';
+}
+
+async function _reengajamentoAutomatico(env) {
+  if (!env.SUPABASE_SERVICE_KEY || !env.RESEND_API_KEY || !env.FINN_KV) return { ok: false, motivo: 'config' };
+  var hdr = { apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY };
+
+  var jaRecebeu = {};
+  var cursor = null;
+  do {
+    var lista = await env.FINN_KV.list(cursor ? { prefix: 'reeng_', cursor: cursor } : { prefix: 'reeng_' });
+    for (var k = 0; k < lista.keys.length; k++) {
+      var v = await env.FINN_KV.get(lista.keys[k].name);
+      if (!v) continue;
+      try { var reg = JSON.parse(v); if (reg.to) jaRecebeu[String(reg.to).toLowerCase()] = 1; } catch (eReg) {}
+    }
+    cursor = lista.list_complete ? null : lista.cursor;
+  } while (cursor);
+
+  var limite = Date.now() - REENGAJAMENTO_DIAS * 86400000;
+  var enviados = [];
+  for (var page = 1; page <= 5 && enviados.length < REENGAJAMENTO_MAX_POR_DIA; page++) {
+    var ur = await fetch('${SUPA_URL_SERVER}/auth/v1/admin/users?page=' + page + '&per_page=200', { headers: hdr });
+    if (!ur.ok) break;
+    var users = (await ur.json()).users || [];
+    for (var i = 0; i < users.length && enviados.length < REENGAJAMENTO_MAX_POR_DIA; i++) {
+      var u = users[i];
+      var email = String(u.email || '').toLowerCase();
+      if (!email || REENGAJAMENTO_IGNORAR[u.id] || jaRecebeu[email]) continue;
+      if (email === MASTER_EMAIL.toLowerCase()) continue;
+      // Sem nenhum login: conta criada por robô/sonda, não por gente.
+      if (!u.last_sign_in_at) continue;
+      if (Date.parse(u.created_at) > limite || Date.parse(u.last_sign_in_at) > limite) continue;
+      var meta = u.user_metadata || {};
+      var tr = await fetch('${SUPA_URL_SERVER}/rest/v1/transactions?select=created_at&user_id=eq.' + encodeURIComponent(u.id) + '&order=created_at.desc&limit=1', { headers: hdr });
+      if (!tr.ok) continue;
+      var ultimos = await tr.json();
+      var tipo;
+      if (!ultimos.length) {
+        // Quem ligou o bot pode ter lançado só pelo WhatsApp/Telegram, com os
+        // lançamentos ainda no KV do bot — "nunca lançou" não seria verdade.
+        if (meta.whatsapp || meta.telegram_chat_id) continue;
+        tipo = 'novo';
+      } else {
+        if (Date.parse(ultimos[0].created_at) > limite || !REENGAJAMENTO_PAROU_ATIVO) continue;
+        tipo = 'parou';
+      }
+      var r = await _dispararReengajamento(env, u.email, _primeiroNome(meta.full_name || meta.name), tipo, 'automatico');
+      jaRecebeu[email] = 1;
+      enviados.push({ tipo: tipo, ok: r.ok, status: r.status });
+    }
+    if (users.length < 200) break;
+  }
+  return { ok: true, enviados: enviados };
 }
 
 // Mesma trava usada no resto do painel admin (MASTER_ADMIN_PASSWORD) — sem
@@ -2580,27 +2705,8 @@ async function _enviarReengajamento(request, env) {
     if (!env.RESEND_API_KEY) {
       return new Response(JSON.stringify({ error: 'RESEND_API_KEY não configurada' }), { status: 500, headers: cors });
     }
-    var token = crypto.randomUUID();
-    if (env.FINN_KV) {
-      await env.FINN_KV.put('reeng_' + token, JSON.stringify({ to: to, nome: nome, enviado_em: new Date().toISOString(), motivo: null }), { expirationTtl: 60 * 60 * 24 * 180 });
-    }
-    var email = _reengajamentoEmailHtml(nome, token);
-    var resendResp = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'Finn <contato@finn.dev.br>',
-        to: [to],
-        reply_to: 'Finn.controle01@gmail.com',
-        subject: email.subject,
-        html: email.html
-      })
-    });
-    var resendText = await resendResp.text();
-    return new Response(JSON.stringify({ ok: resendResp.ok, status: resendResp.status, response: resendText.slice(0, 500) }), {
-      status: resendResp.ok ? 200 : 502,
-      headers: cors
-    });
+    var res = await _dispararReengajamento(env, to, nome, body.tipo === 'parou' ? 'parou' : 'novo', 'manual');
+    return new Response(JSON.stringify(res), { status: res.ok ? 200 : 502, headers: cors });
   } catch (e) {
     return _serverError(cors, e, 'enviar reengajamento');
   }
@@ -6299,6 +6405,24 @@ h1 em{font-style:normal;color:#F97316}
       // 27/08/2026) — não sobra slot de cron pra separar (ver ATENÇÃO no
       // wrangler.toml). A hora atual (UTC) decide o que roda em cada disparo.
       var horaAtualUTC = new Date().getUTCHours();
+      if (horaAtualUTC === 11) {
+        // E-mail de reengajamento automático, 08h BRT — a hora 11 ficou livre
+        // quando o X caiu pra 1x/dia. Mesmo guard por dia dos outros: uma
+        // reexecução do cron não pode mandar o e-mail duas vezes.
+        ctx.waitUntil((async () => {
+          var dia = new Date().toISOString().slice(0, 10);
+          if (env.FINN_KV) {
+            if (await env.FINN_KV.get('reengauto_' + dia)) return;
+            await env.FINN_KV.put('reengauto_' + dia, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 7 });
+          }
+          try {
+            var res = await _reengajamentoAutomatico(env);
+            console.log('reengajamento automático', JSON.stringify(res));
+          } catch (eReeng) {
+            console.error('reengajamento automático falhou', eReeng && eReeng.message);
+          }
+        })());
+      }
       if (horaAtualUTC === 13 || horaAtualUTC === 21) {
         // Instagram, 2 posts por dia: 10:00 e 18:00 BRT (13:00 e 21:00 UTC).
         //
