@@ -56,6 +56,19 @@ a{transition:color .15s ease,opacity .15s ease}
 .install-banner .btn-install-yes{background:#F97316;color:#fff}
 .install-banner .btn-install-no{background:transparent;color:var(--fm);border:1px solid var(--fb)}
 
+/* ── modal de boas-vindas (primeiro acesso, dashboard ainda vazio) ── */
+.welcome-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:200;align-items:center;justify-content:center;padding:20px}
+.welcome-overlay.show{display:flex}
+.welcome-modal{background:var(--fcard);border-radius:20px;max-width:380px;width:100%;padding:28px 24px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.welcome-modal h2{font-size:21px;font-weight:800;color:var(--fd);letter-spacing:-.02em;margin-bottom:6px}
+.welcome-modal p.welcome-sub{font-size:13.5px;color:var(--fm);margin-bottom:20px;line-height:1.5}
+.welcome-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.welcome-step .welcome-icon{width:38px;height:38px;border-radius:11px;background:var(--fpl);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.welcome-step .welcome-text{font-size:13.5px;line-height:1.45;color:var(--fd)}
+.welcome-step .welcome-text b{color:var(--fp)}
+.welcome-modal .btn-submit{width:100%;margin-top:4px}
+.welcome-modal .btn-ghost{width:100%;margin-top:8px}
+
 /* ── app shell ── */
 #app{display:none}
 body.finn-authed #app{display:block}
@@ -545,6 +558,26 @@ body.finn-dark .btn-google:hover{background:#1E293B}
     <button type="button" class="btn-install-yes" id="btnInstallYes">Instalar</button>
     <button type="button" class="btn-install-no" id="btnInstallNo">Agora não</button>
   </div>
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <div class="welcome-modal">
+      <h2>Bem-vindo ao Finn 👋</h2>
+      <p class="welcome-sub">Três formas rápidas de começar a organizar suas finanças:</p>
+      <div class="welcome-step">
+        <div class="welcome-icon">✍️</div>
+        <div class="welcome-text"><b>Lance na mão.</b> Toque em "+ Novo lançamento" e registre um gasto ou receita em segundos.</div>
+      </div>
+      <div class="welcome-step">
+        <div class="welcome-icon">💬</div>
+        <div class="welcome-text"><b>Ou manda pro WhatsApp.</b> Conecte seu número em Configurações e lance gastos direto por mensagem.</div>
+      </div>
+      <div class="welcome-step">
+        <div class="welcome-icon">🎓</div>
+        <div class="welcome-text"><b>Com dúvida?</b> A aba "Aprender" tem um guia rápido de cada parte do app.</div>
+      </div>
+      <button type="button" class="btn-submit" id="btnWelcomeComecar">Entendi, vamos lá!</button>
+      <button type="button" class="btn-ghost" id="btnWelcomeGuia">Ver o guia rápido</button>
+    </div>
+  </div>
   <div class="app-shell">
     <div class="nav-menu" id="navMenu">
       <div class="nav-brand">Finn<span>.</span></div>
@@ -844,7 +877,7 @@ function trackEvent(nome, meta){
   db("event_log", "POST", { user_id: uid(), event: nome, meta: meta || null }).catch(function(){});
 }
 
-var state = { tab: "dashboard", txs: [], limits: [], goals: [], fixed: [], goalMovements: [], splits: [], splitParticipants: [], splitError: null, customCategories: [], cards: [], cardsError: null, debts: [], debtsError: null, debtExtraPayment: "", debtSim: null, expandedGoal: null, expandedAnalysisCat: null, expandedAnalysisCard: null, loading: true, loadError: null, filterMonth: thisMonth(), filterCategory: "all", filterText: "", analysisPeriod: "month", aiLoading: false, aiResult: null, aiError: null, importPreview: [], importParsing: false, importError: null, importDone: null, importAviso: null, configMsg: null, pushStatus: null, bulkCatPrompt: null, priceAlert: null, receiptUploadingId: null, receiptMsg: null, txSaveError: null, limitSaveError: null, goalSaveError: null, fixedSaveError: null, debtSaveError: null, plan: "free", planLoaded: false, checkoutError: null, checkoutLoading: null, adminSubs: null, adminLoading: false, adminError: null, adminUnlocked: false, adminPassword: "", adminLoginLoading: false, adminLoginError: null, telegramLinkCode: null, telegramLinking: false, telegramLinkMsg: null, waLinkCode: null, waLinking: false, waLinkMsg: null, waLinkVerified: false, analyticsData: null, analyticsLoading: false, analyticsError: null, intrusions: null, intrusionsLoading: false, intrusionsError: null, igStatus: null, igStatusLoading: false, igPublishLoading: false, igPublishResult: null, igMetrics: null, igMetricsLoading: false, igMetricsError: null, screenerData: null, screenerLoading: false, screenerError: null, screenerProgress: null, screenerTokenMissing: false, screenerSort: "score", screenerSortDir: "desc", screenerExpandedTicker: null, betaAdminData: null, betaAdminLoading: false, betaAdminError: null, adminIaData: null, adminIaLoading: false, adminIaError: null, metaAdsData: null, metaAdsLoading: false, metaAdsError: null, dashboardMonth: null, expandedConquistas: false, adminMode: false, conteudoLista: null, conteudoLoading: false, conteudoErro: null, conteudoMsg: null, conteudoEnviando: false, conteudoKind: "feed", conteudoLegenda: "", conteudoArquivo: null, conteudoCapa: null, storyTesteLoading: false, storyTesteResultado: null, templateStatusLoading: false, templateStatusResultado: null, templateTestePhone: "", templateTesteLoading: false, templateTesteResultado: null, entregasLoading: false, entregasResultado: null, planilhaToken: null, planilhaLoading: false, planilhaMsg: null, planilhaErro: null, aprenderLicao: null, planilhaComprou: false, planilhaPreco: 36.90, planilhaComprando: false, planilhaCopia: null, planilhaLink: null, planilhaLinkRascunho: "", planilhaLinkSalvando: false, planilhaLinkMsg: null, embutidos: null, reenfileirando: false, reenfileirarMsg: null, reengajamentoTo: "", reengajamentoNome: "", reengajamentoVariante: "A", reengajamentoEnviando: false, reengajamentoMsg: null };
+var state = { tab: "dashboard", txs: [], limits: [], goals: [], fixed: [], goalMovements: [], splits: [], splitParticipants: [], splitError: null, customCategories: [], cards: [], cardsError: null, debts: [], debtsError: null, debtExtraPayment: "", debtSim: null, expandedGoal: null, expandedAnalysisCat: null, expandedAnalysisCard: null, loading: true, loadError: null, filterMonth: thisMonth(), filterCategory: "all", filterText: "", analysisPeriod: "month", aiLoading: false, aiResult: null, aiError: null, importPreview: [], importParsing: false, importError: null, importDone: null, importAviso: null, configMsg: null, pushStatus: null, bulkCatPrompt: null, priceAlert: null, receiptUploadingId: null, receiptMsg: null, txSaveError: null, limitSaveError: null, goalSaveError: null, fixedSaveError: null, debtSaveError: null, plan: "free", planLoaded: false, checkoutError: null, checkoutLoading: null, adminSubs: null, adminLoading: false, adminError: null, adminUnlocked: false, adminPassword: "", adminLoginLoading: false, adminLoginError: null, telegramLinkCode: null, telegramLinking: false, telegramLinkMsg: null, waLinkCode: null, waLinking: false, waLinkMsg: null, waLinkVerified: false, analyticsData: null, analyticsLoading: false, analyticsError: null, intrusions: null, intrusionsLoading: false, intrusionsError: null, igStatus: null, igStatusLoading: false, igPublishLoading: false, igPublishResult: null, igMetrics: null, igMetricsLoading: false, igMetricsError: null, screenerData: null, screenerLoading: false, screenerError: null, screenerProgress: null, screenerTokenMissing: false, screenerSort: "score", screenerSortDir: "desc", screenerExpandedTicker: null, betaAdminData: null, betaAdminLoading: false, betaAdminError: null, adminIaData: null, adminIaLoading: false, adminIaError: null, metaAdsData: null, metaAdsLoading: false, metaAdsError: null, dashboardMonth: null, expandedConquistas: false, adminMode: false, conteudoLista: null, conteudoLoading: false, conteudoErro: null, conteudoMsg: null, conteudoEnviando: false, conteudoKind: "feed", conteudoLegenda: "", conteudoArquivo: null, conteudoCapa: null, storyTesteLoading: false, storyTesteResultado: null, templateStatusLoading: false, templateStatusResultado: null, templateTestePhone: "", templateTesteLoading: false, templateTesteResultado: null, entregasLoading: false, entregasResultado: null, planilhaToken: null, planilhaLoading: false, planilhaMsg: null, planilhaErro: null, aprenderLicao: null, planilhaComprou: false, planilhaPreco: 36.90, planilhaComprando: false, planilhaCopia: null, planilhaLink: null, planilhaLinkRascunho: "", planilhaLinkSalvando: false, planilhaLinkMsg: null, embutidos: null, reenfileirando: false, reenfileirarMsg: null, reengajamentoTo: "", reengajamentoNome: "", reengajamentoVariante: "A", reengajamentoEnviando: false, reengajamentoMsg: null, showWelcomeModal: false };
 
 // Atalho da tela inicial ("Novo lançamento", ver manifest.json) abre com
 // ?atalho=adicionar — cai direto na aba de lançar, sem passar pelo Dashboard.
@@ -8673,7 +8706,15 @@ function deleteAllData(){
 
 /* ── render dispatch ── */
 var lastRenderedTab = null;
+function dismissWelcomeModal(){
+  state.showWelcomeModal = false;
+  localStorage.setItem("finn_welcome_dismissed", "1");
+  render();
+}
+
 function render(){
+  var welcomeOverlay = document.getElementById("welcomeOverlay");
+  if(welcomeOverlay) welcomeOverlay.classList.toggle("show", !!state.showWelcomeModal);
   document.querySelectorAll(".tab-btn").forEach(function(btn){
     btn.classList.toggle("active", btn.dataset.tab === state.tab);
   });
@@ -9821,6 +9862,14 @@ function loadData(){
     state.customCategories = res[7] || [];
     sortTxs();
     state.loading = false;
+    // Dashboard vazio (zero lançamentos) na primeira vez que a pessoa chega
+    // aqui — sem isso, cai direto num resumo zerado sem nenhum próximo passo
+    // óbvio (achado real: duas contas de dez/2026 sumiram exatamente nesse
+    // ponto, sem tocar em nada).
+    if(state.txs.length === 0 && !localStorage.getItem("finn_welcome_dismissed")){
+      state.showWelcomeModal = true;
+      trackEvent("welcome_modal_shown");
+    }
     render();
     syncWhatsAppBot();
     syncTelegramBot();
@@ -10154,6 +10203,15 @@ document.querySelectorAll(".tab-btn").forEach(function(btn){
     render();
     document.getElementById("navMenu").classList.remove("open");
   });
+});
+document.getElementById("btnWelcomeComecar").addEventListener("click", function(){
+  trackEvent("welcome_modal_comecar_click");
+  dismissWelcomeModal();
+});
+document.getElementById("btnWelcomeGuia").addEventListener("click", function(){
+  trackEvent("welcome_modal_guia_click");
+  state.tab = "aprender";
+  dismissWelcomeModal();
 });
 document.getElementById("btnMenu").addEventListener("click", function(e){
   e.stopPropagation();

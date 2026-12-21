@@ -2427,31 +2427,31 @@ function _betaConfirmEmailHtml(name, confirmUrl) {
 var REENGAJAMENTO_VARIANTES = {
   A: function(nome){
     return {
-      subject: 'Posso te perguntar uma coisa rápida?',
+      subject: 'Sua conta no Finn ainda não tem nenhum lançamento',
       paragrafos: [
-        'Oi ' + nome + ', tudo bem?',
-        'Vi que você criou uma conta no Finn há alguns dias e não chegou a usar. Travou em alguma coisa?',
-        'Se puder me contar em uma frase só, já me ajuda muito — ainda tô bem no começo do projeto.'
+        'Olá, ' + nome + '.',
+        'Vimos que você criou uma conta no Finn, mas ainda não registrou nenhum gasto ou receita.',
+        'Se travou em algum passo, ou ficou com alguma dúvida sobre como começar, é só responder este e-mail — queremos entender e ajudar.'
       ]
     };
   },
   B: function(nome){
     return {
-      subject: 'Você travou em algo no Finn?',
+      subject: 'Precisa de ajuda pra começar no Finn?',
       paragrafos: [
-        'Oi ' + nome + '! Aqui é o Kheven, fundador do Finn.',
-        'Reparei que você criou uma conta mas não chegou a lançar nada — e isso quase sempre quer dizer que travou em algum ponto (às vezes é só a tela inicial meio vazia, sei lá). Queria muito entender o que rolou, pra melhorar isso pros próximos que chegarem.',
-        'Responde esse e-mail com o que achar, mesmo que seja só "não tive tempo" — qualquer resposta já me ajuda.'
+        'Olá, ' + nome + '.',
+        'Sua conta no Finn está sem nenhum lançamento até agora. Às vezes só falta saber por onde começar: dá pra registrar um gasto direto no app, ou simplesmente mandar uma mensagem pro bot do WhatsApp.',
+        'Se encontrou alguma dificuldade no caminho, responde este e-mail — a equipe quer entender o que houve.'
       ]
     };
   },
   C: function(nome){
     return {
-      subject: '👀 O que rolou com o Finn?',
+      subject: 'Ainda dá tempo de testar o Finn',
       paragrafos: [
-        'Oi ' + nome + '! Sou o Kheven, por trás do Finn.',
-        'Notei que você deu uma espiada no app mas não voltou mais — e fiquei curioso pra saber o motivo 😅',
-        'Foi alguma trava, alguma dúvida, ou só não rolou tempo mesmo? Um "oi, foi isso aqui" já me ajuda demais nessa fase inicial do projeto.'
+        'Olá, ' + nome + '.',
+        'Notamos que sua conta no Finn segue sem nenhum lançamento. Leva menos de 10 segundos registrar o primeiro gasto.',
+        'Se preferir, responda este e-mail contando o que impediu o uso até agora — isso ajuda a melhorar a experiência pra quem está começando.'
       ]
     };
   }
