@@ -2476,7 +2476,7 @@ function _reengajamentoEmailHtml(nome, token) {
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + botoesMotivo + '</table>' +
       '</td></tr>' +
       '<tr><td style="padding:12px 28px 28px">' +
-        '<img src="https://zblkznobqcztvznycyyo.supabase.co/storage/v1/object/public/social/cartao-contato-finn.png" width="400" alt="Equipe Finn — contato@finn.dev.br" style="display:block;width:100%;max-width:400px;border-radius:12px">' +
+        '<img src="https://zblkznobqcztvznycyyo.supabase.co/storage/v1/object/public/social/cartao-contato-finn.png" width="400" alt="Equipe Finn — Finn.controle01@gmail.com" style="display:block;width:100%;max-width:400px;border-radius:12px">' +
       '</td></tr>' +
       '<tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0" bgcolor="#F8F7F4">' +
         '<p style="margin:0;font-size:11.5px;color:#94A3B8;line-height:1.5">Você recebeu este e-mail porque criou uma conta no Finn. Se preferir não receber mais, é só responder avisando.</p>' +
