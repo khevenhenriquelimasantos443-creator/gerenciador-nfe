@@ -2612,8 +2612,8 @@ async function _dispararReengajamento(env, to, nome, tipo, origem) {
 // (inclusive os mandados à mão pelo admin — o dedupe lê os registros reeng_).
 var REENGAJAMENTO_DIAS = 5;
 var REENGAJAMENTO_MAX_POR_DIA = 15;
-// "parou" (já usou e sumiu) fica desligado até o Kheven aprovar o texto.
-var REENGAJAMENTO_PAROU_ATIVO = false;
+// "parou" (já usou e sumiu) — texto aprovado pelo Kheven em 21/12/2026.
+var REENGAJAMENTO_PAROU_ATIVO = true;
 // Contas que não são usuário de verdade: as do próprio Kheven, a do Finn e
 // a segunda conta de uma mesma pessoa (só uma recebe). Por id, não por
 // e-mail, pra não deixar endereço de usuário no código.
