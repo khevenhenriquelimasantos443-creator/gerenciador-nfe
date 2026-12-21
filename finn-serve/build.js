@@ -2422,49 +2422,35 @@ function _betaConfirmEmailHtml(name, confirmUrl) {
 }
 
 // E-mail de reengajamento pra quem criou conta e nunca lançou nada (ver
-// event_log). Três variantes de tom pra escolher — não é A/B test
-// automático, é só pra poder mandar a que combinar com cada pessoa.
-var REENGAJAMENTO_VARIANTES = {
-  A: function(nome){
-    return {
-      subject: 'Sua conta no Finn ainda não tem nenhum lançamento',
-      paragrafos: [
-        'Olá, ' + nome + '.',
-        'Vimos que você criou uma conta no Finn, mas ainda não registrou nenhum gasto ou receita.',
-        'Se travou em algum passo, ou ficou com alguma dúvida sobre como começar, é só responder este e-mail — queremos entender e ajudar.'
-      ]
-    };
-  },
-  B: function(nome){
-    return {
-      subject: 'Precisa de ajuda pra começar no Finn?',
-      paragrafos: [
-        'Olá, ' + nome + '.',
-        'Sua conta no Finn está sem nenhum lançamento até agora. Às vezes só falta saber por onde começar: dá pra registrar um gasto direto no app, ou simplesmente mandar uma mensagem pro bot do WhatsApp.',
-        'Se encontrou alguma dificuldade no caminho, responde este e-mail — a equipe quer entender o que houve.'
-      ]
-    };
-  },
-  C: function(nome){
-    return {
-      subject: 'Ainda dá tempo de testar o Finn',
-      paragrafos: [
-        'Olá, ' + nome + '.',
-        'Notamos que sua conta no Finn segue sem nenhum lançamento. Leva menos de 10 segundos registrar o primeiro gasto.',
-        'Se preferir, responda este e-mail contando o que impediu o uso até agora — isso ajuda a melhorar a experiência pra quem está começando.'
-      ]
-    };
-  }
+// event_log): chama pra conquista 🌱 "Primeiro lançamento" (existe de
+// verdade, ver CONQUISTAS_DEFS no app) e, embaixo, uma pesquisa de um clique
+// sobre o motivo — cada resposta fica guardada no KV, ligada a um token
+// aleatório gerado no envio (reeng_<token>).
+var REENGAJAMENTO_MOTIVOS = {
+  tempo: 'Não tive tempo',
+  confuso: 'Achei confuso',
+  nao_era: 'Não era o que eu buscava',
+  outro: 'Outro motivo'
 };
 
-function _reengajamentoEmailHtml(nome, variante) {
-  var safeNome = _escapeBetaHtml(nome || 'tudo bem');
-  var def = (REENGAJAMENTO_VARIANTES[variante] || REENGAJAMENTO_VARIANTES.A)(safeNome);
-  var corpo = def.paragrafos.map(function(p){
-    return '<tr><td style="padding:0 28px 14px"><p style="margin:0;font-size:14.5px;line-height:1.6;color:#334155">' + p + '</p></td></tr>';
+// hasOwnProperty, não REENGAJAMENTO_MOTIVOS[m]: "constructor" ou
+// "toString" passariam como motivo válido pela herança do Object.
+function _motivoReengajamentoOk(m) {
+  return Object.prototype.hasOwnProperty.call(REENGAJAMENTO_MOTIVOS, m);
+}
+
+function _reengajamentoEmailHtml(nome, token) {
+  var safeNome = _escapeBetaHtml(nome || '');
+  var saudacao = safeNome ? 'Olá, ' + safeNome + '.' : 'Olá.';
+  var botoesMotivo = Object.keys(REENGAJAMENTO_MOTIVOS).map(function(k){
+    var url = 'https://finn.dev.br/r/reengajamento?t=' + encodeURIComponent(token) + '&m=' + k;
+    return '<tr><td style="padding:0 0 8px">' +
+      '<a href="' + url + '" style="display:block;text-align:center;background:#ffffff;color:#1E293B;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #CBD5E1;border-radius:10px;padding:12px">' +
+      REENGAJAMENTO_MOTIVOS[k] + '</a></td></tr>';
   }).join('');
+  var p = function(txt){ return '<p style="margin:0 0 14px;font-size:14.5px;line-height:1.6;color:#334155">' + txt + '</p>'; };
   return {
-    subject: def.subject,
+    subject: 'Tem uma conquista esperando por você 🌱',
     html: '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">' +
       '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
       '</head>' +
@@ -2477,15 +2463,101 @@ function _reengajamentoEmailHtml(nome, variante) {
         '<td width="32" height="32" bgcolor="#1E293B" style="background:#1E293B;border-radius:9px;text-align:center;vertical-align:middle;color:#F97316;font-weight:800;font-size:15px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">F</td>' +
         '</tr></table>' +
       '</td></tr>' +
-      '<tr><td style="padding:20px 28px 4px">' + corpo + '</td></tr>' +
+      '<tr><td style="padding:20px 28px 0">' +
+        '<h1 style="margin:0 0 14px;font-size:22px;font-weight:800;color:#0F172A;letter-spacing:-.02em">Sua primeira conquista está a um lançamento de distância</h1>' +
+        p(saudacao) +
+        p('No Finn, o primeiro gasto ou receita que você registra desbloqueia a conquista <b>🌱 Primeiro lançamento</b>. Sua conta já está pronta — só falta esse passo.') +
+      '</td></tr>' +
+      '<tr><td style="padding:0 28px 24px">' +
+        '<a href="https://finn.dev.br" style="display:block;text-align:center;background:#F97316;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;border-radius:10px;padding:14px">Desbloquear minha conquista →</a>' +
+      '</td></tr>' +
+      '<tr><td style="padding:20px 28px 8px;border-top:1px solid #E2E8F0">' +
+        '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155"><b>Algo te impediu de começar?</b> Um clique já ajuda a melhorar o Finn:</p>' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + botoesMotivo + '</table>' +
+      '</td></tr>' +
       '<tr><td style="padding:12px 28px 28px">' +
-        '<img src="https://zblkznobqcztvznycyyo.supabase.co/storage/v1/object/public/social/cartao-contato-finn.png" width="400" alt="Finn — Kheven Henrique, criador do Finn" style="display:block;width:100%;max-width:400px;border-radius:12px">' +
+        '<img src="https://zblkznobqcztvznycyyo.supabase.co/storage/v1/object/public/social/cartao-contato-finn.png" width="400" alt="Equipe Finn — contato@finn.dev.br" style="display:block;width:100%;max-width:400px;border-radius:12px">' +
       '</td></tr>' +
       '<tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0" bgcolor="#F8F7F4">' +
-        '<p style="margin:0;font-size:11.5px;color:#94A3B8;line-height:1.5">Você recebeu esse e-mail porque criou uma conta no Finn. Se preferir não receber mais, é só responder avisando.</p>' +
+        '<p style="margin:0;font-size:11.5px;color:#94A3B8;line-height:1.5">Você recebeu este e-mail porque criou uma conta no Finn. Se preferir não receber mais, é só responder avisando.</p>' +
       '</td></tr>' +
       '</table></td></tr></table></body></html>'
   };
+}
+
+// Clique num motivo do e-mail. O GET só mostra a página — quem grava é um
+// POST disparado pelo script da página. Gmail/Outlook abrem os links do
+// e-mail sozinhos pra checar segurança, e se o GET gravasse, cada envio
+// "responderia" os quatro motivos sem a pessoa ter clicado em nada.
+function _reengajamentoObrigadoHtml(token, motivo) {
+  // O token vai parar dentro de um <script> — só aceita o formato exato de
+  // UUID, senão um link forjado com "</script>" no meio virava XSS.
+  var valido = _motivoReengajamentoOk(motivo) && /^[0-9a-f-]{36}$/.test(token);
+  var extra = motivo === 'outro'
+    ? '<p>Se quiser contar mais, é só responder o e-mail — a gente lê tudo.</p>'
+    : '';
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Finn — obrigado</title>' +
+    '<style>body{margin:0;background:#F8F7F4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0F172A;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}' +
+    '.c{background:#fff;border:1px solid #E2E8F0;border-radius:16px;max-width:420px;width:100%;padding:28px}' +
+    'h1{font-size:21px;margin:0 0 10px;letter-spacing:-.02em}p{font-size:14.5px;line-height:1.6;color:#334155;margin:0 0 14px}' +
+    'a.b{display:block;text-align:center;background:#F97316;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:13px;margin-top:6px}</style>' +
+    '</head><body><div class="c">' +
+    (valido
+      ? '<h1>Obrigado pela resposta!</h1><p>Anotamos: <b>' + REENGAJAMENTO_MOTIVOS[motivo] + '</b>.</p>' + extra +
+        '<p>E se quiser dar mais uma chance, sua conta continua lá.</p><a class="b" href="https://finn.dev.br">Abrir o Finn →</a>' +
+        '<script>fetch("/r/reengajamento",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:' + JSON.stringify(token) + ',m:' + JSON.stringify(motivo) + '})}).catch(function(){});</script>'
+      : '<h1>Link inválido</h1><p>Não reconhecemos essa resposta.</p><a class="b" href="https://finn.dev.br">Abrir o Finn →</a>') +
+    '</div></body></html>';
+}
+
+async function _registrarRespostaReengajamento(request, env) {
+  var cors = { 'Content-Type': 'application/json' };
+  try {
+    var rl = await _rateLimit(env, 'reeng_resp', _clientIp(request), 20, 3600);
+    if (!rl.ok) return _tooManyRequests(cors, rl.retryAfter, 'muitas respostas seguidas');
+    var body = {};
+    try { body = JSON.parse(await request.text()); } catch (e0) {}
+    var token = String(body.t || '');
+    var motivo = String(body.m || '');
+    if (!/^[0-9a-f-]{36}$/.test(token) || !_motivoReengajamentoOk(motivo) || !env.FINN_KV) {
+      return new Response(JSON.stringify({ error: 'resposta inválida' }), { status: 400, headers: cors });
+    }
+    var raw = await env.FINN_KV.get('reeng_' + token);
+    if (!raw) return new Response(JSON.stringify({ error: 'resposta inválida' }), { status: 400, headers: cors });
+    var reg = JSON.parse(raw);
+    reg.motivo = motivo;
+    reg.respondido_em = new Date().toISOString();
+    await env.FINN_KV.put('reeng_' + token, JSON.stringify(reg), { expirationTtl: 60 * 60 * 24 * 180 });
+    return new Response(JSON.stringify({ ok: true }), { headers: cors });
+  } catch (e) {
+    return _serverError(cors, e, 'resposta reengajamento');
+  }
+}
+
+async function _listarRespostasReengajamento(request, env) {
+  var cors = { 'Content-Type': 'application/json' };
+  try {
+    var body = {};
+    try { body = JSON.parse(await request.text()); } catch (e0) {}
+    if (!(await _masterPasswordGate(request, env, body.admin_password))) {
+      return new Response(JSON.stringify({ error: 'não autorizado' }), { status: 401, headers: cors });
+    }
+    if (!env.FINN_KV) return new Response(JSON.stringify({ envios: [] }), { headers: cors });
+    var lista = await env.FINN_KV.list({ prefix: 'reeng_' });
+    var envios = [];
+    for (var i = 0; i < lista.keys.length; i++) {
+      var v = await env.FINN_KV.get(lista.keys[i].name);
+      if (!v) continue;
+      var r = JSON.parse(v);
+      envios.push({ to: r.to, nome: r.nome, enviado_em: r.enviado_em, motivo: r.motivo ? REENGAJAMENTO_MOTIVOS[r.motivo] : null, respondido_em: r.respondido_em || null });
+    }
+    envios.sort(function(a, b){ return String(b.enviado_em).localeCompare(String(a.enviado_em)); });
+    return new Response(JSON.stringify({ envios: envios }), { headers: cors });
+  } catch (e) {
+    return _serverError(cors, e, 'listar reengajamento');
+  }
 }
 
 // Mesma trava usada no resto do painel admin (MASTER_ADMIN_PASSWORD) — sem
@@ -2501,14 +2573,17 @@ async function _enviarReengajamento(request, env) {
     }
     var to = (body.to || '').trim().slice(0, 200);
     var nome = (body.nome || '').trim().slice(0, 120);
-    var variante = (body.variante || 'A').trim().toUpperCase();
     if (!to || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) {
       return new Response(JSON.stringify({ error: 'e-mail de destino inválido' }), { status: 400, headers: cors });
     }
     if (!env.RESEND_API_KEY) {
       return new Response(JSON.stringify({ error: 'RESEND_API_KEY não configurada' }), { status: 500, headers: cors });
     }
-    var email = _reengajamentoEmailHtml(nome, variante);
+    var token = crypto.randomUUID();
+    if (env.FINN_KV) {
+      await env.FINN_KV.put('reeng_' + token, JSON.stringify({ to: to, nome: nome, enviado_em: new Date().toISOString(), motivo: null }), { expirationTtl: 60 * 60 * 24 * 180 });
+    }
+    var email = _reengajamentoEmailHtml(nome, token);
     var resendResp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -5937,6 +6012,17 @@ h1 em{font-style:normal;color:#F97316}
     }
     if (url.pathname === '/admin/v1/reengajamento' && request.method === 'POST') {
       return _enviarReengajamento(request, env);
+    }
+    if (url.pathname === '/admin/v1/reengajamento/respostas' && request.method === 'POST') {
+      return _listarRespostasReengajamento(request, env);
+    }
+    if (url.pathname === '/r/reengajamento' && request.method === 'GET') {
+      return new Response(_reengajamentoObrigadoHtml(url.searchParams.get('t') || '', url.searchParams.get('m') || ''), {
+        headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, SECURITY_HEADERS),
+      });
+    }
+    if (url.pathname === '/r/reengajamento' && request.method === 'POST') {
+      return _registrarRespostaReengajamento(request, env);
     }
     if (url.pathname === '/beta/confirm' && request.method === 'GET') {
       return _betaConfirm(request, env);
