@@ -9931,20 +9931,31 @@ function enablePushNotifications(){
 
 /* ── update banner ── */
 var knownETag = null;
+var checkingUpdate = false;
+// Cloudflare às vezes devolve o mesmo ETag ora como forte ("abc") ora como
+// fraco (W/"abc") entre uma checagem e outra (efeito colateral da compressão
+// automática) — sem normalizar, isso parecia "mudou" quando não mudou nada,
+// e um usuário recém-cadastrado podia ver "nova versão disponível" antes
+// mesmo de ter usado a versão anterior.
+function normalizeETag(et){ return et ? et.replace(/^W\//, "") : et; }
 function checkForUpdate(){
+  // Evita duas checagens em paralelo (ex: a inicial e a de visibilitychange
+  // disparando quase juntas) corrida em que uma pisa na outra.
+  if(checkingUpdate) return;
+  checkingUpdate = true;
   // cache:"no-store" só controla o cache HTTP do próprio navegador — um CDN/
   // proxy no meio do caminho (ex: domínio próprio atrás do Cloudflare) podia
   // servir uma resposta antiga e o ETag nunca parecia mudar. O parâmetro
   // aleatório força cada checagem a ser uma URL nova, sem chance de cache.
   var bustedUrl = window.location.pathname + "?_swcheck=" + Date.now();
   fetch(bustedUrl, { method: "HEAD", cache: "no-store" }).then(function(r){
-    var et = r.headers.get("ETag");
+    var et = normalizeETag(r.headers.get("ETag"));
     if(!et) return;
     if(knownETag === null){ knownETag = et; return; }
     if(et !== knownETag){
       document.getElementById("updateBanner").classList.add("show");
     }
-  }).catch(function(){});
+  }).catch(function(){}).then(function(){ checkingUpdate = false; });
 }
 checkForUpdate();
 setInterval(checkForUpdate, 5 * 60 * 1000);
