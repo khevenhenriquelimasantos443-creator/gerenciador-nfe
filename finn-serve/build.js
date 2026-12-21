@@ -2421,6 +2421,115 @@ function _betaConfirmEmailHtml(name, confirmUrl) {
     '</table></td></tr></table></body></html>';
 }
 
+// E-mail de reengajamento pra quem criou conta e nunca lançou nada (ver
+// event_log). Três variantes de tom pra escolher — não é A/B test
+// automático, é só pra poder mandar a que combinar com cada pessoa.
+var REENGAJAMENTO_VARIANTES = {
+  A: function(nome){
+    return {
+      subject: 'Posso te perguntar uma coisa rápida?',
+      paragrafos: [
+        'Oi ' + nome + ', tudo bem?',
+        'Vi que você criou uma conta no Finn há alguns dias e não chegou a usar. Travou em alguma coisa?',
+        'Se puder me contar em uma frase só, já me ajuda muito — ainda tô bem no começo do projeto.'
+      ]
+    };
+  },
+  B: function(nome){
+    return {
+      subject: 'Você travou em algo no Finn?',
+      paragrafos: [
+        'Oi ' + nome + '! Aqui é o Kheven, fundador do Finn.',
+        'Reparei que você criou uma conta mas não chegou a lançar nada — e isso quase sempre quer dizer que travou em algum ponto (às vezes é só a tela inicial meio vazia, sei lá). Queria muito entender o que rolou, pra melhorar isso pros próximos que chegarem.',
+        'Responde esse e-mail com o que achar, mesmo que seja só "não tive tempo" — qualquer resposta já me ajuda.'
+      ]
+    };
+  },
+  C: function(nome){
+    return {
+      subject: '👀 O que rolou com o Finn?',
+      paragrafos: [
+        'Oi ' + nome + '! Sou o Kheven, por trás do Finn.',
+        'Notei que você deu uma espiada no app mas não voltou mais — e fiquei curioso pra saber o motivo 😅',
+        'Foi alguma trava, alguma dúvida, ou só não rolou tempo mesmo? Um "oi, foi isso aqui" já me ajuda demais nessa fase inicial do projeto.'
+      ]
+    };
+  }
+};
+
+function _reengajamentoEmailHtml(nome, variante) {
+  var safeNome = _escapeBetaHtml(nome || 'tudo bem');
+  var def = (REENGAJAMENTO_VARIANTES[variante] || REENGAJAMENTO_VARIANTES.A)(safeNome);
+  var corpo = def.paragrafos.map(function(p){
+    return '<tr><td style="padding:0 28px 14px"><p style="margin:0;font-size:14.5px;line-height:1.6;color:#334155">' + p + '</p></td></tr>';
+  }).join('');
+  return {
+    subject: def.subject,
+    html: '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">' +
+      '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
+      '</head>' +
+      '<body style="margin:0;padding:0;background:#F8F7F4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F8F7F4" style="background:#F8F7F4;padding:32px 16px">' +
+      '<tr><td align="center">' +
+      '<table role="presentation" width="100%" bgcolor="#ffffff" style="max-width:480px;background:#ffffff;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden">' +
+      '<tr><td style="padding:28px 28px 0">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+        '<td width="32" height="32" bgcolor="#1E293B" style="background:#1E293B;border-radius:9px;text-align:center;vertical-align:middle;color:#F97316;font-weight:800;font-size:15px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">F</td>' +
+        '</tr></table>' +
+      '</td></tr>' +
+      '<tr><td style="padding:20px 28px 4px">' + corpo + '</td></tr>' +
+      '<tr><td style="padding:12px 28px 28px">' +
+        '<img src="https://zblkznobqcztvznycyyo.supabase.co/storage/v1/object/public/social/cartao-contato-finn.png" width="400" alt="Finn — Kheven Henrique, criador do Finn" style="display:block;width:100%;max-width:400px;border-radius:12px">' +
+      '</td></tr>' +
+      '<tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0" bgcolor="#F8F7F4">' +
+        '<p style="margin:0;font-size:11.5px;color:#94A3B8;line-height:1.5">Você recebeu esse e-mail porque criou uma conta no Finn. Se preferir não receber mais, é só responder avisando.</p>' +
+      '</td></tr>' +
+      '</table></td></tr></table></body></html>'
+  };
+}
+
+// Mesma trava usada no resto do painel admin (MASTER_ADMIN_PASSWORD) — sem
+// senha nenhuma nova pra guardar, e só quem já tem acesso ao admin do Finn
+// consegue mandar e-mail pelo domínio.
+async function _enviarReengajamento(request, env) {
+  var cors = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+  try {
+    var body = {};
+    try { body = JSON.parse(await request.text()); } catch (e0) {}
+    if (!(await _masterPasswordGate(request, env, body.admin_password))) {
+      return new Response(JSON.stringify({ error: 'não autorizado' }), { status: 401, headers: cors });
+    }
+    var to = (body.to || '').trim().slice(0, 200);
+    var nome = (body.nome || '').trim().slice(0, 120);
+    var variante = (body.variante || 'A').trim().toUpperCase();
+    if (!to || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) {
+      return new Response(JSON.stringify({ error: 'e-mail de destino inválido' }), { status: 400, headers: cors });
+    }
+    if (!env.RESEND_API_KEY) {
+      return new Response(JSON.stringify({ error: 'RESEND_API_KEY não configurada' }), { status: 500, headers: cors });
+    }
+    var email = _reengajamentoEmailHtml(nome, variante);
+    var resendResp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Finn <contato@finn.dev.br>',
+        to: [to],
+        reply_to: 'Finn.controle01@gmail.com',
+        subject: email.subject,
+        html: email.html
+      })
+    });
+    var resendText = await resendResp.text();
+    return new Response(JSON.stringify({ ok: resendResp.ok, status: resendResp.status, response: resendText.slice(0, 500) }), {
+      status: resendResp.ok ? 200 : 502,
+      headers: cors
+    });
+  } catch (e) {
+    return _serverError(cors, e, 'enviar reengajamento');
+  }
+}
+
 // Página mostrada quando a pessoa clica no link do e-mail (GET /beta/confirm).
 // Sucesso: mostra os contatos e o link pra abrir o app. Falha: mensagem
 // simples explicando o motivo (link inválido/expirado).
@@ -5825,6 +5934,9 @@ h1 em{font-style:normal;color:#F97316}
 
     if (url.pathname === '/beta/signup' && request.method === 'POST') {
       return _betaSignup(request, env);
+    }
+    if (url.pathname === '/admin/v1/reengajamento' && request.method === 'POST') {
+      return _enviarReengajamento(request, env);
     }
     if (url.pathname === '/beta/confirm' && request.method === 'GET') {
       return _betaConfirm(request, env);

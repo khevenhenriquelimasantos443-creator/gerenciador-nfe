@@ -844,7 +844,7 @@ function trackEvent(nome, meta){
   db("event_log", "POST", { user_id: uid(), event: nome, meta: meta || null }).catch(function(){});
 }
 
-var state = { tab: "dashboard", txs: [], limits: [], goals: [], fixed: [], goalMovements: [], splits: [], splitParticipants: [], splitError: null, customCategories: [], cards: [], cardsError: null, debts: [], debtsError: null, debtExtraPayment: "", debtSim: null, expandedGoal: null, expandedAnalysisCat: null, expandedAnalysisCard: null, loading: true, loadError: null, filterMonth: thisMonth(), filterCategory: "all", filterText: "", analysisPeriod: "month", aiLoading: false, aiResult: null, aiError: null, importPreview: [], importParsing: false, importError: null, importDone: null, importAviso: null, configMsg: null, pushStatus: null, bulkCatPrompt: null, priceAlert: null, receiptUploadingId: null, receiptMsg: null, txSaveError: null, limitSaveError: null, goalSaveError: null, fixedSaveError: null, debtSaveError: null, plan: "free", planLoaded: false, checkoutError: null, checkoutLoading: null, adminSubs: null, adminLoading: false, adminError: null, adminUnlocked: false, adminPassword: "", adminLoginLoading: false, adminLoginError: null, telegramLinkCode: null, telegramLinking: false, telegramLinkMsg: null, waLinkCode: null, waLinking: false, waLinkMsg: null, waLinkVerified: false, analyticsData: null, analyticsLoading: false, analyticsError: null, intrusions: null, intrusionsLoading: false, intrusionsError: null, igStatus: null, igStatusLoading: false, igPublishLoading: false, igPublishResult: null, igMetrics: null, igMetricsLoading: false, igMetricsError: null, screenerData: null, screenerLoading: false, screenerError: null, screenerProgress: null, screenerTokenMissing: false, screenerSort: "score", screenerSortDir: "desc", screenerExpandedTicker: null, betaAdminData: null, betaAdminLoading: false, betaAdminError: null, adminIaData: null, adminIaLoading: false, adminIaError: null, metaAdsData: null, metaAdsLoading: false, metaAdsError: null, dashboardMonth: null, expandedConquistas: false, adminMode: false, conteudoLista: null, conteudoLoading: false, conteudoErro: null, conteudoMsg: null, conteudoEnviando: false, conteudoKind: "feed", conteudoLegenda: "", conteudoArquivo: null, conteudoCapa: null, storyTesteLoading: false, storyTesteResultado: null, templateStatusLoading: false, templateStatusResultado: null, templateTestePhone: "", templateTesteLoading: false, templateTesteResultado: null, entregasLoading: false, entregasResultado: null, planilhaToken: null, planilhaLoading: false, planilhaMsg: null, planilhaErro: null, aprenderLicao: null, planilhaComprou: false, planilhaPreco: 36.90, planilhaComprando: false, planilhaCopia: null, planilhaLink: null, planilhaLinkRascunho: "", planilhaLinkSalvando: false, planilhaLinkMsg: null, embutidos: null, reenfileirando: false, reenfileirarMsg: null };
+var state = { tab: "dashboard", txs: [], limits: [], goals: [], fixed: [], goalMovements: [], splits: [], splitParticipants: [], splitError: null, customCategories: [], cards: [], cardsError: null, debts: [], debtsError: null, debtExtraPayment: "", debtSim: null, expandedGoal: null, expandedAnalysisCat: null, expandedAnalysisCard: null, loading: true, loadError: null, filterMonth: thisMonth(), filterCategory: "all", filterText: "", analysisPeriod: "month", aiLoading: false, aiResult: null, aiError: null, importPreview: [], importParsing: false, importError: null, importDone: null, importAviso: null, configMsg: null, pushStatus: null, bulkCatPrompt: null, priceAlert: null, receiptUploadingId: null, receiptMsg: null, txSaveError: null, limitSaveError: null, goalSaveError: null, fixedSaveError: null, debtSaveError: null, plan: "free", planLoaded: false, checkoutError: null, checkoutLoading: null, adminSubs: null, adminLoading: false, adminError: null, adminUnlocked: false, adminPassword: "", adminLoginLoading: false, adminLoginError: null, telegramLinkCode: null, telegramLinking: false, telegramLinkMsg: null, waLinkCode: null, waLinking: false, waLinkMsg: null, waLinkVerified: false, analyticsData: null, analyticsLoading: false, analyticsError: null, intrusions: null, intrusionsLoading: false, intrusionsError: null, igStatus: null, igStatusLoading: false, igPublishLoading: false, igPublishResult: null, igMetrics: null, igMetricsLoading: false, igMetricsError: null, screenerData: null, screenerLoading: false, screenerError: null, screenerProgress: null, screenerTokenMissing: false, screenerSort: "score", screenerSortDir: "desc", screenerExpandedTicker: null, betaAdminData: null, betaAdminLoading: false, betaAdminError: null, adminIaData: null, adminIaLoading: false, adminIaError: null, metaAdsData: null, metaAdsLoading: false, metaAdsError: null, dashboardMonth: null, expandedConquistas: false, adminMode: false, conteudoLista: null, conteudoLoading: false, conteudoErro: null, conteudoMsg: null, conteudoEnviando: false, conteudoKind: "feed", conteudoLegenda: "", conteudoArquivo: null, conteudoCapa: null, storyTesteLoading: false, storyTesteResultado: null, templateStatusLoading: false, templateStatusResultado: null, templateTestePhone: "", templateTesteLoading: false, templateTesteResultado: null, entregasLoading: false, entregasResultado: null, planilhaToken: null, planilhaLoading: false, planilhaMsg: null, planilhaErro: null, aprenderLicao: null, planilhaComprou: false, planilhaPreco: 36.90, planilhaComprando: false, planilhaCopia: null, planilhaLink: null, planilhaLinkRascunho: "", planilhaLinkSalvando: false, planilhaLinkMsg: null, embutidos: null, reenfileirando: false, reenfileirarMsg: null, reengajamentoTo: "", reengajamentoNome: "", reengajamentoVariante: "A", reengajamentoEnviando: false, reengajamentoMsg: null };
 
 // Atalho da tela inicial ("Novo lançamento", ver manifest.json) abre com
 // ?atalho=adicionar — cai direto na aba de lançar, sem passar pelo Dashboard.
@@ -6056,6 +6056,21 @@ function renderAdminHome(){
   '</div>';
 
   html += '<div class="card">' +
+    '<div class="eyebrow">E-mail de reengajamento</div>' +
+    '<div style="font-size:12.5px;color:var(--fm);margin-bottom:12px">Manda pelo domínio do Finn (contato@finn.dev.br), pra quem criou conta e não lançou nada (ver event_log).</div>' +
+    '<div class="form-row"><label>E-mail de destino</label><input type="email" id="reengajamentoTo" value="' + escapeHtml(state.reengajamentoTo || "") + '" placeholder="pessoa@gmail.com"></div>' +
+    '<div class="form-row"><label>Nome</label><input type="text" id="reengajamentoNome" value="' + escapeHtml(state.reengajamentoNome || "") + '" placeholder="Vinicius"></div>' +
+    '<div class="form-row"><label>Variante</label><select id="reengajamentoVariante">' +
+      ['A','B','C'].map(function(v){ return '<option value="' + v + '"' + (state.reengajamentoVariante === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') +
+    '</select></div>' +
+    '<button type="button" class="btn-submit" id="btnEnviarReengajamento" style="width:100%"' + (state.reengajamentoEnviando ? " disabled" : "") + '>' +
+      (state.reengajamentoEnviando ? "Enviando…" : "Enviar") + '</button>' +
+    (state.reengajamentoMsg
+      ? '<div class="' + (state.reengajamentoMsg.ok ? "ai-result" : "ai-error") + '" style="margin-top:10px;font-size:12.5px">' + escapeHtml(state.reengajamentoMsg.texto) + '</div>'
+      : '') +
+  '</div>';
+
+  html += '<div class="card">' +
     '<div class="eyebrow">Ir para</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">' +
       '<button type="button" class="btn-ghost" id="btnGoAssinaturas">Assinaturas</button>' +
@@ -6445,6 +6460,36 @@ function salvarPlanilhaLink(){
     }).catch(function(){
       state.planilhaLinkSalvando = false;
       state.planilhaLinkMsg = { ok: false, texto: "Falha de conexão." };
+      render();
+    });
+}
+
+function enviarReengajamento(){
+  var campoTo = document.getElementById("reengajamentoTo");
+  var campoNome = document.getElementById("reengajamentoNome");
+  var campoVariante = document.getElementById("reengajamentoVariante");
+  state.reengajamentoTo = campoTo ? campoTo.value : "";
+  state.reengajamentoNome = campoNome ? campoNome.value : "";
+  state.reengajamentoVariante = campoVariante ? campoVariante.value : "A";
+  state.reengajamentoEnviando = true;
+  state.reengajamentoMsg = null;
+  render();
+  fetch("/admin/v1/reengajamento", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ admin_password: state.adminPassword, to: state.reengajamentoTo, nome: state.reengajamentoNome, variante: state.reengajamentoVariante })
+  })
+    .then(function(r){ return r.json().then(function(j){ return { status: r.status, body: j }; }); })
+    .then(function(res){
+      state.reengajamentoEnviando = false;
+      if(res.status === 200 && res.body && res.body.ok){
+        state.reengajamentoMsg = { ok: true, texto: "Enviado pra " + state.reengajamentoTo + "." };
+      } else {
+        state.reengajamentoMsg = { ok: false, texto: (res.body && res.body.error) || "Não consegui enviar." };
+      }
+      render();
+    }).catch(function(){
+      state.reengajamentoEnviando = false;
+      state.reengajamentoMsg = { ok: false, texto: "Falha de conexão." };
       render();
     });
 }
@@ -9173,6 +9218,7 @@ function bindContentEvents(){
     if((b = document.getElementById("btnAdminHomeRetry"))) b.addEventListener("click", loadAdminAnalytics);
     if((b = document.getElementById("btnLoadIntrusionsHome"))) b.addEventListener("click", loadIntrusions);
     if((b = document.getElementById("btnSalvarPlanilhaLink"))) b.addEventListener("click", salvarPlanilhaLink);
+    if((b = document.getElementById("btnEnviarReengajamento"))) b.addEventListener("click", enviarReengajamento);
     if((b = document.getElementById("btnExportIntrusionsHome"))) b.addEventListener("click", exportarIntrusoesCSV);
   }
   if(state.tab === "adminWhatsApp"){
