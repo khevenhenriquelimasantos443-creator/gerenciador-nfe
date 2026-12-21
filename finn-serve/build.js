@@ -6407,14 +6407,13 @@ h1 em{font-style:normal;color:#F97316}
       var horaAtualUTC = new Date().getUTCHours();
       if (horaAtualUTC === 11) {
         // E-mail de reengajamento automático, 08h BRT — a hora 11 ficou livre
-        // quando o X caiu pra 1x/dia. Mesmo guard por dia dos outros: uma
-        // reexecução do cron não pode mandar o e-mail duas vezes.
+        // quando o X caiu pra 1x/dia. Rodada ÚNICA, a pedido do Kheven
+        // (21/12/2026): na primeira vez grava a trava sem prazo de validade e
+        // nunca mais roda. Pra rodar de novo, é apagar 'reengauto_unico' do KV.
         ctx.waitUntil((async () => {
-          var dia = new Date().toISOString().slice(0, 10);
-          if (env.FINN_KV) {
-            if (await env.FINN_KV.get('reengauto_' + dia)) return;
-            await env.FINN_KV.put('reengauto_' + dia, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 7 });
-          }
+          if (!env.FINN_KV) return;
+          if (await env.FINN_KV.get('reengauto_unico')) return;
+          await env.FINN_KV.put('reengauto_unico', new Date().toISOString());
           try {
             var res = await _reengajamentoAutomatico(env);
             console.log('reengajamento automático', JSON.stringify(res));
