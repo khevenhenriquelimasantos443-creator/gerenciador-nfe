@@ -51,7 +51,7 @@ function liga(b: Block, v: Block | undefined): boolean {
   if (outra) return outra(b, v);
   return CABOS_ENERGIA.has(b.typeId) ? ligaNoCabo(v.typeId) : v.typeId === ITEM || !!inv(v);
 }
-function atualizar(b: Block | undefined): void {
+export function atualizar(b: Block | undefined): void {
   if (!b || (!CABOS_ENERGIA.has(b.typeId) && b.typeId !== ITEM && !OUTRAS.has(b.typeId))) return;
   const antes = b.permutation;
   let p = antes;

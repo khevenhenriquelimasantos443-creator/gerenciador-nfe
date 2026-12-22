@@ -155,6 +155,16 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.61.0 (cenas para os prints)
+
+- **`/cl:vitrine`** monta cenas prontas para tirar prints da página do mod. Cada vez que você usa, vai para a próxima:
+  1. o avião caído, visto de cima;
+  2. gerador, bateria e máquinas funcionando no cabo (com baús de entrada e saída);
+  3. uma base com cerca, plantação, abrigo, linha de máquinas e painéis solares;
+  4. a Lua.
+  Também dá para ir direto: `/cl:vitrine 3`. Precisa de **trapaças ligadas** (use num mundo só para os prints). Deixa o
+  dia claro, sem chuva, e coloca você no modo criativo. As cenas 2 e 3 ficam 100 blocos ao norte do avião.
+
 ## Novidades da 1.60.5
 
 - Ícones novos de mais 22 blocos (lote 2, blocos 26 a 50): os 3 Cubos de Energia, Empacotador, Esgoto, Estante,
