@@ -1,6 +1,7 @@
-import { BlockPermutation, Dimension, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Dimension, Player, Vector3, system, world } from "@minecraft/server";
 import { PROPS } from "./config.js";
 import { criarBau } from "./inventario.js";
+import { aosPoucos, chaoEm, coluna, ehAgua, ehMole } from "./terreno.js";
 
 /*
  * Fase 4: a comunidade ribeirinha. Uma por mundo, montada perto de onde o jogador chegou, na beira d'água mais próxima
@@ -10,18 +11,7 @@ import { criarBau } from "./inventario.js";
  */
 type Dir = { x: number; z: number };
 
-const MOLES = new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern",
-  "minecraft:large_fern", "minecraft:vine", "minecraft:jungle_leaves", "minecraft:oak_leaves", "minecraft:melon_stem", "minecraft:seagrass"]);
-
-function topo(dim: Dimension, x: number, z: number): { y: number; agua: boolean } | undefined {
-  try {
-    const b = dim.getTopmostBlock({ x, z });
-    if (!b) return undefined;
-    return { y: b.y, agua: b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water" };
-  } catch {
-    return undefined;
-  }
-}
+const topo = chaoEm;
 
 /** Procura a beira d'água: o último ponto de terra antes da água, em 16 direções, até 48 blocos. */
 function acharMargem(dim: Dimension, c: Vector3): { margem: Vector3; dir: Dir } | undefined {
@@ -82,18 +72,33 @@ export function construirComunidade(j: Player): void {
     const p = P(u, v);
     for (let y = de; y > de - 12; y--) {
       const b = dim.getBlock({ x: p.x, y, z: p.z });
-      if (b && !MOLES.has(b.typeId)) break;
+      if (b && !ehMole(b.typeId) && !ehAgua(b.typeId)) break;
       por(p.x, y, p.z, "minecraft:stripped_jungle_log");
     }
   };
 
+  // Derruba os troncos e cipós do lugar da vila de uma vez (senão sobrariam pedaços de tronco no ar, em cima das casas).
+  for (let u = -26; u < 14; u += 10) {
+    const a = P(u, -15), b = P(u + 9, 16);
+    try {
+      dim.fillBlocks(new BlockVolume({ x: Math.min(a.x, b.x), y: S.y, z: Math.min(a.z, b.z) }, { x: Math.max(a.x, b.x), y: S.y + 34, z: Math.max(a.z, b.z) }), "minecraft:air", {
+        blockFilter: { includeTypes: ["minecraft:jungle_log", "minecraft:oak_log", "minecraft:mangrove_log", "minecraft:mangrove_roots", "minecraft:vine", "minecraft:cocoa", "minecraft:bamboo"] },
+        ignoreChunkBoundErrors: true,
+      });
+    } catch {
+      // parte fora do carregado
+    }
+  }
+
   // Passarela (u = -2, de v -13 a 13) e trapiche (v = 0, de u -2 a 12), no nível do piso, com esteios.
   for (let v = -13; v <= 13; v++) {
     porUV(-2, fy, v, "minecraft:jungle_planks");
+    for (let y = fy + 1; y <= fy + 3; y++) porUV(-2, y, v, "minecraft:air");
     if (v % 3 === 0) esteio(-2, v, fy - 1);
   }
   for (let u = -1; u <= 12; u++) {
     porUV(u, fy, 0, "minecraft:jungle_planks");
+    for (let y = fy + 1; y <= fy + 3; y++) porUV(u, y, 0, "minecraft:air");
     if (u % 3 === 0) {
       esteio(u, 0, fy - 1);
       porUV(u, fy + 1, -1, "minecraft:jungle_fence");
@@ -131,7 +136,7 @@ export function construirComunidade(j: Player): void {
     for (let u = cu - 3; u <= cu + 3; u++) for (let v = cv - 3; v <= cv + 3; v++) porUV(u, fy + 4, v, "minecraft:hay_block");
     for (let u = cu - 2; u <= cu + 2; u++) for (let v = cv - 1; v <= cv + 1; v++) porUV(u, fy + 5, v, "minecraft:hay_block");
     for (let u = cu - 1; u <= cu + 1; u++) porUV(u, fy + 6, cv, "minecraft:hay_block");
-    porUV(cu - 1, fy + 1, cv - 1, "minecraft:white_wool"); // rede de dormir (por enquanto, lã)
+    porUV(cu - 1, fy + 1, cv - 1, "am:rede", { "minecraft:cardinal_direction": dir.x !== 0 ? "north" : "east" });
     porUV(cu - 1, fy + 1, cv + 1, "minecraft:barrel");
   }
   // Casa de farinha, no chão.
@@ -149,6 +154,50 @@ export function construirComunidade(j: Player): void {
     criarBau(dim, { x: b.x, y: g + 1, z: b.z }, [["am:mandioca", 16], ["minecraft:charcoal", 8], ["minecraft:bowl", 4]]);
     const f = P(cu + 1, cv);
     dim.spawnEntity("am:farinheira", { x: f.x + 0.5, y: g + 1, z: f.z + 0.5 });
+  }
+  // Terreiro da festa junina, ao lado da casa de farinha: chão batido e quatro postes.
+  {
+    const c = P(-14, 10);
+    const g = topo(dim, c.x, c.z)?.y ?? S.y;
+    for (let dx = -5; dx <= 5; dx++)
+      for (let dz = -5; dz <= 5; dz++) {
+        coluna(dim, c.x + dx, g + 1, g + 7, c.z + dz, "minecraft:air");
+        coluna(dim, c.x + dx, g - 2, g, c.z + dz, Math.hypot(dx, dz) <= 5 ? "minecraft:coarse_dirt" : "minecraft:grass_block");
+      }
+    for (const [dx, dz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) {
+      coluna(dim, c.x + dx, g + 1, g + 3, c.z + dz, "minecraft:jungle_fence");
+      por(c.x + dx, g + 4, c.z + dz, "minecraft:lantern");
+    }
+    world.setDynamicProperty(PROPS.terreiro, `${c.x},${g},${c.z}`);
+    // Quintal: roça de mandioca madura e mudas nativas atrás da casa de farinha.
+    for (let v = -12; v <= -7; v++)
+      for (let u = -16; u <= -12; u++) {
+        const q = P(u, v), h = topo(dim, q.x, q.z);
+        if (h && !h.agua) por(q.x, h.y + 1, q.z, "am:roca_mandioca", { "am:estagio": 1 + ((u + v) & 1) + (v % 3 === 0 ? 1 : 0) });
+      }
+    for (const [u, v, id] of [[-20, -8, "am:muda_acai"], [-20, 0, "am:muda_cupuacu"], [-20, 5, "am:muda_acai"], [-19, -4, "am:pe_guarana"], [-24, 0, "am:muda_castanheira"]] as const) {
+      const q = P(u, v), h = topo(dim, q.x, q.z);
+      if (h && !h.agua) por(q.x, h.y + 1, q.z, id);
+    }
+  }
+  // Sem água por perto (num mundo só de selva não há rio): abre uma lagoa de fundo de argila na frente do trapiche.
+  if (!achado) {
+    const tarefas: Array<() => void> = [];
+    for (let u = 1; u <= 26; u++)
+      for (let v = -15; v <= 15; v++) {
+        const r = Math.hypot((u - 13) / 11, v / 13);
+        if (r > 1.12) continue;
+        const q = P(u, v);
+        tarefas.push(() => {
+          const h = topo(dim, q.x, q.z)?.y ?? S.y;
+          const trapiche = v === 0 && u <= 12; // não mexe no trapiche nem nos esteios dele
+          if (!trapiche) coluna(dim, q.x, S.y + 1, Math.max(h, S.y) + 28, q.z, "minecraft:air");
+          if (r > 1) return coluna(dim, q.x, Math.min(h, S.y - 5), S.y, q.z, "minecraft:grass_block"); // borda, para não vazar
+          coluna(dim, q.x, S.y - 5, S.y - 4, q.z, "minecraft:clay");
+          if (!trapiche || u % 3 !== 0) coluna(dim, q.x, S.y - 3, S.y, q.z, "minecraft:water");
+        });
+      }
+    aosPoucos(tarefas, 12);
   }
   for (const v of [-5, 5]) {
     const p = P(-2, v);

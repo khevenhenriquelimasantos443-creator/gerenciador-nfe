@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:bandeirinhas"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "LLL",
+      "PPP"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:string"
+      },
+      "P": {
+        "item": "minecraft:paper"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:bandeirinhas",
+      "count": 6
+    }
+  }
+}

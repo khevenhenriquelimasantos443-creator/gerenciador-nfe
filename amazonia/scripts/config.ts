@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.0.2";
+export const VERSAO = "1.1.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -9,9 +9,16 @@ export const PROPS = {
   comunidade: "am:comunidade", // mundo: "x,y,z" do centro da comunidade ribeirinha
   tepui: "am:tepui", // mundo: JSON { x, z, topo, estado } das Cabeceiras
   mapinguariVencido: "am:mapinguari_vencido", // mundo
+  sede: "am:sede", // jogador: hidratação, 100 a 0
+  repelente: "am:repelente_ate", // jogador: tempo absoluto do mundo em que o repelente acaba
+  semSobrevivencia: "am:sem_sobrevivencia", // jogador: true = sede e mosquitos desligados (botão no Diário)
+  terreiro: "am:terreiro", // mundo: "x,y,z" do terreiro da festa junina, na comunidade
+  festaBlocos: "am:festa_blocos", // mundo: JSON com a decoração da festa, para tirar de manhã
+  estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
-export const SELVAS = ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "jungle", "sparse_jungle", "bamboo_jungle"];
+/** Selva no Bedrock: jungle, jungle_hills, jungle_edge, jungle_mutated, jungle_edge_mutated, bamboo_jungle e bamboo_jungle_hills. */
+export const ehBiomaSelva = (id: string): boolean => id.includes("jungle");
 
 // Chegada: procura uma selva em anéis de 192 blocos, 8 pontos por anel (cada um olhando mais 8 em volta), até 3.072 blocos.
 export const CHEGADA = { passo: 192, raioMax: 3072, pontosPorAnel: 8, alturaEspera: 220 } as const;
@@ -21,13 +28,14 @@ export const KIT = [
   { item: "am:facao", quantidade: 1 },
   { item: "minecraft:jungle_boat", quantidade: 1 },
   { item: "am:farinha", quantidade: 8 },
+  { item: "am:cuia_agua", quantidade: 3 },
   { item: "minecraft:bread", quantidade: 4 },
 ] as const;
 
 // Coleta da floresta (chance por bloco quebrado pelo jogador).
 export const COLETA: Readonly<Record<string, ReadonlyArray<readonly [string, number]>>> = {
-  "minecraft:jungle_leaves": [["am:acai", 0.08], ["am:castanha", 0.03], ["am:guarana", 0.02]],
-  "minecraft:short_grass": [["am:mandioca", 0.06], ["am:jambu", 0.03]],
+  "minecraft:jungle_leaves": [["am:acai", 0.05], ["am:castanha", 0.02], ["am:guarana", 0.02], ["am:andiroba", 0.04], ["am:palha", 0.12]],
+  "minecraft:short_grass": [["am:mandioca", 0.04], ["am:maniva", 0.04], ["am:jambu", 0.03]],
   "minecraft:tall_grass": [["am:mandioca", 0.08]],
   "minecraft:fern": [["am:mandioca", 0.06]],
   "minecraft:large_fern": [["am:mandioca", 0.08]],
@@ -48,6 +56,10 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:jambu": [["nausea", 4, 0]], // a boca formiga
   "am:tacaca": [["haste", 60, 0], ["regeneration", 5, 0]],
   "am:tucupi": [["fire_resistance", 30, 0]],
+  "am:cupuacu": [["speed", 15, 0]],
+  "am:creme_cupuacu": [["regeneration", 8, 0]],
+  "am:bolo_macaxeira": [["absorption", 60, 0]],
+  "am:pe_de_moleque": [["speed", 60, 0]],
 };
 
 // Fase 2: matapi (armadilha de peixe). Tenta a cada 30 s (o tick do bloco), guarda até 4.
@@ -57,14 +69,13 @@ export const MATAPI = {
   saque: [["am:camarao", 0.65], ["am:piranha", 0.3], ["am:pirarucu", 0.05]] as ReadonlyArray<readonly [string, number]>,
 } as const;
 
-// Ao comer: peixe e carne crus podem dar mal-estar.
-
 // Fase 3: ira da floresta (0 a 100) e o Curupira. Ver scripts/curupira.ts.
 export const IRA = {
   tronco: 1, // por tronco derrubado na selva (ou tronco de selva em qualquer lugar)
   protegido: 10, // matar onça, preguiça, macaco, boto, sucuri ou poraquê
   filhote: 15, // matar um filhote
   muda: 3, // plantar uma muda de selva (desce)
+  mudaNativa: 5, // plantar açaizeiro, castanheira, cupuaçuzeiro ou guaraná (desce)
   oferenda: 30, // usar uma oferenda (desce)
   calmaPorMinuto: 1, // desce sozinha
   depoisDoCurupira: 40, // vencer o Curupira deixa a ira em no máximo isto
@@ -87,10 +98,48 @@ export const RABETA = { empurrao: 0.05, velocidadeMax: 0.7 } as const;
 // Fase 5: lendas. Chances por tentativa (a cada 30 s); intervalos em ticks. Ver scripts/lendas.ts.
 export const LENDAS = {
   iara: { chance: 0.08, intervalo: 12000, alcance: 20, puxao: 0.35 }, // noite, perto do rio
-  boto: { chanceFesta: 0.25, iraAoMatar: 25 }, // por noite, se houver alguém perto da comunidade
+  boto: { iraAoMatar: 25 }, // aparece em toda noite de festa (ver FESTA)
   saci: { chance: 0.05, intervalo: 12000, duracao: 3600, maxRoubos: 3, alcanceGarrafa: 5 }, // de dia, na selva
   cobra: { chance: 0.06, intervalo: 18000, chanceVirar: 0.25 }, // noite, de barco
 } as const;
 
 // Fase 6: as Cabeceiras (tepui) e o Mapinguari. Ver scripts/cabeceiras.ts.
 export const CABECEIRAS = { distancia: 450, raio: 20, altura: 34, colunasPorTick: 12 } as const;
+
+// Pacote 1 (1.1.0). Plantas: cada tentativa de crescer vem do tick do bloco (30 a 60 s); na estação chuvosa cresce o dobro.
+export const PLANTAS = {
+  chanceRoca: 0.35, // mandioca: 4 estágios
+  chanceMuda: 0.25, // muda virar árvore
+  chanceFruto: 0.3, // fruto na árvore: 3 estágios
+  colheita: {
+    "am:cacho_acai": ["am:acai", 3, 5],
+    "am:fruto_cupuacu": ["am:cupuacu", 1, 1],
+    "am:ourico": ["am:castanha", 3, 6],
+    "am:pe_guarana": ["am:guarana", 2, 4],
+  } as Readonly<Record<string, readonly [string, number, number]>>,
+} as const;
+
+// Sede: 100 (cheio) a 0. Conferida a cada 5 s. Parada na sombra, dura uns 25 minutos.
+export const SEDE = {
+  porCiclo: 0.35,
+  sol: 1.8, // de dia, na selva, a céu aberto e sem chuva: calor
+  correndo: 1.5,
+  chuva: 0.5,
+  aviso: 30, // daqui para baixo a barra aparece sempre
+  fraqueza: 15, // daqui para baixo: fraqueza e cansaço
+  aoRenascer: 60,
+  chanceMalEstar: 0.4, // beber água do rio sem ferver
+  bebidas: {
+    "am:cuia_agua": 40, "am:cuia_rio": 40, "minecraft:potion": 35, "minecraft:milk_bucket": 30, "am:tacaca": 25, "am:tucupi": 15,
+    "am:cupuacu": 12, "am:creme_cupuacu": 15, "am:acai_com_farinha": 10, "am:acai": 4, "am:guarana": 4, "minecraft:melon_slice": 8,
+    "minecraft:apple": 5, "minecraft:mushroom_stew": 12, "minecraft:rabbit_stew": 12, "minecraft:beetroot_soup": 12, "minecraft:sweet_berries": 3,
+  } as Readonly<Record<string, number>>,
+} as const;
+export const PANELA = { max: 4 } as const;
+
+// Mosquitos: à noite (ou chovendo), na selva, perto de água. Conferido a cada 30 s.
+export const MOSQUITO = { chance: 0.35, repelenteTicks: 12000, raioFogo: 5 } as const;
+
+// Estações: a cada 12 dias do jogo, 8 de seca e 4 de chuva. Festa junina: a cada 5 dias, à noite, na comunidade.
+export const ESTACAO = { ciclo: 12, seca: 8, chanceChuva: 0.5 } as const;
+export const FESTA = { aCada: 5, alcance: 96 } as const;

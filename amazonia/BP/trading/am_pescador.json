@@ -138,6 +138,40 @@
           "trader_exp": 2,
           "max_uses": 12,
           "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:cuia",
+              "quantity": 3
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 2
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:rede",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 4,
+          "reward_exp": true
         }
       ]
     }

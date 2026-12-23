@@ -1,0 +1,89 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:ourico",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "am:maduro": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_ourico_0",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -6.0,
+          0,
+          -6.0
+        ],
+        "size": [
+          12,
+          16,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#3a8a3a",
+      "minecraft:tick": {
+        "interval_range": [
+          600,
+          1200
+        ],
+        "looping": true
+      },
+      "am:fruto": {},
+      "minecraft:loot": "loot_tables/blocks/am_ourico_verde.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:maduro') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_ourico_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0.0,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:maduro') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_ourico_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0.0,
+              "face_dimming": false
+            }
+          },
+          "minecraft:loot": "loot_tables/blocks/am_ourico_maduro.json"
+        }
+      }
+    ]
+  }
+}

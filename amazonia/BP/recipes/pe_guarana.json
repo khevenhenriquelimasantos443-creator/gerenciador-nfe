@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "am:pe_guarana"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "am:guarana"
+      },
+      {
+        "item": "am:guarana"
+      },
+      {
+        "item": "minecraft:dirt"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:pe_guarana",
+      "count": 1
+    }
+  }
+}

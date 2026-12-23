@@ -2,6 +2,11 @@ import { system, world } from "@minecraft/server";
 import { VERSAO } from "./config.js";
 import { matapi, registrarBichos } from "./bichos.js";
 import { altar, registrarCabeceiras } from "./cabeceiras.js";
+import { registrarAbrigo, rede } from "./abrigo.js";
+import { panela, registrarAgua } from "./agua.js";
+import { registrarClima } from "./clima.js";
+import { registrarFesta } from "./festa.js";
+import { fruto, muda, registrarPlantas, roca } from "./plantas.js";
 import { registrarChegada } from "./chegada.js";
 import { registrarComunidade } from "./comunidade.js";
 import { registrarLendas } from "./lendas.js";
@@ -19,10 +24,16 @@ registrarComunidade();
 registrarRibeirinhos();
 registrarLendas();
 registrarCabeceiras();
+registrarPlantas();
+registrarClima();
+registrarAgua();
+registrarAbrigo();
+registrarFesta();
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("am:matapi", matapi);
   blockComponentRegistry.registerCustomComponent("am:forno_farinha", fornoFarinha);
   blockComponentRegistry.registerCustomComponent("am:altar", altar);
+  for (const [nome, c] of [["am:roca", roca], ["am:fruto", fruto], ["am:muda", muda], ["am:panela", panela], ["am:rede", rede]] as const) blockComponentRegistry.registerCustomComponent(nome, c);
 });
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) player.sendMessage(`§7[Amazônia ${VERSAO}]`);

@@ -118,6 +118,42 @@
     },
     "am_cocar_guardiao": {
       "textures": "textures/items/am/cocar_guardiao"
+    },
+    "am_maniva": {
+      "textures": "textures/items/am/maniva"
+    },
+    "am_cupuacu": {
+      "textures": "textures/items/am/cupuacu"
+    },
+    "am_creme_cupuacu": {
+      "textures": "textures/items/am/creme_cupuacu"
+    },
+    "am_cuia": {
+      "textures": "textures/items/am/cuia"
+    },
+    "am_cuia_rio": {
+      "textures": "textures/items/am/cuia_rio"
+    },
+    "am_cuia_agua": {
+      "textures": "textures/items/am/cuia_agua"
+    },
+    "am_andiroba": {
+      "textures": "textures/items/am/andiroba"
+    },
+    "am_repelente": {
+      "textures": "textures/items/potion_bottle_drinkable"
+    },
+    "am_palha": {
+      "textures": "textures/items/wheat"
+    },
+    "am_kit_tapiri": {
+      "textures": "textures/items/am/kit_tapiri"
+    },
+    "am_bolo_macaxeira": {
+      "textures": "textures/items/pumpkin_pie"
+    },
+    "am_pe_de_moleque": {
+      "textures": "textures/items/cookie"
     }
   }
 }

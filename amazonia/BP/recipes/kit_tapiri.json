@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:kit_tapiri"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TTT",
+      "LRL",
+      "L L"
+    ],
+    "key": {
+      "T": {
+        "item": "am:telha_palha"
+      },
+      "L": {
+        "item": "minecraft:jungle_log"
+      },
+      "R": {
+        "item": "am:rede"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:kit_tapiri",
+      "count": 1
+    }
+  }
+}

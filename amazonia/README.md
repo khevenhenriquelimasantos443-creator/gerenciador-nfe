@@ -9,6 +9,25 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 1.1.0 (pacote 1: viver na floresta)
+- **Plantas de verdade**: roça de **mandioca** (plante a maniva; cresce em 4 estágios), pé de **guaraná** e árvores
+  nativas que crescem de muda: **açaizeiro**, **cupuaçuzeiro** e **castanheira** gigante. O fruto fica na árvore: toque
+  no maduro para colher e ele volta a crescer. Nascem espalhadas na selva nova. Muda nativa acalma mais a mata.
+- **Água e sede**: a água do rio pode fazer mal. Encha a **cuia**, ferva na **panela de barro** em cima da fogueira e beba.
+  Sol forte e corrida dão mais sede; chuva dá menos e enche a panela sozinha. A sede enfraquece, mas não mata.
+- **Mosquitos** à noite perto da água: **repelente de andiroba**, fogueira ou rede espantam.
+- **Estações**: 8 dias de seca e 4 de chuva (as plantas crescem o dobro e há mais mosquito).
+- **Rede de dormir** (passa a noite e cura) e **Kit de Tapiri**: um toque e o abrigo de palha aparece pronto.
+- **Festa junina** na comunidade a cada 5 dias, à noite: fogueira, bandeirinhas, música, roda, bolo de macaxeira e pé de
+  moleque. O moço de branco sempre aparece. O Diário mostra quantos dias faltam.
+- **Sons próprios**: mata de dia e de noite, assobio do Curupira, canto da Iara, mosquito, motor rabeta, Mapinguari e festa.
+- **A vila** ganhou terreiro, roça e quintal, e abre uma **lagoa** se não houver água por perto.
+- **10 missões novas** (56 no total). A sede e os mosquitos podem ser desligados no Diário.
+- **Consertos**: os peixes afundavam e quase não nasciam; o boto não aparecia ao tirar o chapéu do moço; você e a vila
+  podiam ficar em cima da copa das árvores; as bordas da selva não contavam como selva; dois sons não existiam; o Saci não
+  rouba mais ferramentas (voltavam sem encantamento).
+- Vila, plantas do mato e lagoa novas só aparecem em **mundo novo** ou em lugar ainda não visitado.
+
 ## Novidades da 1.0.2 (mundo só de selva)
 - O mundo que vem no `.mcaddon` agora é **só de selva** (bioma único no arquivo do mundo): você já nasce na floresta.
   Se a sua versão do jogo ignorar o bioma único, a chegada procura a selva **bem mais rápido** (cada parada olha 9 pontos

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:pe_de_moleque",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_pe_de_moleque",
+      "minecraft:display_name": {
+        "value": "item.am:pe_de_moleque.name"
+      },
+      "minecraft:food": {
+        "nutrition": 4,
+        "saturation_modifier": 0.4
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.35
+      }
+    }
+  }
+}

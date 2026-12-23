@@ -59,19 +59,17 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
-## Estado (1.0.2)
+## Estado (1.1.0)
 
-Prontos: chegada, Diário (46 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias.
-Nada foi testado no jogo ainda.
+Prontos: chegada, Diário (56 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias
+e o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios).
+**Nada foi testado no jogo ainda.** O que existe é um teste com um mundo simulado e a conferência de nomes contra os arquivos
+oficiais (`python3 tools/conferir.py`, que deve rodar antes de cada versão).
 
 **Prometido neste plano e ainda NÃO feito:**
-- Fase 1: plantas de verdade (açaí, castanha, cupuaçu, guaraná e mandioca só existem como item que cai de folha ou mato;
-  cupuaçu nem isso), rede de dormir, abrigo de palha.
-- Sobrevivência: umidade e calor, mosquitos e repelente, estação chuvosa, água do rio e panela de barro, tambaqui.
-- Fase 3: mudas nativas (hoje só a muda de selva do jogo conta).
-- Fase 5: a festa junina (hoje só aparece o moço de branco).
-- Fase 6: bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
-- Sons próprios: nenhum.
+- Tambaqui (peixe).
+- Bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
+- Artes finais do pacote 1 (as de hoje são provisórias; pedido em `docs/prompt-photoshop/PACOTE-1.md`).
 
 **Mundo só de selva:** a 1.0.2 usa o campo `BiomeOverride` do level.dat, que a documentação consultada não menciona. A
 alternativa é `minecraft:replace_biomes`, já usada no Pouso Forçado (`BP/biomes/deserto_seco`), deixando os rios de fora da

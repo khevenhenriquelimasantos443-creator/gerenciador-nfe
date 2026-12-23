@@ -1,6 +1,7 @@
 import { BlockCustomComponent, BlockPermutation, BlockVolume, Dimension, Entity, Player, system, world } from "@minecraft/server";
 import { CABECEIRAS, PROPS } from "./config.js";
 import { dar, gastarDaMao, naMao } from "./inventario.js";
+import { chaoEm, ehAgua, ehMole } from "./terreno.js";
 
 /*
  * Fase 6: as Cabeceiras e o Mapinguari.
@@ -50,22 +51,15 @@ export function noLugar(j: Player, lugar: "base" | "topo"): boolean {
   return t.estado === "pronto" && t.topo !== undefined && d <= 14 && j.location.y >= t.topo - 1;
 }
 
-const SOLIDO_NAO = new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:jungle_leaves", "minecraft:oak_leaves", "minecraft:vine",
-  "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:bamboo", "minecraft:seagrass", "minecraft:kelp"]);
-
-/** Chão firme em (x, z), descendo a partir do bloco mais alto (folhas e água não contam). */
+/** Chão firme em (x, z): se for água, o fundo dela. */
 function chao(dim: Dimension, x: number, z: number): number | undefined {
-  try {
-    const t = dim.getTopmostBlock({ x, z });
-    if (!t) return undefined;
-    for (let y = t.y; y > t.y - 48; y--) {
-      const b = dim.getBlock({ x, y, z });
-      if (b && !SOLIDO_NAO.has(b.typeId) && !b.typeId.includes("log")) return y;
-    }
-    return t.y;
-  } catch {
-    return undefined;
+  const c = chaoEm(dim, x, z);
+  if (!c?.agua) return c?.y;
+  for (let y = c.y; y > c.y - 40; y--) {
+    const b = dim.getBlock({ x, y, z });
+    if (b && !ehAgua(b.typeId) && !ehMole(b.typeId)) return y;
   }
+  return c.y;
 }
 
 function construir(dim: Dimension, t: Tepui): void {
@@ -188,7 +182,7 @@ function furia(m: Entity): void {
     for (const j of jogadores) {
       j.addEffect("slowness", 80, { amplifier: 1 });
       j.addEffect("nausea", 100, { amplifier: 0 });
-      j.playSound("mob.ravager.roar", { volume: 1.5, pitch: 0.6 });
+      j.playSound("am.mapinguari", { volume: 1.5 });
     }
   }
   const vida = m.getComponent("minecraft:health");
@@ -211,7 +205,7 @@ export function registrarCabeceiras(): void {
     for (const j of deadEntity.dimension.getPlayers({ location: deadEntity.location, maxDistance: 64 })) {
       dar(j, "am:cocar_guardiao", 1);
       j.onScreenDisplay.setTitle({ translate: "am.fim.titulo" }, { subtitle: { translate: "am.fim.sub" }, fadeInDuration: 10, stayDuration: 120, fadeOutDuration: 30 });
-      j.playSound("ui.toast.challenge_complete");
+      j.playSound("random.levelup");
       j.sendMessage({ translate: "am.fim.texto" });
     }
   });

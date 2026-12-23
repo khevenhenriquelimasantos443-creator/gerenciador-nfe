@@ -1,13 +1,14 @@
 import { Dimension, Entity, EntityComponentTypes, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { LENDAS, PROPS } from "./config.js";
-import { mudarIra } from "./curupira.js";
+import { ehNoite, mudarIra, naSelva } from "./curupira.js";
 import { contar, dar, gastarDaMao, naMao } from "./inventario.js";
+import { chaoEm, lugarDePe } from "./terreno.js";
 
 /*
  * Fase 5: as lendas.
  * - Iara (noite, perto do rio): o canto puxa o jogador para ela e deixa tonto; o Tampão de Cera protege. Chefe.
- * - Boto Encantado (noite de festa, perto da comunidade): moço de branco. Tirar o chapéu revela o boto; dançar dá
+ * - Boto Encantado (toda noite de festa junina, ver festa.ts): moço de branco. Tirar o chapéu revela o boto; dançar dá
  *   energia. Matar o moço deixa a mata muito brava.
  * - Saci (de dia, na selva, num redemoinho): rouba até 3 itens da mochila (fora da barra) e foge. Use a Garrafa do
  *   Saci perto dele para prendê-lo: devolve tudo e vira o Saci na Garrafa (um pedido: acalma a mata e cura).
@@ -16,44 +17,22 @@ import { contar, dar, gastarDaMao, naMao } from "./inventario.js";
  * Todas somem ao amanhecer (menos o Saci, que some depois de alguns minutos).
  */
 const SUPERFICIE = "minecraft:overworld";
-const ehNoite = () => {
-  const t = world.getTimeOfDay();
-  return t >= 13000 && t <= 23000;
-};
 const perto = (dim: Dimension, tipo: string, p: Vector3, r = 96) => dim.getEntities({ type: tipo, location: p, maxDistance: r });
-const naSelva = (j: Player) => {
-  try {
-    return j.dimension.getBiome(j.location).id.includes("jungle");
-  } catch {
-    return false;
-  }
-};
-const ehAgua = (id?: string) => id === "minecraft:water" || id === "minecraft:flowing_water";
-
 /** Um ponto de água na superfície a 10–16 blocos do jogador (8 tentativas). */
 function aguaPerto(j: Player): Vector3 | undefined {
   for (let k = 0; k < 8; k++) {
     const a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 6;
     const x = Math.floor(j.location.x + Math.cos(a) * d), z = Math.floor(j.location.z + Math.sin(a) * d);
-    try {
-      const t = j.dimension.getTopmostBlock({ x, z });
-      if (t && ehAgua(t.typeId)) return { x: x + 0.5, y: t.y - 0.5, z: z + 0.5 };
-    } catch {
-      // fora do carregado
-    }
+    const t = chaoEm(j.dimension, x, z);
+    if (t?.agua) return { x: x + 0.5, y: t.y - 0.5, z: z + 0.5 };
   }
   return undefined;
 }
 function chaoPerto(j: Player, d: number): Vector3 | undefined {
   const a = Math.random() * Math.PI * 2;
   const x = Math.floor(j.location.x + Math.cos(a) * d), z = Math.floor(j.location.z + Math.sin(a) * d);
-  try {
-    const t = j.dimension.getTopmostBlock({ x, z });
-    if (t && !ehAgua(t.typeId)) return { x: x + 0.5, y: t.y + 1, z: z + 0.5 };
-  } catch {
-    // fora do carregado
-  }
-  return undefined;
+  const p = lugarDePe(j.dimension, x, z, 4);
+  return p && { x: p.x + 0.5, y: p.y, z: p.z + 0.5 };
 }
 const titulo = (j: Player, chave: string) =>
   j.onScreenDisplay.setTitle({ translate: `am.lenda.${chave}` }, { subtitle: { translate: `am.lenda.${chave}.sub` }, fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
@@ -85,31 +64,11 @@ function cantoDaIara(iara: Entity): void {
     }
     j.addEffect("nausea", 80, { amplifier: 0, showParticles: false });
     j.onScreenDisplay.setActionBar({ translate: "am.iara.canto" });
-    if (Math.random() < 0.3) j.playSound("note.chime", { pitch: 0.8 + Math.random() * 0.6, volume: 0.7 });
+    if (system.currentTick % 200 < 40) j.playSound("am.canto_iara", { volume: 0.9 });
   }
 }
 
 // ---------------------------------------------------------------- Boto Encantado
-let festaNaNoite = -1;
-function tentarFesta(): void {
-  if (!ehNoite()) return;
-  const dia = Math.floor(world.getAbsoluteTime() / 24000);
-  if (festaNaNoite === dia) return;
-  festaNaNoite = dia;
-  if (Math.random() > LENDAS.boto.chanceFesta) return;
-  const v = world.getDynamicProperty(PROPS.comunidade);
-  if (typeof v !== "string" || !v.includes(",")) return;
-  const [x, y, z] = v.split(",").map(Number);
-  const dim = world.getDimension(SUPERFICIE);
-  const ali = dim.getPlayers({ location: { x, y, z }, maxDistance: 96 });
-  if (!ali.length || perto(dim, "am:boto_encantado", { x, y, z }).length) return;
-  try {
-    dim.spawnEntity("am:boto_encantado", { x: x + 0.5, y: y + 1, z: z + 0.5 });
-  } catch {
-    return; // comunidade fora do carregado
-  }
-  for (const j of ali) titulo(j, "festa");
-}
 function conversarComBoto(j: Player, boto: Entity): void {
   new ActionFormData()
     .title({ translate: "entity.am:boto_encantado.name" })
@@ -121,10 +80,10 @@ function conversarComBoto(j: Player, boto: Entity): void {
     .then((r) => {
       if (r.canceled || !boto.isValid) return;
       if (r.selection === 0) {
-        const p = boto.location;
+        const p = boto.location, dim = boto.dimension;
         boto.remove();
         try {
-          boto.dimension.spawnEntity("am:boto", p);
+          dim.spawnEntity("am:boto", p);
         } catch {
           // virou espuma
         }
@@ -189,7 +148,7 @@ function travessuraDoSaci(s: Entity): void {
   const inv = j.getComponent("minecraft:inventory")?.container;
   if (!inv) return;
   const cheios: number[] = [];
-  for (let i = 9; i < inv.size; i++) if (inv.getItem(i)) cheios.push(i);
+  for (let i = 9; i < inv.size; i++) if ((inv.getItem(i)?.maxAmount ?? 1) > 1) cheios.push(i); // ferramenta não: voltaria sem encantamento
   if (!cheios.length) return;
   const slot = cheios[Math.floor(Math.random() * cheios.length)];
   const item = inv.getItem(slot)!;
@@ -198,7 +157,7 @@ function travessuraDoSaci(s: Entity): void {
   s.setDynamicProperty(ROUBO, JSON.stringify(lista));
   const p = chaoPerto(j, 2);
   if (p) s.teleport(p);
-  j.playSound("note.flute", { pitch: 2 });
+  j.playSound("am.assobio", { pitch: 1.5 });
   j.sendMessage({ translate: "am.saci.roubou", with: [String(item.amount), item.typeId.split(":")[1].replace(/_/g, " ")] });
 }
 
@@ -273,7 +232,6 @@ export function registrarLendas(): void {
   });
   // A cada 30 s: cada lenda tenta aparecer; ao amanhecer, as da noite vão embora.
   system.runInterval(() => {
-    tentarFesta();
     const dim = world.getDimension(SUPERFICIE);
     for (const j of world.getPlayers()) {
       if (j.dimension.id !== SUPERFICIE) continue;

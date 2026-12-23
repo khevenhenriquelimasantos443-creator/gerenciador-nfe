@@ -1,0 +1,85 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "am.assobio": {
+      "category": "hostile",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/assobio",
+          "volume": 0.9
+        }
+      ]
+    },
+    "am.canto_iara": {
+      "category": "hostile",
+      "max_distance": 40.0,
+      "sounds": [
+        {
+          "name": "sounds/am/canto_iara",
+          "volume": 0.9
+        }
+      ]
+    },
+    "am.mosquito": {
+      "category": "neutral",
+      "max_distance": 8.0,
+      "sounds": [
+        {
+          "name": "sounds/am/mosquito",
+          "volume": 0.7
+        }
+      ]
+    },
+    "am.rabeta": {
+      "category": "neutral",
+      "max_distance": 32.0,
+      "sounds": [
+        {
+          "name": "sounds/am/rabeta",
+          "volume": 0.7
+        }
+      ]
+    },
+    "am.mapinguari": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/am/mapinguari",
+          "volume": 1.0
+        }
+      ]
+    },
+    "am.mata_dia": {
+      "category": "ambient",
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/am/mata_dia",
+          "volume": 0.6
+        }
+      ]
+    },
+    "am.mata_noite": {
+      "category": "ambient",
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/am/mata_noite",
+          "volume": 0.6
+        }
+      ]
+    },
+    "am.festa": {
+      "category": "record",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/festa",
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

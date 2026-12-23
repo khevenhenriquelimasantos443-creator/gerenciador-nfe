@@ -1,6 +1,7 @@
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
-import { IRA, PROPS, SELVAS } from "./config.js";
+import { ehBiomaSelva, IRA, PROPS } from "./config.js";
 import { contar } from "./inventario.js";
+import { lugarDePe } from "./terreno.js";
 
 /*
  * Fase 3: a ira da floresta (0 a 100, por jogador) e o Curupira.
@@ -41,14 +42,14 @@ export function mudarIra(j: Player, delta: number, mostrar = true): void {
 
 export const textoIra = (j: Player) => barra(ira(j));
 
-function naSelva(j: Player): boolean {
+export function naSelva(j: Player): boolean {
   try {
-    return j.dimension.id === "minecraft:overworld" && SELVAS.includes(j.dimension.getBiome(j.location).id);
+    return j.dimension.id === "minecraft:overworld" && ehBiomaSelva(j.dimension.getBiome(j.location).id);
   } catch {
     return false;
   }
 }
-const ehNoite = () => {
+export const ehNoite = () => {
   const t = world.getTimeOfDay();
   return t >= 13000 && t <= 23000;
 };
@@ -58,13 +59,8 @@ function pontoPerto(j: Player, dist: number, angulo: number): Vector3 | undefine
   const r = j.getRotation();
   const a = ((r.y + angulo) * Math.PI) / 180;
   const x = Math.floor(j.location.x - Math.sin(a) * dist), z = Math.floor(j.location.z + Math.cos(a) * dist);
-  try {
-    const topo = j.dimension.getTopmostBlock({ x, z });
-    if (!topo) return undefined;
-    return { x: x + 0.5, y: topo.y + 1, z: z + 0.5 };
-  } catch {
-    return undefined;
-  }
+  const p = lugarDePe(j.dimension, x, z, 4);
+  return p && { x: p.x + 0.5, y: p.y, z: p.z + 0.5 };
 }
 
 const curupiraPerto = (dim: Dimension, p: Vector3) => dim.getEntities({ type: "am:curupira", location: p, maxDistance: 96 });
@@ -75,7 +71,7 @@ export function chamarCurupira(j: Player): boolean {
   if (!p) return false;
   j.dimension.spawnEntity("am:curupira", p);
   j.onScreenDisplay.setTitle({ translate: "am.curupira.titulo" }, { subtitle: { translate: "am.curupira.sub" }, fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
-  j.playSound("note.flute", { pitch: 1.8, volume: 1 });
+  j.playSound("am.assobio", { volume: 1 });
   return true;
 }
 
@@ -84,7 +80,7 @@ const ultimaVinda = new Map<string, number>();
 function reagir(j: Player): void {
   const v = ira(j);
   if (v < 25 || !naSelva(j) || !ehNoite()) return;
-  if (Math.random() < 0.3) j.playSound("note.flute", { pitch: 1.4 + Math.random() * 0.6, volume: 0.6 });
+  if (Math.random() < 0.3) j.playSound("am.assobio", { pitch: 0.85 + Math.random() * 0.3, volume: 0.6 });
   if (v >= 50 && Math.random() < IRA.chancePredador) {
     const p = pontoPerto(j, 18, Math.random() * 360);
     if (p) j.dimension.spawnEntity(Math.random() < 0.6 ? "am:onca" : "am:sucuri", p);
@@ -111,7 +107,7 @@ function cuidarDoCurupira(c: Entity): void {
     const p = pontoPerto(j, 6, 180);
     if (p) {
       c.teleport(p, { facingLocation: j.location });
-      j.playSound("note.flute", { pitch: 2, volume: 1 });
+      j.playSound("am.assobio", { pitch: 1.2, volume: 1 });
     }
   } else if (Math.random() < 0.1) {
     j.addEffect("blindness", 40, { amplifier: 0, showParticles: false });

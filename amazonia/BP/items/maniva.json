@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:maniva",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_maniva",
+      "minecraft:display_name": {
+        "value": "item.am:maniva.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:roca_mandioca",
+        "use_on": [
+          "minecraft:grass_block",
+          "minecraft:dirt",
+          "minecraft:farmland",
+          "minecraft:coarse_dirt",
+          "minecraft:podzol"
+        ]
+      }
+    }
+  }
+}

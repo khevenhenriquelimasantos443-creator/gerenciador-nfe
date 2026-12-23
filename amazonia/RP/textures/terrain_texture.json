@@ -21,6 +21,81 @@
     },
     "am_altar_topo": {
       "textures": "textures/blocks/am/altar_topo"
+    },
+    "am_muda_acai": {
+      "textures": "textures/blocks/am/muda_acai"
+    },
+    "am_muda_cupuacu": {
+      "textures": "textures/blocks/am/muda_cupuacu"
+    },
+    "am_muda_castanheira": {
+      "textures": "textures/blocks/am/muda_castanheira"
+    },
+    "am_telha_palha": {
+      "textures": "textures/blocks/am/telha_palha"
+    },
+    "am_bandeirinhas": {
+      "textures": "textures/blocks/am/bandeirinhas"
+    },
+    "am_rede": {
+      "textures": "textures/blocks/am/rede"
+    },
+    "am_panela_barro": {
+      "textures": "textures/blocks/am/panela_barro"
+    },
+    "am_panela_agua": {
+      "textures": "textures/blocks/am/panela_agua"
+    },
+    "am_cacho_acai_0": {
+      "textures": "textures/blocks/am/cacho_acai_0"
+    },
+    "am_cacho_acai_1": {
+      "textures": "textures/blocks/am/cacho_acai_1"
+    },
+    "am_cacho_acai_2": {
+      "textures": "textures/blocks/am/cacho_acai_2"
+    },
+    "am_fruto_cupuacu_0": {
+      "textures": "textures/blocks/am/fruto_cupuacu_0"
+    },
+    "am_fruto_cupuacu_1": {
+      "textures": "textures/blocks/am/fruto_cupuacu_1"
+    },
+    "am_fruto_cupuacu_2": {
+      "textures": "textures/blocks/am/fruto_cupuacu_2"
+    },
+    "am_ourico_0": {
+      "textures": "textures/blocks/am/ourico_0"
+    },
+    "am_ourico_1": {
+      "textures": "textures/blocks/am/ourico_1"
+    },
+    "am_ourico_2": {
+      "textures": "textures/blocks/am/ourico_2"
+    },
+    "am_roca_0": {
+      "textures": "textures/blocks/potatoes_stage_0"
+    },
+    "am_roca_1": {
+      "textures": "textures/blocks/potatoes_stage_1"
+    },
+    "am_roca_2": {
+      "textures": "textures/blocks/potatoes_stage_2"
+    },
+    "am_roca_3": {
+      "textures": "textures/blocks/potatoes_stage_3"
+    },
+    "am_guarana_0": {
+      "textures": "textures/blocks/sweet_berry_bush_stage1"
+    },
+    "am_guarana_1": {
+      "textures": "textures/blocks/sweet_berry_bush_stage2"
+    },
+    "am_guarana_2": {
+      "textures": "textures/blocks/sweet_berry_bush_stage3"
+    },
+    "am_esteio": {
+      "textures": "textures/blocks/stripped_jungle_log"
     }
   }
 }

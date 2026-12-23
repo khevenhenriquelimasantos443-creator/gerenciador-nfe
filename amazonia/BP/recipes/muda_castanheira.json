@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "am:muda_castanheira"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "minecraft:dirt"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:muda_castanheira",
+      "count": 1
+    }
+  }
+}

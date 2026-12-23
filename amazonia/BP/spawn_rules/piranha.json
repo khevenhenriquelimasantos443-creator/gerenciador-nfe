@@ -35,9 +35,10 @@
             }
           ]
         },
+        "minecraft:spawns_on_surface": {},
         "minecraft:spawns_underwater": {},
         "minecraft:density_limit": {
-          "underwater": 10
+          "surface": 10
         }
       }
     ]

@@ -76,7 +76,7 @@ function rabeta(j: Player, tick: number): void {
   const agora = { x: j.location.x, z: j.location.z };
   if (antes) progredir(j, "navegar", undefined, Math.round(Math.hypot(agora.x - antes.x, agora.z - antes.z)));
   ultimo.set(j.id, agora);
-  j.playSound("note.basedrum", { pitch: 0.5, volume: 0.4 });
+  j.playSound("am.rabeta", { volume: 0.5 });
 }
 
 export function registrarRibeirinhos(): void {

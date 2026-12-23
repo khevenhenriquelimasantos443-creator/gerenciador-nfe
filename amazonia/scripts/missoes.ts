@@ -2,6 +2,7 @@ import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
 import { marcarTepui, noLugar, ondeTepui } from "./cabeceiras.js";
+import { chuvosa, diasParaFesta, sobrevivencia } from "./clima.js";
 import { ondeComunidade } from "./comunidade.js";
 import { ira, textoIra } from "./curupira.js";
 import { contar, dar } from "./inventario.js";
@@ -18,6 +19,7 @@ import { contar, dar } from "./inventario.js";
  *   matar    matar o bicho `qtd` vezes
  *   calma    deixar a ira da floresta em 0 (conferido a cada 2 s)
  *   navegar  andar `qtd` blocos de barco com o motor rabeta
+ *   evento   algo que o script avisa (dormir na rede, montar o tapiri, ir à festa)
  *   lugar    chegar à base ou ao topo das Cabeceiras (o lugar é sorteado quando a missão começa)
  */
 type Objetivo =
@@ -30,8 +32,9 @@ type Objetivo =
   | { tipo: "matar"; bicho: string; qtd: number }
   | { tipo: "calma" }
   | { tipo: "navegar"; qtd: number }
+  | { tipo: "evento"; evento: string }
   | { tipo: "lugar"; lugar: "base" | "topo" };
-type Missao = { id: string; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
+type Missao = { id: string; /** não segura a fila: completa quando acontecer */ extra?: true; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
 
 export const MISSOES: ReadonlyArray<Missao> = [
   { id: "chegada", objetivo: { tipo: "diario" }, recompensa: [{ item: "minecraft:torch", quantidade: 8 }] },
@@ -42,6 +45,16 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "castanha", objetivo: { tipo: "ter", item: "am:castanha", qtd: 3 }, recompensa: [{ item: "minecraft:cocoa_beans", quantidade: 4 }] },
   { id: "guarana", objetivo: { tipo: "comer", item: "am:guarana", qtd: 1 }, recompensa: [{ item: "minecraft:jungle_sapling", quantidade: 4 }] },
   { id: "replantar", objetivo: { tipo: "colocar", bloco: "minecraft:jungle_sapling", qtd: 4 }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 8 }] },
+  // Pacote 1 (1.1.0): viver na floresta
+  { id: "cuia", objetivo: { tipo: "ter", item: "am:cuia", qtd: 1 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 5 }] },
+  { id: "panela", objetivo: { tipo: "colocar", bloco: "am:panela_barro", qtd: 1 }, recompensa: [{ item: "minecraft:campfire", quantidade: 1 }] },
+  { id: "agua", objetivo: { tipo: "comer", item: "am:cuia_agua", qtd: 1 }, recompensa: [{ item: "am:maniva", quantidade: 4 }] },
+  { id: "roca", objetivo: { tipo: "colocar", bloco: "am:roca_mandioca", qtd: 4 }, recompensa: [{ item: "am:muda_acai", quantidade: 1 }] },
+  { id: "nativa", objetivo: { tipo: "colocar", bloco: "am:muda_acai", qtd: 1 }, recompensa: [{ item: "am:muda_cupuacu", quantidade: 1 }, { item: "am:pe_guarana", quantidade: 1 }] },
+  { id: "tapiri", objetivo: { tipo: "evento", evento: "tapiri" }, recompensa: [{ item: "am:palha", quantidade: 8 }] },
+  { id: "rede", objetivo: { tipo: "evento", evento: "dormir" }, recompensa: [{ item: "am:andiroba", quantidade: 3 }] },
+  { id: "repelente", objetivo: { tipo: "comer", item: "am:repelente", qtd: 1 }, recompensa: [{ item: "am:cupuacu", quantidade: 2 }] },
+  { id: "cupuacu", objetivo: { tipo: "comer", item: "am:creme_cupuacu", qtd: 1 }, recompensa: [{ item: "am:muda_castanheira", quantidade: 1 }] },
   // Fase 2: bichos
   { id: "arara", objetivo: { tipo: "avistar", bicho: "am:arara" }, recompensa: [{ item: "am:acai", quantidade: 6 }] },
   { id: "pena", objetivo: { tipo: "ter", item: "am:pena_arara", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 1 }] },
@@ -63,6 +76,7 @@ export const MISSOES: ReadonlyArray<Missao> = [
   // Fase 4: ribeirinhos
   { id: "comunidade", objetivo: { tipo: "avistar", bicho: "am:pescador" }, recompensa: [{ item: "minecraft:emerald", quantidade: 2 }] },
   { id: "negocio", objetivo: { tipo: "ter", item: "minecraft:emerald", qtd: 5 }, recompensa: [{ item: "am:jambu", quantidade: 4 }] },
+  { id: "festa", extra: true, objetivo: { tipo: "evento", evento: "festa" }, recompensa: [{ item: "minecraft:emerald", quantidade: 3 }] },
   { id: "forno", objetivo: { tipo: "colocar", bloco: "am:forno_farinha", qtd: 1 }, recompensa: [{ item: "minecraft:charcoal", quantidade: 8 }] },
   { id: "farinha_boa", objetivo: { tipo: "ter", item: "am:farinha", qtd: 24 }, recompensa: [{ item: "minecraft:bowl", quantidade: 4 }] },
   { id: "beiju", objetivo: { tipo: "comer", item: "am:beiju", qtd: 1 }, recompensa: [{ item: "am:goma", quantidade: 4 }] },
@@ -100,16 +114,16 @@ function ler(j: Player): Estado {
 }
 const gravar = (j: Player, e: Estado) => j.setDynamicProperty(PROPS.missoes, JSON.stringify(e));
 
-export const atual = (j: Player): Missao | undefined => {
-  const e = ler(j);
-  return MISSOES.find((m) => !e.feitas.includes(m.id));
-};
+/** A próxima da fila. As extras (que dependem de uma data) só aparecem quando não houver outra. */
+const proxima = (e: Estado): Missao | undefined => MISSOES.find((m) => !m.extra && !e.feitas.includes(m.id)) ?? MISSOES.find((m) => !e.feitas.includes(m.id));
+export const atual = (j: Player): Missao | undefined => proxima(ler(j));
 
 function progresso(j: Player, m: Missao, e: Estado): number {
   const o = m.objetivo;
   if (o.tipo === "ter") return Math.min(o.qtd, contar(j, o.item));
   if (o.tipo === "diario") return e.contagem[m.id] ?? 0;
   if (o.tipo === "avistar") return e.contagem[m.id] ? 1 : 0;
+  if (o.tipo === "evento") return e.contagem[m.id] ? 1 : 0;
   if (o.tipo === "calma") return ira(j) <= 0 ? 1 : 0;
   if (o.tipo === "lugar") return noLugar(j, o.lugar) ? 1 : 0;
   return Math.min(o.qtd, e.contagem[m.id] ?? 0);
@@ -127,14 +141,14 @@ function avistou(j: Player, bicho: string): boolean {
 
 function conferir(j: Player): void {
   const e = ler(j);
-  const m = MISSOES.find((x) => !e.feitas.includes(x.id));
+  const m = MISSOES.find((x) => x.extra && !e.feitas.includes(x.id) && progresso(j, x, e) >= alvo(x)) ?? proxima(e);
   if (!m || progresso(j, m, e) < alvo(m)) return;
   e.feitas.push(m.id);
   gravar(j, e);
   for (const r of m.recompensa) dar(j, r.item, r.quantidade);
   j.playSound("random.levelup");
   j.sendMessage({ translate: "am.missao.feita", with: { rawtext: [{ translate: `am.missao.${m.id}` }] } });
-  const prox = MISSOES.find((x) => !e.feitas.includes(x.id));
+  const prox = proxima(e);
   if (prox) j.sendMessage({ translate: "am.missao.proxima", with: { rawtext: [{ translate: `am.missao.${prox.id}` }] } });
   else j.sendMessage({ translate: "am.missao.todas" });
 }
@@ -145,10 +159,11 @@ const somar = (j: Player, tipo: Objetivo["tipo"], id?: string): void => progredi
 /** Soma `n` na missão atual se ela for deste tipo e deste item/bloco/bicho. */
 export function progredir(j: Player, tipo: Objetivo["tipo"], id: string | undefined, n: number): void {
   if (n <= 0) return;
-  const m = atual(j);
+  // Os eventos valem mesmo antes da vez da missão (quem já dormiu na rede não precisa dormir de novo).
+  const m = tipo === "evento" ? MISSOES.find((x) => x.objetivo.tipo === "evento" && x.objetivo.evento === id) : atual(j);
   if (!m || m.objetivo.tipo !== tipo) return;
   const o = m.objetivo;
-  if (((o.tipo === "comer" || o.tipo === "usar") && o.item !== id) || (o.tipo === "colocar" && o.bloco !== id) || (o.tipo === "matar" && o.bicho !== id)) return;
+  if (((o.tipo === "comer" || o.tipo === "usar") && o.item !== id) || (o.tipo === "colocar" && o.bloco !== id) || (o.tipo === "matar" && o.bicho !== id) || (o.tipo === "evento" && o.evento !== id)) return;
   const e = ler(j);
   e.contagem[m.id] = (e.contagem[m.id] ?? 0) + n;
   gravar(j, e);
@@ -158,18 +173,28 @@ export function progredir(j: Player, tipo: Objetivo["tipo"], id: string | undefi
 export function abrirDiario(j: Player): void {
   somar(j, "diario");
   const e = ler(j);
-  const m = MISSOES.find((x) => !e.feitas.includes(x.id));
+  const m = proxima(e);
   const corpo = m
     ? { rawtext: [
         { translate: "am.diario.atual" }, { text: "\n\n§l" }, { translate: `am.missao.${m.id}` }, { text: "§r\n" },
         { translate: `am.missao.${m.id}.dica` }, { text: `\n\n§7${progresso(j, m, e)} / ${alvo(m)}§r\n\n` },
         { translate: "am.diario.feitas", with: [String(e.feitas.length), String(MISSOES.length)] },
         { text: "\n\n" }, { translate: "am.ira.barra" }, { text: ` ${textoIra(j)}` },
+        { text: "\n" }, { translate: chuvosa() ? "am.diario.chuva" : "am.diario.seca" },
+        { text: "\n" }, { translate: diasParaFesta() === 0 ? "am.diario.festa_hoje" : "am.diario.festa", with: [String(diasParaFesta())] },
         ...(ondeComunidade() ? [{ text: "\n" }, { translate: "am.diario.comunidade", with: [ondeComunidade()!] }] : []),
         ...(ondeTepui() ? [{ text: "\n" }, { translate: "am.diario.cabeceiras", with: [ondeTepui()!] }] : []),
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
-  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).show(j).catch(() => undefined);
+  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" })
+    .button({ translate: sobrevivencia(j) ? "am.diario.desligar" : "am.diario.ligar" })
+    .show(j)
+    .then((r) => {
+      if (r.selection !== 1) return;
+      j.setDynamicProperty(PROPS.semSobrevivencia, sobrevivencia(j) ? true : undefined);
+      j.sendMessage({ translate: sobrevivencia(j) ? "am.sobrevivencia.ligada" : "am.sobrevivencia.desligada" });
+    })
+    .catch(() => undefined);
 }
 
 export function registrarMissoes(): void {

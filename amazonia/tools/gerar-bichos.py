@@ -396,7 +396,8 @@ def terrestre(vel, escala=1.0, nada=True, escala_pulo=True):
 
 
 def aquatico(vel, ar=False):
-    return {"minecraft:movement": {"value": vel}, "minecraft:underwater_movement": {"value": vel}, "minecraft:movement.sway": {"sway_amplitude": 0.0},
+    # Sem has_gravity: false o peixe afunda (é assim nos peixes do jogo).
+    return {"minecraft:physics": {"has_gravity": False}, "minecraft:movement": {"value": vel}, "minecraft:underwater_movement": {"value": vel}, "minecraft:movement.sway": {"sway_amplitude": 0.0},
             "minecraft:navigation.generic": {"is_amphibious": False, "can_path_over_water": False, "can_swim": True, "can_walk": False, "can_breach": ar, "can_sink": False},
             "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": ar, "breathes_water": True, "generates_bubbles": False},
             "minecraft:behavior.swim_idle": {"priority": 5, "idle_time": 5.0, "success_rate": 0.1},
@@ -527,10 +528,12 @@ ESM = "minecraft:emerald"
 TROCAS = {
     "pescador": [troca("am:piranha", 6, ESM, 1), troca("am:camarao", 10, ESM, 1), troca("am:pirarucu", 2, ESM, 2),
                  troca(ESM, 2, "am:matapi", 1), troca(ESM, 4, "am:arpao", 1, 4), troca(ESM, 1, "minecraft:jungle_boat", 1, 4),
-                 troca(ESM, 10, "am:motor_rabeta", 1, 2), troca(ESM, 1, "am:jambu", 4)],
+                 troca(ESM, 10, "am:motor_rabeta", 1, 2), troca(ESM, 1, "am:jambu", 4),
+                 troca(ESM, 1, "am:cuia", 3), troca(ESM, 2, "am:rede", 1, 4)],
     "farinheira": [troca("am:mandioca", 12, ESM, 1), troca("am:acai", 10, ESM, 1), troca("am:castanha", 8, ESM, 1),
                    troca(ESM, 1, "am:farinha", 8), troca(ESM, 2, "am:tucupi", 1, 8), troca(ESM, 3, "am:tacaca", 1, 6),
-                   troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2)],
+                   troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2),
+                   troca("am:cupuacu", 4, ESM, 1), troca(ESM, 2, "am:panela_barro", 1, 4), troca(ESM, 1, "am:maniva", 6), troca(ESM, 2, "am:muda_cupuacu", 1), troca(ESM, 2, "am:repelente", 2)],
 }
 
 def lenda(nome, vida, chefe=None):
@@ -610,8 +613,10 @@ def spawn_rule(nome, s):
         cond["minecraft:brightness_filter"] = {"min": 7, "max": 15, "adjust_for_weather": False}
         cond["minecraft:density_limit"] = {"surface": s["dens"]}
     else:
+        # Como o bacalhau do jogo: as duas chaves, e o limite se chama "surface" (não existe "underwater").
+        cond["minecraft:spawns_on_surface"] = {}
         cond["minecraft:spawns_underwater"] = {}
-        cond["minecraft:density_limit"] = {"underwater": s["dens"]}
+        cond["minecraft:density_limit"] = {"surface": s["dens"]}
     return {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"am:{nome}", "population_control": s["pop"]}, "conditions": [cond]}}
 
 

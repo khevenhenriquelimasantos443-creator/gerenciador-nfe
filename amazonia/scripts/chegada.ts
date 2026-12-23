@@ -1,7 +1,8 @@
 import { Dimension, Player, system, world } from "@minecraft/server";
-import { CHEGADA, KIT, PROPS, SELVAS } from "./config.js";
+import { CHEGADA, ehBiomaSelva, KIT, PROPS } from "./config.js";
 import { construirComunidade } from "./comunidade.js";
 import { dar } from "./inventario.js";
+import { chaoEm, lugarDePe } from "./terreno.js";
 
 /*
  * Chegada de barco: na primeira vez que o jogador entra, a tela escurece ("Subindo o rio...") e o script procura
@@ -11,7 +12,7 @@ import { dar } from "./inventario.js";
 function ehSelva(dim: Dimension, x: number, z: number): boolean {
   try {
     const id = dim.getBiome({ x, y: 64, z }).id;
-    return SELVAS.includes(id);
+    return ehBiomaSelva(id);
   } catch {
     return false;
   }
@@ -36,15 +37,9 @@ function escuro(j: Player): void {
 }
 
 function terminar(j: Player, dim: Dimension, x: number, z: number, achou: boolean): void {
-  let y = 70;
-  try {
-    const topo = dim.getTopmostBlock({ x, z });
-    if (topo) y = topo.y + 1;
-  } catch {
-    // usa 70
-  }
-  j.teleport({ x: x + 0.5, y, z: z + 0.5 }, { dimension: dim });
-  j.setSpawnPoint({ dimension: dim, x, y, z });
+  const pe = lugarDePe(dim, x, z) ?? { x, y: (chaoEm(dim, x, z)?.y ?? 70) + 1, z };
+  j.teleport({ x: pe.x + 0.5, y: pe.y, z: pe.z + 0.5 }, { dimension: dim });
+  j.setSpawnPoint({ dimension: dim, ...pe });
   for (const { item, quantidade } of KIT) dar(j, item, quantidade);
   j.setDynamicProperty(PROPS.chegou, true);
   j.onScreenDisplay.setTitle({ translate: achou ? "am.chegada.titulo" : "am.chegada.sem_selva_titulo" }, {

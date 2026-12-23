@@ -155,6 +155,91 @@
           "trader_exp": 2,
           "max_uses": 2,
           "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "am:cupuacu",
+              "quantity": 4
+            }
+          ],
+          "gives": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 2
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:panela_barro",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 4,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:maniva",
+              "quantity": 6
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 2
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:muda_cupuacu",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 2
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:repelente",
+              "quantity": 2
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
         }
       ]
     }

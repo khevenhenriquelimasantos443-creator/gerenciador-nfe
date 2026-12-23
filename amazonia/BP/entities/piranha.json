@@ -24,7 +24,9 @@
         "width": 0.4,
         "height": 0.4
       },
-      "minecraft:physics": {},
+      "minecraft:physics": {
+        "has_gravity": false
+      },
       "minecraft:pushable": {
         "is_pushable": true,
         "is_pushable_by_piston": true
