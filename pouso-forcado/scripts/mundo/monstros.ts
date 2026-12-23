@@ -3,7 +3,7 @@ import { GOLEM_AREIA, MONSTROS_CL } from "../config.js";
 import { avisarErro } from "../util/erros.js";
 import { tempestadeAtiva } from "./tempestade.js";
 import { intervalo } from "../util/perfil.js";
-import { nascerDoAddon } from "../util/nascer.js";
+import { DA_VITRINE, nascerDoAddon } from "../util/nascer.js";
 
 /*
  * Golem de Areia: nasce perto de quem está ao ar livre durante a tempestade de areia
@@ -47,6 +47,7 @@ function desmoronarGolens(): void {
   const dimensao = world.getDimension("minecraft:overworld");
   for (const golem of dimensao.getEntities({ type: MONSTROS_CL.golem })) {
     try {
+      if (golem.hasTag(DA_VITRINE)) continue;
       const local = golem.location;
       const [min, max] = GOLEM_AREIA.areiaAoDesmoronar;
       dimensao.spawnItem(new ItemStack("minecraft:sand", min + Math.floor(Math.random() * (max - min + 1))), local);

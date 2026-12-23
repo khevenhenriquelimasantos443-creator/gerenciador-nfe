@@ -1,21 +1,23 @@
-import { BlockPermutation, BlockVolume, Dimension, GameMode, Player, Vector3, WeatherType, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Difficulty, Dimension, Entity, GameMode, Player, Vector3, WeatherType, system, world } from "@minecraft/server";
 import { IDS } from "../config.js";
 import { superficiePronta } from "../galacticraft/lua.js";
 import { LUA } from "../galacticraft/oxigenio.js";
 import { atualizar as atualizarCabo } from "../maquinas/condutos.js";
 import { chunkDaNave } from "../util/aleatorio.js";
 import { criarBauCom } from "../util/inventario.js";
+import { DA_VITRINE, nascerDoAddon } from "../util/nascer.js";
 import { emFoto } from "./hud.js";
 
 /*
  * 1.61.0: /cl:vitrine monta cenas prontas para os prints da página do mod (precisa de trapaças ligadas).
  *   /cl:vitrine      vai para a próxima cena
- *   /cl:vitrine 1..4 vai direto: 1 o avião caído, 2 máquinas funcionando, 3 uma base, 4 a Lua
+ *   /cl:vitrine 1..8 vai direto: 1 o avião caído, 2 máquinas funcionando, 3 uma base, 4 a Lua, 5 o Faraó, 6 o chefe
+ *                    da Lua, 7 os monstros da Lua, 8 os slimes e os filhotes (5 a 8 na 1.63.0)
  *   /cl:vitrine 0    modo foto (1.62.2): conta 3, 2, 1 e esconde os botões, a barra e a mão por 15 s
  * Deixa o dia claro, sem chuva, e o jogador no modo criativo (na Lua não falta oxigênio). As cenas 2 e 3 ficam
  * 100 blocos ao norte do avião, num chão de arenito que a própria cena abre.
  */
-const CENAS = 4;
+const CENAS = 8;
 const PROP_CENA = "cl:vitrine_cena";
 const PROP_ANCORA = "cl:vitrine_ancora";
 
@@ -44,8 +46,9 @@ function bau(dim: Dimension, p: Vector3, itens: Array<{ item: string; quantidade
   }
 }
 
-/** Leva o jogador para cima de (x, z) e espera o chão carregar; `pronto` recebe a altura do bloco mais alto. */
-function irPara(j: Player, dim: Dimension, x: number, z: number, pronto: (chao: number) => void): void {
+/** Leva o jogador para cima de (x, z) e espera o chão carregar (até `raio` blocos em volta); `pronto` recebe a altura do bloco mais alto. */
+function irPara(j: Player, dim: Dimension, x: number, z: number, pronto: (chao: number) => void, raio = 0): void {
+  const pontos = raio ? [[x, z], [x - raio, z - raio], [x + raio, z - raio], [x - raio, z + raio], [x + raio, z + raio]] : [[x, z]];
   const alto = { x: x + 0.5, y: 200, z: z + 0.5 };
   j.teleport(alto, { dimension: dim });
   let tentativas = 0;
@@ -54,7 +57,7 @@ function irPara(j: Player, dim: Dimension, x: number, z: number, pronto: (chao: 
     tentativas++;
     let topo;
     try {
-      const ok = dim.id === LUA ? superficiePronta(dim, x, z) : dim.isChunkLoaded({ x, y: 0, z });
+      const ok = pontos.every(([px, pz]) => (dim.id === LUA ? superficiePronta(dim, px, pz) : dim.isChunkLoaded({ x: px, y: 0, z: pz })));
       topo = ok ? dim.getTopmostBlock({ x, z }) : undefined;
     } catch {
       topo = undefined;
@@ -64,7 +67,9 @@ function irPara(j: Player, dim: Dimension, x: number, z: number, pronto: (chao: 
       return;
     }
     system.clearRun(id);
-    pronto(topo ? topo.y : 64);
+    // Sem o terreno a cena sairia no ar, e a altura errada ficaria salva: avisa e não monta.
+    if (topo) pronto(topo.y);
+    else msg(j, "cl.vitrine.sem_terreno");
   }, 10);
 }
 
@@ -79,6 +84,15 @@ function ancora(j: Player): { x: number; z: number } {
   const a = nave ? { x: nave[0] * 16 + 8, z: nave[1] * 16 + 8 - 100 } : { x: Math.floor(j.location.x), z: Math.floor(j.location.z) };
   world.setDynamicProperty(PROP_ANCORA, `${a.x},${a.z}`);
   return a;
+}
+
+/** Altura do chão de uma cena: a da primeira vez. Refeita, ela acharia o próprio telhado (ou as máquinas) e subiria. */
+function alturaDaCena(n: number, y: number): number {
+  const prop = `cl:vitrine_y${n}`;
+  const salvo = world.getDynamicProperty(prop);
+  if (typeof salvo === "number") return salvo;
+  world.setDynamicProperty(prop, y);
+  return y;
 }
 
 /** Abre um chão plano de arenito (3 de espessura) com ar em cima, de x0..x1 e z0..z1. */
@@ -144,7 +158,8 @@ function cenaAviao(j: Player): void {
 function cenaMaquinas(j: Player): void {
   const dim = world.getDimension("minecraft:overworld");
   const a = ancora(j);
-  irPara(j, dim, a.x, a.z, (y) => {
+  irPara(j, dim, a.x, a.z, (topo) => {
+    const y = alturaDaCena(2, topo);
     chao(dim, y, a.x - 9, a.z - 4, a.x + 9, a.z + 10);
     const z = a.z, m = y + 1;
     // Gerador -> bateria -> pulverizador -> fornalha de redstone -> célula, tudo no cabo.
@@ -167,7 +182,8 @@ function cenaBase(j: Player): void {
   const dim = world.getDimension("minecraft:overworld");
   const a0 = ancora(j);
   const a = { x: a0.x + 40, z: a0.z };
-  irPara(j, dim, a.x, a.z, (y) => {
+  irPara(j, dim, a.x, a.z, (topo) => {
+    const y = alturaDaCena(3, topo);
     const R = 14;
     chao(dim, y, a.x - R, a.z - R, a.x + R, a.z + R);
     const m = y + 1;
@@ -230,6 +246,136 @@ function cenaLua(j: Player): void {
   });
 }
 
+// ---------- Bichos parados (cenas 5 a 8) ----------
+// Cada bicho volta ao lugar a cada tick, de frente para a câmera (só a cabeça se mexe). Custo: um teleporte por bicho por
+// tick, só enquanto a cena existe.
+type Ator = { e: Entity; p: Vector3 };
+let atores: Ator[] = [];
+let segurando: number | undefined;
+function limparAtores(): void {
+  const velhos = atores;
+  atores = [];
+  for (const { e } of velhos) if (e.isValid) e.remove();
+  if (segurando !== undefined) system.clearRun(segurando);
+  segurando = undefined;
+}
+/** Põe os bichos ([id, dx, dz, evento]) em volta de (x, y, z), virados para o sul (+z). */
+function porAtores(dim: Dimension, x: number, y: number, z: number, lista: ReadonlyArray<[string, number, number, string?]>): void {
+  limparAtores();
+  for (const [id, dx, dz, evento] of lista) {
+    const p = { x: x + dx + 0.5, y, z: z + dz + 0.5 };
+    try {
+      const e = nascerDoAddon(dim, id, p, evento);
+      e.addTag(DA_VITRINE);
+      e.addEffect("fire_resistance", 20000000, { showParticles: false });
+      e.teleport(p, { rotation: { x: 0, y: 0 } });
+      atores.push({ e, p });
+    } catch (erro) {
+      console.warn(`[Pouso Forçado] vitrine: ${id}: ${erro}`);
+    }
+  }
+  segurando = system.runInterval(() => {
+    atores = atores.filter(({ e }) => e.isValid);
+    for (const { e, p } of atores) {
+      try {
+        e.teleport(p, { rotation: { x: 0, y: 0 } });
+      } catch {
+        // chunk descarregando
+      }
+    }
+    if (!atores.length) limparAtores();
+  }, 1);
+}
+/** Bicho de cena que voltou de um mundo fechado ou de um chunk descarregado: sai (a cena põe outro). */
+export function registrarVitrine(): void {
+  world.afterEvents.entityLoad.subscribe(({ entity }) => {
+    if (entity.hasTag(DA_VITRINE) && !atores.some(({ e }) => e.id === entity.id)) entity.remove();
+  });
+}
+
+type Salao = { parede: string; piso: string; coluna: string; teto: string; luz: string };
+/** Um salão aberto para o sul: fundo, dois lados, colunas e teto (o teto também protege do sol). */
+function salao(dim: Dimension, x: number, y: number, z: number, m: Salao): void {
+  chao(dim, y, x - 11, z - 8, x + 11, z + 11, "minecraft:smooth_sandstone");
+  encher(dim, { x: x - 9, y, z: z - 6 }, { x: x + 9, y, z: z + 10 }, m.piso);
+  encher(dim, { x: x - 9, y: y + 1, z: z - 6 }, { x: x + 9, y: y + 8, z: z - 6 }, m.parede);
+  for (const dx of [-9, 9]) encher(dim, { x: x + dx, y: y + 1, z: z - 6 }, { x: x + dx, y: y + 8, z: z + 3 }, m.parede);
+  encher(dim, { x: x - 9, y: y + 9, z: z - 6 }, { x: x + 9, y: y + 9, z: z + 3 }, m.teto);
+  for (const dx of [-6, -3, 3, 6]) {
+    encher(dim, { x: x + dx, y: y + 1, z: z - 5 }, { x: x + dx, y: y + 8, z: z - 5 }, m.coluna);
+    por(dim, { x: x + dx, y: y + 9, z: z - 1 }, m.luz);
+  }
+  // Luz invisível na frente dos bichos, para o rosto não ficar no escuro.
+  for (const dx of [-5, 0, 5]) por(dim, { x: x + dx, y: y + 6, z: z + 2 }, "minecraft:light_block_15");
+}
+
+function cenaFarao(j: Player): void {
+  const dim = world.getDimension("minecraft:overworld");
+  const a0 = ancora(j);
+  const x = a0.x - 40, z = a0.z;
+  irPara(j, dim, x, z, (topo) => {
+    const y = alturaDaCena(5, topo);
+    salao(dim, x, y, z, { parede: "minecraft:cut_sandstone", piso: "minecraft:smooth_sandstone", coluna: "minecraft:chiseled_sandstone", teto: "minecraft:sandstone", luz: "minecraft:glowstone" });
+    porAtores(dim, x, y + 1, z, [["cl:farao", 0, -2], ["cl:mumia", -3, 0], ["cl:mumia", 3, 0], ["cl:golem_areia", -6, -1], ["cl:golem_areia", 6, -1]]);
+    j.teleport({ x: x + 0.5, y: y + 1, z: z + 8.5 }, { dimension: dim, facingLocation: { x: x + 0.5, y: y + 3.2, z: z - 1.5 } });
+    msg(j, "cl.vitrine.farao");
+  }, 12);
+}
+
+function cenaChefeLua(j: Player): void {
+  const dim = world.getDimension("minecraft:overworld");
+  const a0 = ancora(j);
+  const x = a0.x - 75, z = a0.z;
+  irPara(j, dim, x, z, (topo) => {
+    const y = alturaDaCena(6, topo);
+    const tijolo = "cl:tijolo_lunar";
+    salao(dim, x, y, z, { parede: tijolo, piso: tijolo, coluna: tijolo, teto: tijolo, luz: "minecraft:glowstone" });
+    porAtores(dim, x, y + 1, z, [["cl:esqueleto_chefe", 0, -2], ["cl:esqueleto_evoluido", -4, 0], ["cl:esqueleto_evoluido", 4, 0]]);
+    j.teleport({ x: x + 0.5, y: y + 1, z: z + 8.5 }, { dimension: dim, facingLocation: { x: x + 0.5, y: y + 3, z: z - 1.5 } });
+    msg(j, "cl.vitrine.chefe_lua");
+  }, 12);
+}
+
+function cenaMonstrosLua(j: Player): void {
+  const dim = world.getDimension(LUA);
+  const a = ancora(j);
+  const x = a.x + 40, z = a.z;
+  irPara(j, dim, x, z, (topo) => {
+    const y = alturaDaCena(7, topo);
+    // Um pedaço plano de Solo Lunar no terreno de verdade.
+    encher(dim, { x: x - 11, y: y + 1, z: z - 5 }, { x: x + 11, y: y + 14, z: z + 11 }, "minecraft:air");
+    encher(dim, { x: x - 11, y: y - 3, z: z - 5 }, { x: x + 11, y: y - 1, z: z + 11 }, "cl:terra_lunar");
+    encher(dim, { x: x - 11, y, z: z - 5 }, { x: x + 11, y, z: z + 11 }, "cl:solo_lunar");
+    porAtores(dim, x, y + 1, z, [
+      ["cl:zumbi_evoluido", -7, 0], ["cl:creeper_evoluido", -4, 1], ["cl:enderman_evoluido", -1, -1],
+      ["cl:aranha_evoluida", 2, 2], ["cl:bruxa_evoluida", 5, 1], ["cl:esqueleto_evoluido", 8, 0],
+    ]);
+    j.teleport({ x: x + 0.5, y: y + 1, z: z + 9.5 }, { dimension: dim, facingLocation: { x: x + 0.5, y: y + 2.4, z: z + 0.5 } });
+    msg(j, "cl.vitrine.monstros_lua");
+  }, 12);
+}
+
+function cenaCriaturas(j: Player): void {
+  const dim = world.getDimension("minecraft:overworld");
+  const a0 = ancora(j);
+  const x = a0.x + 75, z = a0.z;
+  irPara(j, dim, x, z, (topo) => {
+    const y = alturaDaCena(8, topo);
+    chao(dim, y, x - 9, z - 6, x + 9, z + 9);
+    // Tenda listrada: os filhotes de esqueleto pegam fogo no sol.
+    for (const [dx, dz] of [[-7, -4], [7, -4], [-7, 3], [7, 3]]) encher(dim, { x: x + dx, y: y + 1, z: z + dz }, { x: x + dx, y: y + 4, z: z + dz }, "minecraft:oak_fence");
+    for (let dx = -7; dx <= 7; dx++) encher(dim, { x: x + dx, y: y + 5, z: z - 4 }, { x: x + dx, y: y + 5, z: z + 3 }, dx % 2 ? "minecraft:orange_wool" : "minecraft:white_wool");
+    for (const dx of [-4, 0, 4]) por(dim, { x: x + dx, y: y + 4, z: z + 2 }, "minecraft:light_block_15");
+    porAtores(dim, x, y + 1, z, [
+      ["cl:slime_ceu", -5, -2, "spawn_large"], ["cl:slime_ender", 0, -2, "spawn_large"], ["cl:terracubo", 5, -2, "spawn_large"],
+      ["cl:aldeao_lunar", -3, -2], ["cl:aldeao_lunar", 3, -2],
+      ["cl:creeper_bebe", -4, 1], ["cl:esqueleto_bebe", -2, 1], ["cl:robit", 0, 1], ["cl:esqueleto_errante_bebe", 2, 1], ["cl:enderman_bebe", 4, 1],
+    ]);
+    j.teleport({ x: x + 0.5, y: y + 1, z: z + 6.5 }, { dimension: dim, facingLocation: { x: x + 0.5, y: y + 1.6, z: z + 0.5 } });
+    msg(j, "cl.vitrine.criaturas");
+  }, 10);
+}
+
 const FOTO = { contagem: 3, segundos: 15 } as const;
 /** Esconde a interface por alguns segundos. A câmera livre fica no lugar dos olhos do jogador: assim a mão também some. */
 function foto(j: Player): void {
@@ -258,7 +404,7 @@ function foto(j: Player): void {
   }, fim);
 }
 
-const FAZER = [cenaAviao, cenaMaquinas, cenaBase, cenaLua];
+const FAZER = [cenaAviao, cenaMaquinas, cenaBase, cenaLua, cenaFarao, cenaChefeLua, cenaMonstrosLua, cenaCriaturas];
 
 export function vitrine(j: Player, cena?: number): void {
   if (cena === 0) return foto(j);
@@ -271,11 +417,13 @@ export function vitrine(j: Player, cena?: number): void {
   j.setDynamicProperty(PROP_CENA, n);
   try {
     j.setGameMode(GameMode.Creative);
+    if (world.getDifficulty() === Difficulty.Peaceful) world.setDifficulty(Difficulty.Easy); // no Pacífico os monstros somem
     world.setTimeOfDay(6000);
     world.getDimension("minecraft:overworld").setWeather(WeatherType.Clear, 24000 * 3);
   } catch {
     // segue sem isso
   }
+  limparAtores();
   msg(j, "cl.vitrine.indo", String(n));
   FAZER[n - 1](j);
 }

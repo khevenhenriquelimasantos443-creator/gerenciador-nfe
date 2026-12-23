@@ -24,8 +24,8 @@ for (const [i, p] of bps.entries()) cpSync(p, join(MUNDO, "behavior_packs", `bp$
 const manifesto = join(MUNDO, "behavior_packs", "bp0", "manifest.json");
 const m = JSON.parse(readFileSync(manifesto, "utf8"));
 for (const d of m.dependencies) {
-  if (d.module_name === "@minecraft/server") d.version = "2.11.0-beta";
-  if (d.module_name === "@minecraft/server-ui") d.version = "2.3.0-beta";
+  if (d.module_name === "@minecraft/server") d.version = "2.13.0-beta";
+  if (d.module_name === "@minecraft/server-ui") d.version = "2.5.0-beta";
 }
 // E precisa depender do módulo do GameTest, senão o tipo do jogador simulado não existe para ele.
 m.dependencies.push({ module_name: "@minecraft/server-gametest", version: "1.0.0-beta" });

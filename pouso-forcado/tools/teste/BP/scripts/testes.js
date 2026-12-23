@@ -3524,3 +3524,48 @@ teste("maquina_espacos", 400, (t) => {
     t.succeed();
   });
 });
+
+// 1.63.0: cenas 5 a 8 do /cl:vitrine (chefes e bichos parados), a mesma altura ao refazer, e o modo foto (0).
+teste("vitrine", 4800, (t) => {
+  const j = robo(t, { x: 3, y: 1, z: 3 });
+  const bichos = () => ["overworld", "cl:lua"].flatMap((d) => world.getDimension(d).getEntities({ tags: ["cl:da_vitrine"] }))
+    .map((e) => ({ id: e.typeId.slice(3), x: +e.location.x.toFixed(1), y: +e.location.y.toFixed(1), z: +e.location.z.toFixed(1), r: Math.round(e.getRotation().y), vida: e.getComponent("minecraft:health")?.currentValue, fogo: !!e.getComponent("minecraft:onfire") }));
+  const cena = (n) => j.runCommand(`cl:vitrine ${n}`);
+  // O jogador simulado não carrega o terreno em volta dele: áreas fixas em cada cena (âncora = onde ele nasceu).
+  const ax = Math.floor(j.location.x), az = Math.floor(j.location.z);
+  for (const [dim, dx, nome] of [["overworld", -40, "vt5"], ["overworld", -75, "vt6"], ["overworld", 75, "vt8"], ["cl:lua", 40, "vt7"]])
+    world.getDimension(dim).runCommand(`tickingarea add ${ax + dx - 16} 0 ${az - 16} ${ax + dx + 16} 0 ${az + 16} ${nome} true`);
+  const passos = [[5, 5], [6, 3], [7, 6], [8, 10], [5, 5]];
+  const alturas = {};
+  let k = 0;
+  const proximo = () => {
+    if (k >= passos.length) {
+      cena(0);
+      t.runAfterDelay(80, () => log(`vitrine: foto invisível=${!!j.getEffect("invisibility")}`));
+      return t.runAfterDelay(400, () => {
+        t.assert(!j.getEffect("invisibility"), "a invisibilidade não saiu");
+        t.succeed();
+      });
+    }
+    const [n, esperado] = passos[k++];
+    cena(n);
+    const t0 = system.currentTick;
+    const espera = system.runInterval(() => {
+      if (!bichos().length && system.currentTick - t0 < 1300) return;
+      system.clearRun(espera);
+      t.runAfterDelay(60, conferir);
+    }, 10);
+    const conferir = () => {
+      const b = bichos(), l = j.location, olhos = j.getHeadLocation();
+      const cabeca = j.dimension.getBlock(olhos)?.typeId;
+      log(`vitrine ${n}: ${system.currentTick - t0} ticks, jogador ${j.dimension.id} ${l.x.toFixed(1)},${l.y.toFixed(1)},${l.z.toFixed(1)} rot ${JSON.stringify(j.getRotation())} cabeça em ${cabeca}`);
+      for (const x of b) log(`vitrine ${n}:   ${JSON.stringify(x)}`);
+      t.assert(b.length === esperado, `cena ${n}: ${b.length} bichos (esperava ${esperado})`);
+      const y = Math.min(...b.map((x) => x.y));
+      t.assert(alturas[n] === undefined || alturas[n] === y, `cena ${n} subiu: ${alturas[n]} -> ${y}`);
+      alturas[n] = y;
+      proximo();
+    };
+  };
+  t.runAfterDelay(20, proximo);
+});

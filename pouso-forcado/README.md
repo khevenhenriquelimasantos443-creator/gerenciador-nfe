@@ -155,6 +155,13 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.63.0 (cenas dos chefes e dos bichos)
+
+- **`/cl:vitrine 5` a `8`:** quatro cenas novas para prints, com os bichos parados e virados para a câmera: 5 o Faraó
+  Amaldiçoado com as múmias e os Golens de Areia, 6 o Esqueleto Evoluído Gigante, 7 os monstros evoluídos na Lua,
+  8 os slimes, os filhotes, os Aldeões Lunares e o Robit.
+- **Refazer uma cena** não a levanta mais do chão, e ela não é montada se o terreno ainda não carregou.
+
 ## Novidades da 1.62.2 (correções vistas nos prints do celular)
 
 - **Cabos, condutos e canos:** os braços do leste e do oeste estavam trocados. Nas pontas da fileira, o cabo apontava para
