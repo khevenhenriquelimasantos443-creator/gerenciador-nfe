@@ -6,7 +6,7 @@ import { sortearSaque } from "../util/aleatorio.js";
 import { criarBauCom, darAoJogador } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 import { rng, sementeDe, sementeDoMundo } from "../util/aleatorio.js";
-import { chunkPronto, dimensaoLua, pedirArea } from "./lua.js";
+import { alturaTerreno, chunkPronto, dimensaoLua, pedirArea } from "./lua.js";
 import { LUA } from "./oxigenio.js";
 import { vilaPerto } from "./vila.js";
 
@@ -172,6 +172,28 @@ function sala(dim: Dimension, b: Base, s: Sala): void {
   for (const [dx, dz] of cantos) dim.getBlock({ x: x + dx, y: Y0 + s.altura + 1, z: z + dz })?.setType(LUZ);
 }
 
+/**
+ * 1.62.2: a porta da cabine sai no lado em que o chão está mais perto da altura dela (antes era sempre ao sul e podia
+ * ficar no alto de um barranco), com o caminho aberto e degraus de tijolo até o chão.
+ */
+const LADOS_PORTA: ReadonlyArray<[number, number]> = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+function abrirPorta(dim: Dimension, cx: number, cz: number, sy: number): void {
+  const desnivel = ([dx, dz]: readonly [number, number]) => Math.abs(alturaTerreno(cx + dx * 4, cz + dz * 4) - sy);
+  const [dx, dz] = [...LADOS_PORTA].sort((a, b) => desnivel(a) - desnivel(b))[0];
+  caixa(dim, { x: cx + dx * 3, y: sy + 1, z: cz + dz * 3 }, { x: cx + dx * 3, y: sy + 2, z: cz + dz * 3 }, "minecraft:air");
+  let y = sy; // altura em que se pisa
+  for (let k = 4; k <= 12; k++) {
+    const x = cx + dx * k, z = cz + dz * k;
+    const chao = alturaTerreno(x, z);
+    // Desce ou sobe no máximo 1 bloco por passo, até encontrar o chão.
+    y = chao < y ? y - 1 : chao > y && k > 4 ? y + 1 : y;
+    const [lx, lz] = [Math.abs(dz), Math.abs(dx)]; // 3 de largura
+    caixa(dim, { x: x - lx, y: y + 1, z: z - lz }, { x: x + lx, y: y + 3, z: z + lz }, "minecraft:air");
+    if (chao < y) caixa(dim, { x: x - lx, y: chao, z: z - lz }, { x: x + lx, y, z: z + lz }, TIJOLO);
+    else if (chao === y) break;
+  }
+}
+
 function construir(dim: Dimension, b: Base): void {
   const cx = b.x, cz = b.z;
   const sy = dim.getTopmostBlock({ x: cx, z: cz })?.y ?? 64;
@@ -196,13 +218,13 @@ function construir(dim: Dimension, b: Base): void {
   caixa(dim, { x: cx, y: Y0 + 1, z: cz }, { x: cx, y: sy + 3, z: cz }, "minecraft:air");
   const escada = BlockPermutation.resolve("minecraft:ladder", { facing_direction: 3 });
   for (let y = Y0 + 1; y <= sy; y++) dim.getBlock({ x: cx, y, z: cz })?.setPermutation(escada);
-  // Cabine na superfície: chão, paredes com uma porta ao sul e teto com luz.
+  // Cabine na superfície: chão, paredes com uma porta e teto com luz.
   caixa(dim, { x: cx - 3, y: sy, z: cz - 3 }, { x: cx + 3, y: sy, z: cz + 3 }, TIJOLO);
   caixa(dim, { x: cx - 3, y: sy + 1, z: cz - 3 }, { x: cx + 3, y: sy + 4, z: cz + 3 }, TIJOLO);
   caixa(dim, { x: cx - 2, y: sy + 1, z: cz - 2 }, { x: cx + 2, y: sy + 4, z: cz + 2 }, "minecraft:air");
-  caixa(dim, { x: cx, y: sy + 1, z: cz + 3 }, { x: cx, y: sy + 2, z: cz + 3 }, "minecraft:air");
   caixa(dim, { x: cx - 3, y: sy + 5, z: cz - 3 }, { x: cx + 3, y: sy + 5, z: cz + 3 }, TIJOLO);
   dim.getBlock({ x: cx, y: sy + 5, z: cz + 2 })?.setType(LUZ);
+  abrirPorta(dim, cx, cz, sy);
   dim.getBlock({ x: cx, y: sy, z: cz })?.setPermutation(escada);
   // Baús da sala oeste e o Baú do Tesouro no fundo da sala do chefe, virado para a entrada.
   const oeste = SALAS.find((s) => s.id === "oeste")!;
@@ -301,7 +323,7 @@ function acordarSala(dim: Dimension, b: Base, s: Sala): void {
       return;
     }
     chefes.set(dim.spawnEntity("cl:esqueleto_chefe", centro).id, b);
-    for (const p of dim.getPlayers({ location: centro, maxDistance: 30 })) p.onScreenDisplay.setTitle({ translate: "cl.gc.chefe_acordou" }, { subtitle: duasLinhas("cl.gc.chefe_acordou_sub"), fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 10 });
+    for (const p of dim.getPlayers({ location: centro, maxDistance: 30 })) p.onScreenDisplay.setTitle({ translate: "cl.gc.chefe_acordou" }, { subtitle: { translate: "cl.gc.chefe_acordou_sub" }, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 10 });
     dim.playSound("mob.wither.spawn", centro, { volume: 0.8, pitch: 1.4 });
     return;
   }

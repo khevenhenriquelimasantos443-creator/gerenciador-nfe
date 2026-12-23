@@ -18,7 +18,8 @@ const modelo = (m) => ({
   "minecraft:collision_box": m.caixa, "minecraft:selection_box": m.caixa, "minecraft:light_dampening": 0,
 });
 const missao = (id, pt, en, dpt, den) => ({ [`cl.missao.${id}.titulo`]: [pt, en], [`cl.missao.${id}.desc`]: [dpt, den] });
-const LIGA = { "cl:n": "norte", "cl:s": "sul", "cl:l": "leste", "cl:o": "oeste", "cl:cima": "cima", "cl:baixo": "baixo" };
+// 1.62.2: no jogo, o +x do modelo do bloco fica a OESTE (visto nos prints do celular): o osso "leste" do desenho liga com o estado do oeste.
+const LIGA = { "cl:n": "norte", "cl:s": "sul", "cl:l": "oeste", "cl:o": "leste", "cl:cima": "cima", "cl:baixo": "baixo" };
 const transmissor = (t) => {
   const tira = t.tipo !== "cabo_universal";
   const estados = Object.fromEntries([...Object.keys(LIGA), ...(tira ? ["cl:extrai"] : [])].map((e) => [e, [false, true]]));

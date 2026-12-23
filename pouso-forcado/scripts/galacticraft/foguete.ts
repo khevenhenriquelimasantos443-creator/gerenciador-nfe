@@ -174,7 +174,8 @@ function lancar(j: Player, f: Entity): void {
   for (let t = 1; t <= SUBIDA; t++) {
     system.runTimeout(() => {
       if (!f.isValid) return;
-      const p = mais(base, 0, ((t / SUBIDA) ** 2) * 140, 0);
+      // Na Lua ele sobe menos: acima de uns 70 blocos sumiria atrás da cúpula do céu (tools/gerar-ceu-lua.mjs).
+      const p = mais(base, 0, ((t / SUBIDA) ** 2) * (dim.id === LUA ? 60 : 140), 0);
       f.teleport(p);
       if (t % 2 === 0) fogo(dim, p, t < 30);
     }, t0 + t);

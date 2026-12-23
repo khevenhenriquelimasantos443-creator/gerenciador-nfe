@@ -155,6 +155,18 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.62.2 (correções vistas nos prints do celular)
+
+- **Cabos, condutos e canos:** os braços do leste e do oeste estavam trocados. Nas pontas da fileira, o cabo apontava para
+  fora e não encostava no vizinho. Os que já estão no mundo se consertam sozinhos. O Painel Brilhante na parede leste ou
+  oeste tinha o mesmo erro.
+- **Céu da Lua:** preto e com estrelas até o alto (antes o azul do dia aparecia acima do horizonte).
+- **Vila Lunar:** as ruas e os postes ficam no nível do chão, sem o buraco de 1 bloco em volta. Vale para vilas que ainda
+  não foram geradas.
+- **Entrada da masmorra da Lua:** a porta sai no lado mais plano do terreno, com degraus até o chão (masmorras novas).
+- **Chefe da Lua:** o aviso de que ele acordou não fica mais em cima do nome dele.
+- **`/cl:vitrine 0`:** modo foto. Conta 3, 2, 1 e esconde os botões, a barra e a mão por 15 segundos.
+
 ## Novidades da 1.62.1 (mobs novos)
 
 - **Texturas novas de 8 mobs**, pintadas no Photoshop: Múmia, Faraó Amaldiçoado, Aldeão Lunar, Escorpião, Robô Minerador

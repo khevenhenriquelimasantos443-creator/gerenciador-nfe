@@ -95,7 +95,11 @@ const ultimoOlhar = new Map<string, RawMessage | undefined>();
 const ultimaBarra = new Map<string, { chave: string; tick: number }>();
 const REENVIO = 40;
 
+/** Quem está no modo foto do /cl:vitrine 0: o painel não aparece. */
+export const emFoto = new Set<string>();
+
 function desenhar(jogador: Player, olhar = ultimoOlhar.get(jogador.id)): void {
+  if (emFoto.has(jogador.id)) return;
   const a = avisos.get(jogador.id);
   const ativo = a && a.ate > system.currentTick;
   if (a && !ativo) avisos.delete(jogador.id);

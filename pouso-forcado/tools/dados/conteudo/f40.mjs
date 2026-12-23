@@ -56,7 +56,8 @@ const LUZ = { motor_almas: "verde", gerador_energizado: "violeta", vinculador_al
   estacao_agricola: "verde", carregador_fio: "amarelo", carregador_sem_fio: "amarelo" };
 
 // Condutos de energia novos: o mesmo modelo do Conduto de Energia (f32).
-const LIGACOES = { norte: "cl:n", sul: "cl:s", leste: "cl:l", oeste: "cl:o", cima: "cl:cima", baixo: "cl:baixo" };
+// 1.62.2: no jogo, o +x do modelo do bloco fica a OESTE (visto nos prints do celular): o osso "leste" do desenho liga com o estado do oeste.
+const LIGACOES = { norte: "cl:n", sul: "cl:s", oeste: "cl:l", leste: "cl:o", cima: "cl:cima", baixo: "cl:baixo" };
 const CONDUTO = {
   centro: [[[-3, 5, -3], [6, 6, 6]]], norte: [[[-2, 6, -8], [4, 4, 5]]], sul: [[[-2, 6, 3], [4, 4, 5]]], leste: [[[3, 6, -2], [5, 4, 4]]],
   oeste: [[[-8, 6, -2], [5, 4, 4]]], cima: [[[-2, 11, -2], [4, 5, 4]]], baixo: [[[-2, 0, -2], [4, 5, 4]]],

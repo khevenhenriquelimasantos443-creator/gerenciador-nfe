@@ -219,6 +219,12 @@ def compor_vila(colocadas):
         if bb is None:
             faltou[nome] = faltou.get(nome, 0) + 1
             continue
+        # 1.62.2: no jogo, as peças da vila ignoram o ar (legacy_single_pool_element); o ar na altura do chão cavava um
+        # buraco de 1 bloco em volta das ruas. Fica o chão da Lua. A terra marrom embaixo dos postes vira terra lunar.
+        if g[1] == 0 and bb[0] == "minecraft:air":
+            continue
+        if g[1] == 0 and bb[0] == "minecraft:dirt":
+            bb = ("cl:terra_lunar", {})
         final[g] = (bb, None)
     return final, ents, faltou
 

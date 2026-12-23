@@ -43,8 +43,8 @@
         "bone_visibility": {
           "norte": "q.block_state('cl:n')",
           "sul": "q.block_state('cl:s')",
-          "leste": "q.block_state('cl:l')",
-          "oeste": "q.block_state('cl:o')",
+          "oeste": "q.block_state('cl:l')",
+          "leste": "q.block_state('cl:o')",
           "cima": "q.block_state('cl:cima')",
           "baixo": "q.block_state('cl:baixo')",
           "centro_extrai": "q.block_state('cl:extrai')"

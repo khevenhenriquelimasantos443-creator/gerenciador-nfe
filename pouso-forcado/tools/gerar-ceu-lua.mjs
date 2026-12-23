@@ -2,7 +2,9 @@
 // então os planetas são uma entidade sem corpo (cl:ceu_lua) que o script põe nos pés de cada jogador na Lua a cada
 // tick (scripts/galacticraft/lua.ts); a geometria dela desenha os planetas a 48 blocos, sempre de frente para o
 // centro. Assim ficam no céu, nem perto nem longe, e a névoa preta da Lua (que começa a 75% da distância de
-// renderização) não os apaga. Texturas desenhadas aqui (arte própria). Roda à mão quando mudar algo:
+// renderização) não os apaga.
+// 1.62.2: atrás dos planetas, uma cúpula preta com estrelas (17 planos a 72 blocos, de 9° do horizonte até o alto): o céu
+// azul do dia aparecia acima da névoa preta. Ela começa a 9° para não tapar o terreno longe. Texturas desenhadas aqui (arte própria). Roda à mão quando mudar algo:
 //   node tools/gerar-ceu-lua.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,13 +38,35 @@ for (const [nome, az, el, w, h, [u, v, tw, th]] of PLANETAS) {
     cubes: [{ origin: [(-w * 16) / 2, (-h * 16) / 2, -D * 16], size: [w * 16, h * 16, 0], uv: { north: face, south: face, east: VAZIO, west: VAZIO, up: VAZIO, down: VAZIO } }],
   });
 }
+// ---------- Cúpula ----------
+const R = 72;
+const grau = Math.PI / 180;
+const T18 = Math.tan(18 * grau);
+// [nome, azimutes, elevação do meio, largura e altura em blocos]; os anéis se sobrepõem um pouco, para não ter fresta.
+const ANEIS = [
+  ["baixo", 8, 27, 0.89 * R, 2 * T18 * R],
+  ["alto", 8, 60, 0.67 * R, 2 * T18 * R],
+  ["topo", 1, 90, 0.66 * R, 0.66 * R],
+];
+const CEU_UV = [0, 128, 128, 128]; // a área das estrelas na textura
+for (const [nome, n, el, w, h] of ANEIS) for (let i = 0; i < n; i++) {
+  // Cada plano pega um pedaço diferente das estrelas, para o desenho não se repetir de lado a lado.
+  const u = CEU_UV[0] + ((i * 37) % 48), v = CEU_UV[1] + ((i * 23 + el) % 48);
+  const face = { uv: [u, v], uv_size: [80, Math.round((80 * h) / w)] };
+  bones.push({ name: `caz_${nome}_${i}`, parent: "ceu", pivot: [0, 0, 0], rotation: [0, (360 / n) * i, 0] });
+  bones.push({
+    name: `cel_${nome}_${i}`, parent: `caz_${nome}_${i}`, pivot: [0, 0, 0], rotation: [-el, 0, 0],
+    cubes: [{ origin: [-w * 8, -h * 8, -R * 16], size: [w * 16, h * 16, 0], uv: { north: face, south: face, east: VAZIO, west: VAZIO, up: VAZIO, down: VAZIO } }],
+  });
+}
+
 gravar("RP/models/entity/ceu_lua.geo.json", {
   format_version: "1.12.0",
-  "minecraft:geometry": [{ description: { identifier: "geometry.cl_ceu_lua", texture_width: 256, texture_height: 128, visible_bounds_width: 2 * D + 20, visible_bounds_height: 2 * D + 20, visible_bounds_offset: [0, D / 2, 0] }, bones }],
+  "minecraft:geometry": [{ description: { identifier: "geometry.cl_ceu_lua", texture_width: 256, texture_height: 256, visible_bounds_width: 2 * R + 40, visible_bounds_height: 2 * R + 40, visible_bounds_offset: [0, R / 2, 0] }, bones }],
 });
 
-// ---------- Textura (256×128) ----------
-const px = new Uint8Array(256 * 128 * 4);
+// ---------- Textura (256×256) ----------
+const px = new Uint8Array(256 * 256 * 4);
 const por = (x, y, [r, g, b], a = 255) => {
   const i = (y * 256 + x) * 4;
   px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = a;
@@ -100,7 +124,15 @@ for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (anel(x, y) && y <
 disco(0, 64, 128, 64, 22, (nx, ny) => (Math.sin(ny * 9) > 0.2 ? [226, 204, 150] : [200, 172, 120]));
 for (let y = 32; y < 64; y++) for (let x = 0; x < 128; x++) if (anel(x, y)) por(x, 64 + y, mistura([220, 200, 160], [160, 140, 110], (anel(x, y) - 0.52) * 2));
 
-writeFileSync(join(RAIZ, "RP/textures/entity/cl/planetas.png"), gerarPng(256, 128, (x, y) => {
+// Estrelas: fundo quase preto (igual à névoa da Lua) e pontos de 1 pixel, poucos deles fortes.
+for (let y = 128; y < 256; y++) for (let x = 0; x < 128; x++) {
+  const h = hash(x, y, 31);
+  const b = h > 0.9985 ? 255 : h > 0.996 ? 170 : h > 0.991 ? 95 : 0;
+  const tom = hash(x, y, 57); // algumas azuladas, outras amareladas
+  por(x, y, b ? [Math.round(b * (tom < 0.3 ? 0.8 : 1)), Math.round(b * 0.92), Math.round(b * (tom > 0.7 ? 0.78 : 1))] : [2, 2, 4]);
+}
+
+writeFileSync(join(RAIZ, "RP/textures/entity/cl/planetas.png"), gerarPng(256, 256, (x, y) => {
   const i = (y * 256 + x) * 4;
   return [px[i], px[i + 1], px[i + 2], px[i + 3]];
 }));
@@ -129,8 +161,9 @@ gravar("RP/entity/ceu_lua.entity.json", {
       materials: { default: "entity_emissive_alpha" },
       textures: { default: "textures/entity/cl/planetas" },
       geometry: { default: "geometry.cl_ceu_lua" },
-      render_controllers: ["controller.render.default"],
+      // Só quem está embaixo do próprio céu o vê (com outro jogador perto, a cúpula dele taparia o terreno).
+      render_controllers: [{ "controller.render.default": "q.distance_from_camera < 40.0" }],
     },
   },
 });
-console.log(`céu da Lua: ${PLANETAS.length} planetas a ${D} blocos`);
+console.log(`céu da Lua: ${PLANETAS.length} planetas a ${D} blocos, cúpula de ${bones.filter((b) => b.name.startsWith("cel_")).length} planos a ${R}`);

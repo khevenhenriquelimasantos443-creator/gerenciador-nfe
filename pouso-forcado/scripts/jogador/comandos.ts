@@ -15,7 +15,7 @@ import { vitrine } from "./vitrine.js";
  *   /cl:templo     templo soterrado mais perto
  *   /cl:piramide   templo do deserto (YUNG's) mais perto
  *   /cl:destrocos  destroços de nave mais perto
- *   /cl:vitrine [1-4]  cenas prontas para prints (avião, máquinas, base, Lua); precisa de trapaças
+ *   /cl:vitrine [0-4]  cenas prontas para prints (avião, máquinas, base, Lua; 0 = modo foto, sem botões); precisa de trapaças
  *   /cl:diagnostico  versão, conteúdo carregado, blocos ativos e tempo de script por sistema
  * (o jogo também aceita sem o "cl:", se nenhum outro comando tiver o mesmo nome)
  * Mostra no chat as coordenadas, a distância e a direção (norte = z menor, leste = x maior).
@@ -65,7 +65,7 @@ export function registrarComandos(registro: CustomCommandRegistry): void {
   registro.registerCommand(
     {
       name: "cl:vitrine",
-      description: "Pouso Forçado: cenas prontas para prints (1 avião, 2 máquinas, 3 base, 4 Lua)",
+      description: "Pouso Forçado: cenas prontas para prints (1 avião, 2 máquinas, 3 base, 4 Lua, 0 modo foto)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: true,
       optionalParameters: [{ name: "cena", type: CustomCommandParamType.Integer }],

@@ -18,7 +18,8 @@ const modelo = (m) => ({
   "minecraft:collision_box": m.caixa, "minecraft:selection_box": m.caixa, "minecraft:light_dampening": 0,
 });
 const missao = (id, pt, en, dpt, den) => ({ [`cl.missao.${id}.titulo`]: [pt, en], [`cl.missao.${id}.desc`]: [dpt, den] });
-const LIGA = { "cl:n": "norte", "cl:s": "sul", "cl:l": "leste", "cl:o": "oeste", "cl:cima": "cima", "cl:baixo": "baixo" };
+// 1.62.2: no jogo, o +x do modelo do bloco fica a OESTE (visto nos prints do celular): o osso "leste" do desenho liga com o estado do oeste.
+const LIGA = { "cl:n": "norte", "cl:s": "sul", "cl:l": "oeste", "cl:o": "leste", "cl:cima": "cima", "cl:baixo": "baixo" };
 const HAZMAT = { mascara_hazmat: ["slot.armor.head", "armor_head"], jaleco_hazmat: ["slot.armor.chest", "armor_torso"], calca_hazmat: ["slot.armor.legs", "armor_legs"],
   botas_hazmat: ["slot.armor.feet", "armor_feet"] };
 const LOOT = { minerio_uranio: "uranio", minerio_uranio_profundo: "uranio", minerio_osmio: "osmio", minerio_osmio_profundo: "osmio", minerio_estanho: "estanho",

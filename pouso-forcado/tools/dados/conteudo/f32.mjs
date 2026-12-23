@@ -29,12 +29,15 @@ const PAINEL = { chao: [[-8, 0, -8], [16, 2, 16]], teto: [[-8, 14, -8], [16, 2, 
 // Face do bloco onde se tocou -> osso do painel (posto em cima de um bloco = no chão; embaixo = no teto; no lado norte
 // de um bloco = encostado na face sul do espaço novo, e assim por diante).
 const FACE_OSSO = { up: "chao", down: "teto", north: "sul", south: "norte", east: "oeste", west: "leste" };
+// O desenho tem o leste e o oeste espelhados no jogo (como os condutos, abaixo); as caixas de colisão ficam como estavam.
+const OSSO_DESENHO = { ...FACE_OSSO, east: "leste", west: "oeste" };
 const caixa = ([o, t]) => ({ "minecraft:collision_box": { origin: o, size: t }, "minecraft:selection_box": { origin: o, size: t } });
 const CONDUTO = {
   centro: [[[-3, 5, -3], [6, 6, 6]]], norte: [[[-2, 6, -8], [4, 4, 5]]], sul: [[[-2, 6, 3], [4, 4, 5]]], leste: [[[3, 6, -2], [5, 4, 4]]],
   oeste: [[[-8, 6, -2], [5, 4, 4]]], cima: [[[-2, 11, -2], [4, 5, 4]]], baixo: [[[-2, 0, -2], [4, 5, 4]]],
 };
-const LIGACOES = { norte: "cl:n", sul: "cl:s", leste: "cl:l", oeste: "cl:o", cima: "cl:cima", baixo: "cl:baixo" };
+// 1.62.2: no jogo, o +x do modelo do bloco fica a OESTE (visto nos prints do celular): o osso "leste" do desenho liga com o estado do oeste.
+const LIGACOES = { norte: "cl:n", sul: "cl:s", oeste: "cl:l", leste: "cl:o", cima: "cl:cima", baixo: "cl:baixo" };
 const conduto = (id, pt, en, cor, extra = {}) => ({
   id, pt, en, tipo: "cubo", cor, padrao: "metal", dureza: 0.5, girar: false, mod: "Ender IO",
   estados: Object.fromEntries(Object.values(LIGACOES).map((e) => [e, [false, true]])),
@@ -59,7 +62,7 @@ export default {
       id: `painel_brilhante_${c}`, pt: `Painel Brilhante ${pt}`, en: `${en} Glow Panel`, tipo: "cubo", cor, padrao: "liso", dureza: 1, girar: false, luzEmite: 15, face: true,
       geometria: {
         ossos: Object.fromEntries(Object.entries(PAINEL).map(([o, cubo]) => [o, [cubo]])),
-        visivel: Object.fromEntries(Object.entries(FACE_OSSO).map(([f, o]) => [o, `q.block_state('minecraft:block_face') == '${f}'`])),
+        visivel: Object.fromEntries(Object.entries(OSSO_DESENHO).map(([f, o]) => [o, `q.block_state('minecraft:block_face') == '${f}'`])),
       },
       extra: caixa(PAINEL.chao),
       permutacoes: Object.entries(FACE_OSSO).filter(([, o]) => o !== "chao").map(([f, o]) => ({ condition: `q.block_state('minecraft:block_face') == '${f}'`, components: caixa(PAINEL[o]) })),

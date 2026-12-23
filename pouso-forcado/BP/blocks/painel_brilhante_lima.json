@@ -22,8 +22,8 @@
           "teto": "q.block_state('minecraft:block_face') == 'down'",
           "sul": "q.block_state('minecraft:block_face') == 'north'",
           "norte": "q.block_state('minecraft:block_face') == 'south'",
-          "oeste": "q.block_state('minecraft:block_face') == 'east'",
-          "leste": "q.block_state('minecraft:block_face') == 'west'"
+          "leste": "q.block_state('minecraft:block_face') == 'east'",
+          "oeste": "q.block_state('minecraft:block_face') == 'west'"
         }
       },
       "minecraft:material_instances": {

@@ -5,11 +5,13 @@ import { LUA } from "../galacticraft/oxigenio.js";
 import { atualizar as atualizarCabo } from "../maquinas/condutos.js";
 import { chunkDaNave } from "../util/aleatorio.js";
 import { criarBauCom } from "../util/inventario.js";
+import { emFoto } from "./hud.js";
 
 /*
  * 1.61.0: /cl:vitrine monta cenas prontas para os prints da página do mod (precisa de trapaças ligadas).
  *   /cl:vitrine      vai para a próxima cena
  *   /cl:vitrine 1..4 vai direto: 1 o avião caído, 2 máquinas funcionando, 3 uma base, 4 a Lua
+ *   /cl:vitrine 0    modo foto (1.62.2): conta 3, 2, 1 e esconde os botões, a barra e a mão por 15 s
  * Deixa o dia claro, sem chuva, e o jogador no modo criativo (na Lua não falta oxigênio). As cenas 2 e 3 ficam
  * 100 blocos ao norte do avião, num chão de arenito que a própria cena abre.
  */
@@ -228,9 +230,38 @@ function cenaLua(j: Player): void {
   });
 }
 
+const FOTO = { contagem: 3, segundos: 15 } as const;
+/** Esconde a interface por alguns segundos. A câmera livre fica no lugar dos olhos do jogador: assim a mão também some. */
+function foto(j: Player): void {
+  if (emFoto.has(j.id)) return;
+  const { id } = j;
+  emFoto.add(id);
+  j.onScreenDisplay.setActionBar(" ");
+  for (let s = FOTO.contagem; s >= 1; s--)
+    system.runTimeout(() => {
+      if (j.isValid) j.onScreenDisplay.setTitle(`§e${s}`, { fadeInDuration: 0, stayDuration: 14, fadeOutDuration: 2 });
+    }, (FOTO.contagem - s) * 20);
+  const inicio = FOTO.contagem * 20, fim = inicio + FOTO.segundos * 20;
+  system.runTimeout(() => {
+    if (!j.isValid) return;
+    j.addEffect("invisibility", FOTO.segundos * 20, { showParticles: false });
+    j.camera.setCamera("minecraft:free", { location: j.getHeadLocation(), rotation: j.getRotation() });
+    j.onScreenDisplay.hideAllExcept([]);
+  }, inicio);
+  system.runTimeout(() => {
+    emFoto.delete(id);
+    if (!j.isValid) return;
+    j.onScreenDisplay.resetHudElementsVisibility();
+    j.camera.clear();
+    j.removeEffect("invisibility");
+    msg(j, "cl.vitrine.foto_fim");
+  }, fim);
+}
+
 const FAZER = [cenaAviao, cenaMaquinas, cenaBase, cenaLua];
 
 export function vitrine(j: Player, cena?: number): void {
+  if (cena === 0) return foto(j);
   let n = cena;
   if (n === undefined) {
     const ultima = j.getDynamicProperty(PROP_CENA);

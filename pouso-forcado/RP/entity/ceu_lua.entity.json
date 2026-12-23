@@ -13,7 +13,9 @@
         "default": "geometry.cl_ceu_lua"
       },
       "render_controllers": [
-        "controller.render.default"
+        {
+          "controller.render.default": "q.distance_from_camera < 40.0"
+        }
       ]
     }
   }

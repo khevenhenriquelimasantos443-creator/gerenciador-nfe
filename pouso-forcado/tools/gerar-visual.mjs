@@ -428,7 +428,8 @@ const MODELOS = {
       cima: [cubo(6.5, 11, 6.5, 9.5, 16, 9.5, "grafite~")],
       baixo: [cubo(6.5, 0, 6.5, 9.5, 5, 9.5, "grafite~")],
     },
-    visibilidade: { norte: "q.block_state('cl:n')", sul: "q.block_state('cl:s')", leste: "q.block_state('cl:l')", oeste: "q.block_state('cl:o')", cima: "q.block_state('cl:cima')", baixo: "q.block_state('cl:baixo')" },
+    // 1.62.2: no jogo, o +x do modelo do bloco fica a OESTE (visto nos prints do celular): o osso "leste" do desenho liga com o estado do oeste.
+    visibilidade: { norte: "q.block_state('cl:n')", sul: "q.block_state('cl:s')", leste: "q.block_state('cl:o')", oeste: "q.block_state('cl:l')", cima: "q.block_state('cl:cima')", baixo: "q.block_state('cl:baixo')" },
     texturas: { grafite: "grafite", luz_ciano: "luz_ciano" },
   },
   moinho: {
