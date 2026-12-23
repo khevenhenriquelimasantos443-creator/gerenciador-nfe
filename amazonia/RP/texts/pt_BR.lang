@@ -1,0 +1,41 @@
+## Amazônia: textos em português
+item.am:diario.name=Diário da Expedição
+item.am:facao.name=Facão
+item.am:acai.name=Açaí
+item.am:castanha.name=Castanha-do-pará
+item.am:mandioca.name=Mandioca Crua
+item.am:farinha.name=Farinha de Mandioca
+item.am:acai_com_farinha.name=Açaí com Farinha
+item.am:guarana.name=Guaraná
+
+am.chegada.subindo=Subindo o rio...
+am.chegada.procurando=procurando a floresta
+am.chegada.titulo=Amazônia
+am.chegada.sub=Bem-vindo à floresta
+am.chegada.sem_selva_titulo=Amazônia
+am.chegada.sem_selva_sub=A selva fica longe daqui: procure árvores grandes e cipós
+am.chegada.diario=§2[Amazônia]§r Abra o §lDiário da Expedição§r para ver o que fazer. Folhas de selva dão açaí, castanha e guaraná; o mato dá mandioca.
+
+am.diario.atual=Missão atual:
+am.diario.feitas=Missões feitas: %s de %s
+am.diario.fechar=Fechar
+am.missao.feita=§2[Amazônia]§r Missão feita: §l%s§r
+am.missao.proxima=§2[Amazônia]§r Próxima: %s
+am.missao.todas=§2[Amazônia]§r Você completou todas as missões desta versão. Mais floresta vem por aí!
+
+am.missao.chegada=Chegada
+am.missao.chegada.dica=Abra o Diário da Expedição.
+am.missao.acai=Primeiros frutos
+am.missao.acai.dica=Junte 5 açaís. Eles caem das folhas de selva (o facão dobra a chance).
+am.missao.mandioca=Raiz que alimenta
+am.missao.mandioca.dica=Junte 4 mandiocas no mato e nas samambaias. Crua ela faz mal!
+am.missao.farinha=Casa de farinha
+am.missao.farinha.dica=Asse mandioca no forno ou na fogueira até ter 12 farinhas.
+am.missao.acai_farinha=Açaí com farinha
+am.missao.acai_farinha.dica=Faça (tigela + 3 açaís + farinha) e coma um açaí com farinha.
+am.missao.castanha=Castanha-do-pará
+am.missao.castanha.dica=Junte 3 castanhas das folhas de selva.
+am.missao.guarana=Energia da floresta
+am.missao.guarana.dica=Coma um guaraná: dá velocidade por 30 segundos.
+am.missao.replantar=Devolva à floresta
+am.missao.replantar.dica=Plante 4 mudas de selva. Quem replanta não desperta o Curupira...

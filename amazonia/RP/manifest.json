@@ -1,0 +1,40 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Amazônia (Recursos)",
+    "description": "Versão 0.1.0 · Minecraft 26.30+ · Texturas e textos da Amazônia.",
+    "uuid": "6a78e362-e529-426c-9ee2-190934a4f4a9",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "description": "Recursos",
+      "type": "resources",
+      "uuid": "e1c10f70-dfb4-4609-ab92-f0465fd28379",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "6e6c373a-2ab8-4620-ab26-41fb33109d92",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

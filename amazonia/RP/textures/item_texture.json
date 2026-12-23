@@ -1,0 +1,30 @@
+{
+  "resource_pack_name": "amazonia",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "am_diario": {
+      "textures": "textures/items/book_writable"
+    },
+    "am_facao": {
+      "textures": "textures/items/iron_sword"
+    },
+    "am_acai": {
+      "textures": "textures/items/sweet_berries"
+    },
+    "am_castanha": {
+      "textures": "textures/items/dye_powder_brown"
+    },
+    "am_mandioca": {
+      "textures": "textures/items/potato"
+    },
+    "am_farinha": {
+      "textures": "textures/items/sugar"
+    },
+    "am_acai_com_farinha": {
+      "textures": "textures/items/beetroot_soup"
+    },
+    "am_guarana": {
+      "textures": "textures/items/glow_berries"
+    }
+  }
+}

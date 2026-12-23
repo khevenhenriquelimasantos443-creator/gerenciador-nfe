@@ -1,0 +1,16 @@
+{
+  "name": "amazonia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Add-on de sobrevivência na floresta amazônica para Minecraft Bedrock 26.30+",
+  "type": "module",
+  "scripts": {
+    "compilar": "tsc -p tsconfig.json",
+    "build": "node tools/build.mjs"
+  },
+  "devDependencies": {
+    "@minecraft/server": "2.8.0",
+    "@minecraft/server-ui": "2.1.0",
+    "typescript": "^5.6.0"
+  }
+}

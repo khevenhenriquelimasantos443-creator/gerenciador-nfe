@@ -1,0 +1,41 @@
+## Amazônia: English texts
+item.am:diario.name=Expedition Journal
+item.am:facao.name=Machete
+item.am:acai.name=Açaí
+item.am:castanha.name=Brazil Nut
+item.am:mandioca.name=Raw Cassava
+item.am:farinha.name=Cassava Flour
+item.am:acai_com_farinha.name=Açaí with Flour
+item.am:guarana.name=Guaraná
+
+am.chegada.subindo=Going up the river...
+am.chegada.procurando=looking for the forest
+am.chegada.titulo=Amazônia
+am.chegada.sub=Welcome to the forest
+am.chegada.sem_selva_titulo=Amazônia
+am.chegada.sem_selva_sub=The jungle is far from here: look for big trees and vines
+am.chegada.diario=§2[Amazônia]§r Open the §lExpedition Journal§r to see what to do. Jungle leaves drop açaí, Brazil nuts and guaraná; grass drops cassava.
+
+am.diario.atual=Current mission:
+am.diario.feitas=Missions done: %s of %s
+am.diario.fechar=Close
+am.missao.feita=§2[Amazônia]§r Mission done: §l%s§r
+am.missao.proxima=§2[Amazônia]§r Next: %s
+am.missao.todas=§2[Amazônia]§r You finished every mission in this version. More forest is coming!
+
+am.missao.chegada=Arrival
+am.missao.chegada.dica=Open the Expedition Journal.
+am.missao.acai=First fruits
+am.missao.acai.dica=Gather 5 açaí. They drop from jungle leaves (the machete doubles the chance).
+am.missao.mandioca=The root that feeds
+am.missao.mandioca.dica=Gather 4 cassava from grass and ferns. Raw, it makes you sick!
+am.missao.farinha=Flour house
+am.missao.farinha.dica=Cook cassava in a furnace or campfire until you have 12 flour.
+am.missao.acai_farinha=Açaí with flour
+am.missao.acai_farinha.dica=Craft one (bowl + 3 açaí + flour) and eat it.
+am.missao.castanha=Brazil nut
+am.missao.castanha.dica=Gather 3 Brazil nuts from jungle leaves.
+am.missao.guarana=Forest energy
+am.missao.guarana.dica=Eat a guaraná: speed for 30 seconds.
+am.missao.replantar=Give back to the forest
+am.missao.replantar.dica=Plant 4 jungle saplings. Those who replant don't wake the Curupira...
