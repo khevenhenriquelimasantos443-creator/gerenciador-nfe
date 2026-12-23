@@ -1,4 +1,4 @@
-# Amazônia: plano do add-on
+# Amazônia: Lendas e Sobrevivência — plano do add-on
 
 Add-on de sobrevivência para Minecraft Bedrock (26.30+), ideia nossa, separado do Pouso Forçado.
 Prefixo dos IDs: `am:` (nunca mudar depois que sair a primeira versão).
@@ -59,8 +59,10 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
-## Perguntas em aberto
+## Decisões
 
-- Nome final na loja: "Amazônia", "Amazônia: Sobrevivência" ou outro?
-- Dificuldade do Curupira: só assusta ou pode matar?
-- Multijogador importa já na fase 1?
+- Nome na loja: **Amazônia: Lendas e Sobrevivência**.
+- Chefes e lendas **podem matar** (Curupira, Mapinguari, Cobra Grande...).
+- Multijogador fica para depois: por enquanto tudo é pensado para um jogador.
+- Bichos que o Curupira protege (onça, preguiça, macaco, boto, sucuri, poraquê) não soltam nada ao morrer; na fase 3,
+  matar um deles soma ira.

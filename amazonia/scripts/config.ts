@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "0.1.0";
+export const VERSAO = "0.2.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -37,4 +37,17 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:mandioca": [["nausea", 10, 0], ["poison", 3, 0]], // mandioca crua (brava) faz mal: asse no forno para virar farinha
   "am:acai_com_farinha": [["regeneration", 5, 0]],
   "am:castanha": [["absorption", 20, 0]],
+  "am:piranha": [["hunger", 15, 0]],
+  "am:pirarucu": [["hunger", 15, 0]],
+  "am:carne_capivara": [["hunger", 15, 0]],
+  "am:pirarucu_assado": [["regeneration", 4, 0]],
 };
+
+// Fase 2: matapi (armadilha de peixe). Tenta a cada 30 s (o tick do bloco), guarda até 4.
+export const MATAPI = {
+  chance: 0.35,
+  max: 4,
+  saque: [["am:camarao", 0.65], ["am:piranha", 0.3], ["am:pirarucu", 0.05]] as ReadonlyArray<readonly [string, number]>,
+} as const;
+
+// Ao comer: peixe e carne crus podem dar mal-estar.

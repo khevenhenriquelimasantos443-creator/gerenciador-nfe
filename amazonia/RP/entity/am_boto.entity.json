@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:boto",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/boto"
+      },
+      "geometry": {
+        "default": "geometry.am.boto"
+      },
+      "animations": {
+        "andar": "animation.am.boto.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#e8a3b1",
+        "overlay_color": "#f4c8d0"
+      }
+    }
+  }
+}

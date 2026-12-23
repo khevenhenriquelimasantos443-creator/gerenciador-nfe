@@ -1,0 +1,209 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.am.sucuri",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 7.0,
+        "visible_bounds_height": 7.0,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            2.0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                0,
+                -6
+              ],
+              "size": [
+                5,
+                3,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "seg0",
+          "pivot": [
+            0,
+            2.0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                0
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                22,
+                0
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "seg1",
+          "pivot": [
+            0,
+            2.0,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                8
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            }
+          ],
+          "parent": "seg0"
+        },
+        {
+          "name": "seg2",
+          "pivot": [
+            0,
+            2.0,
+            16
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                16
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                24,
+                12
+              ]
+            }
+          ],
+          "parent": "seg1"
+        },
+        {
+          "name": "seg3",
+          "pivot": [
+            0,
+            2.0,
+            24
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                24
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                24
+              ]
+            }
+          ],
+          "parent": "seg2"
+        },
+        {
+          "name": "seg4",
+          "pivot": [
+            0,
+            2.0,
+            32
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                32
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                24,
+                24
+              ]
+            }
+          ],
+          "parent": "seg3"
+        },
+        {
+          "name": "seg5",
+          "pivot": [
+            0,
+            2.0,
+            40
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.0,
+                0,
+                40
+              ],
+              "size": [
+                4,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            }
+          ],
+          "parent": "seg4"
+        }
+      ]
+    }
+  ]
+}

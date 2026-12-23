@@ -1,0 +1,492 @@
+"""Gera os bichos da fase 2 da Amazônia: comportamento (BP), entidade do cliente, modelo, animações,
+regras de nascimento, drops e uma textura PROVISÓRIA desenhada por cores (até a arte de verdade chegar).
+Também gera os mapas de UV em docs/artes-fase2/ para o pedido de arte.
+
+Rodar: python3 tools/gerar-bichos.py   (depois npm run build)
+"""
+import json
+import os
+import random
+
+from PIL import Image, ImageDraw
+
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+
+def w(rel, dados):
+    p = os.path.join(RAIZ, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+# ---------------------------------------------------------------- modelos
+# Cada cubo: (osso, origem, tamanho, parte). A parte escolhe a cor na textura provisória e o rótulo no mapa de UV.
+# Ossos: (nome, pai, pivô). Frente do bicho = -z (como os do Minecraft).
+
+def quadrupede(corpo, cabeca, perna, extras=(), altura_perna=None):
+    """corpo/cabeca/perna = (largura, altura, comprimento)."""
+    cw, ch, cd = corpo
+    pw, ph, pd = perna
+    hp = altura_perna if altura_perna is not None else ph
+    ossos = [("body", None, [0, hp + ch / 2, 0]), ("head", None, [0, hp + ch - 1, -cd / 2])]
+    cubos = [("body", [-cw / 2, hp, -cd / 2], [cw, ch, cd], "corpo")]
+    hw, hh, hd = cabeca
+    cubos.append(("head", [-hw / 2, hp + ch - hh + 1, -cd / 2 - hd + 1], [hw, hh, hd], "cabeca"))
+    px, pz = cw / 2 - pw, cd / 2 - pd
+    for i, (sx, sz) in enumerate([(-1, 1), (1, 1), (-1, -1), (1, -1)]):
+        x = -cw / 2 if sx < 0 else cw / 2 - pw
+        z = pz if sz > 0 else -cd / 2
+        ossos.append((f"leg{i}", None, [x + pw / 2, hp, z + pd / 2]))
+        cubos.append((f"leg{i}", [x, 0, z], [pw, ph, pd], "perna"))
+    for e in extras:
+        if len(e) == 3:
+            ossos.append(e)
+        else:
+            cubos.append(e)
+    return ossos, cubos
+
+
+def peixe(corpo, cabeca, cauda, nadadeira=None):
+    cw, ch, cd = corpo
+    y0 = 0
+    ossos = [("body", None, [0, ch / 2, 0]), ("tail", "body", [0, ch / 2, cd / 2])]
+    cubos = [("body", [-cw / 2, y0, -cd / 2], [cw, ch, cd], "corpo")]
+    hw, hh, hd = cabeca
+    cubos.append(("body", [-hw / 2, (ch - hh) / 2, -cd / 2 - hd], [hw, hh, hd], "cabeca"))
+    tw, th, td = cauda
+    cubos.append(("tail", [-tw / 2, (ch - th) / 2, cd / 2], [tw, th, td], "cauda"))
+    if nadadeira:
+        nw, nh, nd = nadadeira
+        cubos.append(("body", [-nw / 2, ch, -nd / 2], [nw, nh, nd], "nadadeira"))
+    return ossos, cubos
+
+
+def corrente(cabeca, segmento, n, parte_seg="corpo"):
+    """Cobra/enguia: cabeça + n segmentos encadeados (seg0 é pai do seg1...)."""
+    sw, sh, sd = segmento
+    hw, hh, hd = cabeca
+    ossos, cubos = [("head", None, [0, sh / 2, 0])], [("head", [-hw / 2, 0, -hd], [hw, hh, hd], "cabeca")]
+    pai = "head"
+    for i in range(n):
+        nome = f"seg{i}"
+        z0 = i * sd
+        ossos.append((nome, pai, [0, sh / 2, z0]))
+        cubos.append((nome, [-sw / 2, 0, z0], [sw, sh, sd], "cauda" if i == n - 1 else parte_seg))
+        pai = nome
+    return ossos, cubos
+
+
+BICHOS = {}
+
+# Capivara: corpo de barril, cabeça quadrada, pernas curtas.
+o, c = quadrupede((10, 9, 16), (7, 7, 9), (3, 5, 3))
+c.append(("head", [-3.5, 13, -13], [2, 2, 1], "orelha"))
+c.append(("head", [1.5, 13, -13], [2, 2, 1], "orelha"))
+BICHOS["capivara"] = dict(ossos=o, cubos=c, cores={"corpo": "#8a5a3b", "cabeca": "#7d5134", "perna": "#5e3c25", "orelha": "#4a2f1d", "barriga": "#6b4428"},
+                          olhos="#1a120c", anim="quadrupede")
+
+# Onça-pintada: comprida, cauda longa, pintas.
+o, c = quadrupede((8, 8, 18), (7, 6, 7), (3, 8, 3))
+o.append(("tail", "body", [0, 15, 9]))
+c.append(("tail", [-1, 13, 9], [2, 2, 12], "cauda"))
+BICHOS["onca"] = dict(ossos=o, cubos=c, cores={"corpo": "#d9a441", "cabeca": "#d29a3a", "perna": "#c99437", "cauda": "#d9a441", "barriga": "#f2e2b8"},
+                      olhos="#3a6b1a", pintas="#2a1d12", anim="quadrupede")
+
+# Preguiça: corpo peludo, braços compridos com garras, máscara clara no rosto.
+o, c = quadrupede((9, 7, 11), (6, 5, 5), (2, 7, 2))
+BICHOS["preguica"] = dict(ossos=o, cubos=c, cores={"corpo": "#8b7b64", "cabeca": "#d8c7a6", "perna": "#7a6a55", "barriga": "#9c8c74"},
+                          olhos="#2a1d12", mascara=True, anim="quadrupede_lento")
+
+# Macaco-prego: pequeno, cauda enrolada, boné escuro na cabeça.
+o, c = quadrupede((5, 6, 8), (5, 5, 5), (2, 6, 2))
+o.append(("tail", "body", [0, 11, 4]))
+c.append(("tail", [-0.5, 10, 4], [1, 1, 9], "cauda"))
+c.append(("head", [-2.5, 13, -8], [5, 1, 5], "bone"))
+BICHOS["macaco"] = dict(ossos=o, cubos=c, cores={"corpo": "#6b4a2e", "cabeca": "#e6c9a8", "perna": "#5a3d25", "cauda": "#5a3d25", "bone": "#2b1d12", "barriga": "#8a6a48"},
+                        olhos="#1a120c", anim="quadrupede")
+
+# Arara: em pé, asas dos lados, rabo comprido.
+o = [("body", None, [0, 6, 0]), ("head", "body", [0, 11, -1]), ("wing0", "body", [-2, 10, 0]), ("wing1", "body", [2, 10, 0]), ("tail", "body", [0, 4, 2])]
+c = [("body", [-2, 3, -2], [4, 8, 4], "corpo"), ("head", [-1.5, 11, -3], [3, 3, 4], "cabeca"), ("head", [-1, 10.5, -5], [2, 2, 2], "bico"),
+     ("wing0", [-3, 4, -1.5], [1, 6, 4], "asa"), ("wing1", [2, 4, -1.5], [1, 6, 4], "asa"), ("tail", [-1, 0, 2], [2, 1, 9], "cauda"),
+     ("body", [-1.5, 0, -0.5], [1, 3, 1], "pe"), ("body", [0.5, 0, -0.5], [1, 3, 1], "pe")]
+BICHOS["arara"] = dict(ossos=o, cubos=c, cores={"corpo": "#c8202a", "cabeca": "#d4262f", "bico": "#e8e0c8", "asa": "#1f5fbf", "cauda": "#2a6fd0", "pe": "#3a3a3a", "barriga": "#b01c25"},
+                       olhos="#101010", faixa_asa="#f2c230", anim="ave")
+
+# Boto-cor-de-rosa: rosto comprido, nadadeira em cima, cauda.
+o, c = peixe((8, 7, 18), (6, 6, 5), (10, 1, 5), nadadeira=(2, 2, 5))
+c.append(("body", [-1, 1.5, -9 - 5 - 6], [2, 2, 6], "bico"))
+BICHOS["boto"] = dict(ossos=o, cubos=c, cores={"corpo": "#e8a3b1", "cabeca": "#eaa9b6", "cauda": "#d98d9d", "nadadeira": "#d98d9d", "bico": "#f0b8c3", "barriga": "#f4c8d0"},
+                      olhos="#3a2a2a", anim="golfinho")
+
+# Piranha: peixe alto e chato, barriga vermelha, dentes.
+o, c = peixe((2, 6, 6), (2, 5, 2), (1, 5, 3))
+BICHOS["piranha"] = dict(ossos=o, cubos=c, cores={"corpo": "#8a9aa0", "cabeca": "#7d8d93", "cauda": "#6e7d83", "barriga": "#c8402a"},
+                         olhos="#d0302a", dentes=True, anim="peixe")
+
+# Pirarucu: peixe enorme e comprido, escamas vermelhas para o rabo.
+o, c = peixe((6, 7, 26), (5, 5, 6), (1, 7, 6), nadadeira=(1, 2, 8))
+BICHOS["pirarucu"] = dict(ossos=o, cubos=c, cores={"corpo": "#5a6b58", "cabeca": "#4f5f4d", "cauda": "#a02a2a", "nadadeira": "#7a2a2a", "barriga": "#8a3a30"},
+                          olhos="#e0c040", escamas="#a02a2a", anim="peixe")
+
+# Poraquê (peixe-elétrico): enguia comprida e escura, barriga laranja.
+o, c = corrente((3, 3, 4), (3, 4, 7), 4)
+BICHOS["poraque"] = dict(ossos=o, cubos=c, cores={"corpo": "#3d3a2a", "cabeca": "#35321f", "cauda": "#2e2b1d", "barriga": "#c87a2a"},
+                         olhos="#e0e0a0", anim="enguia")
+
+# Sucuri: cobra grande, verde-oliva com manchas pretas.
+o, c = corrente((5, 3, 6), (4, 4, 8), 6)
+BICHOS["sucuri"] = dict(ossos=o, cubos=c, cores={"corpo": "#4f5a2a", "cabeca": "#46501f", "cauda": "#46501f", "barriga": "#c9b87a"},
+                        olhos="#d0b020", pintas="#151a08", anim="cobra")
+
+
+# ---------------------------------------------------------------- UV e textura provisória
+def box_uv_tamanho(s):
+    w_, h_, d_ = [max(1, int(round(x))) for x in s]
+    return 2 * (d_ + w_), d_ + h_
+
+
+def empacotar(cubos):
+    """Prateleiras: devolve uv por cubo e o tamanho da textura (largura 64 ou 128)."""
+    larg = 64 if max(box_uv_tamanho(s)[0] for _, _, s, _ in cubos) <= 64 else 128
+    if sum(box_uv_tamanho(s)[0] * box_uv_tamanho(s)[1] for _, _, s, _ in cubos) > larg * 60:
+        larg = 128
+    x = y = alt = 0
+    uvs = []
+    for _, _, s, _ in cubos:
+        bw, bh = box_uv_tamanho(s)
+        if x + bw > larg:
+            x, y, alt = 0, y + alt, 0
+        uvs.append([x, y])
+        x += bw
+        alt = max(alt, bh)
+    altura = 32
+    while altura < y + alt:
+        altura *= 2
+    return uvs, larg, altura
+
+
+def hexrgb(h, f=1.0):
+    h = h.lstrip("#")
+    return tuple(max(0, min(255, int(int(h[i:i + 2], 16) * f))) for i in (0, 2, 4)) + (255,)
+
+
+def faces(uv, s):
+    """Regiões (x, y, w, h) de cada face no layout de caixa do Minecraft."""
+    w_, h_, d_ = [max(1, int(round(x))) for x in s]
+    u, v = uv
+    return {
+        "cima": (u + d_, v, w_, d_), "baixo": (u + d_ + w_, v, w_, d_),
+        "leste": (u, v + d_, d_, h_), "frente": (u + d_, v + d_, w_, h_),
+        "oeste": (u + d_ + w_, v + d_, d_, h_), "tras": (u + 2 * d_ + w_, v + d_, w_, h_),
+    }
+
+
+def pintar(nome, b, cubos, uvs, larg, alt):
+    rnd = random.Random(nome)
+    img = Image.new("RGBA", (larg, alt), (0, 0, 0, 0))
+    px = img.load()
+    for (osso, _, s, parte), uv in zip(cubos, uvs):
+        base = b["cores"].get(parte, b["cores"]["corpo"])
+        for face, (x0, y0, fw, fh) in faces(uv, s).items():
+            cor = b["cores"].get("barriga", base) if face == "baixo" and parte in ("corpo", "cauda") else base
+            for yy in range(fh):
+                for xx in range(fw):
+                    f = 0.9 + rnd.random() * 0.15
+                    if face in ("cima",):
+                        f += 0.05
+                    px[x0 + xx, y0 + yy] = hexrgb(cor, f)
+            # Pintas (onça, sucuri) e escamas (pirarucu).
+            if b.get("pintas") and parte in ("corpo", "cauda", "cabeca") and face != "baixo":
+                for _ in range(max(1, fw * fh // 10)):
+                    xx, yy = x0 + rnd.randrange(fw), y0 + rnd.randrange(fh)
+                    px[xx, yy] = hexrgb(b["pintas"])
+            if b.get("escamas") and parte == "corpo" and face in ("leste", "oeste"):
+                for yy in range(fh):
+                    for xx in range(fw):
+                        if (xx + yy) % 3 == 0 and xx > fw // 2:
+                            px[x0 + xx, y0 + yy] = hexrgb(b["escamas"], 0.9 + rnd.random() * 0.2)
+            if b.get("faixa_asa") and parte == "asa" and face in ("leste", "oeste"):
+                for xx in range(fw):
+                    px[x0 + xx, y0] = hexrgb(b["faixa_asa"])
+                    if fh > 2:
+                        px[x0 + xx, y0 + 1] = hexrgb(b["faixa_asa"])
+        # Olhos e rosto na frente da cabeça.
+        if parte == "cabeca":
+            x0, y0, fw, fh = faces(uv, s)["frente"]
+            ey = y0 + max(0, fh // 3)
+            if b.get("mascara") and fw >= 4:
+                for xx in range(fw):
+                    px[x0 + xx, ey] = hexrgb("#4a3a2a")
+            if fw >= 3:
+                px[x0, ey] = hexrgb(b["olhos"])
+                px[x0 + fw - 1, ey] = hexrgb(b["olhos"])
+            else:
+                px[x0, ey] = hexrgb(b["olhos"])
+            if b.get("dentes"):
+                for xx in range(fw):
+                    px[x0 + xx, y0 + fh - 1] = hexrgb("#f4f4f0")
+            for lado in ("leste", "oeste"):
+                lx, ly, lw, lh = faces(uv, s)[lado]
+                px[lx + (0 if lado == "leste" else lw - 1), ly + max(0, lh // 3)] = hexrgb(b["olhos"])
+    return img
+
+
+def mapa_uv(nome, cubos, uvs, larg, alt):
+    """Imagem para o pedido de arte: cada parte em uma cor, com o nome, em escala 8x."""
+    E = 8
+    img = Image.new("RGB", (larg * E, alt * E), (30, 30, 30))
+    d = ImageDraw.Draw(img)
+    paleta = ["#e6194b", "#3cb44b", "#ffe119", "#4363d8", "#f58231", "#911eb4", "#46f0f0", "#f032e6", "#bcf60c", "#fabebe", "#008080", "#e6beff"]
+    for i, ((osso, _, s, parte), uv) in enumerate(zip(cubos, uvs)):
+        cor = paleta[i % len(paleta)]
+        for face, (x0, y0, fw, fh) in faces(uv, s).items():
+            d.rectangle([x0 * E, y0 * E, (x0 + fw) * E - 1, (y0 + fh) * E - 1], outline="white", fill=cor)
+            if fw * E >= 40 and fh * E >= 14:
+                d.text((x0 * E + 2, y0 * E + 2), f"{parte}:{face}", fill="black")
+    img.save(os.path.join(RAIZ, f"docs/artes-fase2/{nome}_uv.png"))
+
+
+# ---------------------------------------------------------------- animações
+def animacoes(nome, tipo, ossos):
+    nomes = {o[0] for o in ossos}
+    a = {}
+    if "head" in nomes and tipo not in ("enguia", "cobra"):
+        a[f"animation.am.{nome}.olhar"] = {"loop": True, "bones": {"head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]}}}
+    if tipo.startswith("quadrupede"):
+        k = "20.0" if tipo == "quadrupede_lento" else "38.17"
+        perna = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * {k}) * 60.0 * query.modified_move_speed", 0, 0]}
+        ossos_anim = {"leg0": perna(""), "leg3": perna(""), "leg1": perna("-"), "leg2": perna("-")}
+        if "tail" in nomes:
+            ossos_anim["tail"] = {"rotation": [-20, "math.sin(query.life_time * 120) * 12", 0]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": ossos_anim}
+    elif tipo == "ave":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {
+            "wing0": {"rotation": [0, 0, "query.is_on_ground ? 0 : -math.abs(math.sin(query.life_time * 1300)) * 70"]},
+            "wing1": {"rotation": [0, 0, "query.is_on_ground ? 0 : math.abs(math.sin(query.life_time * 1300)) * 70"]},
+            "tail": {"rotation": [20, 0, 0]}}}
+    elif tipo == "golfinho":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"tail": {"rotation": ["math.sin(query.life_time * 300) * 20", 0, 0]},
+                                                                   "body": {"rotation": ["query.target_x_rotation", 0, 0]}}}
+    elif tipo == "peixe":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"tail": {"rotation": [0, "math.sin(query.life_time * 600) * 25", 0]},
+                                                                   "body": {"rotation": [0, "math.sin(query.life_time * 600 + 90) * 5", "query.is_in_water ? 0 : 90"]}}}
+    else:  # enguia, cobra: onda pelos segmentos
+        vel = "500" if tipo == "enguia" else "250"
+        b = {}
+        for o in ossos:
+            if o[0].startswith("seg"):
+                i = int(o[0][3:])
+                b[o[0]] = {"rotation": [0, f"math.sin(query.life_time * {vel} - {i * 50}) * (8 + 14 * query.modified_move_speed)", 0]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": b}
+    return a
+
+
+# ---------------------------------------------------------------- comportamento
+ARA_PLAYER_NOITE = {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "is_daytime", "value": False}]}
+
+
+def comum(nome, vida, caixa, familias):
+    return {
+        "minecraft:type_family": {"family": ["am_bicho", nome, *familias]},
+        "minecraft:health": {"value": vida, "max": vida},
+        "minecraft:collision_box": {"width": caixa[0], "height": caixa[1]},
+        "minecraft:physics": {}, "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
+        "minecraft:nameable": {}, "minecraft:despawn": {"despawn_from_distance": {}},
+        "minecraft:loot": {"table": f"loot_tables/entities/am_{nome}.json"},
+        "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 6, "probability": 0.02},
+        "minecraft:behavior.random_look_around": {"priority": 9},
+    }
+
+
+def terrestre(vel, escala=1.0, nada=True, escala_pulo=True):
+    c = {"minecraft:movement": {"value": vel}, "minecraft:movement.basic": {}, "minecraft:jump.static": {},
+         "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_water": False, "can_swim": nada, "avoid_damage_blocks": True},
+         "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": False},
+         "minecraft:behavior.float": {"priority": 0}, "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 1.0}}
+    if escala != 1.0:
+        c["minecraft:scale"] = {"value": escala}
+    return c
+
+
+def aquatico(vel, ar=False):
+    return {"minecraft:movement": {"value": vel}, "minecraft:underwater_movement": {"value": vel}, "minecraft:movement.sway": {"sway_amplitude": 0.0},
+            "minecraft:navigation.generic": {"is_amphibious": False, "can_path_over_water": False, "can_swim": True, "can_walk": False, "can_breach": ar, "can_sink": False},
+            "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": ar, "breathes_water": True, "generates_bubbles": False},
+            "minecraft:behavior.swim_idle": {"priority": 5, "idle_time": 5.0, "success_rate": 0.1},
+            "minecraft:behavior.random_swim": {"priority": 4, "speed_multiplier": 1.0, "xz_dist": 16, "y_dist": 4, "interval": 0}}
+
+
+def caca(dano, raio, alvos, efeito=None, pulo=False, vel_ataque=1.2):
+    c = {"minecraft:attack": {"damage": dano}, "minecraft:behavior.hurt_by_target": {"priority": 1},
+         "minecraft:behavior.melee_box_attack": {"priority": 2, "speed_multiplier": vel_ataque, "track_target": True},
+         "minecraft:behavior.nearest_attackable_target": {"priority": 3, "must_see": True, "reselect_targets": True, "within_radius": raio,
+                                                          "entity_types": [{"filters": f, "max_dist": raio} for f in alvos]}}
+    if efeito:
+        c["minecraft:attack"].update({"effect_name": efeito[0], "effect_duration": efeito[1]})
+    if pulo:
+        c["minecraft:behavior.leap_at_target"] = {"priority": 3, "yd": 0.4, "must_be_on_ground": True}
+    return c
+
+
+def familia(f):
+    return {"test": "is_family", "subject": "other", "value": f}
+
+
+def reproducao(nome, itens):
+    return {
+        "component_groups": {
+            "am:filhote": {"minecraft:is_baby": {}, "minecraft:scale": {"value": 0.5},
+                           "minecraft:ageable": {"duration": 1200, "feed_items": itens, "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}},
+                           "minecraft:behavior.follow_parent": {"priority": 5, "speed_multiplier": 1.1}},
+            "am:adulto": {"minecraft:breedable": {"require_tame": False, "breed_items": itens,
+                                                  "breeds_with": {"mate_type": f"am:{nome}", "baby_type": f"am:{nome}", "breed_event": {"event": "minecraft:entity_born", "target": "baby"}}},
+                          "minecraft:behavior.breed": {"priority": 3, "speed_multiplier": 1.0},
+                          "minecraft:behavior.tempt": {"priority": 4, "speed_multiplier": 1.2, "items": itens}},
+        },
+        "events": {
+            "minecraft:entity_spawned": {"randomize": [{"weight": 90, "add": {"component_groups": ["am:adulto"]}}, {"weight": 10, "add": {"component_groups": ["am:filhote"]}}]},
+            "minecraft:entity_born": {"add": {"component_groups": ["am:filhote"]}},
+            "minecraft:ageable_grow_up": {"remove": {"component_groups": ["am:filhote"]}, "add": {"component_groups": ["am:adulto"]}},
+        },
+    }
+
+
+def panico(vel=1.4):
+    return {"minecraft:behavior.panic": {"priority": 1, "speed_multiplier": vel}}
+
+
+SELVA = {"test": "has_biome_tag", "value": "jungle"}
+RIO_QUENTE = {"all_of": [{"test": "has_biome_tag", "value": "river"}, {"test": "has_biome_tag", "operator": "!=", "value": "frozen"}]}
+
+COMPORTAMENTO = {
+    "capivara": dict(c={**comum("capivara", 12, (0.9, 0.9), ["mob", "presa"]), **terrestre(0.22), **panico()}, rep=["minecraft:sugar_cane", "minecraft:melon_slice"],
+                     spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=12, grupo=(2, 5), dens=8)),
+    "onca": dict(c={**comum("onca", 30, (0.8, 0.9), ["mob", "predador"]), **terrestre(0.3),
+                    **caca(6, 10, [ARA_PLAYER_NOITE, familia("presa")], pulo=True)},
+                 spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=2, grupo=(1, 1), dens=1)),
+    "preguica": dict(c={**comum("preguica", 10, (0.7, 0.8), ["mob"]), **terrestre(0.05, nada=True),
+                        "minecraft:can_climb": {}},
+                     spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=4, grupo=(1, 1), dens=3)),
+    "macaco": dict(c={**comum("macaco", 8, (0.5, 0.7), ["mob", "presa"]), **terrestre(0.3), **panico(1.6), "minecraft:can_climb": {}},
+                   rep=["am:acai", "minecraft:melon_slice"],
+                   spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=8, grupo=(2, 4), dens=6)),
+    "arara": dict(c={**comum("arara", 6, (0.5, 0.9), ["mob", "ave"]),
+                     "minecraft:movement": {"value": 0.4}, "minecraft:flying_speed": {"value": 0.4}, "minecraft:movement.fly": {}, "minecraft:can_fly": {},
+                     "minecraft:navigation.fly": {"can_path_over_water": True, "can_path_from_air": True},
+                     "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0},
+                     "minecraft:behavior.random_fly": {"priority": 2, "xz_dist": 15, "y_dist": 1, "y_offset": 0, "speed_multiplier": 1.0, "can_land_on_trees": True, "avoid_damage_blocks": True},
+                     "minecraft:behavior.float": {"priority": 0}, **panico(1.5)},
+                  spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=8, grupo=(2, 3), dens=6)),
+    "boto": dict(c={**comum("boto", 20, (0.9, 0.6), ["mob", "aquatico"]), **aquatico(0.13, ar=True), **panico(1.6)},
+                 spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [RIO_QUENTE]}, peso=3, grupo=(1, 2), dens=2)),
+    "piranha": dict(c={**comum("piranha", 4, (0.4, 0.4), ["mob", "aquatico", "peixe"]), **aquatico(0.16),
+                       **caca(3, 10, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}]}, familia("presa")], vel_ataque=1.6)},
+                    spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=10, grupo=(3, 6), dens=10)),
+    "pirarucu": dict(c={**comum("pirarucu", 20, (0.8, 0.6), ["mob", "aquatico", "peixe"]), **aquatico(0.1), **panico(1.5)},
+                     spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=4, grupo=(1, 1), dens=3)),
+    "poraque": dict(c={**comum("poraque", 10, (0.5, 0.4), ["mob", "aquatico", "peixe"]), **aquatico(0.1),
+                       **caca(4, 3, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}]}], efeito=("slowness", 3))},
+                    spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=2, grupo=(1, 1), dens=2)),
+    "sucuri": dict(c={**comum("sucuri", 40, (0.9, 0.5), ["mob", "predador"]), "minecraft:movement": {"value": 0.15}, "minecraft:underwater_movement": {"value": 0.15},
+                      "minecraft:movement.amphibious": {"max_turn": 15}, "minecraft:jump.static": {},
+                      "minecraft:navigation.generic": {"is_amphibious": True, "can_path_over_water": True, "can_swim": True, "can_walk": True, "can_breach": False, "can_sink": False},
+                      "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True},
+                      "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 1.0},
+                      "minecraft:behavior.random_swim": {"priority": 6, "speed_multiplier": 1.0, "xz_dist": 10, "y_dist": 3, "interval": 20},
+                      **caca(5, 6, [familia("player"), familia("presa")], efeito=("slowness", 4))},
+                   spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=2, grupo=(1, 1), dens=1)),
+}
+
+LOOT = {
+    "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
+    "arara": [("am:pena_arara", 0, 2, 1.0)],
+    "piranha": [("am:piranha", 1, 1, 1.0)],
+    "pirarucu": [("am:pirarucu", 1, 2, 1.0)],
+}
+OVO = {"capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
+       "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
+       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08")}
+NOMES = {"capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
+         "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
+         "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda")}
+
+
+def loot(nome):
+    pools = [{"rolls": 1, "entries": [{"type": "item", "name": item, "weight": 1,
+                                       "functions": [{"function": "set_count", "count": {"min": mn, "max": mx}},
+                                                     {"function": "looting_enchant", "count": {"min": 0, "max": 1}}]}]}
+             for item, mn, mx, _ in LOOT.get(nome, [])]
+    return {"pools": pools}
+
+
+def spawn_rule(nome, s):
+    cond = {"minecraft:weight": {"default": s["peso"]}, "minecraft:herd": {"min_size": s["grupo"][0], "max_size": s["grupo"][1]},
+            "minecraft:biome_filter": s["bioma"]}
+    if s["onde"] == "surface":
+        cond["minecraft:spawns_on_surface"] = {}
+        cond["minecraft:brightness_filter"] = {"min": 7, "max": 15, "adjust_for_weather": False}
+        cond["minecraft:density_limit"] = {"surface": s["dens"]}
+    else:
+        cond["minecraft:spawns_underwater"] = {}
+        cond["minecraft:density_limit"] = {"underwater": s["dens"]}
+    return {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"am:{nome}", "population_control": s["pop"]}, "conditions": [cond]}}
+
+
+def main():
+    os.makedirs(os.path.join(RAIZ, "docs/artes-fase2"), exist_ok=True)
+    os.makedirs(os.path.join(RAIZ, "RP/textures/entity/am"), exist_ok=True)
+    langs = {"pt": [], "en": []}
+    for nome, b in BICHOS.items():
+        uvs, larg, alt = empacotar(b["cubos"])
+        ossos = []
+        for on, pai, piv in b["ossos"]:
+            osso = {"name": on, "pivot": piv, "cubes": []}
+            if pai:
+                osso["parent"] = pai
+            ossos.append(osso)
+        por_nome = {o["name"]: o for o in ossos}
+        for (osso, origem, tam, _), uv in zip(b["cubos"], uvs):
+            por_nome[osso]["cubes"].append({"origin": origem, "size": tam, "uv": uv})
+        ossos = [o for o in ossos if o["cubes"] or any(x.get("parent") == o["name"] for x in ossos)]
+        maior = max(max(abs(v) for v in cb[1]) + max(cb[2]) for cb in b["cubos"]) / 16
+        w(f"RP/models/entity/am_{nome}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+            "description": {"identifier": f"geometry.am.{nome}", "texture_width": larg, "texture_height": alt,
+                            "visible_bounds_width": round(maior * 2 + 1, 1), "visible_bounds_height": round(maior * 2 + 1, 1), "visible_bounds_offset": [0, 0.5, 0]},
+            "bones": ossos}]})
+        anims = animacoes(nome, b["anim"], b["ossos"])
+        w(f"RP/animations/am_{nome}.animation.json", {"format_version": "1.8.0", "animations": anims})
+        apelidos = {k.split(".")[-1]: k for k in anims}
+        w(f"RP/entity/am_{nome}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+            "identifier": f"am:{nome}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/am/{nome}"},
+            "geometry": {"default": f"geometry.am.{nome}"}, "animations": apelidos, "scripts": {"animate": list(apelidos)},
+            "render_controllers": ["controller.render.default"], "spawn_egg": {"base_color": OVO[nome][0], "overlay_color": OVO[nome][1]}}}})
+        img = pintar(nome, b, b["cubos"], uvs, larg, alt)
+        img.save(os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
+        mapa_uv(nome, b["cubos"], uvs, larg, alt)
+        comp = COMPORTAMENTO[nome]
+        ent = {"description": {"identifier": f"am:{nome}", "is_spawnable": True, "is_summonable": True}, "components": comp["c"]}
+        if comp.get("rep"):
+            r = reproducao(nome, comp["rep"])
+            ent["component_groups"] = r["component_groups"]
+            ent["events"] = r["events"]
+        w(f"BP/entities/{nome}.json", {"format_version": "1.21.50", "minecraft:entity": ent})
+        w(f"BP/spawn_rules/{nome}.json", spawn_rule(nome, comp["spawn"]))
+        w(f"BP/loot_tables/entities/am_{nome}.json", loot(nome))
+        pt, en = NOMES[nome]
+        langs["pt"] += [f"entity.am:{nome}.name={pt}", f"item.spawn_egg.entity.am:{nome}.name=Ovo de {pt}"]
+        langs["en"] += [f"entity.am:{nome}.name={en}", f"item.spawn_egg.entity.am:{nome}.name={en} Spawn Egg"]
+    for arq, lingua in (("RP/texts/pt_BR.lang", "pt"), ("RP/texts/en_US.lang", "en")):
+        p = os.path.join(RAIZ, arq)
+        texto = open(p, encoding="utf8").read()
+        INI, FIM = "## Bichos (gerado por tools/gerar-bichos.py)", "## fim Bichos"
+        if INI in texto:
+            texto = texto[:texto.index(INI)] + texto[texto.index(FIM) + len(FIM) + 1:]
+        open(p, "w", encoding="utf8").write(texto.rstrip("\n") + "\n\n" + INI + "\n" + "\n".join(langs[lingua]) + "\n" + FIM + "\n")
+    print(f"bichos: {len(BICHOS)}")
+
+
+if __name__ == "__main__":
+    main()

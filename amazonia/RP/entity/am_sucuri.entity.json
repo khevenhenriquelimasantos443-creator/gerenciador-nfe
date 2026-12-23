@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:sucuri",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/sucuri"
+      },
+      "geometry": {
+        "default": "geometry.am.sucuri"
+      },
+      "animations": {
+        "andar": "animation.am.sucuri.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#4f5a2a",
+        "overlay_color": "#151a08"
+      }
+    }
+  }
+}

@@ -10,12 +10,14 @@ import { contar, dar } from "./inventario.js";
  *   comer    comer o item `qtd` vezes
  *   colocar  colocar o bloco `qtd` vezes
  *   diario   abrir o Diário
+ *   avistar  chegar a 16 blocos de um bicho (conferido a cada 2 s)
  */
 type Objetivo =
   | { tipo: "ter"; item: string; qtd: number }
   | { tipo: "comer"; item: string; qtd: number }
   | { tipo: "colocar"; bloco: string; qtd: number }
-  | { tipo: "diario" };
+  | { tipo: "diario" }
+  | { tipo: "avistar"; bicho: string };
 type Missao = { id: string; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
 
 export const MISSOES: ReadonlyArray<Missao> = [
@@ -27,6 +29,17 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "castanha", objetivo: { tipo: "ter", item: "am:castanha", qtd: 3 }, recompensa: [{ item: "minecraft:cocoa_beans", quantidade: 4 }] },
   { id: "guarana", objetivo: { tipo: "comer", item: "am:guarana", qtd: 1 }, recompensa: [{ item: "minecraft:jungle_sapling", quantidade: 4 }] },
   { id: "replantar", objetivo: { tipo: "colocar", bloco: "minecraft:jungle_sapling", qtd: 4 }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 8 }] },
+  // Fase 2: bichos
+  { id: "arara", objetivo: { tipo: "avistar", bicho: "am:arara" }, recompensa: [{ item: "am:acai", quantidade: 6 }] },
+  { id: "pena", objetivo: { tipo: "ter", item: "am:pena_arara", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 1 }] },
+  { id: "capivara", objetivo: { tipo: "avistar", bicho: "am:capivara" }, recompensa: [{ item: "minecraft:sugar_cane", quantidade: 4 }] },
+  { id: "arpao", objetivo: { tipo: "ter", item: "am:arpao", qtd: 1 }, recompensa: [{ item: "minecraft:string", quantidade: 4 }] },
+  { id: "piranha", objetivo: { tipo: "ter", item: "am:piranha", qtd: 3 }, recompensa: [{ item: "minecraft:bamboo", quantidade: 8 }] },
+  { id: "matapi", objetivo: { tipo: "colocar", bloco: "am:matapi", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 6 }] },
+  { id: "camarao", objetivo: { tipo: "ter", item: "am:camarao", qtd: 4 }, recompensa: [{ item: "am:farinha", quantidade: 6 }] },
+  { id: "pirarucu", objetivo: { tipo: "comer", item: "am:pirarucu_assado", qtd: 1 }, recompensa: [{ item: "am:guarana", quantidade: 3 }] },
+  { id: "boto", objetivo: { tipo: "avistar", bicho: "am:boto" }, recompensa: [{ item: "minecraft:prismarine_crystals", quantidade: 2 }] },
+  { id: "onca", objetivo: { tipo: "avistar", bicho: "am:onca" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
 ];
 
 type Estado = { feitas: string[]; contagem: Record<string, number> };
@@ -51,9 +64,19 @@ function progresso(j: Player, m: Missao, e: Estado): number {
   const o = m.objetivo;
   if (o.tipo === "ter") return Math.min(o.qtd, contar(j, o.item));
   if (o.tipo === "diario") return e.contagem[m.id] ?? 0;
+  if (o.tipo === "avistar") return e.contagem[m.id] ? 1 : 0;
   return Math.min(o.qtd, e.contagem[m.id] ?? 0);
 }
-const alvo = (m: Missao): number => (m.objetivo.tipo === "diario" ? 1 : m.objetivo.qtd);
+const alvo = (m: Missao): number => (m.objetivo.tipo === "diario" || m.objetivo.tipo === "avistar" ? 1 : m.objetivo.qtd);
+
+/** Missão de avistar: algum bicho desse tipo a até 16 blocos? */
+function avistou(j: Player, bicho: string): boolean {
+  try {
+    return j.dimension.getEntities({ type: bicho, location: j.location, maxDistance: 16 }).length > 0;
+  } catch {
+    return false;
+  }
+}
 
 function conferir(j: Player): void {
   const e = ler(j);
@@ -101,8 +124,12 @@ export function registrarMissoes(): void {
   });
   world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => somar(source, "comer", itemStack.typeId));
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => somar(player, "colocar", block.typeId));
-  // As missões de "ter" são conferidas a cada 2 s.
+  // As missões de "ter" e "avistar" são conferidas a cada 2 s.
   system.runInterval(() => {
-    for (const j of world.getPlayers()) if (atual(j)?.objetivo.tipo === "ter") conferir(j);
+    for (const j of world.getPlayers()) {
+      const m = atual(j);
+      if (m?.objetivo.tipo === "ter") conferir(j);
+      else if (m?.objetivo.tipo === "avistar" && avistou(j, m.objetivo.bicho)) somar(j, "avistar");
+    }
   }, 40);
 }

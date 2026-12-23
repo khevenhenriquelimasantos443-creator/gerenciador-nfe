@@ -1,0 +1,209 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.am.capivara",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4.1,
+        "visible_bounds_height": 4.1,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            9.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                5,
+                -8.0
+              ],
+              "size": [
+                10,
+                9,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            13,
+            -8.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.5,
+                8,
+                -16.0
+              ],
+              "size": [
+                7,
+                7,
+                9
+              ],
+              "uv": [
+                0,
+                25
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                13,
+                -13
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                24,
+                41
+              ]
+            },
+            {
+              "origin": [
+                1.5,
+                13,
+                -13
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                30,
+                41
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg0",
+          "pivot": [
+            -3.5,
+            5,
+            6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                0,
+                5.0
+              ],
+              "size": [
+                3,
+                5,
+                3
+              ],
+              "uv": [
+                32,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg1",
+          "pivot": [
+            3.5,
+            5,
+            6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2.0,
+                0,
+                5.0
+              ],
+              "size": [
+                3,
+                5,
+                3
+              ],
+              "uv": [
+                44,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg2",
+          "pivot": [
+            -3.5,
+            5,
+            -6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                0,
+                -8.0
+              ],
+              "size": [
+                3,
+                5,
+                3
+              ],
+              "uv": [
+                0,
+                41
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg3",
+          "pivot": [
+            3.5,
+            5,
+            -6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2.0,
+                0,
+                -8.0
+              ],
+              "size": [
+                3,
+                5,
+                3
+              ],
+              "uv": [
+                12,
+                41
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

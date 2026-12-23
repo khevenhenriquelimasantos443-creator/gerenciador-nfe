@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:pirarucu",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/pirarucu"
+      },
+      "geometry": {
+        "default": "geometry.am.pirarucu"
+      },
+      "animations": {
+        "andar": "animation.am.pirarucu.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#5a6b58",
+        "overlay_color": "#a02a2a"
+      }
+    }
+  }
+}

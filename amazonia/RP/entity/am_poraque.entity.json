@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:poraque",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/poraque"
+      },
+      "geometry": {
+        "default": "geometry.am.poraque"
+      },
+      "animations": {
+        "andar": "animation.am.poraque.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#3d3a2a",
+        "overlay_color": "#c87a2a"
+      }
+    }
+  }
+}

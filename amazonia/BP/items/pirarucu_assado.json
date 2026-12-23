@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:pirarucu_assado",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_pirarucu_assado",
+      "minecraft:display_name": {
+        "value": "item.am:pirarucu_assado.name"
+      },
+      "minecraft:food": {
+        "nutrition": 10,
+        "saturation_modifier": 1.0
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.35
+      }
+    }
+  }
+}

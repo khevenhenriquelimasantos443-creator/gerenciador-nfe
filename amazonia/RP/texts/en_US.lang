@@ -39,3 +39,62 @@ am.missao.guarana=Forest energy
 am.missao.guarana.dica=Eat a guaraná: speed for 30 seconds.
 am.missao.replantar=Give back to the forest
 am.missao.replantar.dica=Plant 4 jungle saplings. Those who replant don't wake the Curupira...
+
+## Phase 2: items, matapi and missions
+item.am:pena_arara.name=Macaw Feather
+item.am:carne_capivara.name=Raw Capybara Meat
+item.am:carne_capivara_assada.name=Roasted Capybara Meat
+item.am:piranha.name=Raw Piranha
+item.am:piranha_assada.name=Roasted Piranha
+item.am:pirarucu.name=Raw Arapaima
+item.am:pirarucu_assado.name=Roasted Arapaima
+item.am:camarao.name=Raw Shrimp
+item.am:camarao_assado.name=Roasted Shrimp
+item.am:arpao.name=Harpoon
+tile.am:matapi.name=Matapi Trap
+am.matapi.seco=§2[Amazônia]§r The matapi only catches fish under water.
+am.matapi.vazio=§2[Amazônia]§r Still empty. Come back in a bit.
+
+am.missao.arara=Colors in the sky
+am.missao.arara.dica=Find a scarlet macaw (get within 16 blocks).
+am.missao.pena=Macaw feather
+am.missao.pena.dica=Get a macaw feather. It balances the harpoon.
+am.missao.capivara=The biggest rodent in the world
+am.missao.capivara.dica=Find a capybara near the water. It likes sugar cane and melon.
+am.missao.arpao=Harpoon
+am.missao.arpao.dica=Craft a harpoon (iron + stick + macaw feather). Fish caught with it drop double.
+am.missao.piranha=Watch out for piranhas
+am.missao.piranha.dica=Gather 3 piranhas. They attack anyone in the water!
+am.missao.matapi=Matapi
+am.missao.matapi.dica=Craft a matapi (bamboo and string) and place it under water.
+am.missao.camarao=River shrimp
+am.missao.camarao.dica=Empty the matapi until you have 4 shrimp.
+am.missao.pirarucu=The river giant
+am.missao.pirarucu.dica=Catch an arapaima, roast it and eat it.
+am.missao.boto=Pink river dolphin
+am.missao.boto.dica=Find a boto in the river. They say it turns into a man on party nights...
+am.missao.onca=Lady of the forest
+am.missao.onca.dica=Find a jaguar. From afar! At night it hunts.
+
+## Bichos (gerado por tools/gerar-bichos.py)
+entity.am:capivara.name=Capybara
+item.spawn_egg.entity.am:capivara.name=Capybara Spawn Egg
+entity.am:onca.name=Jaguar
+item.spawn_egg.entity.am:onca.name=Jaguar Spawn Egg
+entity.am:preguica.name=Sloth
+item.spawn_egg.entity.am:preguica.name=Sloth Spawn Egg
+entity.am:macaco.name=Capuchin Monkey
+item.spawn_egg.entity.am:macaco.name=Capuchin Monkey Spawn Egg
+entity.am:arara.name=Scarlet Macaw
+item.spawn_egg.entity.am:arara.name=Scarlet Macaw Spawn Egg
+entity.am:boto.name=Pink River Dolphin
+item.spawn_egg.entity.am:boto.name=Pink River Dolphin Spawn Egg
+entity.am:piranha.name=Piranha
+item.spawn_egg.entity.am:piranha.name=Piranha Spawn Egg
+entity.am:pirarucu.name=Arapaima
+item.spawn_egg.entity.am:pirarucu.name=Arapaima Spawn Egg
+entity.am:poraque.name=Electric Eel
+item.spawn_egg.entity.am:poraque.name=Electric Eel Spawn Egg
+entity.am:sucuri.name=Anaconda
+item.spawn_egg.entity.am:sucuri.name=Anaconda Spawn Egg
+## fim Bichos

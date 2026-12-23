@@ -1,0 +1,24 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.piranha.andar": {
+      "loop": true,
+      "bones": {
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 600) * 25",
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 600 + 90) * 5",
+            "query.is_in_water ? 0 : 90"
+          ]
+        }
+      }
+    }
+  }
+}

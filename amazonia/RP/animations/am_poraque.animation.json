@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.poraque.andar": {
+      "loop": true,
+      "bones": {
+        "seg0": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 500 - 0) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg1": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 500 - 50) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 500 - 100) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 500 - 150) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -25,6 +25,36 @@
     },
     "am_guarana": {
       "textures": "textures/items/glow_berries"
+    },
+    "am_pena_arara": {
+      "textures": "textures/items/feather"
+    },
+    "am_carne_capivara": {
+      "textures": "textures/items/porkchop_raw"
+    },
+    "am_carne_capivara_assada": {
+      "textures": "textures/items/porkchop_cooked"
+    },
+    "am_piranha": {
+      "textures": "textures/items/fish_salmon_raw"
+    },
+    "am_piranha_assada": {
+      "textures": "textures/items/fish_salmon_cooked"
+    },
+    "am_pirarucu": {
+      "textures": "textures/items/fish_raw"
+    },
+    "am_pirarucu_assado": {
+      "textures": "textures/items/fish_cooked"
+    },
+    "am_camarao": {
+      "textures": "textures/items/fish_clownfish_raw"
+    },
+    "am_camarao_assado": {
+      "textures": "textures/items/fish_clownfish_raw"
+    },
+    "am_arpao": {
+      "textures": "textures/items/trident"
     }
   }
 }

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:piranha",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/piranha"
+      },
+      "geometry": {
+        "default": "geometry.am.piranha"
+      },
+      "animations": {
+        "andar": "animation.am.piranha.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a9aa0",
+        "overlay_color": "#c8402a"
+      }
+    }
+  }
+}

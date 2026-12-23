@@ -39,3 +39,62 @@ am.missao.guarana=Energia da floresta
 am.missao.guarana.dica=Coma um guaraná: dá velocidade por 30 segundos.
 am.missao.replantar=Devolva à floresta
 am.missao.replantar.dica=Plante 4 mudas de selva. Quem replanta não desperta o Curupira...
+
+## Fase 2: itens, matapi e missões
+item.am:pena_arara.name=Pena de Arara
+item.am:carne_capivara.name=Carne de Capivara Crua
+item.am:carne_capivara_assada.name=Carne de Capivara Assada
+item.am:piranha.name=Piranha Crua
+item.am:piranha_assada.name=Piranha Assada
+item.am:pirarucu.name=Pirarucu Cru
+item.am:pirarucu_assado.name=Pirarucu Assado
+item.am:camarao.name=Camarão Cru
+item.am:camarao_assado.name=Camarão Assado
+item.am:arpao.name=Arpão
+tile.am:matapi.name=Matapi
+am.matapi.seco=§2[Amazônia]§r O matapi só pega peixe dentro da água.
+am.matapi.vazio=§2[Amazônia]§r Ainda vazio. Volte daqui a pouco.
+
+am.missao.arara=Cores no céu
+am.missao.arara.dica=Encontre uma arara-vermelha (chegue a 16 blocos dela).
+am.missao.pena=Pena de arara
+am.missao.pena.dica=Consiga uma pena de arara. Ela é a ponta de equilíbrio do arpão.
+am.missao.capivara=A maior roedora do mundo
+am.missao.capivara.dica=Encontre uma capivara perto da água. Ela gosta de cana e melancia.
+am.missao.arpao=Arpão
+am.missao.arpao.dica=Faça um arpão (ferro + graveto + pena de arara). Peixe pego com ele rende o dobro.
+am.missao.piranha=Cuidado com as piranhas
+am.missao.piranha.dica=Junte 3 piranhas. Elas atacam quem entra na água!
+am.missao.matapi=Matapi
+am.missao.matapi.dica=Faça um matapi (bambu e linha) e coloque dentro da água.
+am.missao.camarao=Camarão de rio
+am.missao.camarao.dica=Esvazie o matapi até ter 4 camarões.
+am.missao.pirarucu=O gigante do rio
+am.missao.pirarucu.dica=Pesque um pirarucu, asse e coma.
+am.missao.boto=Boto-cor-de-rosa
+am.missao.boto.dica=Encontre um boto no rio. Dizem que ele vira gente em noite de festa...
+am.missao.onca=A dona da mata
+am.missao.onca.dica=Avise quando vir uma onça-pintada. De longe! À noite ela caça.
+
+## Bichos (gerado por tools/gerar-bichos.py)
+entity.am:capivara.name=Capivara
+item.spawn_egg.entity.am:capivara.name=Ovo de Capivara
+entity.am:onca.name=Onça-pintada
+item.spawn_egg.entity.am:onca.name=Ovo de Onça-pintada
+entity.am:preguica.name=Preguiça
+item.spawn_egg.entity.am:preguica.name=Ovo de Preguiça
+entity.am:macaco.name=Macaco-prego
+item.spawn_egg.entity.am:macaco.name=Ovo de Macaco-prego
+entity.am:arara.name=Arara-vermelha
+item.spawn_egg.entity.am:arara.name=Ovo de Arara-vermelha
+entity.am:boto.name=Boto-cor-de-rosa
+item.spawn_egg.entity.am:boto.name=Ovo de Boto-cor-de-rosa
+entity.am:piranha.name=Piranha
+item.spawn_egg.entity.am:piranha.name=Ovo de Piranha
+entity.am:pirarucu.name=Pirarucu
+item.spawn_egg.entity.am:pirarucu.name=Ovo de Pirarucu
+entity.am:poraque.name=Poraquê
+item.spawn_egg.entity.am:poraque.name=Ovo de Poraquê
+entity.am:sucuri.name=Sucuri
+item.spawn_egg.entity.am:sucuri.name=Ovo de Sucuri
+## fim Bichos

@@ -1,0 +1,155 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.am.poraque",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 4.5,
+        "visible_bounds_height": 4.5,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            2.0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                -4
+              ],
+              "size": [
+                3,
+                3,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "seg0",
+          "pivot": [
+            0,
+            2.0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                0
+              ],
+              "size": [
+                3,
+                4,
+                7
+              ],
+              "uv": [
+                14,
+                0
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "seg1",
+          "pivot": [
+            0,
+            2.0,
+            7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                7
+              ],
+              "size": [
+                3,
+                4,
+                7
+              ],
+              "uv": [
+                34,
+                0
+              ]
+            }
+          ],
+          "parent": "seg0"
+        },
+        {
+          "name": "seg2",
+          "pivot": [
+            0,
+            2.0,
+            14
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                14
+              ],
+              "size": [
+                3,
+                4,
+                7
+              ],
+              "uv": [
+                0,
+                11
+              ]
+            }
+          ],
+          "parent": "seg1"
+        },
+        {
+          "name": "seg3",
+          "pivot": [
+            0,
+            2.0,
+            21
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                21
+              ],
+              "size": [
+                3,
+                4,
+                7
+              ],
+              "uv": [
+                20,
+                11
+              ]
+            }
+          ],
+          "parent": "seg2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "resource_pack_name": "amazonia",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "am_matapi": {
+      "textures": "textures/blocks/scaffolding_side"
+    }
+  }
+}

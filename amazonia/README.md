@@ -1,4 +1,4 @@
-# Amazônia
+# Amazônia: Lendas e Sobrevivência
 
 Add-on de sobrevivência na floresta amazônica para Minecraft Bedrock 26.30+ (celular primeiro).
 O plano completo está em [docs/PLANO.md](docs/PLANO.md).
@@ -8,6 +8,20 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 
 ## Build
 `npm install` (uma vez) e `npm run build`.
+
+## Novidades da 0.2.0 (fase 2: bichos)
+- **10 bichos** que nascem na selva e nos rios quentes: arara-vermelha (voa), capivara (anda em bando, cruza com cana
+  ou melancia), onça-pintada (caça capivara e macaco; à noite ataca quem chega perto), preguiça (bem devagar, sobe em
+  árvore), macaco-prego (sobe em árvore, cruza com açaí), boto-cor-de-rosa, piranha (ataca quem está na água),
+  pirarucu (gigante), poraquê (choque que deixa lento) e sucuri (anda e nada, aperta e deixa lento).
+- **Comida:** carne de capivara, piranha, pirarucu e camarão, crus e assados (forno, defumador ou fogueira). Cru dá
+  fome. Pirarucu assado é a comida mais forte do jogo.
+- **Arpão** (ferro + graveto + pena de arara): peixe pego com ele solta o dobro.
+- **Matapi** (bambu + linha): armadilha colocada dentro da água; a cada 30 s pode pegar camarão, piranha ou, raramente,
+  pirarucu (guarda até 4). Toque para esvaziar.
+- **10 missões novas** no Diário, incluindo "avistar" bichos.
+- Os bichos estão com modelo e textura provisórios (cores lisas). O pedido de arte está em `docs/artes-fase2/`.
+- Nome do add-on: **Amazônia: Lendas e Sobrevivência**.
 
 ## Novidades da 0.1.0 (fase 1, começo)
 - **Chegada de barco:** no primeiro login a tela escurece ("Subindo o rio...") e o jogo procura uma selva perto
