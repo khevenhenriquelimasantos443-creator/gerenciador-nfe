@@ -5,22 +5,22 @@
   "num_mip_levels": 4,
   "texture_data": {
     "am_matapi": {
-      "textures": "textures/blocks/scaffolding_side"
+      "textures": "textures/blocks/am/matapi"
     },
     "am_forno_lado": {
-      "textures": "textures/blocks/brick"
+      "textures": "textures/blocks/am/forno_farinha_lado"
     },
     "am_forno_topo": {
-      "textures": "textures/blocks/copper_block"
+      "textures": "textures/blocks/am/forno_farinha_topo"
     },
     "am_forno_baixo": {
       "textures": "textures/blocks/stone"
     },
     "am_altar_lado": {
-      "textures": "textures/blocks/stonebrick_carved"
+      "textures": "textures/blocks/am/altar_lado"
     },
     "am_altar_topo": {
-      "textures": "textures/blocks/stonebrick_mossy"
+      "textures": "textures/blocks/am/altar_topo"
     }
   }
 }

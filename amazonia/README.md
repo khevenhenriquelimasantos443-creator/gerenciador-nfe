@@ -9,6 +9,12 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 1.0.1 (artes próprias)
+- **Todas as artes são próprias agora**: 39 ícones de itens, 5 texturas de blocos (matapi, Forno de Farinha e altar) e
+  as texturas dos 18 bichos, lendas e moradores, desenhadas no Photoshop. Os originais ficam em `tools/artes/`
+  (o gerador dos bichos usa a arte aprovada no lugar da provisória).
+- Ícone próprio dos packs, com o Coração da Floresta.
+
 ## Novidades da 1.0.0 (fase 6: as Cabeceiras e o Mapinguari — o jogo completo)
 - **As Cabeceiras**: quando a missão começa, o Diário mostra onde fica uma montanha de mesa (tepui) a ~450 blocos da
   comunidade. Ela é construída aos poucos quando você chega perto: 34 blocos de altura, paredes de arenito com faixas

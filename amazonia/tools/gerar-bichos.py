@@ -7,6 +7,7 @@ Rodar: python3 tools/gerar-bichos.py   (depois npm run build)
 import json
 import os
 import random
+import shutil
 
 from PIL import Image, ImageDraw
 
@@ -642,8 +643,14 @@ def main():
             "identifier": f"am:{nome}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/am/{nome}"},
             "geometry": {"default": f"geometry.am.{nome}"}, "animations": apelidos, "scripts": {"animate": list(apelidos)},
             "render_controllers": ["controller.render.default"], "spawn_egg": {"base_color": OVO[nome][0], "overlay_color": OVO[nome][1]}}}})
-        img = pintar(nome, b, b["cubos"], uvs, larg, alt)
-        img.save(os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
+        # Arte aprovada (tools/artes/entity/) vale mais que a provisória desenhada aqui.
+        aprovada = os.path.join(RAIZ, f"tools/artes/entity/{nome}.png")
+        if os.path.exists(aprovada) and Image.open(aprovada).size == (larg, alt):
+            shutil.copyfile(aprovada, os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
+        else:
+            if os.path.exists(aprovada):
+                print(f"AVISO: {nome}: a arte aprovada tem outro tamanho (o modelo mudou); usando a provisória")
+            pintar(nome, b, b["cubos"], uvs, larg, alt).save(os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
         mapa_uv(nome, b["cubos"], uvs, larg, alt)
         comp = COMPORTAMENTO[nome]
         ent = {"description": {"identifier": f"am:{nome}", "is_spawnable": True, "is_summonable": True}, "components": comp["c"]}

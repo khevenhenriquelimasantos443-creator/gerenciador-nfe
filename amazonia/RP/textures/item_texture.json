@@ -3,121 +3,121 @@
   "texture_name": "atlas.items",
   "texture_data": {
     "am_diario": {
-      "textures": "textures/items/book_writable"
+      "textures": "textures/items/am/diario"
     },
     "am_facao": {
-      "textures": "textures/items/iron_sword"
+      "textures": "textures/items/am/facao"
     },
     "am_acai": {
-      "textures": "textures/items/sweet_berries"
+      "textures": "textures/items/am/acai"
     },
     "am_castanha": {
-      "textures": "textures/items/dye_powder_brown"
+      "textures": "textures/items/am/castanha"
     },
     "am_mandioca": {
-      "textures": "textures/items/potato"
+      "textures": "textures/items/am/mandioca"
     },
     "am_farinha": {
-      "textures": "textures/items/sugar"
+      "textures": "textures/items/am/farinha"
     },
     "am_acai_com_farinha": {
-      "textures": "textures/items/beetroot_soup"
+      "textures": "textures/items/am/acai_com_farinha"
     },
     "am_guarana": {
-      "textures": "textures/items/glow_berries"
+      "textures": "textures/items/am/guarana"
     },
     "am_pena_arara": {
-      "textures": "textures/items/feather"
+      "textures": "textures/items/am/pena_arara"
     },
     "am_carne_capivara": {
-      "textures": "textures/items/porkchop_raw"
+      "textures": "textures/items/am/carne_capivara"
     },
     "am_carne_capivara_assada": {
-      "textures": "textures/items/porkchop_cooked"
+      "textures": "textures/items/am/carne_capivara_assada"
     },
     "am_piranha": {
-      "textures": "textures/items/fish_salmon_raw"
+      "textures": "textures/items/am/piranha"
     },
     "am_piranha_assada": {
-      "textures": "textures/items/fish_salmon_cooked"
+      "textures": "textures/items/am/piranha_assada"
     },
     "am_pirarucu": {
-      "textures": "textures/items/fish_raw"
+      "textures": "textures/items/am/pirarucu"
     },
     "am_pirarucu_assado": {
-      "textures": "textures/items/fish_cooked"
+      "textures": "textures/items/am/pirarucu_assado"
     },
     "am_camarao": {
-      "textures": "textures/items/fish_clownfish_raw"
+      "textures": "textures/items/am/camarao"
     },
     "am_camarao_assado": {
-      "textures": "textures/items/fish_clownfish_raw"
+      "textures": "textures/items/am/camarao_assado"
     },
     "am_arpao": {
-      "textures": "textures/items/trident"
+      "textures": "textures/items/am/arpao"
     },
     "am_oferenda": {
-      "textures": "textures/items/mushroom_stew"
+      "textures": "textures/items/am/oferenda"
     },
     "am_apito": {
-      "textures": "textures/items/bamboo"
+      "textures": "textures/items/am/apito"
     },
     "am_cabelo_curupira": {
-      "textures": "textures/items/blaze_powder"
+      "textures": "textures/items/am/cabelo_curupira"
     },
     "am_amuleto_mata": {
-      "textures": "textures/items/totem"
+      "textures": "textures/items/am/amuleto_mata"
     },
     "am_jambu": {
-      "textures": "textures/items/dried_kelp"
+      "textures": "textures/items/am/jambu"
     },
     "am_goma": {
-      "textures": "textures/items/sugar"
+      "textures": "textures/items/am/goma"
     },
     "am_beiju": {
-      "textures": "textures/items/bread"
+      "textures": "textures/items/am/beiju"
     },
     "am_tucupi": {
-      "textures": "textures/items/suspicious_stew"
+      "textures": "textures/items/am/tucupi"
     },
     "am_tacaca": {
-      "textures": "textures/items/rabbit_stew"
+      "textures": "textures/items/am/tacaca"
     },
     "am_motor_rabeta": {
-      "textures": "textures/items/minecart_normal"
+      "textures": "textures/items/am/motor_rabeta"
     },
     "am_tampao_cera": {
-      "textures": "textures/items/honeycomb"
+      "textures": "textures/items/am/tampao_cera"
     },
     "am_escama_iara": {
-      "textures": "textures/items/prismarine_shard"
+      "textures": "textures/items/am/escama_iara"
     },
     "am_chapeu_boto": {
-      "textures": "textures/items/turtle_helmet"
+      "textures": "textures/items/am/chapeu_boto"
     },
     "am_garrafa_saci": {
-      "textures": "textures/items/potion_bottle_empty"
+      "textures": "textures/items/am/garrafa_saci"
     },
     "am_saci_garrafa": {
-      "textures": "textures/items/experience_bottle"
+      "textures": "textures/items/am/saci_garrafa"
     },
     "am_escama_cobra": {
-      "textures": "textures/items/turtle_shell_piece"
+      "textures": "textures/items/am/escama_cobra"
     },
     "am_amuleto_rio": {
-      "textures": "textures/items/heartofthesea_closed"
+      "textures": "textures/items/am/amuleto_rio"
     },
     "am_coracao_floresta": {
-      "textures": "textures/items/heart_of_the_sea"
+      "textures": "textures/items/am/coracao_floresta"
     },
     "am_garra_mapinguari": {
-      "textures": "textures/items/bone"
+      "textures": "textures/items/am/garra_mapinguari"
     },
     "am_facao_garra": {
-      "textures": "textures/items/netherite_sword"
+      "textures": "textures/items/am/facao_garra"
     },
     "am_cocar_guardiao": {
-      "textures": "textures/items/feather"
+      "textures": "textures/items/am/cocar_guardiao"
     }
   }
 }

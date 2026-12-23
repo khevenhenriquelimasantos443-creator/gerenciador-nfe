@@ -61,8 +61,7 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 
 ## Estado
 
-As 6 fases estão no jogo desde a 1.0.0. Falta: artes próprias (pedido em `docs/artes-fase2/`), testar tudo no jogo e o
-multijogador.
+As 6 fases estão no jogo desde a 1.0.0 e as artes próprias desde a 1.0.1. Falta: testar tudo no jogo e o multijogador.
 
 ## Decisões
 
