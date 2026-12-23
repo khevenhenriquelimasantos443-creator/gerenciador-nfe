@@ -9,6 +9,11 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.3.1 (artes finais dos pacotes 1 e 2)
+- **60 artes novas** feitas no Photoshop: 34 blocos, 22 ícones e 4 bichos (Matinta de dia e de noite, Boitatá e Anhangá).
+  Roça, guaraná, repelente, palha, bolo e pé de moleque deixaram de usar texturas do próprio Minecraft.
+- Vale também em mundo já criado. Só as 8 artes do pacote 3 ainda são provisórias.
+
 ## Novidades da 1.3.0 (pacote 3: os povos antigos e a copa)
 - **Geoglifos**: desenhos gigantes no chão (valas em círculo ou quadrado, às vezes com um círculo de pedras). Em área
   alagada viram uma ilha de terra, como os tesos de Marajó. O **Diário mostra o mais perto** que você ainda não visitou.

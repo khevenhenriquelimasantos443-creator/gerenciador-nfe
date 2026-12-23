@@ -141,19 +141,19 @@
       "textures": "textures/items/am/andiroba"
     },
     "am_repelente": {
-      "textures": "textures/items/potion_bottle_drinkable"
+      "textures": "textures/items/am/repelente"
     },
     "am_palha": {
-      "textures": "textures/items/wheat"
+      "textures": "textures/items/am/palha"
     },
     "am_kit_tapiri": {
       "textures": "textures/items/am/kit_tapiri"
     },
     "am_bolo_macaxeira": {
-      "textures": "textures/items/pumpkin_pie"
+      "textures": "textures/items/am/bolo_macaxeira"
     },
     "am_pe_de_moleque": {
-      "textures": "textures/items/cookie"
+      "textures": "textures/items/am/pe_de_moleque"
     },
     "am_cafe_grao": {
       "textures": "textures/items/am/cafe_grao"

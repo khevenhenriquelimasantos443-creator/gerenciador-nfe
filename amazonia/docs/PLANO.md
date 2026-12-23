@@ -59,7 +59,7 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
-## Estado (1.3.0)
+## Estado (1.3.1)
 
 Prontos: chegada, Diário (75 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
@@ -73,7 +73,7 @@ visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conf
 **Prometido neste plano e ainda NÃO feito:**
 - Tambaqui (peixe).
 - Bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
-- Artes finais dos pacotes 1, 2 e 3 (as de hoje são provisórias; pedidos em `docs/prompt-photoshop/PACOTE-1.md` a `PACOTE-3.md`).
+- Artes finais do pacote 3 (as de hoje são provisórias; pedido em `docs/prompt-photoshop/PACOTE-3.md`).
 
 **Mundo só de selva:** o campo `BiomeOverride` do level.dat funciona (visto no servidor 1.26.71: só selva, mesmo a 5 mil blocos).
 Onde seria oceano vira um lago enorme de selva, por isso a semente é fixa e escolhida (`SEMENTE` em `tools/gerar-mundo.mjs`).

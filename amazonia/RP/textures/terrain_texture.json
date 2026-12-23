@@ -74,25 +74,25 @@
       "textures": "textures/blocks/am/ourico_2"
     },
     "am_roca_0": {
-      "textures": "textures/blocks/potatoes_stage_0"
+      "textures": "textures/blocks/am/roca_mandioca_0"
     },
     "am_roca_1": {
-      "textures": "textures/blocks/potatoes_stage_1"
+      "textures": "textures/blocks/am/roca_mandioca_1"
     },
     "am_roca_2": {
-      "textures": "textures/blocks/potatoes_stage_2"
+      "textures": "textures/blocks/am/roca_mandioca_2"
     },
     "am_roca_3": {
-      "textures": "textures/blocks/potatoes_stage_3"
+      "textures": "textures/blocks/am/roca_mandioca_3"
     },
     "am_guarana_0": {
-      "textures": "textures/blocks/sweet_berry_bush_stage1"
+      "textures": "textures/blocks/am/pe_guarana_0"
     },
     "am_guarana_1": {
-      "textures": "textures/blocks/sweet_berry_bush_stage2"
+      "textures": "textures/blocks/am/pe_guarana_1"
     },
     "am_guarana_2": {
-      "textures": "textures/blocks/sweet_berry_bush_stage3"
+      "textures": "textures/blocks/am/pe_guarana_2"
     },
     "am_esteio": {
       "textures": "textures/blocks/stripped_jungle_log"

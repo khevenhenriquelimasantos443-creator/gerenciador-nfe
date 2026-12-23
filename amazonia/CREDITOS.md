@@ -8,6 +8,5 @@
 - Sons (`RP/sounds/am`), inclusive a música da festa junina: sintetizados por `tools/gerar-sons.py` (projeto próprio, sem gravações).
 - Geoglifos, terra preta, tesos e urnas: inspirados na arqueologia da Amazônia (Acre, Amapá e ilha de Marajó); desenhos próprios.
 - Artes provisórias do pacote 3: `tools/gerar-pacote3.py` (projeto próprio).
-- Artes provisórias do pacote 2: `tools/gerar-pacote2.py` e `tools/gerar-bichos.py` (projeto próprio).
-- Artes provisórias do pacote 1: `tools/gerar-pacote1.py` (projeto próprio). Roça, guaraná, repelente, palha, bolo e pé de
-  moleque usam por enquanto texturas do próprio Minecraft.
+- Artes dos pacotes 1 e 2 (34 blocos, 22 ícones e 4 bichos): desenhadas no Photoshop para este projeto a partir dos pedidos em
+  `docs/prompt-photoshop/PACOTE-1.md` e `PACOTE-2.md` (versão 1.3.1).
