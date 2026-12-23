@@ -106,6 +106,34 @@ am.missao.curupira.dica=Defeat the Curupira. Careful: he is fast, blinds you and
 am.missao.amuleto=Forest Amulet
 am.missao.amuleto.dica=Craft the amulet (fire lock, Brazil nut, string and macaw feather). With it, anger rises only half as fast.
 
+## Phase 4: riverside people
+item.am:jambu.name=Jambu
+item.am:goma.name=Tapioca Starch
+item.am:beiju.name=Beiju
+item.am:tucupi.name=Tucupi
+item.am:tacaca.name=Tacacá
+item.am:motor_rabeta.name=Rabeta Outboard Motor
+tile.am:forno_farinha.name=Flour Oven
+am.forno.estado=Cassava: %s/%s · Fuel: %s/%s
+am.comunidade.perto=§2[Amazônia]§r There is a riverside community nearby, at X %s, Z %s. The fishers and the flour maker trade for emeralds.
+am.diario.comunidade=Riverside community: %s
+am.missao.comunidade=The riverside community
+am.missao.comunidade.dica=Find the community by the river (coordinates at the end of the Journal).
+am.missao.negocio=Business on the pier
+am.missao.negocio.dica=Sell fish, shrimp, cassava, açaí or Brazil nuts to the riverside people until you have 5 emeralds.
+am.missao.forno=Flour house
+am.missao.forno.dica=Craft or buy a Flour Oven and place it. Load it with cassava and light it with coal or wood.
+am.missao.farinha_boa=Water flour
+am.missao.farinha_boa.dica=Gather 24 flour. The Flour Oven makes 2 per cassava.
+am.missao.beiju=Beiju
+am.missao.beiju.dica=Starch comes out of the Flour Oven. Cook it in a furnace and eat a beiju.
+am.missao.tacaca=Tacacá
+am.missao.tacaca.dica=Tucupi + roasted shrimp + jambu + starch. Eat a tacacá (it makes your mouth tingle!).
+am.missao.rabeta=Rabeta motor
+am.missao.rabeta.dica=Craft (iron, redstone and stick) or buy a rabeta motor from the fisher.
+am.missao.navegar=Up the river
+am.missao.navegar.dica=Sail 300 blocks by boat holding the rabeta motor.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capybara
 item.spawn_egg.entity.am:capivara.name=Capybara Spawn Egg
@@ -127,6 +155,10 @@ entity.am:poraque.name=Electric Eel
 item.spawn_egg.entity.am:poraque.name=Electric Eel Spawn Egg
 entity.am:sucuri.name=Anaconda
 item.spawn_egg.entity.am:sucuri.name=Anaconda Spawn Egg
+entity.am:pescador.name=Riverside Fisher
+item.spawn_egg.entity.am:pescador.name=Riverside Fisher Spawn Egg
+entity.am:farinheira.name=Flour Maker
+item.spawn_egg.entity.am:farinheira.name=Flour Maker Spawn Egg
 entity.am:curupira.name=Curupira
 item.spawn_egg.entity.am:curupira.name=Curupira Spawn Egg
 ## fim Bichos

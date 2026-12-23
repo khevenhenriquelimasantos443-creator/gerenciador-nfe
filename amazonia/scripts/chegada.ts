@@ -1,5 +1,6 @@
 import { Dimension, Player, system, world } from "@minecraft/server";
 import { CHEGADA, KIT, PROPS, SELVAS } from "./config.js";
+import { construirComunidade } from "./comunidade.js";
 import { dar } from "./inventario.js";
 
 /*
@@ -50,6 +51,14 @@ function terminar(j: Player, dim: Dimension, x: number, z: number, achou: boolea
     subtitle: { translate: achou ? "am.chegada.sub" : "am.chegada.sem_selva_sub" }, fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20,
   });
   j.sendMessage({ translate: "am.chegada.diario" });
+  system.runTimeout(() => {
+    if (!j.isValid) return;
+    try {
+      construirComunidade(j);
+    } catch (e) {
+      console.warn(`[Amazônia] comunidade: ${e}`);
+    }
+  }, 100);
 }
 
 export function chegar(j: Player): void {

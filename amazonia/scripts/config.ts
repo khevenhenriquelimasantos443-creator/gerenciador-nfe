@@ -1,11 +1,12 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "0.3.0";
+export const VERSAO = "0.4.0";
 export const NS = "am";
 
 export const PROPS = {
   chegou: "am:chegou", // jogador: já fez a chegada de barco
   missoes: "am:missoes", // jogador: JSON { feitas: string[], contagem: Record<string, number> }
   ira: "am:ira", // jogador: ira da floresta, 0 a 100
+  comunidade: "am:comunidade", // mundo: "x,y,z" do centro da comunidade ribeirinha
 } as const;
 
 export const SELVAS = ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "jungle", "sparse_jungle", "bamboo_jungle"];
@@ -24,7 +25,7 @@ export const KIT = [
 // Coleta da floresta (chance por bloco quebrado pelo jogador).
 export const COLETA: Readonly<Record<string, ReadonlyArray<readonly [string, number]>>> = {
   "minecraft:jungle_leaves": [["am:acai", 0.08], ["am:castanha", 0.03], ["am:guarana", 0.02]],
-  "minecraft:short_grass": [["am:mandioca", 0.06]],
+  "minecraft:short_grass": [["am:mandioca", 0.06], ["am:jambu", 0.03]],
   "minecraft:tall_grass": [["am:mandioca", 0.08]],
   "minecraft:fern": [["am:mandioca", 0.06]],
   "minecraft:large_fern": [["am:mandioca", 0.08]],
@@ -42,6 +43,9 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:pirarucu": [["hunger", 15, 0]],
   "am:carne_capivara": [["hunger", 15, 0]],
   "am:pirarucu_assado": [["regeneration", 4, 0]],
+  "am:jambu": [["nausea", 4, 0]], // a boca formiga
+  "am:tacaca": [["haste", 60, 0], ["regeneration", 5, 0]],
+  "am:tucupi": [["fire_resistance", 30, 0]],
 };
 
 // Fase 2: matapi (armadilha de peixe). Tenta a cada 30 s (o tick do bloco), guarda até 4.
@@ -67,3 +71,13 @@ export const IRA = {
   chanceCurupira: 0.25, // a partir de 75, por reação
   intervaloCurupira: 6000, // ticks (5 min) entre duas vindas do Curupira
 } as const;
+
+// Fase 4: Forno de Farinha e motor rabeta. Ver scripts/ribeirinhos.ts.
+export const FORNO = {
+  maxCarga: 8, // mandiocas dentro
+  maxLenha: 8,
+  lenha: { "minecraft:coal": 4, "minecraft:charcoal": 4, "minecraft:jungle_log": 2, "minecraft:oak_log": 2, "minecraft:stick": 1 } as Readonly<Record<string, number>>,
+  farinhaPorMandioca: 2,
+  chanceGoma: 0.3,
+} as const;
+export const RABETA = { empurrao: 0.05, velocidadeMax: 0.7 } as const;

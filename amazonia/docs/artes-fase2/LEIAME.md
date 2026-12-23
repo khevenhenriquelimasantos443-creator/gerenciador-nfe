@@ -65,3 +65,18 @@ Faça um script Node.js (`.mjs`) com uma lista `ARTES` de `{ "path", "base64" }`
 | `RP/textures/items/am/apito.png` | Apito curto de bambu (taquara) verde-amarelado com um furo e um cordão. |
 | `RP/textures/items/am/cabelo_curupira.png` | Mecha de cabelo em forma de chama, vermelho e laranja, com brilho amarelo na ponta. |
 | `RP/textures/items/am/amuleto_mata.png` | Colar de linha com uma castanha no centro, uma pena de arara vermelha pendurada e uma faísca de fogo. |
+
+## Lote E (fase 4): ribeirinhos, forno e 6 ícones
+
+| arquivo | o que desenhar |
+|---|---|
+| `RP/textures/entity/am/pescador.png` (mapa `pescador_uv.png`) | Pescador ribeirinho: pele morena, camisa azul de botão gasta, bermuda marrom, pés descalços, chapéu de palha de aba larga (`chapeu`). |
+| `RP/textures/entity/am/farinheira.png` (mapa `farinheira_uv.png`) | Farinheira: pele morena, blusa rosa com avental branco sujo de farinha, saia clara, lenço amarelo-claro na cabeça (`lenco`). |
+| `RP/textures/blocks/am/forno_farinha_lado.png` | Lado do forno de barro e tijolo, com a boca de fogo escura embaixo. |
+| `RP/textures/blocks/am/forno_farinha_topo.png` | Topo: tacho redondo de cobre cheio de farinha amarelada. |
+| `RP/textures/items/am/jambu.png` | Ramo de jambu: folhas verdes e flores amarelas redondinhas com miolo vermelho. |
+| `RP/textures/items/am/goma.png` | Monte de goma de tapioca branca e úmida, granulada. |
+| `RP/textures/items/am/beiju.png` | Beiju dobrado ao meio, branco com manchas tostadas. |
+| `RP/textures/items/am/tucupi.png` | Tigela de madeira com caldo amarelo. |
+| `RP/textures/items/am/tacaca.png` | Cuia escura com caldo amarelo, camarões e folhas de jambu. |
+| `RP/textures/items/am/motor_rabeta.png` | Motor de popa pequeno com a haste comprida (rabeta) e a hélice na ponta. |

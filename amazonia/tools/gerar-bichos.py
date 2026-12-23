@@ -141,6 +141,21 @@ o, c = corrente((5, 3, 6), (4, 4, 8), 6)
 BICHOS["sucuri"] = dict(ossos=o, cubos=c, cores={"corpo": "#4f5a2a", "cabeca": "#46501f", "cauda": "#46501f", "barriga": "#c9b87a"},
                         olhos="#d0b020", pintas="#151a08", anim="cobra")
 
+# Fase 4: ribeirinhos (gente do tamanho do jogador).
+def pessoa(cores, enfeites):
+    o = [("body", None, [0, 24, 0]), ("head", None, [0, 24, 0]), ("arm0", "body", [-5, 22, 0]), ("arm1", "body", [5, 22, 0]),
+         ("leg0", None, [-2, 12, 0]), ("leg1", None, [2, 12, 0])]
+    c = [("body", [-4, 12, -2], [8, 12, 4], "corpo"), ("head", [-4, 24, -4], [8, 8, 8], "cabeca"),
+         ("arm0", [-8, 12, -2], [4, 12, 4], "braco"), ("arm1", [4, 12, -2], [4, 12, 4], "braco"),
+         ("leg0", [-4, 0, -2], [4, 12, 4], "perna"), ("leg1", [0, 0, -2], [4, 12, 4], "perna"), *enfeites]
+    return dict(ossos=o, cubos=c, cores=cores, olhos="#2a1a10", anim="bipede")
+
+
+BICHOS["pescador"] = pessoa({"corpo": "#3f6fa8", "cabeca": "#a8714a", "braco": "#a8714a", "perna": "#6b5a3a", "chapeu": "#d8b860", "barriga": "#3f6fa8"},
+                            [("head", [-6, 31, -6], [12, 1, 12], "chapeu"), ("head", [-4, 32, -4], [8, 3, 8], "chapeu")])
+BICHOS["farinheira"] = pessoa({"corpo": "#c84a6a", "cabeca": "#9a6440", "braco": "#9a6440", "perna": "#e0c090", "lenco": "#f0e0a0", "barriga": "#c84a6a"},
+                              [("head", [-4.5, 29, -4.5], [9, 3, 9], "lenco")])
+
 # Curupira (fase 3): menino de cabelo de fogo e pés virados para trás (o pé sai para +z, para trás).
 o = [("body", None, [0, 15, 0]), ("head", "body", [0, 20, 0]), ("arm0", "body", [-5.5, 19, 0]), ("arm1", "body", [5.5, 19, 0]),
      ("leg0", None, [-2, 10, 0]), ("leg1", None, [2, 10, 0])]
@@ -429,6 +444,41 @@ COMPORTAMENTO["curupira"] = dict(c={**sem_despawn(comum("curupira", 80, (0.6, 1.
                                     "minecraft:experience_reward": {"on_death": "50"}},
                                  spawn=None)
 
+def ribeirinho(nome):
+    c = sem_despawn(comum(nome, 20, (0.6, 1.9), ["ribeirinho", "pessoa"]))
+    c.pop("minecraft:loot")
+    c.update({
+        **terrestre(0.5), "minecraft:persistent": {}, **panico(0.8),
+        "minecraft:navigation.walk": {"can_path_over_water": True, "can_open_doors": True, "avoid_water": True, "avoid_damage_blocks": True},
+        "minecraft:home": {"restriction_radius": 16},
+        "minecraft:economy_trade_table": {"display_name": f"entity.am:{nome}.name", "table": f"trading/am_{nome}.json", "new_screen": True,
+                                          "persist_trades": True, "convert_trades_economy": False},
+        "minecraft:trade_resupply": {},
+        "minecraft:behavior.trade_with_player": {"priority": 1},
+        "minecraft:behavior.look_at_trading_player": {"priority": 2},
+    })
+    c["minecraft:behavior.random_stroll"] = {"priority": 6, "speed_multiplier": 0.6}
+    return dict(c=c, spawn=None)
+
+
+COMPORTAMENTO["pescador"] = ribeirinho("pescador")
+COMPORTAMENTO["farinheira"] = ribeirinho("farinheira")
+
+
+def troca(quer, qtd_quer, da, qtd_da, usos=12):
+    return {"wants": [{"item": quer, "quantity": qtd_quer}], "gives": [{"item": da, "quantity": qtd_da}], "trader_exp": 2, "max_uses": usos, "reward_exp": True}
+
+
+ESM = "minecraft:emerald"
+TROCAS = {
+    "pescador": [troca("am:piranha", 6, ESM, 1), troca("am:camarao", 10, ESM, 1), troca("am:pirarucu", 2, ESM, 2),
+                 troca(ESM, 2, "am:matapi", 1), troca(ESM, 4, "am:arpao", 1, 4), troca(ESM, 1, "minecraft:jungle_boat", 1, 4),
+                 troca(ESM, 10, "am:motor_rabeta", 1, 2), troca(ESM, 1, "am:jambu", 4)],
+    "farinheira": [troca("am:mandioca", 12, ESM, 1), troca("am:acai", 10, ESM, 1), troca("am:castanha", 8, ESM, 1),
+                   troca(ESM, 1, "am:farinha", 8), troca(ESM, 2, "am:tucupi", 1, 8), troca(ESM, 3, "am:tacaca", 1, 6),
+                   troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2)],
+}
+
 LOOT = {
     "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
     "arara": [("am:pena_arara", 0, 2, 1.0)],
@@ -438,10 +488,11 @@ LOOT = {
 }
 OVO = {"capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
-       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a")}
+       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0")}
 NOMES = {"capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
          "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
-         "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira")}
+         "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira"), "pescador": ("Pescador Ribeirinho", "Riverside Fisher"),
+         "farinheira": ("Farinheira", "Flour Maker")}
 
 
 def loot(nome):
@@ -505,10 +556,13 @@ def main():
         w(f"BP/entities/{nome}.json", {"format_version": "1.21.50", "minecraft:entity": ent})
         if comp.get("spawn"):
             w(f"BP/spawn_rules/{nome}.json", spawn_rule(nome, comp["spawn"]))
-        w(f"BP/loot_tables/entities/am_{nome}.json", loot(nome))
+        if "minecraft:loot" in comp["c"]:
+            w(f"BP/loot_tables/entities/am_{nome}.json", loot(nome))
         pt, en = NOMES[nome]
         langs["pt"] += [f"entity.am:{nome}.name={pt}", f"item.spawn_egg.entity.am:{nome}.name=Ovo de {pt}"]
         langs["en"] += [f"entity.am:{nome}.name={en}", f"item.spawn_egg.entity.am:{nome}.name={en} Spawn Egg"]
+    for nome, trocas in TROCAS.items():
+        w(f"BP/trading/am_{nome}.json", {"tiers": [{"total_exp_required": 0, "trades": trocas}]})
     for arq, lingua in (("RP/texts/pt_BR.lang", "pt"), ("RP/texts/en_US.lang", "en")):
         p = os.path.join(RAIZ, arq)
         texto = open(p, encoding="utf8").read()

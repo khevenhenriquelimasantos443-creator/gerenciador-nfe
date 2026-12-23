@@ -106,6 +106,34 @@ am.missao.curupira.dica=Vença o Curupira. Cuidado: ele é rápido, cega e pode 
 am.missao.amuleto=Amuleto da Mata
 am.missao.amuleto.dica=Faça o amuleto (mecha de fogo, castanha, linha e pena de arara). Com ele, a ira sobe só pela metade.
 
+## Fase 4: ribeirinhos
+item.am:jambu.name=Jambu
+item.am:goma.name=Goma de Tapioca
+item.am:beiju.name=Beiju
+item.am:tucupi.name=Tucupi
+item.am:tacaca.name=Tacacá
+item.am:motor_rabeta.name=Motor Rabeta
+tile.am:forno_farinha.name=Forno de Farinha
+am.forno.estado=Mandioca: %s/%s · Lenha: %s/%s
+am.comunidade.perto=§2[Amazônia]§r Há uma comunidade ribeirinha perto, em X %s, Z %s. Os pescadores e a farinheira fazem negócio com esmeraldas.
+am.diario.comunidade=Comunidade ribeirinha: %s
+am.missao.comunidade=A comunidade ribeirinha
+am.missao.comunidade.dica=Encontre a comunidade na beira do rio (as coordenadas estão no fim do Diário).
+am.missao.negocio=Negócio no trapiche
+am.missao.negocio.dica=Venda peixe, camarão, mandioca, açaí ou castanha aos ribeirinhos até juntar 5 esmeraldas.
+am.missao.forno=Casa de farinha
+am.missao.forno.dica=Faça ou compre um Forno de Farinha e coloque-o. Carregue com mandioca e acenda com carvão ou lenha.
+am.missao.farinha_boa=Farinha d'água
+am.missao.farinha_boa.dica=Junte 24 farinhas. O Forno de Farinha rende 2 por mandioca.
+am.missao.beiju=Beiju
+am.missao.beiju.dica=A goma sai do Forno de Farinha. Asse no forno comum e coma um beiju.
+am.missao.tacaca=Tacacá
+am.missao.tacaca.dica=Tucupi + camarão assado + jambu + goma. Coma um tacacá (a boca formiga!).
+am.missao.rabeta=Motor rabeta
+am.missao.rabeta.dica=Faça (ferro, redstone e graveto) ou compre um motor rabeta do pescador.
+am.missao.navegar=Rio acima
+am.missao.navegar.dica=Navegue 300 blocos de barco com o motor rabeta na mão.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capivara
 item.spawn_egg.entity.am:capivara.name=Ovo de Capivara
@@ -127,6 +155,10 @@ entity.am:poraque.name=Poraquê
 item.spawn_egg.entity.am:poraque.name=Ovo de Poraquê
 entity.am:sucuri.name=Sucuri
 item.spawn_egg.entity.am:sucuri.name=Ovo de Sucuri
+entity.am:pescador.name=Pescador Ribeirinho
+item.spawn_egg.entity.am:pescador.name=Ovo de Pescador Ribeirinho
+entity.am:farinheira.name=Farinheira
+item.spawn_egg.entity.am:farinheira.name=Ovo de Farinheira
 entity.am:curupira.name=Curupira
 item.spawn_egg.entity.am:curupira.name=Ovo de Curupira
 ## fim Bichos

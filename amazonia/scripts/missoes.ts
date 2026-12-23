@@ -1,6 +1,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
+import { ondeComunidade } from "./comunidade.js";
 import { ira, textoIra } from "./curupira.js";
 import { contar, dar } from "./inventario.js";
 
@@ -15,6 +16,7 @@ import { contar, dar } from "./inventario.js";
  *   usar     usar (tocar com) o item `qtd` vezes
  *   matar    matar o bicho `qtd` vezes
  *   calma    deixar a ira da floresta em 0 (conferido a cada 2 s)
+ *   navegar  andar `qtd` blocos de barco com o motor rabeta
  */
 type Objetivo =
   | { tipo: "ter"; item: string; qtd: number }
@@ -24,7 +26,8 @@ type Objetivo =
   | { tipo: "avistar"; bicho: string }
   | { tipo: "usar"; item: string; qtd: number }
   | { tipo: "matar"; bicho: string; qtd: number }
-  | { tipo: "calma" };
+  | { tipo: "calma" }
+  | { tipo: "navegar"; qtd: number };
 type Missao = { id: string; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
 
 export const MISSOES: ReadonlyArray<Missao> = [
@@ -54,6 +57,15 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "apito", objetivo: { tipo: "ter", item: "am:apito", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 4 }] },
   { id: "curupira", objetivo: { tipo: "matar", bicho: "am:curupira", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
   { id: "amuleto", objetivo: { tipo: "ter", item: "am:amuleto_mata", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
+  // Fase 4: ribeirinhos
+  { id: "comunidade", objetivo: { tipo: "avistar", bicho: "am:pescador" }, recompensa: [{ item: "minecraft:emerald", quantidade: 2 }] },
+  { id: "negocio", objetivo: { tipo: "ter", item: "minecraft:emerald", qtd: 5 }, recompensa: [{ item: "am:jambu", quantidade: 4 }] },
+  { id: "forno", objetivo: { tipo: "colocar", bloco: "am:forno_farinha", qtd: 1 }, recompensa: [{ item: "minecraft:charcoal", quantidade: 8 }] },
+  { id: "farinha_boa", objetivo: { tipo: "ter", item: "am:farinha", qtd: 24 }, recompensa: [{ item: "minecraft:bowl", quantidade: 4 }] },
+  { id: "beiju", objetivo: { tipo: "comer", item: "am:beiju", qtd: 1 }, recompensa: [{ item: "am:goma", quantidade: 4 }] },
+  { id: "tacaca", objetivo: { tipo: "comer", item: "am:tacaca", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
+  { id: "rabeta", objetivo: { tipo: "ter", item: "am:motor_rabeta", qtd: 1 }, recompensa: [{ item: "minecraft:jungle_boat", quantidade: 1 }] },
+  { id: "navegar", objetivo: { tipo: "navegar", qtd: 300 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
 ];
 
 type Estado = { feitas: string[]; contagem: Record<string, number> };
@@ -108,13 +120,17 @@ function conferir(j: Player): void {
 }
 
 /** Soma 1 na missão atual se ela for deste tipo e deste item/bloco. */
-function somar(j: Player, tipo: Objetivo["tipo"], id?: string): void {
+const somar = (j: Player, tipo: Objetivo["tipo"], id?: string): void => progredir(j, tipo, id, 1);
+
+/** Soma `n` na missão atual se ela for deste tipo e deste item/bloco/bicho. */
+export function progredir(j: Player, tipo: Objetivo["tipo"], id: string | undefined, n: number): void {
+  if (n <= 0) return;
   const m = atual(j);
   if (!m || m.objetivo.tipo !== tipo) return;
   const o = m.objetivo;
   if (((o.tipo === "comer" || o.tipo === "usar") && o.item !== id) || (o.tipo === "colocar" && o.bloco !== id) || (o.tipo === "matar" && o.bicho !== id)) return;
   const e = ler(j);
-  e.contagem[m.id] = (e.contagem[m.id] ?? 0) + 1;
+  e.contagem[m.id] = (e.contagem[m.id] ?? 0) + n;
   gravar(j, e);
   conferir(j);
 }
@@ -129,6 +145,7 @@ export function abrirDiario(j: Player): void {
         { translate: `am.missao.${m.id}.dica` }, { text: `\n\n§7${progresso(j, m, e)} / ${alvo(m)}§r\n\n` },
         { translate: "am.diario.feitas", with: [String(e.feitas.length), String(MISSOES.length)] },
         { text: "\n\n" }, { translate: "am.ira.barra" }, { text: ` ${textoIra(j)}` },
+        ...(ondeComunidade() ? [{ text: "\n" }, { translate: "am.diario.comunidade", with: [ondeComunidade()!] }] : []),
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
   new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).show(j).catch(() => undefined);

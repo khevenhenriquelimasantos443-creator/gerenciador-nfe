@@ -6,6 +6,15 @@
   "texture_data": {
     "am_matapi": {
       "textures": "textures/blocks/scaffolding_side"
+    },
+    "am_forno_lado": {
+      "textures": "textures/blocks/brick"
+    },
+    "am_forno_topo": {
+      "textures": "textures/blocks/copper_block"
+    },
+    "am_forno_baixo": {
+      "textures": "textures/blocks/stone"
     }
   }
 }

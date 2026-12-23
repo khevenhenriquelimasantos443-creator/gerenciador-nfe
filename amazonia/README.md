@@ -9,6 +9,20 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 0.4.0 (fase 4: ribeirinhos)
+- **Comunidade ribeirinha**: uma por mundo, montada na beira d'água mais perto da chegada (mundos antigos ganham a
+  comunidade perto de onde você está ao entrar). Três casas de palafita com telhado de palha, passarela, trapiche,
+  escada de andaime de bambu e a casa de farinha no chão. As coordenadas ficam no fim do Diário.
+- **Pescadores e farinheira** com tela de troca: compram peixe, camarão, mandioca, açaí e castanha por esmeralda;
+  vendem matapi, arpão, barco, motor rabeta, jambu, farinha, tucupi, tacacá, beiju, oferenda e o Forno de Farinha.
+- **Forno de Farinha** (cobre, tijolos e fornalha): toque com mandioca (até 8) e com carvão ou lenha. Torra uma a cada
+  5 s: 2 farinhas por mandioca e às vezes goma.
+- **Comidas**: jambu (do mato; a boca formiga), goma, beiju (goma assada), tucupi (2 mandiocas + tigela) e tacacá
+  (tucupi + camarão assado + jambu + goma), a comida mais forte da floresta.
+- **Motor Rabeta** (ferro, redstone e graveto, ou do pescador): com ele na mão, num barco, o barco anda sozinho para
+  onde você olha. Gasta 1 de durabilidade por segundo (600 no total).
+- **8 missões novas** no Diário.
+
 ## Novidades da 0.3.0 (fase 3: a ira da floresta e o Curupira)
 - **Ira da floresta** (0 a 100, aparece no Diário e na tela quando muda). Sobe 1 por tronco derrubado na selva,
   10 por bicho protegido morto (onça, preguiça, macaco, boto, sucuri, poraquê) e 15 por filhote. Desce 3 por muda de

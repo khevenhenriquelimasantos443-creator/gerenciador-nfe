@@ -67,6 +67,24 @@
     },
     "am_amuleto_mata": {
       "textures": "textures/items/totem"
+    },
+    "am_jambu": {
+      "textures": "textures/items/dried_kelp"
+    },
+    "am_goma": {
+      "textures": "textures/items/sugar"
+    },
+    "am_beiju": {
+      "textures": "textures/items/bread"
+    },
+    "am_tucupi": {
+      "textures": "textures/items/suspicious_stew"
+    },
+    "am_tacaca": {
+      "textures": "textures/items/rabbit_stew"
+    },
+    "am_motor_rabeta": {
+      "textures": "textures/items/minecart_normal"
     }
   }
 }
