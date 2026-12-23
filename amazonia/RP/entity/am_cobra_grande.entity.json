@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:cobra_grande",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/cobra_grande"
+      },
+      "geometry": {
+        "default": "geometry.am.cobra_grande"
+      },
+      "animations": {
+        "andar": "animation.am.cobra_grande.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#1a1d18",
+        "overlay_color": "#f0e040"
+      }
+    }
+  }
+}

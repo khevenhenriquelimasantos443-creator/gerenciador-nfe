@@ -66,6 +66,15 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "tacaca", objetivo: { tipo: "comer", item: "am:tacaca", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
   { id: "rabeta", objetivo: { tipo: "ter", item: "am:motor_rabeta", qtd: 1 }, recompensa: [{ item: "minecraft:jungle_boat", quantidade: 1 }] },
   { id: "navegar", objetivo: { tipo: "navegar", qtd: 300 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
+  // Fase 5: lendas
+  { id: "tampao", objetivo: { tipo: "ter", item: "am:tampao_cera", qtd: 1 }, recompensa: [{ item: "am:arpao", quantidade: 1 }] },
+  { id: "iara", objetivo: { tipo: "matar", bicho: "am:iara", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
+  { id: "boto_encantado", objetivo: { tipo: "ter", item: "am:chapeu_boto", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 6 }] },
+  { id: "garrafa", objetivo: { tipo: "ter", item: "am:garrafa_saci", qtd: 1 }, recompensa: [{ item: "minecraft:glass_bottle", quantidade: 2 }] },
+  { id: "saci", objetivo: { tipo: "ter", item: "am:saci_garrafa", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+  { id: "pedido", objetivo: { tipo: "usar", item: "am:saci_garrafa", qtd: 1 }, recompensa: [{ item: "am:oferenda", quantidade: 2 }] },
+  { id: "cobra", objetivo: { tipo: "matar", bicho: "am:cobra_grande", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
+  { id: "amuleto_rio", objetivo: { tipo: "ter", item: "am:amuleto_rio", qtd: 1 }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 1 }] },
 ];
 
 type Estado = { feitas: string[]; contagem: Record<string, number> };

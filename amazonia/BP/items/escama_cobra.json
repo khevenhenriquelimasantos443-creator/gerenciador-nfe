@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:escama_cobra",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_escama_cobra",
+      "minecraft:display_name": {
+        "value": "item.am:escama_cobra.name"
+      }
+    }
+  }
+}

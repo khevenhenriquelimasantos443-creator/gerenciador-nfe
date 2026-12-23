@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.iara.olhar": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.am.iara.andar": {
+      "loop": true,
+      "bones": {
+        "tail0": {
+          "rotation": [
+            "math.sin(query.life_time * 200) * 12",
+            0,
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.life_time * 200 - 60) * 25",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            0,
+            0,
+            "-10 - math.sin(query.life_time * 120) * 8"
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            0,
+            0,
+            "10 + math.sin(query.life_time * 120) * 8"
+          ]
+        }
+      }
+    }
+  }
+}

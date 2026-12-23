@@ -1,0 +1,214 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.am.iara",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4.8,
+        "visible_bounds_height": 4.8,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                12,
+                -2
+              ],
+              "size": [
+                8,
+                10,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                22,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                15,
+                1
+              ],
+              "size": [
+                9,
+                15,
+                3
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "arm0",
+          "pivot": [
+            -5.5,
+            21,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                12,
+                -1.5
+              ],
+              "size": [
+                3,
+                10,
+                3
+              ],
+              "uv": [
+                24,
+                16
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "arm1",
+          "pivot": [
+            5.5,
+            21,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                12,
+                -1.5
+              ],
+              "size": [
+                3,
+                10,
+                3
+              ],
+              "uv": [
+                36,
+                16
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "tail0",
+          "pivot": [
+            0,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.5,
+                6,
+                -2
+              ],
+              "size": [
+                7,
+                6,
+                4
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "tail1",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                1,
+                -1.5
+              ],
+              "size": [
+                5,
+                5,
+                3
+              ],
+              "uv": [
+                22,
+                34
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                0,
+                -1
+              ],
+              "size": [
+                10,
+                1,
+                3
+              ],
+              "uv": [
+                38,
+                34
+              ]
+            }
+          ],
+          "parent": "tail0"
+        }
+      ]
+    }
+  ]
+}

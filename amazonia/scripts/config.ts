@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "0.4.0";
+export const VERSAO = "0.5.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -81,3 +81,11 @@ export const FORNO = {
   chanceGoma: 0.3,
 } as const;
 export const RABETA = { empurrao: 0.05, velocidadeMax: 0.7 } as const;
+
+// Fase 5: lendas. Chances por tentativa (a cada 30 s); intervalos em ticks. Ver scripts/lendas.ts.
+export const LENDAS = {
+  iara: { chance: 0.08, intervalo: 12000, alcance: 20, puxao: 0.35 }, // noite, perto do rio
+  boto: { chanceFesta: 0.25, iraAoMatar: 25 }, // por noite, se houver alguém perto da comunidade
+  saci: { chance: 0.05, intervalo: 12000, duracao: 3600, maxRoubos: 3, alcanceGarrafa: 5 }, // de dia, na selva
+  cobra: { chance: 0.06, intervalo: 18000, chanceVirar: 0.25 }, // noite, de barco
+} as const;

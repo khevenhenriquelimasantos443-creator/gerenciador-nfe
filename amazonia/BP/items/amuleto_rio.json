@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:amuleto_rio",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_amuleto_rio",
+      "minecraft:display_name": {
+        "value": "item.am:amuleto_rio.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

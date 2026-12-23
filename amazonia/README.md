@@ -9,6 +9,20 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 0.5.0 (fase 5: lendas)
+- **Iara** (à noite, perto do rio; chefe, pode matar): o canto puxa você para a água e deixa tonto. O **Tampão de
+  Cera** (2 favos de mel) protege. Vencida, solta a Escama da Iara.
+- **Boto Encantado** (em 1 de cada 4 noites, se você estiver perto da comunidade): um moço de branco aparece para a
+  festa. Converse: **tirar o chapéu** revela o boto (você ganha o Chapéu do Boto, que deixa mais rápido à noite);
+  **dançar** dá velocidade e regeneração. Matar o moço sobe 25 de ira. Ao amanhecer, ele pula no rio.
+- **Saci** (de dia, na selva, num redemoinho): rouba até 3 itens da mochila (nunca da barra) e foge. Com a **Garrafa do
+  Saci** (garrafa, graveto e linha) bem perto dele, você o prende e recebe tudo de volta. O **Saci na Garrafa** realiza
+  um pedido: zera a ira da floresta e cura. Se ele sumir sozinho, larga o que pegou onde estava.
+- **Cobra Grande** (à noite, de barco no rio; chefe, pode matar): gigante, deixa lento e pode virar o barco. Solta
+  escamas.
+- **Amuleto do Rio** (2 escamas da Cobra Grande, escama da Iara e linha): na água, você respira e enxerga.
+- **8 missões novas** no Diário.
+
 ## Novidades da 0.4.0 (fase 4: ribeirinhos)
 - **Comunidade ribeirinha**: uma por mundo, montada na beira d'água mais perto da chegada (mundos antigos ganham a
   comunidade perto de onde você está ao entrar). Três casas de palafita com telhado de palha, passarela, trapiche,

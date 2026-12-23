@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:boto_encantado",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/boto_encantado"
+      },
+      "geometry": {
+        "default": "geometry.am.boto_encantado"
+      },
+      "animations": {
+        "olhar": "animation.am.boto_encantado.olhar",
+        "andar": "animation.am.boto_encantado.andar"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#f0f0ea",
+        "overlay_color": "#e8a3b1"
+      }
+    }
+  }
+}

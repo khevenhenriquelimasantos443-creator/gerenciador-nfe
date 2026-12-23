@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:tampao_cera",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_tampao_cera",
+      "minecraft:display_name": {
+        "value": "item.am:tampao_cera.name"
+      }
+    }
+  }
+}

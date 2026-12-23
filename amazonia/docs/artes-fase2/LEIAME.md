@@ -80,3 +80,19 @@ Faça um script Node.js (`.mjs`) com uma lista `ARTES` de `{ "path", "base64" }`
 | `RP/textures/items/am/tucupi.png` | Tigela de madeira com caldo amarelo. |
 | `RP/textures/items/am/tacaca.png` | Cuia escura com caldo amarelo, camarões e folhas de jambu. |
 | `RP/textures/items/am/motor_rabeta.png` | Motor de popa pequeno com a haste comprida (rabeta) e a hélice na ponta. |
+
+## Lote F (fase 5): lendas e 7 ícones
+
+| arquivo | o que desenhar |
+|---|---|
+| `RP/textures/entity/am/iara.png` (mapa `iara_uv.png`) | Iara: mulher indígena, pele morena, cabelo preto liso muito comprido (`cabelo`), top de conchas no peito, olhos verde-água brilhantes; da cintura para baixo cauda de peixe verde-azulada com escamas (`cauda`) e nadadeira clara (`nadadeira`). |
+| `RP/textures/entity/am/boto_encantado.png` (mapa `boto_encantado_uv.png`) | Moço de terno branco impecável, sapatos brancos, chapéu branco de aba (`chapeu`) com fita rosa (`faixa`), pele rosada. |
+| `RP/textures/entity/am/saci.png` (mapa `saci_uv.png`) | Saci: menino negro de uma perna só, sorriso maroto, short vermelho, gorro vermelho pontudo (`gorro`), cachimbo de barro (`cachimbo`). |
+| `RP/textures/entity/am/cobra_grande.png` (mapa `cobra_grande_uv.png`) | Cobra Grande: serpente gigante preta com manchas verde-escuras, barriga marrom-escura, olhos amarelos brilhantes. |
+| `RP/textures/items/am/tampao_cera.png` | Duas bolinhas de cera amarela de abelha. |
+| `RP/textures/items/am/escama_iara.png` | Escama grande verde-azulada brilhante, com reflexo prateado. |
+| `RP/textures/items/am/chapeu_boto.png` | Chapéu branco de aba com fita rosa. |
+| `RP/textures/items/am/garrafa_saci.png` | Garrafa de vidro vazia com rolha de madeira amarrada por um cordão. |
+| `RP/textures/items/am/saci_garrafa.png` | A mesma garrafa com um redemoinho vermelho e um gorrinho vermelho dentro. |
+| `RP/textures/items/am/escama_cobra.png` | Escama grossa preta com brilho verde-escuro. |
+| `RP/textures/items/am/amuleto_rio.png` | Colar com escamas pretas e uma escama verde-azulada no centro, brilhando como água. |

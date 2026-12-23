@@ -1,0 +1,66 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.cobra_grande.andar": {
+      "loop": true,
+      "bones": {
+        "seg0": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 0) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg1": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 50) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 100) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 150) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg4": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 200) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg5": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 250) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg6": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 300) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        },
+        "seg7": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 250 - 350) * (8 + 14 * query.modified_move_speed)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

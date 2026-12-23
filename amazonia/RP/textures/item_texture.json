@@ -85,6 +85,27 @@
     },
     "am_motor_rabeta": {
       "textures": "textures/items/minecart_normal"
+    },
+    "am_tampao_cera": {
+      "textures": "textures/items/honeycomb"
+    },
+    "am_escama_iara": {
+      "textures": "textures/items/prismarine_shard"
+    },
+    "am_chapeu_boto": {
+      "textures": "textures/items/turtle_helmet"
+    },
+    "am_garrafa_saci": {
+      "textures": "textures/items/potion_bottle_empty"
+    },
+    "am_saci_garrafa": {
+      "textures": "textures/items/experience_bottle"
+    },
+    "am_escama_cobra": {
+      "textures": "textures/items/turtle_shell_piece"
+    },
+    "am_amuleto_rio": {
+      "textures": "textures/items/heartofthesea_closed"
     }
   }
 }

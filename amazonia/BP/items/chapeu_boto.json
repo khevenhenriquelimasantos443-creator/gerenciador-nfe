@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:chapeu_boto",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_chapeu_boto",
+      "minecraft:display_name": {
+        "value": "item.am:chapeu_boto.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

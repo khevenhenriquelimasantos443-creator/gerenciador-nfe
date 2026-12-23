@@ -156,6 +156,31 @@ BICHOS["pescador"] = pessoa({"corpo": "#3f6fa8", "cabeca": "#a8714a", "braco": "
 BICHOS["farinheira"] = pessoa({"corpo": "#c84a6a", "cabeca": "#9a6440", "braco": "#9a6440", "perna": "#e0c090", "lenco": "#f0e0a0", "barriga": "#c84a6a"},
                               [("head", [-4.5, 29, -4.5], [9, 3, 9], "lenco")])
 
+# Fase 5: lendas.
+# Iara: mulher da cintura para cima, cauda de peixe, cabelo preto comprido.
+o = [("body", None, [0, 12, 0]), ("head", "body", [0, 22, 0]), ("arm0", "body", [-5.5, 21, 0]), ("arm1", "body", [5.5, 21, 0]),
+     ("tail0", "body", [0, 12, 0]), ("tail1", "tail0", [0, 6, 0])]
+c = [("body", [-4, 12, -2], [8, 10, 4], "corpo"), ("head", [-4, 22, -4], [8, 8, 8], "cabeca"), ("head", [-4.5, 15, 1], [9, 15, 3], "cabelo"),
+     ("arm0", [-7, 12, -1.5], [3, 10, 3], "braco"), ("arm1", [4, 12, -1.5], [3, 10, 3], "braco"),
+     ("tail0", [-3.5, 6, -2], [7, 6, 4], "cauda"), ("tail1", [-2.5, 1, -1.5], [5, 5, 3], "cauda"), ("tail1", [-5, 0, -1], [10, 1, 3], "nadadeira")]
+BICHOS["iara"] = dict(ossos=o, cubos=c, cores={"corpo": "#b07a50", "cabeca": "#b07a50", "cabelo": "#1a1410", "braco": "#b07a50", "cauda": "#2f8a7a",
+                                               "nadadeira": "#4ab0a0", "barriga": "#3a8a6a"}, olhos="#3ad0c0", escamas="#4ab0a0", anim="sereia")
+# Boto Encantado: moço de terno branco e chapéu branco.
+BICHOS["boto_encantado"] = pessoa({"corpo": "#f0f0ea", "cabeca": "#c89080", "braco": "#f0f0ea", "perna": "#f0f0ea", "chapeu": "#ffffff", "faixa": "#e8a3b1", "barriga": "#f0f0ea"},
+                                  [("head", [-6, 31, -6], [12, 1, 12], "chapeu"), ("head", [-4, 32, -4], [8, 3, 8], "chapeu"), ("head", [-4.5, 31.5, -4.5], [9, 1, 9], "faixa")])
+# Saci: uma perna só, gorro vermelho e cachimbo.
+o = [("body", None, [0, 24, 0]), ("head", None, [0, 24, 0]), ("arm0", "body", [-5, 22, 0]), ("arm1", "body", [5, 22, 0]), ("leg0", None, [0, 12, 0])]
+c = [("body", [-4, 12, -2], [8, 12, 4], "corpo"), ("head", [-4, 24, -4], [8, 8, 8], "cabeca"),
+     ("head", [-4.5, 31, -4.5], [9, 2, 9], "gorro"), ("head", [-3.5, 33, -3.5], [7, 2, 7], "gorro"), ("head", [-2, 35, -1], [4, 3, 4], "gorro"),
+     ("head", [2, 26, -7], [1, 1, 4], "cachimbo"), ("head", [2, 26, -8], [2, 2, 1], "cachimbo"),
+     ("arm0", [-8, 12, -2], [4, 12, 4], "braco"), ("arm1", [4, 12, -2], [4, 12, 4], "braco"), ("leg0", [-2, 0, -2], [4, 12, 4], "perna")]
+BICHOS["saci"] = dict(ossos=o, cubos=c, cores={"corpo": "#3a2418", "cabeca": "#3a2418", "gorro": "#d01818", "cachimbo": "#6b4a2a", "braco": "#3a2418",
+                                               "perna": "#3a2418", "barriga": "#c8c0a0"}, olhos="#f0e0a0", anim="bipede")
+# Cobra Grande (Boiúna): sucuri gigante, preta, com olhos que brilham.
+o, c = corrente((9, 7, 12), (8, 8, 14), 8)
+BICHOS["cobra_grande"] = dict(ossos=o, cubos=c, cores={"corpo": "#1a1d18", "cabeca": "#151812", "cauda": "#151812", "barriga": "#3a3020"},
+                              olhos="#f0e040", pintas="#2a4020", anim="cobra")
+
 # Curupira (fase 3): menino de cabelo de fogo e pés virados para trás (o pé sai para +z, para trás).
 o = [("body", None, [0, 15, 0]), ("head", "body", [0, 20, 0]), ("arm0", "body", [-5.5, 19, 0]), ("arm1", "body", [5.5, 19, 0]),
      ("leg0", None, [-2, 10, 0]), ("leg1", None, [2, 10, 0])]
@@ -282,7 +307,13 @@ def animacoes(nome, tipo, ossos):
     a = {}
     if "head" in nomes and tipo not in ("enguia", "cobra"):
         a[f"animation.am.{nome}.olhar"] = {"loop": True, "bones": {"head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]}}}
-    if tipo == "bipede":
+    if tipo == "sereia":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {
+            "tail0": {"rotation": ["math.sin(query.life_time * 200) * 12", 0, 0]},
+            "tail1": {"rotation": ["math.sin(query.life_time * 200 - 60) * 25", 0, 0]},
+            "arm0": {"rotation": [0, 0, "-10 - math.sin(query.life_time * 120) * 8"]},
+            "arm1": {"rotation": [0, 0, "10 + math.sin(query.life_time * 120) * 8"]}}}
+    elif tipo == "bipede":
         m = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * 38.17) * 70.0 * query.modified_move_speed", 0, 0]}
         a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"leg0": m(""), "leg1": m("-"), "arm0": m("-"), "arm1": m("")}}
     elif tipo.startswith("quadrupede"):
@@ -479,20 +510,55 @@ TROCAS = {
                    troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2)],
 }
 
+def lenda(nome, vida, chefe=None):
+    c = sem_despawn(comum(nome, vida, (0.6, 1.8), ["mob", "lenda"]))
+    c["minecraft:persistent"] = {}
+    if chefe:
+        c["minecraft:boss"] = {"name": chefe, "hud_range": 30, "should_darken_sky": False}
+    return c
+
+
+COMPORTAMENTO["iara"] = dict(c={**lenda("iara", 60, "Iara"), **aquatico(0.14), "minecraft:knockback_resistance": {"value": 0.5},
+                                **caca(5, 14, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}]}], efeito=("nausea", 4), vel_ataque=1.4)},
+                             spawn=None)
+COMPORTAMENTO["boto_encantado"] = dict(c={**lenda("boto_encantado", 30), **terrestre(0.45),
+                                          "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.6},
+                                          "minecraft:interact": {"interactions": [{"on_interact": {"filters": familia("player"), "event": "am:conversa", "target": "self"},
+                                                                                   "interact_text": "action.interact.talk"}]}},
+                                       spawn=None, eventos={"am:conversa": {}})
+COMPORTAMENTO["saci"] = dict(c={**lenda("saci", 20), **terrestre(0.42), "minecraft:fire_immune": {},
+                                "minecraft:behavior.avoid_mob_type": {"priority": 2, "entity_types": [{"filters": familia("player"), "max_dist": 5,
+                                                                                                        "walk_speed_multiplier": 1.3, "sprint_speed_multiplier": 1.6}]}},
+                             spawn=None)
+COMPORTAMENTO["cobra_grande"] = dict(c={**lenda("cobra_grande", 150, "Cobra Grande"), "minecraft:scale": {"value": 1.6},
+                                        "minecraft:collision_box": {"width": 1.4, "height": 0.9},
+                                        "minecraft:movement": {"value": 0.18}, "minecraft:underwater_movement": {"value": 0.2},
+                                        "minecraft:movement.amphibious": {"max_turn": 10}, "minecraft:jump.static": {},
+                                        "minecraft:navigation.generic": {"is_amphibious": True, "can_path_over_water": True, "can_swim": True, "can_walk": True, "can_breach": True, "can_sink": False},
+                                        "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True},
+                                        "minecraft:behavior.random_swim": {"priority": 6, "speed_multiplier": 1.0, "xz_dist": 16, "y_dist": 3, "interval": 20},
+                                        "minecraft:knockback_resistance": {"value": 0.9},
+                                        **caca(8, 24, [familia("player"), familia("presa")], efeito=("slowness", 3), vel_ataque=1.3)},
+                                     spawn=None)
+
 LOOT = {
     "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
     "arara": [("am:pena_arara", 0, 2, 1.0)],
     "piranha": [("am:piranha", 1, 1, 1.0)],
     "pirarucu": [("am:pirarucu", 1, 2, 1.0)],
     "curupira": [("am:cabelo_curupira", 1, 2, 1.0)],
+    "iara": [("am:escama_iara", 1, 2, 1.0)],
+    "cobra_grande": [("am:escama_cobra", 3, 5, 1.0)],
 }
 OVO = {"capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
-       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0")}
+       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0"),
+       "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040")}
 NOMES = {"capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
          "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
          "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira"), "pescador": ("Pescador Ribeirinho", "Riverside Fisher"),
-         "farinheira": ("Farinheira", "Flour Maker")}
+         "farinheira": ("Farinheira", "Flour Maker"), "iara": ("Iara", "Iara"), "boto_encantado": ("Moço de Branco", "Man in White"),
+         "saci": ("Saci", "Saci"), "cobra_grande": ("Cobra Grande", "Great Serpent")}
 
 
 def loot(nome):
@@ -549,6 +615,8 @@ def main():
         mapa_uv(nome, b["cubos"], uvs, larg, alt)
         comp = COMPORTAMENTO[nome]
         ent = {"description": {"identifier": f"am:{nome}", "is_spawnable": True, "is_summonable": True}, "components": comp["c"]}
+        if comp.get("eventos"):
+            ent["events"] = comp["eventos"]
         if comp.get("rep"):
             r = reproducao(nome, comp["rep"])
             ent["component_groups"] = r["component_groups"]

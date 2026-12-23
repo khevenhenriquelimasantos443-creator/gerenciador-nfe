@@ -3,6 +3,7 @@ import { VERSAO } from "./config.js";
 import { matapi, registrarBichos } from "./bichos.js";
 import { registrarChegada } from "./chegada.js";
 import { registrarComunidade } from "./comunidade.js";
+import { registrarLendas } from "./lendas.js";
 import { fornoFarinha, registrarRibeirinhos } from "./ribeirinhos.js";
 import { registrarCurupira } from "./curupira.js";
 import { registrarFloresta } from "./floresta.js";
@@ -15,6 +16,7 @@ registrarBichos();
 registrarCurupira();
 registrarComunidade();
 registrarRibeirinhos();
+registrarLendas();
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("am:matapi", matapi);
   blockComponentRegistry.registerCustomComponent("am:forno_farinha", fornoFarinha);
