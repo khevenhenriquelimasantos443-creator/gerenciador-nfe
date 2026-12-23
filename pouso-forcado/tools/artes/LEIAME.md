@@ -19,3 +19,8 @@ Os caminhos foram ajustados de `cl/c/` para `cl/arte/`: o `gerar-conteudo.mjs` r
 Foram rodados uma vez (`node tools/artes/<script>.mjs`, na pasta `pouso-forcado`) e os PNG foram para o repositório.
 **Não** fazem parte do `npm run build`, para o build não apagar um ícone que você trocar depois.
 As animações (flipbooks) e as texturas das máquinas vêm de `tools/gerar-artes-aprovadas.mjs`, que roda no build.
+
+## Photoshop (1.62.0)
+- `photoshop/RP/...`: os 1.028 ícones desenhados no Photoshop e aplicados (pedido em `docs/prompt-photoshop/`). Não há
+  script: são os PNGs prontos, no mesmo caminho do pacote. `photoshop/MANTIDOS.txt` lista os 25 que ficaram com o
+  desenho antigo. Se rodar de novo um script antigo desta pasta que grave nos mesmos caminhos, copie estes de volta.

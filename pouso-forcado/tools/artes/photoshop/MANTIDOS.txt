@@ -1,0 +1,26 @@
+Ícones que ficaram com o desenho antigo (o do Photoshop saiu pior):
+componente_me_16k
+componente_me_1k
+componente_me_4k
+componente_me_64k
+kenaf
+lingote_aco
+lingote_blutonio
+lingote_bronze
+lingote_cianita
+lingote_estanho
+lingote_inanita
+lingote_latao
+lingote_ludicrita
+lingote_ridiculita
+lingote_yellorium
+lingote_zinco
+motor_nave
+sopa_macarrao_carne
+sopa_macarrao_carneiro
+sopa_macarrao_coelho
+sopa_macarrao_frango
+sopa_macarrao_legumes
+sopa_macarrao_peixe
+sopa_macarrao_porco
+ventilador_oxigenio

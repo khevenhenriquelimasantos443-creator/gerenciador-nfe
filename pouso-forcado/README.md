@@ -155,6 +155,16 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.62.0 (1.028 ícones novos, desenhados no Photoshop)
+
+- **1.028 ícones redesenhados** no Photoshop, no lugar dos que tinham sido feitos por IA: todas as comidas, sementes e
+  bebidas do HarvestCraft, as peças, ferramentas, moldes e padrões do Tinkers, os cilindros e upgrades do Mekanism, os
+  balões, as mochilas e melhorias, os itens do Galacticraft e do Applied Energistics e **110 blocos** (Catálogo e
+  menus), inclusive os 33 que ainda tinham o desenho antigo e o Dínamo de Redstone, o Espremedor e a Folha Infestada.
+- **25 ficaram como estavam**, porque o desenho de antes era melhor: os lingotes com brilho de metal, os componentes de
+  armazenamento ME, as sopas de macarrão, o Kenaf, o Ventilador de Oxigênio e o Motor da Nave.
+- Os originais aprovados ficam em `tools/artes/photoshop/` (lista dos mantidos em `MANTIDOS.txt`).
+
 ## Novidades da 1.61.0 (cenas para os prints)
 
 - **`/cl:vitrine`** monta cenas prontas para tirar prints da página do mod. Cada vez que você usa, vai para a próxima:
