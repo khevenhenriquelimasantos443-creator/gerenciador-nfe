@@ -85,12 +85,23 @@ export function chegar(j: Player): void {
     } catch {
       carregado = false;
     }
-    if (!carregado && ++espera < 12) return ir(); // até ~6 s por ponto
+    if (!carregado && ++espera < 8) return ir(); // até ~4 s por ponto
     espera = 0;
-    if (carregado && ehSelva(dim, p.x, p.z)) {
-      system.clearRun(id);
-      return terminar(j, dim, p.x, p.z, true);
-    }
+    // 1.0.2: olha o ponto e mais 8 em volta (a 48 blocos), que já estão carregados: acha a selva com menos paradas.
+    if (carregado)
+      for (const [dx, dz] of [[0, 0], [48, 0], [-48, 0], [0, 48], [0, -48], [34, 34], [-34, 34], [34, -34], [-34, -34]]) {
+        const x = p.x + dx, z = p.z + dz;
+        let ok = false;
+        try {
+          ok = dim.isChunkLoaded({ x, y: 0, z }) && ehSelva(dim, x, z);
+        } catch {
+          ok = false;
+        }
+        if (ok) {
+          system.clearRun(id);
+          return terminar(j, dim, x, z, true);
+        }
+      }
     if (++i >= lista.length) {
       system.clearRun(id);
       return terminar(j, dim, inicio.x, inicio.z, false);

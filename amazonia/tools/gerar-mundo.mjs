@@ -12,7 +12,7 @@ export function gerarLevelDat(nome, testes = false) {
     // Mundo
     LevelName: str(nome),
     Generator: int(1), // 0 = limitado, 1 = infinito, 2 = plano
-    BiomeOverride: str(""),
+    BiomeOverride: str("jungle"), // 1.0.2: mundo só de selva (o jogo gera um bioma só); se for ignorado, a chegada procura a selva
     RandomSeed: long(Math.floor(Math.random() * 2 ** 31)),
     SpawnX: int(0), SpawnY: int(32767), SpawnZ: int(0), // 32767 = o jogo procura o chão
     Time: long(0), currentTick: long(0), LastPlayed: long(0), worldStartCount: long(0),

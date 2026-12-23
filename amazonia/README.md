@@ -9,6 +9,13 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 1.0.2 (mundo só de selva)
+- O mundo que vem no `.mcaddon` agora é **só de selva** (bioma único no arquivo do mundo): você já nasce na floresta.
+  Se a sua versão do jogo ignorar o bioma único, a chegada procura a selva **bem mais rápido** (cada parada olha 9 pontos
+  em volta e espera menos).
+- O boto também nasce na água da selva (num mundo só de selva não há rios).
+- Mundos já criados não mudam: para o mundo só de selva, importe o `.mcaddon` de novo e entre no mundo novo.
+
 ## Novidades da 1.0.1 (artes próprias)
 - **Todas as artes são próprias agora**: 39 ícones de itens, 5 texturas de blocos (matapi, Forno de Farinha e altar) e
   as texturas dos 18 bichos, lendas e moradores, desenhadas no Photoshop. Os originais ficam em `tools/artes/`

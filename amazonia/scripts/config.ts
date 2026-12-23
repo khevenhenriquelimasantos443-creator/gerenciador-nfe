@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.0.1";
+export const VERSAO = "1.0.2";
 export const NS = "am";
 
 export const PROPS = {
@@ -13,8 +13,8 @@ export const PROPS = {
 
 export const SELVAS = ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "jungle", "sparse_jungle", "bamboo_jungle"];
 
-// Chegada: procura uma selva em anéis de 256 blocos, 8 pontos por anel, até 3.072 blocos.
-export const CHEGADA = { passo: 256, raioMax: 3072, pontosPorAnel: 8, alturaEspera: 220 } as const;
+// Chegada: procura uma selva em anéis de 192 blocos, 8 pontos por anel (cada um olhando mais 8 em volta), até 3.072 blocos.
+export const CHEGADA = { passo: 192, raioMax: 3072, pontosPorAnel: 8, alturaEspera: 220 } as const;
 
 export const KIT = [
   { item: "am:diario", quantidade: 1 },

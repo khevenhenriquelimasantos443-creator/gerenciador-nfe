@@ -465,7 +465,7 @@ COMPORTAMENTO = {
                      "minecraft:behavior.float": {"priority": 0}, **panico(1.5)},
                   spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=8, grupo=(2, 3), dens=6)),
     "boto": dict(c={**comum("boto", 20, (0.9, 0.6), ["mob", "aquatico"]), **aquatico(0.13, ar=True), **panico(1.6)},
-                 spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [RIO_QUENTE]}, peso=3, grupo=(1, 2), dens=2)),
+                 spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [RIO_QUENTE, SELVA]}, peso=3, grupo=(1, 2), dens=2)),
     "piranha": dict(c={**comum("piranha", 4, (0.4, 0.4), ["mob", "aquatico", "peixe"]), **aquatico(0.16),
                        **caca(3, 10, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}]}, familia("presa")], vel_ataque=1.6)},
                     spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=10, grupo=(3, 6), dens=10)),

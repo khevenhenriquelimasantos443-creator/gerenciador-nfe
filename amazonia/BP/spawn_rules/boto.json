@@ -28,6 +28,10 @@
                   "value": "frozen"
                 }
               ]
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "jungle"
             }
           ]
         },
