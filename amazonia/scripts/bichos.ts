@@ -1,6 +1,7 @@
 import { BlockCustomComponent, ItemStack, Player, system, world } from "@minecraft/server";
 import { MATAPI } from "./config.js";
 import { dar } from "./inventario.js";
+import { fatorSorte } from "./sorte.js";
 
 /*
  * Fase 2: o que os bichos precisam de script.
@@ -23,7 +24,8 @@ export const matapi: BlockCustomComponent = {
     if (!block.isWaterlogged) return player.sendMessage({ translate: "am.matapi.seco" });
     const n = peixes(block);
     if (n === 0) return player.sendMessage({ translate: "am.matapi.vazio" });
-    for (let i = 0; i < n; i++) {
+    const pegou = Math.max(1, Math.round(n * fatorSorte(player)));
+    for (let i = 0; i < pegou; i++) {
       const r = Math.random();
       let acc = 0;
       const item = MATAPI.saque.find(([, p]) => (acc += p) > r)?.[0] ?? "am:camarao";

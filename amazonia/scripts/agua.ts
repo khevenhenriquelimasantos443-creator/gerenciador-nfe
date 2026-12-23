@@ -2,7 +2,7 @@ import { Block, BlockCustomComponent, GameMode, Player, system, world } from "@m
 import { PANELA, PROPS, SEDE } from "./config.js";
 import { ehNoite, naSelva } from "./curupira.js";
 import { estaChovendo, sobrevivencia } from "./clima.js";
-import { dar, gastarDaMao, naMao } from "./inventario.js";
+import { contar, dar, gastarDaMao, naMao } from "./inventario.js";
 import { ehAgua } from "./terreno.js";
 
 /*
@@ -23,7 +23,7 @@ export function mudarSede(j: Player, delta: number, sempreMostrar = false): void
 }
 
 /** Debaixo do céu: a luz do céu no lugar é a máxima (a copa das árvores faz sombra). */
-function aCeuAberto(j: Player): boolean {
+export function aCeuAberto(j: Player): boolean {
   try {
     return j.dimension.getSkyLightLevel({ x: j.location.x, y: j.location.y + 1, z: j.location.z }) >= 15;
   } catch {
@@ -35,6 +35,7 @@ function gastarSede(j: Player, volta: number): void {
   const modo = j.getGameMode();
   if (!sobrevivencia(j) || modo === GameMode.Creative || modo === GameMode.Spectator) return;
   let gasto: number = SEDE.porCiclo;
+  if (ehNoite() && contar(j, "am:colar_jaci") > 0) return;
   const chuva = estaChovendo();
   if (chuva) gasto *= SEDE.chuva;
   else if (!ehNoite() && naSelva(j) && aCeuAberto(j)) gasto *= SEDE.sol;
@@ -65,7 +66,7 @@ function encherCuia(j: Player): void {
 
 // ---------------------------------------------------------------- panela de barro
 const est = (b: Block, n: string) => b.permutation.getState(n as never) as unknown;
-const FOGO = new Set(["minecraft:campfire", "minecraft:soul_campfire", "minecraft:fire", "minecraft:soul_fire", "minecraft:lava", "minecraft:magma", "minecraft:lit_furnace", "am:forno_farinha"]);
+const FOGO = new Set(["minecraft:campfire", "minecraft:soul_campfire", "minecraft:fire", "minecraft:soul_fire", "minecraft:lava", "minecraft:magma", "minecraft:lit_furnace", "am:forno_farinha", "am:lume_boitata"]);
 function temFogo(b: Block): boolean {
   const f = b.below();
   return !!f && FOGO.has(f.typeId) && f.permutation.getState("extinguished" as never) !== (true as never);

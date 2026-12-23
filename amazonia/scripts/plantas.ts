@@ -2,6 +2,7 @@ import { Block, BlockCustomComponent, Dimension, ItemStack, world } from "@minec
 import { IRA, PLANTAS } from "./config.js";
 import { chuvosa } from "./clima.js";
 import { mudarIra } from "./curupira.js";
+import { fatorSorte } from "./sorte.js";
 import { ehAgua, ehMole, por } from "./terreno.js";
 
 /*
@@ -30,7 +31,8 @@ export const fruto: BlockCustomComponent = {
     const c = PLANTAS.colheita[block.typeId];
     if (!c || estagio(block, "am:maduro") < 2) return player.onScreenDisplay.setActionBar({ translate: "am.planta.verde" });
     const [item, min, max] = c;
-    dimension.spawnItem(new ItemStack(item, min + Math.floor(Math.random() * (max - min + 1))), { ...block.center(), y: block.y + 0.2 });
+    const n = Math.max(1, Math.round((min + Math.floor(Math.random() * (max - min + 1))) * fatorSorte(player)));
+    dimension.spawnItem(new ItemStack(item, n), { ...block.center(), y: block.y + 0.2 });
     mudar(block, "am:maduro", 0);
     player.playSound("block.sweet_berry_bush.pick");
   },

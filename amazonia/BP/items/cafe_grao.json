@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:cafe_grao",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_cafe_grao",
+      "minecraft:display_name": {
+        "value": "item.am:cafe_grao.name"
+      }
+    }
+  }
+}

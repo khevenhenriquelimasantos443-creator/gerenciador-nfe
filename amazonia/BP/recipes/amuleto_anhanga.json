@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:amuleto_anhanga"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " S ",
+      "CPC"
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:string"
+      },
+      "C": {
+        "item": "am:castanha"
+      },
+      "P": {
+        "item": "am:pelo_anhanga"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:amuleto_anhanga",
+      "count": 1
+    }
+  }
+}

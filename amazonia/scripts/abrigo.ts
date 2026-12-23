@@ -17,6 +17,7 @@ export const rede: BlockCustomComponent = {
     const perigo = dimension.getEntities({ location: block.location, maxDistance: 8, families: ["monster"] }).length
       + dimension.getEntities({ location: block.location, maxDistance: 8, families: ["predador"] }).length;
     if (perigo) return player.sendMessage({ translate: "am.rede.perigo" });
+    if (dimension.getEntities({ type: "am:matinta_ave", location: block.location, maxDistance: 64 }).length) return player.sendMessage({ translate: "am.rede.matinta" });
     // Com mais gente no mundo, todos precisam estar perto de uma rede (senão a noite pularia para quem está explorando).
     if (dimension.getPlayers().some((o) => o.id !== player.id && Math.hypot(o.location.x - block.x, o.location.z - block.z) > 16))
       return player.sendMessage({ translate: "am.rede.outros" });

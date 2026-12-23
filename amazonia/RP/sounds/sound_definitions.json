@@ -80,6 +80,46 @@
           "volume": 0.8
         }
       ]
+    },
+    "am.matinta": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/am/matinta",
+          "volume": 0.9
+        }
+      ]
+    },
+    "am.boitata": {
+      "category": "hostile",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/boitata",
+          "volume": 1.0
+        }
+      ]
+    },
+    "am.anhanga": {
+      "category": "neutral",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/anhanga",
+          "volume": 0.8
+        }
+      ]
+    },
+    "am.jaci": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/am/jaci",
+          "volume": 0.8
+        }
+      ]
     }
   }
 }

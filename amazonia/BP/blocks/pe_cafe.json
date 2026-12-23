@@ -1,0 +1,105 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:pe_cafe",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:maduro": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_pe_cafe_0",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -7.0,
+          0,
+          -7.0
+        ],
+        "size": [
+          14,
+          14,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#3a8a3a",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ],
+            "block_filter": [
+              "minecraft:grass_block",
+              "minecraft:dirt",
+              "minecraft:farmland",
+              "minecraft:coarse_dirt",
+              "minecraft:podzol",
+              "minecraft:mud",
+              "minecraft:dirt_with_roots"
+            ]
+          }
+        ]
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          600,
+          1200
+        ],
+        "looping": true
+      },
+      "am:fruto": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:maduro') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_pe_cafe_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0.0,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:maduro') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_pe_cafe_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0.0,
+              "face_dimming": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

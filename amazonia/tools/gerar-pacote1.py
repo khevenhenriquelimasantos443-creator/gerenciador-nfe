@@ -113,10 +113,10 @@ ITENS = {
 }
 
 
-def itens():
+def itens(lista=None):
     p = os.path.join(R, "RP/textures/item_texture.json")
     tex = json.load(open(p, encoding="utf8"))
-    for i, (icone, comp, anim) in ITENS.items():
+    for i, (icone, comp, anim) in (lista or ITENS).items():
         aprovada = os.path.join(R, f"tools/artes/items/{i}.png")
         if os.path.exists(aprovada):
             shutil.copyfile(aprovada, os.path.join(R, f"RP/textures/items/am/{i}.png"))
@@ -262,12 +262,15 @@ def blocos():
 
 
 # ---------------------------------------------------------------- receitas e nascimento natural
-def receitas():
-    def solta(n, ing, res, qtd=1):
-        w(f"BP/recipes/{n}.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": f"am:{n}"}, "tags": ["crafting_table"], "ingredients": [{"item": x} for x in ing], "unlock": {"context": "AlwaysUnlocked"}, "result": {"item": res, "count": qtd}}})
+def solta(n, ing, res, qtd=1):
+    w(f"BP/recipes/{n}.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": f"am:{n}"}, "tags": ["crafting_table"], "ingredients": [{"item": x} for x in ing], "unlock": {"context": "AlwaysUnlocked"}, "result": {"item": res, "count": qtd}}})
 
-    def forma(n, desenho, chave, res, qtd=1):
-        w(f"BP/recipes/{n}.json", {"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": f"am:{n}"}, "tags": ["crafting_table"], "pattern": desenho, "key": {k: {"item": v} for k, v in chave.items()}, "unlock": {"context": "AlwaysUnlocked"}, "result": {"item": res, "count": qtd}}})
+
+def forma(n, desenho, chave, res, qtd=1):
+    w(f"BP/recipes/{n}.json", {"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": f"am:{n}"}, "tags": ["crafting_table"], "pattern": desenho, "key": {k: {"item": v} for k, v in chave.items()}, "unlock": {"context": "AlwaysUnlocked"}, "result": {"item": res, "count": qtd}}})
+
+
+def receitas():
     solta("cuia", ["minecraft:cocoa_beans", "minecraft:cocoa_beans"], "am:cuia")
     solta("cuia_tigela", ["minecraft:bowl"], "am:cuia")
     forma("panela_barro", ["C C", "CCC"], {"C": "minecraft:clay_ball"}, "am:panela_barro")
@@ -289,9 +292,9 @@ def receitas():
     solta("pe_guarana", ["am:guarana", "am:guarana", "minecraft:dirt"], "am:pe_guarana")
 
 
-def natureza():
+def natureza(lista=None):
     """Mudas espalhadas na selva pelo próprio jogo, antes das árvores (depois, o "chão" seria a copa). Elas viram árvore quando alguém passa por perto. 1 chance em `raro` por chunk."""
-    for nome, estados, raro, grupo in (("muda_acai", {}, 5, 2), ("muda_cupuacu", {}, 9, 1), ("muda_castanheira", {}, 16, 1), ("pe_guarana", {"am:maduro": 2}, 7, 2), ("roca_mandioca", {"am:estagio": 3}, 8, 3)):
+    for nome, estados, raro, grupo in lista or (("muda_acai", {}, 5, 2), ("muda_cupuacu", {}, 9, 1), ("muda_castanheira", {}, 16, 1), ("pe_guarana", {"am:maduro": 2}, 7, 2), ("roca_mandioca", {"am:estagio": 3}, 8, 3)):
         w(f"BP/features/{nome}_nat.json", {"format_version": "1.13.0", "minecraft:single_block_feature": {
             "description": {"identifier": f"am:{nome}_nat"}, "places_block": {"name": f"am:{nome}", "states": estados} if estados else f"am:{nome}",
             "enforce_placement_rules": False, "enforce_survivability_rules": False,
@@ -303,9 +306,14 @@ def natureza():
                              "y": "query.heightmap(variable.worldx, variable.worldz)", "z": {"distribution": "uniform", "extent": [0, 16]}}}})
 
 
-texturas()
-itens()
-blocos()
-receitas()
-natureza()
-print("pacote 1 gerado")
+def main():
+    texturas()
+    itens()
+    blocos()
+    receitas()
+    natureza()
+    print("pacote 1 gerado")
+
+
+if __name__ == "__main__":
+    main()

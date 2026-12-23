@@ -42,3 +42,20 @@ export function gastarDaMao(j: Player): void {
 }
 
 export const naMao = (j: Player) => j.getComponent("minecraft:inventory")?.container?.getItem(j.selectedSlotIndex);
+
+/** Tira 1 do primeiro item da lista que o jogador tiver; devolve qual foi. */
+export function tirarUm(j: Player, aceitos: readonly string[]): string | undefined {
+  const c = j.getComponent("minecraft:inventory")?.container;
+  if (!c) return undefined;
+  for (const id of aceitos)
+    for (let i = 0; i < c.size; i++) {
+      const s = c.getItem(i);
+      if (s?.typeId !== id) continue;
+      if (s.amount > 1) {
+        s.amount -= 1;
+        c.setItem(i, s);
+      } else c.setItem(i, undefined);
+      return id;
+    }
+  return undefined;
+}

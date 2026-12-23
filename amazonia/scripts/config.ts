@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.1.0";
+export const VERSAO = "1.2.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -14,6 +14,11 @@ export const PROPS = {
   semSobrevivencia: "am:sem_sobrevivencia", // jogador: true = sede e mosquitos desligados (botão no Diário)
   terreiro: "am:terreiro", // mundo: "x,y,z" do terreiro da festa junina, na comunidade
   festaBlocos: "am:festa_blocos", // mundo: JSON com a decoração da festa, para tirar de manhã
+  promessa: "am:promessa", // jogador: dia em que prometeu café à Matinta (ela cobra na manhã seguinte)
+  panema: "am:panema_ate", // jogador: tempo absoluto do mundo em que o azar acaba
+  sorte: "am:sorte_ate", // jogador: tempo absoluto do mundo em que a sorte do banho de cheiro acaba
+  caca: "am:caca", // jogador: "quantidade:dia" de bichos da mata mortos (o Anhangá cobra)
+  historias: "am:historias", // jogador: JSON com as lendas já encontradas
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -34,7 +39,7 @@ export const KIT = [
 
 // Coleta da floresta (chance por bloco quebrado pelo jogador).
 export const COLETA: Readonly<Record<string, ReadonlyArray<readonly [string, number]>>> = {
-  "minecraft:jungle_leaves": [["am:acai", 0.05], ["am:castanha", 0.02], ["am:guarana", 0.02], ["am:andiroba", 0.04], ["am:palha", 0.12]],
+  "minecraft:jungle_leaves": [["am:acai", 0.05], ["am:castanha", 0.02], ["am:guarana", 0.02], ["am:andiroba", 0.04], ["am:palha", 0.12], ["am:cafe_grao", 0.02]],
   "minecraft:short_grass": [["am:mandioca", 0.04], ["am:maniva", 0.04], ["am:jambu", 0.03]],
   "minecraft:tall_grass": [["am:mandioca", 0.08]],
   "minecraft:fern": [["am:mandioca", 0.06]],
@@ -57,6 +62,7 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:tacaca": [["haste", 60, 0], ["regeneration", 5, 0]],
   "am:tucupi": [["fire_resistance", 30, 0]],
   "am:cupuacu": [["speed", 15, 0]],
+  "am:cafe": [["haste", 120, 0], ["speed", 60, 0]],
   "am:creme_cupuacu": [["regeneration", 8, 0]],
   "am:bolo_macaxeira": [["absorption", 60, 0]],
   "am:pe_de_moleque": [["speed", 60, 0]],
@@ -116,6 +122,7 @@ export const PLANTAS = {
     "am:fruto_cupuacu": ["am:cupuacu", 1, 1],
     "am:ourico": ["am:castanha", 3, 6],
     "am:pe_guarana": ["am:guarana", 2, 4],
+    "am:pe_cafe": ["am:cafe_grao", 2, 4],
   } as Readonly<Record<string, readonly [string, number, number]>>,
 } as const;
 
@@ -130,7 +137,7 @@ export const SEDE = {
   aoRenascer: 60,
   chanceMalEstar: 0.4, // beber água do rio sem ferver
   bebidas: {
-    "am:cuia_agua": 40, "am:cuia_rio": 40, "minecraft:potion": 35, "minecraft:milk_bucket": 30, "am:tacaca": 25, "am:tucupi": 15,
+    "am:cuia_agua": 40, "am:cuia_rio": 40, "minecraft:potion": 35, "minecraft:milk_bucket": 30, "am:tacaca": 25, "am:tucupi": 15, "am:cafe": 15,
     "am:cupuacu": 12, "am:creme_cupuacu": 15, "am:acai_com_farinha": 10, "am:acai": 4, "am:guarana": 4, "minecraft:melon_slice": 8,
     "minecraft:apple": 5, "minecraft:mushroom_stew": 12, "minecraft:rabbit_stew": 12, "minecraft:beetroot_soup": 12, "minecraft:sweet_berries": 3,
   } as Readonly<Record<string, number>>,
@@ -143,3 +150,27 @@ export const MOSQUITO = { chance: 0.35, repelenteTicks: 12000, raioFogo: 5 } as 
 // Estações: a cada 12 dias do jogo, 8 de seca e 4 de chuva. Festa junina: a cada 5 dias, à noite, na comunidade.
 export const ESTACAO = { ciclo: 12, seca: 8, chanceChuva: 0.5 } as const;
 export const FESTA = { aCada: 5, alcance: 96 } as const;
+
+// Pacote 2 (1.2.0): mais lendas. As chances valem para cada conferência de 30 s; quando a missão é a da lenda, multiplica.
+export const VEZ_DA_MISSAO = 4;
+export const PANEMA = { duracao: 24000, fator: 0.5, sorteDuracao: 12000, sorteFator: 1.5 } as const;
+export const MATINTA = {
+  chance: 0.05, intervalo: 24000, assobioTicks: 200, // à noite, na selva
+  espera: 4800, // quanto a velha espera pelo café, de manhã
+  chancePanemaEnxotar: 0.5,
+  aceita: ["am:cafe", "am:bolo_macaxeira", "am:pirarucu_assado", "am:piranha_assada"] as readonly string[],
+} as const;
+export const BOITATA = {
+  chance: 0.03, chanceFogo: 0.5, intervalo: 18000, // à noite, sem chuva; ou ao pôr fogo na mata
+  iraFogo: 8,
+  duracao: 6000, // vai embora depois de 5 minutos (ou ao amanhecer)
+  calmaMeiosSegundos: 16, // agachado e parado: 8 s
+  fogoSegundos: 4,
+} as const;
+export const ANHANGA = {
+  limite: 5, perdePorDia: 2, // caça: 5 bichos da mata chamam o Anhangá; a conta desce 2 por dia
+  chanceBravo: 0.5, chancePasseio: 0.02, intervalo: 12000, duracao: 3000,
+  golpes: 3, dano: 3, calmaIra: 20,
+  frutas: ["am:oferenda", "am:cupuacu", "am:acai", "am:guarana", "am:castanha"] as readonly string[],
+} as const;
+export const VITORIA = { chanceNascer: 0.15, longe: 28, minimo: 3, maximo: 6, chanceBotao: 0.35 } as const;

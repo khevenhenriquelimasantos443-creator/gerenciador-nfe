@@ -51,7 +51,7 @@ function fogoPorPerto(j: Player): boolean {
   const r = MOSQUITO.raioFogo, { x, y, z } = j.location;
   try {
     const v = new BlockVolume({ x: x - r, y: y - 2, z: z - r }, { x: x + r, y: y + 2, z: z + r });
-    return j.dimension.containsBlock(v, { includeTypes: ["minecraft:campfire", "minecraft:soul_campfire", "am:rede"] }, true);
+    return j.dimension.containsBlock(v, { includeTypes: ["minecraft:campfire", "minecraft:soul_campfire", "am:rede", "am:lume_boitata"] }, true);
   } catch {
     return false;
   }

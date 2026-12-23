@@ -2,6 +2,9 @@ import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
 import { marcarTepui, noLugar, ondeTepui } from "./cabeceiras.js";
+import { abrirHistorias } from "./historias.js";
+import { azarOuSorte } from "./sorte.js";
+import { diasParaLuaCheia } from "./vitoria.js";
 import { chuvosa, diasParaFesta, sobrevivencia } from "./clima.js";
 import { ondeComunidade } from "./comunidade.js";
 import { ira, textoIra } from "./curupira.js";
@@ -92,6 +95,18 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "pedido", objetivo: { tipo: "usar", item: "am:saci_garrafa", qtd: 1 }, recompensa: [{ item: "am:oferenda", quantidade: 2 }] },
   { id: "cobra", objetivo: { tipo: "matar", bicho: "am:cobra_grande", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
   { id: "amuleto_rio", objetivo: { tipo: "ter", item: "am:amuleto_rio", qtd: 1 }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 1 }] },
+  // Pacote 2 (1.2.0): mais lendas
+  { id: "cafe", objetivo: { tipo: "ter", item: "am:cafe", qtd: 1 }, recompensa: [{ item: "am:cafe_grao", quantidade: 6 }] },
+  { id: "matinta", objetivo: { tipo: "evento", evento: "promessa" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+  { id: "banho", objetivo: { tipo: "usar", item: "am:banho_cheiro", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 3 }] },
+  { id: "boitata", objetivo: { tipo: "evento", evento: "boitata" }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
+  { id: "lume", objetivo: { tipo: "colocar", bloco: "am:lume_boitata", qtd: 1 }, recompensa: [{ item: "am:cupuacu", quantidade: 3 }] },
+  { id: "anhanga", objetivo: { tipo: "evento", evento: "anhanga" }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
+  { id: "amuleto_caca", objetivo: { tipo: "ter", item: "am:amuleto_anhanga", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 5 }] },
+  { id: "vitoria", objetivo: { tipo: "evento", evento: "vitoria" }, recompensa: [{ item: "am:muda_vitoria", quantidade: 2 }] },
+  { id: "naia", extra: true, objetivo: { tipo: "ter", item: "am:flor_naia", qtd: 1 }, recompensa: [{ item: "minecraft:gold_ingot", quantidade: 1 }] },
+  { id: "colar_jaci", extra: true, objetivo: { tipo: "ter", item: "am:colar_jaci", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
+  { id: "historias", extra: true, objetivo: { tipo: "evento", evento: "historias" }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 1 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
   { id: "topo", objetivo: { tipo: "lugar", lugar: "topo" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
@@ -153,6 +168,12 @@ function conferir(j: Player): void {
   else j.sendMessage({ translate: "am.missao.todas" });
 }
 
+/** As extras de "ter" valem a qualquer hora. */
+function conferirExtras(j: Player): void {
+  const e = ler(j);
+  if (MISSOES.some((x) => x.extra && x.objetivo.tipo === "ter" && !e.feitas.includes(x.id) && progresso(j, x, e) >= alvo(x))) conferir(j);
+}
+
 /** Soma 1 na missão atual se ela for deste tipo e deste item/bloco. */
 const somar = (j: Player, tipo: Objetivo["tipo"], id?: string): void => progredir(j, tipo, id, 1);
 
@@ -174,6 +195,7 @@ export function abrirDiario(j: Player): void {
   somar(j, "diario");
   const e = ler(j);
   const m = proxima(e);
+  const extras = MISSOES.filter((x) => x.extra && x !== m && !e.feitas.includes(x.id));
   const corpo = m
     ? { rawtext: [
         { translate: "am.diario.atual" }, { text: "\n\n§l" }, { translate: `am.missao.${m.id}` }, { text: "§r\n" },
@@ -182,15 +204,20 @@ export function abrirDiario(j: Player): void {
         { text: "\n\n" }, { translate: "am.ira.barra" }, { text: ` ${textoIra(j)}` },
         { text: "\n" }, { translate: chuvosa() ? "am.diario.chuva" : "am.diario.seca" },
         { text: "\n" }, { translate: diasParaFesta() === 0 ? "am.diario.festa_hoje" : "am.diario.festa", with: [String(diasParaFesta())] },
+        { text: "\n" }, { translate: diasParaLuaCheia() === 0 ? "am.diario.lua_hoje" : "am.diario.lua", with: [String(diasParaLuaCheia())] },
+        ...(azarOuSorte(j) ? [{ text: "\n" }, { translate: azarOuSorte(j)! }] : []),
         ...(ondeComunidade() ? [{ text: "\n" }, { translate: "am.diario.comunidade", with: [ondeComunidade()!] }] : []),
         ...(ondeTepui() ? [{ text: "\n" }, { translate: "am.diario.cabeceiras", with: [ondeTepui()!] }] : []),
+        // As extras dependem de uma data ou da sorte: ficam listadas à parte, sem segurar a fila.
+        ...(extras.length ? [{ text: "\n\n" }, { translate: "am.diario.extras" }, ...extras.flatMap((x) => [{ text: "\n- " }, { translate: `am.missao.${x.id}` }])] : []),
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
-  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" })
+  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).button({ translate: "am.diario.historias" })
     .button({ translate: sobrevivencia(j) ? "am.diario.desligar" : "am.diario.ligar" })
     .show(j)
     .then((r) => {
-      if (r.selection !== 1) return;
+      if (r.selection === 1) return abrirHistorias(j);
+      if (r.selection !== 2) return;
       j.setDynamicProperty(PROPS.semSobrevivencia, sobrevivencia(j) ? true : undefined);
       j.sendMessage({ translate: sobrevivencia(j) ? "am.sobrevivencia.ligada" : "am.sobrevivencia.desligada" });
     })
@@ -213,6 +240,7 @@ export function registrarMissoes(): void {
     for (const j of world.getPlayers()) {
       const m = atual(j);
       if (m?.objetivo.tipo === "lugar") marcarTepui(j);
+      conferirExtras(j);
       if (m?.objetivo.tipo === "ter" || m?.objetivo.tipo === "calma" || m?.objetivo.tipo === "lugar") conferir(j);
       else if (m?.objetivo.tipo === "avistar" && avistou(j, m.objetivo.bicho)) somar(j, "avistar");
     }

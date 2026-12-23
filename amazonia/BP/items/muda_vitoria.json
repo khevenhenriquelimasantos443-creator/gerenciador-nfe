@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:muda_vitoria",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_muda_vitoria",
+      "minecraft:display_name": {
+        "value": "item.am:muda_vitoria.name"
+      }
+    }
+  }
+}

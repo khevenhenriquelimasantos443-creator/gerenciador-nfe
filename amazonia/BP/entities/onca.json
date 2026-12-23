@@ -95,6 +95,12 @@
                 {
                   "test": "is_daytime",
                   "value": false
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "am_amigo"
                 }
               ]
             },

@@ -4,6 +4,7 @@ Gera RP/sounds/am/*.ogg (mono, 22 kHz) e RP/sounds/sound_definitions.json.
 import json
 import os
 import subprocess
+import sys
 import wave
 
 import numpy as np
@@ -167,10 +168,58 @@ def festa():
 
 
 
+def matinta():
+    """Assobio agudo e comprido, três vezes: "Matiiiinta Pereeeira"."""
+    p = []
+    for dur, a, b in ((0.35, 2100, 2500), (0.75, 2500, 3300), (1.1, 3300, 1900)):
+        x = fm(lambda t, a=a, b=b, d=dur: a + (b - a) * (t / d) ** 1.4 + 45 * np.sin(44 * t), dur)
+        x = x + suave(rng.normal(0, 1, len(x)), 2) * 0.12
+        p += [x * envelope(len(x), 0.03, 0.12), np.zeros(int(0.09 * TX))]
+    return eco(np.concatenate(p), 0.23, 0.45)
+
+
+def boitata():
+    """Sopro de fogo: ruído grave que cresce, com estalos de brasa e um chiado de cobra no fim."""
+    n = int(2.6 * TX)
+    t = np.arange(n) / TX
+    fogo = suave(rng.normal(0, 1, n), 60) * 6 + suave(rng.normal(0, 1, n), 14) * 1.2
+    fogo *= np.minimum(1, t / 0.9) * np.minimum(1, (2.6 - t) / 0.7) * (1 + 0.35 * np.sin(2 * np.pi * 7 * t))
+    est = np.zeros(n)
+    for i in rng.integers(int(0.2 * TX), n - 600, 38):
+        k = int(rng.integers(120, 500))
+        est[i:i + k] += rng.normal(0, 1, k) * np.exp(-np.arange(k) / (k / 5)) * rng.uniform(0.4, 1.4)
+    chiado = np.diff(rng.normal(0, 1, n + 1)) * np.clip((t - 1.2) / 0.3, 0, 1) * np.clip((2.4 - t) / 0.5, 0, 1) * 0.28
+    return fogo + est + chiado
+
+
+def anhanga():
+    """Bramido de veado que vira sino: some no ar."""
+    n = int(3.0 * TX)
+    t = np.arange(n) / TX
+    f = 210 + 60 * np.sin(np.pi * np.minimum(1, t / 1.1)) + 5 * np.sin(2 * np.pi * 5.5 * t)
+    fase = 2 * np.pi * np.cumsum(f) / TX
+    bram = sum(np.sin(k * fase) / k for k in range(1, 6)) * np.minimum(1, t / 0.12) * np.exp(-np.maximum(0, t - 0.8) * 4)
+    sino = sum(a * np.sin(2 * np.pi * h * t) * np.exp(-t * q) for h, a, q in ((622, 0.5, 1.2), (933, 0.3, 1.6), (1397, 0.2, 2.2)))
+    return eco(bram * 0.6 + sino * np.minimum(1, t / 0.5), 0.27, 0.4)
+
+
+def jaci():
+    """Luar: notas de cristal subindo."""
+    n = int(3.2 * TX)
+    x = np.zeros(n)
+    for i, f in enumerate((587, 740, 880, 1175, 1480)):
+        a = int(i * 0.22 * TX)
+        t = np.arange(n - a) / TX
+        x[a:] += (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)) * np.exp(-t * 2.2) * np.minimum(1, t / 0.01)
+    x[-int(0.3 * TX):] *= np.linspace(1, 0, int(0.3 * TX))
+    return eco(x, 0.2, 0.35)
+
+
 SONS = {  # nome: (função, categoria, alcance, volume)
     "assobio": (assobio, "hostile", 48, 0.9), "canto_iara": (canto_iara, "hostile", 40, 0.9), "mosquito": (mosquito, "neutral", 8, 0.7),
     "rabeta": (rabeta, "neutral", 32, 0.7), "mapinguari": (mapinguari, "hostile", 64, 1.0), "mata_dia": (mata_dia, "ambient", 16, 0.6),
     "mata_noite": (mata_noite, "ambient", 16, 0.6), "festa": (festa, "record", 48, 0.8),
+    "matinta": (matinta, "hostile", 64, 0.9), "boitata": (boitata, "hostile", 48, 1.0), "anhanga": (anhanga, "neutral", 48, 0.8), "jaci": (jaci, "player", 16, 0.8),
 }
 
 if __name__ == "__main__":
@@ -178,6 +227,9 @@ if __name__ == "__main__":
     os.makedirs(pasta, exist_ok=True)
     defs = {}
     for nome, (f, cat, alcance, vol) in SONS.items():
+        defs[f"am.{nome}"] = {"category": cat, "max_distance": float(alcance), "sounds": [{"name": f"sounds/am/{nome}", "volume": vol}]}
+        if os.path.exists(os.path.join(pasta, nome + ".ogg")) and "--tudo" not in sys.argv:
+            continue  # já feito; --tudo refaz todos
         x = f()
         x = x / np.max(np.abs(x)) * 0.85
         wav = os.path.join(pasta, nome + ".wav")
@@ -186,7 +238,6 @@ if __name__ == "__main__":
             h.writeframes((x * 32767).astype("<i2").tobytes())
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "2", wav[:-4] + ".ogg"], check=True)
         os.remove(wav)
-        defs[f"am.{nome}"] = {"category": cat, "max_distance": float(alcance), "sounds": [{"name": f"sounds/am/{nome}", "volume": vol}]}
         print(f"am.{nome}: {len(x) / TX:.1f} s, {os.path.getsize(wav[:-4] + '.ogg') / 1024:.0f} KB")
     with open(os.path.join(R, "RP/sounds/sound_definitions.json"), "w", encoding="utf8") as h:
         json.dump({"format_version": "1.20.20", "sound_definitions": defs}, h, indent=2)

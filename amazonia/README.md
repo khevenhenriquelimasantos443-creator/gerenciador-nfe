@@ -9,6 +9,28 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 1.2.0 (pacote 2: mais lendas)
+- **Matinta Pereira** (à noite, na selva): um pássaro escuro assobia perto de você e não deixa dormir na rede. Toque nele e
+  **prometa café**: de manhã uma velha vem cobrar. Pague com café, bolo de macaxeira ou peixe assado e ganhe a **Pena da
+  Matinta** (sobe acima da copa e desce planando). Quem não paga, ou mata o pássaro, pega **panema**.
+- **Panema**: azar por um dia, com colheita e matapi rendendo a metade. O **Banho de Cheiro** (água fervida, jambu e
+  andiroba) tira a panema e dá sorte por 10 minutos.
+- **Boitatá** (à noite, sem chuva, ou quando alguém põe fogo na mata): cobra de fogo que queima e cega. **Agache e fique
+  parado por 8 segundos** e ele vai embora deixando uma brasa; ou enfrente-o: a água o machuca. A brasa vira o **Lume do
+  Boitatá**, que ilumina, ferve a panela e espanta mosquito. Pôr fogo na mata agora sobe a ira.
+- **Anhangá**: o veado branco de olhos de fogo aparece para quem mata bichos demais (5; a conta desce 2 por dia). Nenhuma
+  arma o fere: **ofereça uma fruta** e ele perdoa. O pelo dele faz o **Amuleto do Anhangá**: onça, sucuri, piranha e
+  poraquê não atacam primeiro.
+- **Vitória-régia**: folha gigante que aguenta você em cima. Nasce na água da selva e na frente da vila; a flor abre à
+  noite. Na **lua cheia** ela dá a **Flor de Naiá**, que vira o **Colar de Jaci** (cura ao luar, sem sede à noite).
+- **Pé de café**: na mata, na vila, com a farinheira ou das folhas da selva.
+- **Histórias da Mata**: livro dentro do Diário com as 10 lendas, a história de cada uma e como lidar com ela.
+- **11 missões novas** (67 no total). O Diário mostra os dias até a lua cheia e as missões sem pressa. Quando a missão é
+  encontrar uma lenda, ela aparece até 4 vezes mais.
+- **4 sons novos**: assobio da Matinta, Boitatá, Anhangá e luar.
+- Vale em mundo antigo: só os pés de café da vila e do mato precisam de vila ou terreno novo.
+- As artes novas são provisórias (pedido em `docs/prompt-photoshop/PACOTE-2.md`).
+
 ## Novidades da 1.1.0 (pacote 1: viver na floresta)
 - **Plantas de verdade**: roça de **mandioca** (plante a maniva; cresce em 4 estágios), pé de **guaraná** e árvores
   nativas que crescem de muda: **açaizeiro**, **cupuaçuzeiro** e **castanheira** gigante. O fruto fica na árvore: toque

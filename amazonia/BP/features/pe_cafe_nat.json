@@ -1,0 +1,28 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "am:pe_cafe_nat"
+    },
+    "places_block": {
+      "name": "am:pe_cafe",
+      "states": {
+        "am:maduro": 2
+      }
+    },
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_attach_to": {
+      "bottom": [
+        "minecraft:grass_block",
+        "minecraft:dirt",
+        "minecraft:podzol"
+      ]
+    },
+    "may_replace": [
+      "minecraft:air",
+      "minecraft:short_grass",
+      "minecraft:fern"
+    ]
+  }
+}

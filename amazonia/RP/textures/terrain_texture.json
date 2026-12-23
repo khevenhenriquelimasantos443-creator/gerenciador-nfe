@@ -96,6 +96,36 @@
     },
     "am_esteio": {
       "textures": "textures/blocks/stripped_jungle_log"
+    },
+    "am_pe_cafe_0": {
+      "textures": "textures/blocks/am/pe_cafe_0"
+    },
+    "am_pe_cafe_1": {
+      "textures": "textures/blocks/am/pe_cafe_1"
+    },
+    "am_pe_cafe_2": {
+      "textures": "textures/blocks/am/pe_cafe_2"
+    },
+    "am_vitoria_regia": {
+      "textures": "textures/blocks/am/vitoria_regia"
+    },
+    "am_vitoria_borda": {
+      "textures": "textures/blocks/am/vitoria_borda"
+    },
+    "am_vitoria_botao": {
+      "textures": "textures/blocks/am/vitoria_botao"
+    },
+    "am_vitoria_branca": {
+      "textures": "textures/blocks/am/vitoria_branca"
+    },
+    "am_vitoria_rosa": {
+      "textures": "textures/blocks/am/vitoria_rosa"
+    },
+    "am_lume_barro": {
+      "textures": "textures/blocks/am/lume_barro"
+    },
+    "am_lume_brasa": {
+      "textures": "textures/blocks/am/lume_brasa"
     }
   }
 }

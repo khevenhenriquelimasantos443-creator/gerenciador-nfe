@@ -240,6 +240,57 @@
           "trader_exp": 2,
           "max_uses": 12,
           "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "am:cafe_grao",
+              "quantity": 8
+            }
+          ],
+          "gives": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:pe_cafe",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 3
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:banho_cheiro",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 6,
+          "reward_exp": true
         }
       ]
     }

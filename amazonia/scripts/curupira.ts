@@ -55,7 +55,7 @@ export const ehNoite = () => {
 };
 
 /** Um ponto no chão a `dist` blocos do jogador, num ângulo (graus) a partir de para onde ele olha. */
-function pontoPerto(j: Player, dist: number, angulo: number): Vector3 | undefined {
+export function pontoPerto(j: Player, dist: number, angulo: number): Vector3 | undefined {
   const r = j.getRotation();
   const a = ((r.y + angulo) * Math.PI) / 180;
   const x = Math.floor(j.location.x - Math.sin(a) * dist), z = Math.floor(j.location.z + Math.cos(a) * dist);

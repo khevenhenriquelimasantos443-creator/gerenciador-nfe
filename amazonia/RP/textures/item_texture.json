@@ -154,6 +154,36 @@
     },
     "am_pe_de_moleque": {
       "textures": "textures/items/cookie"
+    },
+    "am_cafe_grao": {
+      "textures": "textures/items/am/cafe_grao"
+    },
+    "am_cafe": {
+      "textures": "textures/items/am/cafe"
+    },
+    "am_banho_cheiro": {
+      "textures": "textures/items/am/banho_cheiro"
+    },
+    "am_pena_matinta": {
+      "textures": "textures/items/am/pena_matinta"
+    },
+    "am_brasa_boitata": {
+      "textures": "textures/items/am/brasa_boitata"
+    },
+    "am_pelo_anhanga": {
+      "textures": "textures/items/am/pelo_anhanga"
+    },
+    "am_amuleto_anhanga": {
+      "textures": "textures/items/am/amuleto_anhanga"
+    },
+    "am_muda_vitoria": {
+      "textures": "textures/items/am/muda_vitoria"
+    },
+    "am_flor_naia": {
+      "textures": "textures/items/am/flor_naia"
+    },
+    "am_colar_jaci": {
+      "textures": "textures/items/am/colar_jaci"
     }
   }
 }

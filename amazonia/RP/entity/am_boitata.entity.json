@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:boitata",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/boitata"
+      },
+      "geometry": {
+        "default": "geometry.am.boitata"
+      },
+      "animations": {
+        "andar": "animation.am.boitata.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.am_brilho"
+      ],
+      "spawn_egg": {
+        "base_color": "#f08a1a",
+        "overlay_color": "#fff0a0"
+      }
+    }
+  }
+}

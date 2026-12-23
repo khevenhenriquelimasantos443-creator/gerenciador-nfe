@@ -113,6 +113,12 @@
                   "test": "in_water",
                   "subject": "other",
                   "value": true
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "am_amigo"
                 }
               ]
             },

@@ -1,6 +1,7 @@
 import { BlockPermutation, BlockVolume, Dimension, Player, Vector3, system, world } from "@minecraft/server";
 import { PROPS } from "./config.js";
 import { criarBau } from "./inventario.js";
+import { porVitoria } from "./vitoria.js";
 import { aosPoucos, chaoEm, coluna, ehAgua, ehMole } from "./terreno.js";
 
 /*
@@ -175,11 +176,18 @@ export function construirComunidade(j: Player): void {
         const q = P(u, v), h = topo(dim, q.x, q.z);
         if (h && !h.agua) por(q.x, h.y + 1, q.z, "am:roca_mandioca", { "am:estagio": 1 + ((u + v) & 1) + (v % 3 === 0 ? 1 : 0) });
       }
-    for (const [u, v, id] of [[-20, -8, "am:muda_acai"], [-20, 0, "am:muda_cupuacu"], [-20, 5, "am:muda_acai"], [-19, -4, "am:pe_guarana"], [-24, 0, "am:muda_castanheira"]] as const) {
+    for (const [u, v, id] of [[-20, -8, "am:muda_acai"], [-20, 0, "am:muda_cupuacu"], [-20, 5, "am:muda_acai"], [-19, -4, "am:pe_guarana"], [-18, -6, "am:pe_cafe"], [-18, 3, "am:pe_cafe"], [-24, 0, "am:muda_castanheira"]] as const) {
       const q = P(u, v), h = topo(dim, q.x, q.z);
       if (h && !h.agua) por(q.x, h.y + 1, q.z, id);
     }
   }
+  // Vitórias-régias na água da frente (rio ou lagoa).
+  const folhas = () => {
+    for (const [u, v] of [[9, -7], [13, -9], [17, -6], [10, 7], [15, 9], [19, 5]]) {
+      const q = P(u, v), h = topo(dim, q.x, q.z);
+      if (h?.agua) porVitoria(dim, q.x, h.y, q.z);
+    }
+  };
   // Sem água por perto (num mundo só de selva não há rio): abre uma lagoa de fundo de argila na frente do trapiche.
   if (!achado) {
     const tarefas: Array<() => void> = [];
@@ -197,8 +205,8 @@ export function construirComunidade(j: Player): void {
           if (!trapiche || u % 3 !== 0) coluna(dim, q.x, S.y - 3, S.y, q.z, "minecraft:water");
         });
       }
-    aosPoucos(tarefas, 12);
-  }
+    aosPoucos(tarefas, 12, folhas);
+  } else folhas();
   for (const v of [-5, 5]) {
     const p = P(-2, v);
     dim.spawnEntity("am:pescador", { x: p.x + 0.5, y: fy + 1, z: p.z + 0.5 });

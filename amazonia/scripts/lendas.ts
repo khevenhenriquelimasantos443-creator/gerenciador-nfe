@@ -2,6 +2,7 @@ import { Dimension, Entity, EntityComponentTypes, ItemStack, Player, Vector3, sy
 import { ActionFormData } from "@minecraft/server-ui";
 import { LENDAS, PROPS } from "./config.js";
 import { ehNoite, mudarIra, naSelva } from "./curupira.js";
+import { vez } from "./historias.js";
 import { contar, dar, gastarDaMao, naMao } from "./inventario.js";
 import { chaoEm, lugarDePe } from "./terreno.js";
 
@@ -28,17 +29,17 @@ function aguaPerto(j: Player): Vector3 | undefined {
   }
   return undefined;
 }
-function chaoPerto(j: Player, d: number): Vector3 | undefined {
+export function chaoPerto(j: Player, d: number): Vector3 | undefined {
   const a = Math.random() * Math.PI * 2;
   const x = Math.floor(j.location.x + Math.cos(a) * d), z = Math.floor(j.location.z + Math.sin(a) * d);
   const p = lugarDePe(j.dimension, x, z, 4);
   return p && { x: p.x + 0.5, y: p.y, z: p.z + 0.5 };
 }
-const titulo = (j: Player, chave: string) =>
+export const titulo = (j: Player, chave: string) =>
   j.onScreenDisplay.setTitle({ translate: `am.lenda.${chave}` }, { subtitle: { translate: `am.lenda.${chave}.sub` }, fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
 
 const ultima = new Map<string, number>(); // "lenda:jogador" -> tick
-function podeVir(lenda: string, j: Player, intervalo: number): boolean {
+export function podeVir(lenda: string, j: Player, intervalo: number): boolean {
   const k = `${lenda}:${j.id}`;
   if (system.currentTick - (ultima.get(k) ?? -1e9) < intervalo) return false;
   ultima.set(k, system.currentTick);
@@ -47,7 +48,7 @@ function podeVir(lenda: string, j: Player, intervalo: number): boolean {
 
 // ---------------------------------------------------------------- Iara
 function tentarIara(j: Player): void {
-  if (!ehNoite() || Math.random() > LENDAS.iara.chance || perto(j.dimension, "am:iara", j.location).length) return;
+  if (!ehNoite() || Math.random() > vez(j, "iara", LENDAS.iara.chance) || perto(j.dimension, "am:iara", j.location).length) return;
   const p = aguaPerto(j);
   if (!p || !podeVir("iara", j, LENDAS.iara.intervalo)) return;
   j.dimension.spawnEntity("am:iara", p);
@@ -110,7 +111,7 @@ const roubado = (s: Entity): Array<[string, number]> => {
   }
 };
 function tentarSaci(j: Player): void {
-  if (ehNoite() || !naSelva(j) || Math.random() > LENDAS.saci.chance || perto(j.dimension, "am:saci", j.location).length) return;
+  if (ehNoite() || !naSelva(j) || Math.random() > vez(j, "saci", LENDAS.saci.chance) || perto(j.dimension, "am:saci", j.location).length) return;
   const p = chaoPerto(j, 10);
   if (!p || !podeVir("saci", j, LENDAS.saci.intervalo)) return;
   const s = j.dimension.spawnEntity("am:saci", p);
@@ -163,7 +164,7 @@ function travessuraDoSaci(s: Entity): void {
 
 // ---------------------------------------------------------------- Cobra Grande
 function tentarCobra(j: Player): void {
-  if (!ehNoite() || Math.random() > LENDAS.cobra.chance) return;
+  if (!ehNoite() || Math.random() > vez(j, "cobra", LENDAS.cobra.chance)) return;
   const barco = j.getComponent("minecraft:riding")?.entityRidingOn;
   if (!barco || !barco.typeId.includes("boat") || perto(j.dimension, "am:cobra_grande", j.location).length) return;
   const p = aguaPerto(j);

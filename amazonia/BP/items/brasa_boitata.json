@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:brasa_boitata",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_brasa_boitata",
+      "minecraft:display_name": {
+        "value": "item.am:brasa_boitata.name"
+      },
+      "minecraft:fuel": {
+        "duration": 800.0
+      }
+    }
+  }
+}
