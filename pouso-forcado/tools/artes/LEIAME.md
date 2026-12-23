@@ -24,3 +24,6 @@ As animações (flipbooks) e as texturas das máquinas vêm de `tools/gerar-arte
 - `photoshop/RP/...`: os 1.028 ícones desenhados no Photoshop e aplicados (pedido em `docs/prompt-photoshop/`). Não há
   script: são os PNGs prontos, no mesmo caminho do pacote. `photoshop/MANTIDOS.txt` lista os 25 que ficaram com o
   desenho antigo. Se rodar de novo um script antigo desta pasta que grave nos mesmos caminhos, copie estes de volta.
+- `photoshop/RP/textures/entity/cl/` (1.62.1): texturas de 8 mobs pintadas no Photoshop (múmia, faraó, aldeão lunar,
+  escorpião, robô minerador e os 3 slimes, translúcidos). Elas valem mais que as do `gerar-mobs.mjs`: se rodar esse
+  script de novo, copie estas de volta. O golem de areia e o Robit continuam com as do `gerar-mobs.mjs`.

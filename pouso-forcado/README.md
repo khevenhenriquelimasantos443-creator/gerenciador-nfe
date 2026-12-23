@@ -155,6 +155,13 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.62.1 (mobs novos)
+
+- **Texturas novas de 8 mobs**, pintadas no Photoshop: Múmia, Faraó Amaldiçoado, Aldeão Lunar, Escorpião, Robô Minerador
+  e os três slimes (do Céu, do Ender e Terracubo), estes com a casca translúcida mostrando o miolo, como no Minecraft.
+- O Golem de Areia e o Robit continuam com a textura de antes (o núcleo brilhando do golem e o Robit branco do Mekanism).
+- Os originais ficam em `tools/artes/photoshop/RP/textures/entity/cl/`.
+
 ## Novidades da 1.62.0 (1.028 ícones novos, desenhados no Photoshop)
 
 - **1.028 ícones redesenhados** no Photoshop, no lugar dos que tinham sido feitos por IA: todas as comidas, sementes e
