@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:garra_mapinguari",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_garra_mapinguari",
+      "minecraft:display_name": {
+        "value": "item.am:garra_mapinguari.name"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "am:facao_garra"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "am:facao"
+      },
+      {
+        "item": "am:garra_mapinguari"
+      },
+      {
+        "item": "am:garra_mapinguari"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:facao_garra"
+    }
+  }
+}

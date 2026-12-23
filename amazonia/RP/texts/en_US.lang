@@ -21,7 +21,7 @@ am.diario.feitas=Missions done: %s of %s
 am.diario.fechar=Close
 am.missao.feita=§2[Amazônia]§r Mission done: §l%s§r
 am.missao.proxima=§2[Amazônia]§r Next: %s
-am.missao.todas=§2[Amazônia]§r You finished every mission in this version. More forest is coming!
+am.missao.todas=§2[Amazônia]§r You finished every mission. You are the Guardian of the Forest!
 
 am.missao.chegada=Arrival
 am.missao.chegada.dica=Open the Expedition Journal.
@@ -181,6 +181,36 @@ am.missao.cobra.dica=At night, by boat on the river, the Great Serpent may appea
 am.missao.amuleto_rio=River Amulet
 am.missao.amuleto_rio.dica=Craft the amulet (2 Great Serpent scales, an Iara scale and string). With it, you breathe and see under water.
 
+## Phase 6: the Headwaters and the Mapinguari
+item.am:coracao_floresta.name=Heart of the Forest
+item.am:garra_mapinguari.name=Mapinguari Claw
+item.am:facao_garra.name=Claw Machete
+item.am:cocar_guardiao.name=Guardian's Headdress
+tile.am:altar.name=Headwaters Altar
+am.cabeceiras.marcado=§2[Amazônia]§r The riverside people talk about a mountain where the rivers are born: the Headwaters. The way is at the end of the Journal.
+am.cabeceiras.pronto=§2[Amazônia]§r You see the Headwaters: a table mountain with a waterfall. Climb the bamboo ladder on the west side.
+am.diario.cabeceiras=Headwaters: %s
+am.altar.dica=§2[Amazônia]§r An ancient altar. They say the Heart of the Forest wakes what sleeps here...
+am.altar.ja=§4[Amazônia]§r The Mapinguari is already awake!
+am.mapinguari.titulo=§4Mapinguari
+am.mapinguari.sub=One eye... and a mouth on its belly!
+am.mapinguari.oncas=§4[Amazônia]§r The Mapinguari called the jaguars!
+am.fim.titulo=§2Guardian of the Forest
+am.fim.sub=The Amazon is at peace
+am.fim.texto=§2[Amazônia]§r You defeated the Mapinguari and earned the Guardian's Headdress: with it, the forest trusts you (anger no longer rises) and you get 2 extra hearts. Thanks for playing Amazônia: Lendas e Sobrevivência!
+am.missao.cabeceiras=The Headwaters
+am.missao.cabeceiras.dica=Travel to the Headwaters (coordinates at the end of the Journal). It's far: bring food and the rabeta motor.
+am.missao.topo=Top of the world
+am.missao.topo.dica=Climb the table mountain by the bamboo ladder and reach the shrine.
+am.missao.coracao=Heart of the Forest
+am.missao.coracao.dica=Gather the legends' trophies: Curupira's lock, Iara scale, Great Serpent scale, the Boto's hat and a Brazil nut.
+am.missao.mapinguari=The Mapinguari
+am.missao.mapinguari.dica=Use the Heart of the Forest on the altar. Arrows don't pierce its hide: fight up close! (It can kill.)
+am.missao.facao_garra=Claw Machete
+am.missao.facao_garra.dica=Craft the Claw Machete (machete + 2 Mapinguari claws): the best weapon in the forest.
+am.missao.guardiao=Guardian of the Forest
+am.missao.guardiao.dica=Keep the Guardian's Headdress. The Amazon is yours to protect.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capybara
 item.spawn_egg.entity.am:capivara.name=Capybara Spawn Egg
@@ -214,6 +244,8 @@ entity.am:saci.name=Saci
 item.spawn_egg.entity.am:saci.name=Saci Spawn Egg
 entity.am:cobra_grande.name=Great Serpent
 item.spawn_egg.entity.am:cobra_grande.name=Great Serpent Spawn Egg
+entity.am:mapinguari.name=Mapinguari
+item.spawn_egg.entity.am:mapinguari.name=Mapinguari Spawn Egg
 entity.am:curupira.name=Curupira
 item.spawn_egg.entity.am:curupira.name=Curupira Spawn Egg
 ## fim Bichos

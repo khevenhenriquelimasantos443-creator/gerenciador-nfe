@@ -96,3 +96,15 @@ Faça um script Node.js (`.mjs`) com uma lista `ARTES` de `{ "path", "base64" }`
 | `RP/textures/items/am/saci_garrafa.png` | A mesma garrafa com um redemoinho vermelho e um gorrinho vermelho dentro. |
 | `RP/textures/items/am/escama_cobra.png` | Escama grossa preta com brilho verde-escuro. |
 | `RP/textures/items/am/amuleto_rio.png` | Colar com escamas pretas e uma escama verde-azulada no centro, brilhando como água. |
+
+## Lote G (fase 6): Mapinguari, altar e 4 ícones
+
+| arquivo | o que desenhar |
+|---|---|
+| `RP/textures/entity/am/mapinguari.png` (mapa `mapinguari_uv.png`) | Mapinguari: gigante peludo marrom-escuro (pelo desgrenhado), UM olho vermelho no meio da testa, boca enorme com dentes na barriga (`boca`), garras claras e compridas (`garra`), pés virados para trás (`pe`). |
+| `RP/textures/blocks/am/altar_lado.png` | Pedra antiga cinza com musgo e desenhos gravados (grafismos indígenas). |
+| `RP/textures/blocks/am/altar_topo.png` | Pedra com musgo e um círculo gravado no centro, com uma folha verde brilhando. |
+| `RP/textures/items/am/coracao_floresta.png` | Coração verde brilhante feito de folhas e cipós, com uma luz dourada no meio. |
+| `RP/textures/items/am/garra_mapinguari.png` | Garra grande, curva e amarelada, com pelo escuro na base. |
+| `RP/textures/items/am/facao_garra.png` | O facão com a lâmina feita de garra amarelada e o cabo enrolado em pelo escuro. |
+| `RP/textures/items/am/cocar_guardiao.png` | Cocar de penas vermelhas, amarelas e azuis numa faixa trançada. |

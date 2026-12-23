@@ -9,6 +9,17 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 1.0.0 (fase 6: as Cabeceiras e o Mapinguari — o jogo completo)
+- **As Cabeceiras**: quando a missão começa, o Diário mostra onde fica uma montanha de mesa (tepui) a ~450 blocos da
+  comunidade. Ela é construída aos poucos quando você chega perto: 34 blocos de altura, paredes de arenito com faixas
+  vermelhas e musgo, topo de grama, cachoeira, escada de bambu no lado oeste e o santuário com o altar.
+- **Coração da Floresta**: mecha do Curupira + escama da Iara + escama da Cobra Grande + chapéu do Boto + castanha.
+- **Mapinguari** (chefe final, pode matar): use o Coração no altar. Gigante, um olho só, boca na barriga; ruge (deixa
+  lento e tonto), chama onças na metade da vida e flecha não entra no couro dele. Solta garras.
+- **Facão de Garra** (facão + 2 garras): dano 9, 1.800 de durabilidade.
+- **Cocar do Guardião** (ao vencer o Mapinguari): a ira da floresta não sobe mais e você ganha 2 corações.
+- **6 missões novas**: são 46 no total, do barco até o Guardião da Floresta.
+
 ## Novidades da 0.5.0 (fase 5: lendas)
 - **Iara** (à noite, perto do rio; chefe, pode matar): o canto puxa você para a água e deixa tonto. O **Tampão de
   Cera** (2 favos de mel) protege. Vencida, solta a Escama da Iara.

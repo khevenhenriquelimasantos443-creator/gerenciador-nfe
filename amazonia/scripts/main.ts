@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { VERSAO } from "./config.js";
 import { matapi, registrarBichos } from "./bichos.js";
+import { altar, registrarCabeceiras } from "./cabeceiras.js";
 import { registrarChegada } from "./chegada.js";
 import { registrarComunidade } from "./comunidade.js";
 import { registrarLendas } from "./lendas.js";
@@ -17,9 +18,11 @@ registrarCurupira();
 registrarComunidade();
 registrarRibeirinhos();
 registrarLendas();
+registrarCabeceiras();
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("am:matapi", matapi);
   blockComponentRegistry.registerCustomComponent("am:forno_farinha", fornoFarinha);
+  blockComponentRegistry.registerCustomComponent("am:altar", altar);
 });
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) player.sendMessage(`§7[Amazônia ${VERSAO}]`);

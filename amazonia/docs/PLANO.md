@@ -59,6 +59,11 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
+## Estado
+
+As 6 fases estão no jogo desde a 1.0.0. Falta: artes próprias (pedido em `docs/artes-fase2/`), testar tudo no jogo e o
+multijogador.
+
 ## Decisões
 
 - Nome na loja: **Amazônia: Lendas e Sobrevivência**.

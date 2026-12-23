@@ -21,7 +21,7 @@ am.diario.feitas=Missões feitas: %s de %s
 am.diario.fechar=Fechar
 am.missao.feita=§2[Amazônia]§r Missão feita: §l%s§r
 am.missao.proxima=§2[Amazônia]§r Próxima: %s
-am.missao.todas=§2[Amazônia]§r Você completou todas as missões desta versão. Mais floresta vem por aí!
+am.missao.todas=§2[Amazônia]§r Você completou todas as missões. Você é o Guardião da Floresta!
 
 am.missao.chegada=Chegada
 am.missao.chegada.dica=Abra o Diário da Expedição.
@@ -181,6 +181,36 @@ am.missao.cobra.dica=À noite, de barco no rio, a Cobra Grande pode aparecer. Ve
 am.missao.amuleto_rio=Amuleto do Rio
 am.missao.amuleto_rio.dica=Faça o amuleto (2 escamas da Cobra Grande, escama da Iara e linha). Com ele, você respira e enxerga debaixo d'água.
 
+## Fase 6: as Cabeceiras e o Mapinguari
+item.am:coracao_floresta.name=Coração da Floresta
+item.am:garra_mapinguari.name=Garra do Mapinguari
+item.am:facao_garra.name=Facão de Garra
+item.am:cocar_guardiao.name=Cocar do Guardião
+tile.am:altar.name=Altar das Cabeceiras
+am.cabeceiras.marcado=§2[Amazônia]§r Os ribeirinhos falam de uma serra onde nascem os rios: as Cabeceiras. O caminho está no fim do Diário.
+am.cabeceiras.pronto=§2[Amazônia]§r Você avista as Cabeceiras: uma montanha de mesa com uma cachoeira. Suba pela escada de bambu do lado oeste.
+am.diario.cabeceiras=Cabeceiras: %s
+am.altar.dica=§2[Amazônia]§r Um altar antigo. Dizem que o Coração da Floresta acorda o que dorme aqui...
+am.altar.ja=§4[Amazônia]§r O Mapinguari já está acordado!
+am.mapinguari.titulo=§4Mapinguari
+am.mapinguari.sub=Um olho só... e a boca na barriga!
+am.mapinguari.oncas=§4[Amazônia]§r O Mapinguari chamou as onças!
+am.fim.titulo=§2Guardião da Floresta
+am.fim.sub=A Amazônia está em paz
+am.fim.texto=§2[Amazônia]§r Você venceu o Mapinguari e ganhou o Cocar do Guardião: com ele, a mata confia em você (a ira não sobe mais) e você tem 2 corações a mais. Obrigado por jogar Amazônia: Lendas e Sobrevivência!
+am.missao.cabeceiras=As Cabeceiras
+am.missao.cabeceiras.dica=Viaje até as Cabeceiras (coordenadas no fim do Diário). É longe: leve comida e o motor rabeta.
+am.missao.topo=O topo do mundo
+am.missao.topo.dica=Suba a montanha de mesa pela escada de bambu e chegue ao santuário.
+am.missao.coracao=Coração da Floresta
+am.missao.coracao.dica=Junte os troféus das lendas: mecha do Curupira, escama da Iara, escama da Cobra Grande, chapéu do Boto e uma castanha.
+am.missao.mapinguari=O Mapinguari
+am.missao.mapinguari.dica=Use o Coração da Floresta no altar. Flecha não entra no couro dele: lute de perto! (Ele pode matar.)
+am.missao.facao_garra=Facão de Garra
+am.missao.facao_garra.dica=Faça o Facão de Garra (facão + 2 garras do Mapinguari): a melhor arma da floresta.
+am.missao.guardiao=Guardião da Floresta
+am.missao.guardiao.dica=Guarde o Cocar do Guardião. A Amazônia é sua para proteger.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capivara
 item.spawn_egg.entity.am:capivara.name=Ovo de Capivara
@@ -214,6 +244,8 @@ entity.am:saci.name=Saci
 item.spawn_egg.entity.am:saci.name=Ovo de Saci
 entity.am:cobra_grande.name=Cobra Grande
 item.spawn_egg.entity.am:cobra_grande.name=Ovo de Cobra Grande
+entity.am:mapinguari.name=Mapinguari
+item.spawn_egg.entity.am:mapinguari.name=Ovo de Mapinguari
 entity.am:curupira.name=Curupira
 item.spawn_egg.entity.am:curupira.name=Ovo de Curupira
 ## fim Bichos

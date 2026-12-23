@@ -15,6 +15,12 @@
     },
     "am_forno_baixo": {
       "textures": "textures/blocks/stone"
+    },
+    "am_altar_lado": {
+      "textures": "textures/blocks/stonebrick_carved"
+    },
+    "am_altar_topo": {
+      "textures": "textures/blocks/stonebrick_mossy"
     }
   }
 }

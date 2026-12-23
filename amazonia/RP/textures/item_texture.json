@@ -106,6 +106,18 @@
     },
     "am_amuleto_rio": {
       "textures": "textures/items/heartofthesea_closed"
+    },
+    "am_coracao_floresta": {
+      "textures": "textures/items/heart_of_the_sea"
+    },
+    "am_garra_mapinguari": {
+      "textures": "textures/items/bone"
+    },
+    "am_facao_garra": {
+      "textures": "textures/items/netherite_sword"
+    },
+    "am_cocar_guardiao": {
+      "textures": "textures/items/feather"
     }
   }
 }

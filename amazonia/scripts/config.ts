@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "0.5.0";
+export const VERSAO = "1.0.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -7,6 +7,8 @@ export const PROPS = {
   missoes: "am:missoes", // jogador: JSON { feitas: string[], contagem: Record<string, number> }
   ira: "am:ira", // jogador: ira da floresta, 0 a 100
   comunidade: "am:comunidade", // mundo: "x,y,z" do centro da comunidade ribeirinha
+  tepui: "am:tepui", // mundo: JSON { x, z, topo, estado } das Cabeceiras
+  mapinguariVencido: "am:mapinguari_vencido", // mundo
 } as const;
 
 export const SELVAS = ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "jungle", "sparse_jungle", "bamboo_jungle"];
@@ -89,3 +91,6 @@ export const LENDAS = {
   saci: { chance: 0.05, intervalo: 12000, duracao: 3600, maxRoubos: 3, alcanceGarrafa: 5 }, // de dia, na selva
   cobra: { chance: 0.06, intervalo: 18000, chanceVirar: 0.25 }, // noite, de barco
 } as const;
+
+// Fase 6: as Cabeceiras (tepui) e o Mapinguari. Ver scripts/cabeceiras.ts.
+export const CABECEIRAS = { distancia: 450, raio: 20, altura: 34, colunasPorTick: 12 } as const;

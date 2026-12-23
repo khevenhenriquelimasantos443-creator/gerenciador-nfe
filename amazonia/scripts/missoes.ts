@@ -1,6 +1,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
+import { marcarTepui, noLugar, ondeTepui } from "./cabeceiras.js";
 import { ondeComunidade } from "./comunidade.js";
 import { ira, textoIra } from "./curupira.js";
 import { contar, dar } from "./inventario.js";
@@ -17,6 +18,7 @@ import { contar, dar } from "./inventario.js";
  *   matar    matar o bicho `qtd` vezes
  *   calma    deixar a ira da floresta em 0 (conferido a cada 2 s)
  *   navegar  andar `qtd` blocos de barco com o motor rabeta
+ *   lugar    chegar à base ou ao topo das Cabeceiras (o lugar é sorteado quando a missão começa)
  */
 type Objetivo =
   | { tipo: "ter"; item: string; qtd: number }
@@ -27,7 +29,8 @@ type Objetivo =
   | { tipo: "usar"; item: string; qtd: number }
   | { tipo: "matar"; bicho: string; qtd: number }
   | { tipo: "calma" }
-  | { tipo: "navegar"; qtd: number };
+  | { tipo: "navegar"; qtd: number }
+  | { tipo: "lugar"; lugar: "base" | "topo" };
 type Missao = { id: string; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
 
 export const MISSOES: ReadonlyArray<Missao> = [
@@ -75,6 +78,13 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "pedido", objetivo: { tipo: "usar", item: "am:saci_garrafa", qtd: 1 }, recompensa: [{ item: "am:oferenda", quantidade: 2 }] },
   { id: "cobra", objetivo: { tipo: "matar", bicho: "am:cobra_grande", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
   { id: "amuleto_rio", objetivo: { tipo: "ter", item: "am:amuleto_rio", qtd: 1 }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 1 }] },
+  // Fase 6: as Cabeceiras e o Mapinguari
+  { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
+  { id: "topo", objetivo: { tipo: "lugar", lugar: "topo" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
+  { id: "coracao", objetivo: { tipo: "ter", item: "am:coracao_floresta", qtd: 1 }, recompensa: [{ item: "minecraft:totem_of_undying", quantidade: 1 }] },
+  { id: "mapinguari", objetivo: { tipo: "matar", bicho: "am:mapinguari", qtd: 1 }, recompensa: [{ item: "minecraft:netherite_ingot", quantidade: 1 }] },
+  { id: "facao_garra", objetivo: { tipo: "ter", item: "am:facao_garra", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 4 }] },
+  { id: "guardiao", objetivo: { tipo: "ter", item: "am:cocar_guardiao", qtd: 1 }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 2 }] },
 ];
 
 type Estado = { feitas: string[]; contagem: Record<string, number> };
@@ -101,6 +111,7 @@ function progresso(j: Player, m: Missao, e: Estado): number {
   if (o.tipo === "diario") return e.contagem[m.id] ?? 0;
   if (o.tipo === "avistar") return e.contagem[m.id] ? 1 : 0;
   if (o.tipo === "calma") return ira(j) <= 0 ? 1 : 0;
+  if (o.tipo === "lugar") return noLugar(j, o.lugar) ? 1 : 0;
   return Math.min(o.qtd, e.contagem[m.id] ?? 0);
 }
 const alvo = (m: Missao): number => ("qtd" in m.objetivo ? m.objetivo.qtd : 1);
@@ -155,6 +166,7 @@ export function abrirDiario(j: Player): void {
         { translate: "am.diario.feitas", with: [String(e.feitas.length), String(MISSOES.length)] },
         { text: "\n\n" }, { translate: "am.ira.barra" }, { text: ` ${textoIra(j)}` },
         ...(ondeComunidade() ? [{ text: "\n" }, { translate: "am.diario.comunidade", with: [ondeComunidade()!] }] : []),
+        ...(ondeTepui() ? [{ text: "\n" }, { translate: "am.diario.cabeceiras", with: [ondeTepui()!] }] : []),
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
   new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).show(j).catch(() => undefined);
@@ -175,7 +187,8 @@ export function registrarMissoes(): void {
   system.runInterval(() => {
     for (const j of world.getPlayers()) {
       const m = atual(j);
-      if (m?.objetivo.tipo === "ter" || m?.objetivo.tipo === "calma") conferir(j);
+      if (m?.objetivo.tipo === "lugar") marcarTepui(j);
+      if (m?.objetivo.tipo === "ter" || m?.objetivo.tipo === "calma" || m?.objetivo.tipo === "lugar") conferir(j);
       else if (m?.objetivo.tipo === "avistar" && avistou(j, m.objetivo.bicho)) somar(j, "avistar");
     }
   }, 40);

@@ -181,6 +181,18 @@ o, c = corrente((9, 7, 12), (8, 8, 14), 8)
 BICHOS["cobra_grande"] = dict(ossos=o, cubos=c, cores={"corpo": "#1a1d18", "cabeca": "#151812", "cauda": "#151812", "barriga": "#3a3020"},
                               olhos="#f0e040", pintas="#2a4020", anim="cobra")
 
+# Fase 6: Mapinguari, o chefe final. Gigante peludo, um olho só, boca na barriga, pés virados para trás.
+o = [("body", None, [0, 22, 0]), ("head", None, [0, 30, 0]), ("arm0", "body", [-8, 28, 0]), ("arm1", "body", [8, 28, 0]),
+     ("leg0", None, [-3, 14, 0]), ("leg1", None, [3, 14, 0])]
+c = [("body", [-7, 14, -4], [14, 16, 8], "corpo"), ("body", [-3, 18, -4.5], [6, 4, 1], "boca"), ("head", [-5, 30, -5], [10, 9, 10], "cabeca"),
+     ("arm0", [-11, 6, -3], [4, 23, 6], "braco"), ("arm1", [7, 6, -3], [4, 23, 6], "braco"),
+     ("arm0", [-11, 4, -4], [4, 2, 3], "garra"), ("arm1", [7, 4, -4], [4, 2, 3], "garra"),
+     ("leg0", [-6, 1, -3], [5, 13, 6], "perna"), ("leg1", [1, 1, -3], [5, 13, 6], "perna"),
+     ("leg0", [-6, 0, -3], [5, 1, 9], "pe"), ("leg1", [1, 0, -3], [5, 1, 9], "pe")]
+BICHOS["mapinguari"] = dict(ossos=o, cubos=c, cores={"corpo": "#4a3a2a", "cabeca": "#3f3022", "braco": "#4a3a2a", "garra": "#e8e0c8", "perna": "#3f3022",
+                                                     "pe": "#2a2018", "boca": "#3a0a0a", "barriga": "#5a4a36"},
+                            olhos="#e03020", ciclope=True, pintas="#2e241a", anim="bipede")
+
 # Curupira (fase 3): menino de cabelo de fogo e pés virados para trás (o pé sai para +z, para trás).
 o = [("body", None, [0, 15, 0]), ("head", "body", [0, 20, 0]), ("arm0", "body", [-5.5, 19, 0]), ("arm1", "body", [5.5, 19, 0]),
      ("leg0", None, [-2, 10, 0]), ("leg1", None, [2, 10, 0])]
@@ -265,6 +277,11 @@ def pintar(nome, b, cubos, uvs, larg, alt):
                     px[x0 + xx, y0] = hexrgb(b["faixa_asa"])
                     if fh > 2:
                         px[x0 + xx, y0 + 1] = hexrgb(b["faixa_asa"])
+        if parte == "boca":
+            x0, y0, fw, fh = faces(uv, s)["frente"]
+            for xx in range(fw):
+                for yy in range(fh):
+                    px[x0 + xx, y0 + yy] = hexrgb("#f4f0e0" if yy in (0, fh - 1) and xx % 2 == 0 else "#3a0a0a")
         # Olhos e rosto na frente da cabeça.
         if parte == "cabeca":
             x0, y0, fw, fh = faces(uv, s)["frente"]
@@ -272,7 +289,12 @@ def pintar(nome, b, cubos, uvs, larg, alt):
             if b.get("mascara") and fw >= 4:
                 for xx in range(fw):
                     px[x0 + xx, ey] = hexrgb("#4a3a2a")
-            if fw >= 3:
+            if b.get("ciclope"):
+                cx = x0 + fw // 2
+                for dx in (-1, 0):
+                    for dy in (0, 1):
+                        px[cx + dx, ey + dy] = hexrgb(b["olhos"])
+            elif fw >= 3:
                 px[x0, ey] = hexrgb(b["olhos"])
                 px[x0 + fw - 1, ey] = hexrgb(b["olhos"])
             else:
@@ -280,7 +302,7 @@ def pintar(nome, b, cubos, uvs, larg, alt):
             if b.get("dentes"):
                 for xx in range(fw):
                     px[x0 + xx, y0 + fh - 1] = hexrgb("#f4f4f0")
-            for lado in ("leste", "oeste"):
+            for lado in ("leste", "oeste") if not b.get("ciclope") else ():
                 lx, ly, lw, lh = faces(uv, s)[lado]
                 px[lx + (0 if lado == "leste" else lw - 1), ly + max(0, lh // 3)] = hexrgb(b["olhos"])
     return img
@@ -541,6 +563,15 @@ COMPORTAMENTO["cobra_grande"] = dict(c={**lenda("cobra_grande", 150, "Cobra Gran
                                         **caca(8, 24, [familia("player"), familia("presa")], efeito=("slowness", 3), vel_ataque=1.3)},
                                      spawn=None)
 
+COMPORTAMENTO["mapinguari"] = dict(c={**lenda("mapinguari", 300, "Mapinguari"), **terrestre(0.22), "minecraft:scale": {"value": 1.5},
+                                      "minecraft:collision_box": {"width": 1.4, "height": 3.2}, "minecraft:fire_immune": {},
+                                      "minecraft:knockback_resistance": {"value": 1.0},
+                                      "minecraft:damage_sensor": {"triggers": [{"cause": "projectile", "deals_damage": "no"}, {"cause": "fall", "deals_damage": "no"}]},
+                                      "minecraft:follow_range": {"value": 48, "max": 64},
+                                      "minecraft:experience_reward": {"on_death": "200"},
+                                      **caca(12, 32, [familia("player")], efeito=("slowness", 3), vel_ataque=1.2)},
+                                   spawn=None)
+
 LOOT = {
     "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
     "arara": [("am:pena_arara", 0, 2, 1.0)],
@@ -549,16 +580,17 @@ LOOT = {
     "curupira": [("am:cabelo_curupira", 1, 2, 1.0)],
     "iara": [("am:escama_iara", 1, 2, 1.0)],
     "cobra_grande": [("am:escama_cobra", 3, 5, 1.0)],
+    "mapinguari": [("am:garra_mapinguari", 2, 3, 1.0)],
 }
 OVO = {"capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
        "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0"),
-       "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040")}
+       "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040"), "mapinguari": ("#4a3a2a", "#e03020")}
 NOMES = {"capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
          "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
          "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira"), "pescador": ("Pescador Ribeirinho", "Riverside Fisher"),
          "farinheira": ("Farinheira", "Flour Maker"), "iara": ("Iara", "Iara"), "boto_encantado": ("Moço de Branco", "Man in White"),
-         "saci": ("Saci", "Saci"), "cobra_grande": ("Cobra Grande", "Great Serpent")}
+         "saci": ("Saci", "Saci"), "cobra_grande": ("Cobra Grande", "Great Serpent"), "mapinguari": ("Mapinguari", "Mapinguari")}
 
 
 def loot(nome):

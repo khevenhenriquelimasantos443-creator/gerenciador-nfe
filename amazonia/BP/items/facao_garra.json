@@ -1,0 +1,55 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:facao_garra",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_facao_garra",
+      "minecraft:display_name": {
+        "value": "item.am:facao_garra.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 1800
+      },
+      "minecraft:damage": {
+        "value": 9
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 15
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "query.any_tag('plant','minecraft:is_sword_item_destructible')"
+            },
+            "speed": 15
+          },
+          {
+            "block": "minecraft:bamboo",
+            "speed": 20
+          },
+          {
+            "block": "minecraft:vine",
+            "speed": 20
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_sword",
+          "minecraft:is_tool",
+          "minecraft:netherite_tier"
+        ]
+      }
+    }
+  }
+}

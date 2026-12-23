@@ -26,6 +26,7 @@ function barra(v: number): string {
 
 /** Muda a ira; mostra a barra e avisa quando passa de um nível. */
 export function mudarIra(j: Player, delta: number, mostrar = true): void {
+  if (delta > 0 && contar(j, "am:cocar_guardiao") > 0) delta = 0; // o Guardião da Floresta não desperta a ira
   if (delta > 0 && contar(j, "am:amuleto_mata") > 0) delta /= 2;
   const antes = ira(j);
   const depois = Math.max(0, Math.min(100, antes + delta));
