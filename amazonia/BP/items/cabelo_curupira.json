@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:cabelo_curupira",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_cabelo_curupira",
+      "minecraft:display_name": {
+        "value": "item.am:cabelo_curupira.name"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:oferenda",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_oferenda",
+      "minecraft:display_name": {
+        "value": "item.am:oferenda.name"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

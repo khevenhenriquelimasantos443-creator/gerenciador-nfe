@@ -55,3 +55,13 @@ Faça um script Node.js (`.mjs`) com uma lista `ARTES` de `{ "path", "base64" }`
 | arquivo | nome | o que desenhar |
 |---|---|---|
 | `matapi.png` | Matapi | Textura de 16×16 que se repete nos 6 lados: fibra de bambu trançada (tiras bege e marrom-claras cruzadas) com frestas escuras entre elas, como um cesto de pesca. |
+
+## Lote D (fase 3): Curupira e 4 ícones
+
+| arquivo | o que desenhar |
+|---|---|
+| `RP/textures/entity/am/curupira.png` (mapa `curupira_uv.png`) | Curupira: menino indígena da lenda, pele morena, cabelo vermelho-alaranjado em labaredas (`cabelo` e `chama` em tons de fogo), olhos verdes brilhando, tanga de folhas verdes (`corpo`), pés virados para trás (`pe`). |
+| `RP/textures/items/am/oferenda.png` | Cesto pequeno de palha com açaí roxo, castanhas e um guaraná vermelho por cima. |
+| `RP/textures/items/am/apito.png` | Apito curto de bambu (taquara) verde-amarelado com um furo e um cordão. |
+| `RP/textures/items/am/cabelo_curupira.png` | Mecha de cabelo em forma de chama, vermelho e laranja, com brilho amarelo na ponta. |
+| `RP/textures/items/am/amuleto_mata.png` | Colar de linha com uma castanha no centro, uma pena de arara vermelha pendurada e uma faísca de fogo. |

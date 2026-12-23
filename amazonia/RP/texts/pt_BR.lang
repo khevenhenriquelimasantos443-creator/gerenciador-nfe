@@ -76,6 +76,36 @@ am.missao.boto.dica=Encontre um boto no rio. Dizem que ele vira gente em noite d
 am.missao.onca=A dona da mata
 am.missao.onca.dica=Avise quando vir uma onça-pintada. De longe! À noite ela caça.
 
+## Fase 3: a ira da floresta e o Curupira
+item.am:oferenda.name=Oferenda à Mata
+item.am:apito.name=Apito de Taquara
+item.am:cabelo_curupira.name=Mecha de Fogo do Curupira
+item.am:amuleto_mata.name=Amuleto da Mata
+am.ira.barra=Ira da floresta:
+am.ira.sobe_25=§6[Amazônia]§r Você sente que está sendo observado... (ira da floresta 25)
+am.ira.sobe_50=§c[Amazônia]§r A mata está brava: os frutos somem e os bichos rondam à noite. Replante ou faça uma oferenda. (ira 50)
+am.ira.sobe_75=§4[Amazônia]§r Assobios na mata... O Curupira vem buscar quem não respeita a floresta! (ira 75)
+am.ira.acalma=§2[Amazônia]§r A floresta se acalma um pouco.
+am.curupira.titulo=§4Curupira
+am.curupira.sub=Os pés dele apontam para trás...
+am.curupira.foi=§2[Amazônia]§r O Curupira voltou para a mata.
+am.curupira.vencido=§2[Amazônia]§r Você venceu o Curupira. A mata respeita sua força, mas não esquece: a ira caiu para 40.
+am.oferenda.aceita=§2[Amazônia]§r A mata aceitou a oferenda. A ira diminuiu.
+am.apito.nao=§2[Amazônia]§r O apito só chama o Curupira na selva, à noite.
+am.apito.ja=§2[Amazônia]§r O Curupira já está por perto...
+am.missao.plantar_mais=Devolva mais
+am.missao.plantar_mais.dica=Plante 8 mudas de selva. Cada muda acalma a mata.
+am.missao.oferenda=Oferenda
+am.missao.oferenda.dica=Faça uma oferenda (farinha, 2 açaís, guaraná e castanha) e use-a na floresta.
+am.missao.calma=Em paz com a mata
+am.missao.calma.dica=Deixe a ira da floresta em 0. Ela desce sozinha com o tempo, com mudas e oferendas.
+am.missao.apito=Apito de taquara
+am.missao.apito.dica=Faça um apito com 2 bambus. Tocado à noite na selva, ele chama o Curupira.
+am.missao.curupira=O guardião da floresta
+am.missao.curupira.dica=Vença o Curupira. Cuidado: ele é rápido, cega e pode matar!
+am.missao.amuleto=Amuleto da Mata
+am.missao.amuleto.dica=Faça o amuleto (mecha de fogo, castanha, linha e pena de arara). Com ele, a ira sobe só pela metade.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capivara
 item.spawn_egg.entity.am:capivara.name=Ovo de Capivara
@@ -97,4 +127,6 @@ entity.am:poraque.name=Poraquê
 item.spawn_egg.entity.am:poraque.name=Ovo de Poraquê
 entity.am:sucuri.name=Sucuri
 item.spawn_egg.entity.am:sucuri.name=Ovo de Sucuri
+entity.am:curupira.name=Curupira
+item.spawn_egg.entity.am:curupira.name=Ovo de Curupira
 ## fim Bichos

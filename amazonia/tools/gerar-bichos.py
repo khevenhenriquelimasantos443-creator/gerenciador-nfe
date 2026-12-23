@@ -141,6 +141,18 @@ o, c = corrente((5, 3, 6), (4, 4, 8), 6)
 BICHOS["sucuri"] = dict(ossos=o, cubos=c, cores={"corpo": "#4f5a2a", "cabeca": "#46501f", "cauda": "#46501f", "barriga": "#c9b87a"},
                         olhos="#d0b020", pintas="#151a08", anim="cobra")
 
+# Curupira (fase 3): menino de cabelo de fogo e pés virados para trás (o pé sai para +z, para trás).
+o = [("body", None, [0, 15, 0]), ("head", "body", [0, 20, 0]), ("arm0", "body", [-5.5, 19, 0]), ("arm1", "body", [5.5, 19, 0]),
+     ("leg0", None, [-2, 10, 0]), ("leg1", None, [2, 10, 0])]
+c = [("body", [-4, 10, -2], [8, 10, 4], "corpo"), ("head", [-4, 20, -4], [8, 8, 8], "cabeca"), ("head", [-4.5, 26, -4.5], [9, 4, 9], "cabelo"),
+     ("head", [-1.5, 30, -1.5], [3, 3, 3], "chama"),
+     ("arm0", [-7, 10, -1.5], [3, 10, 3], "braco"), ("arm1", [4, 10, -1.5], [3, 10, 3], "braco"),
+     ("leg0", [-3.5, 1, -1.5], [3, 9, 3], "perna"), ("leg1", [0.5, 1, -1.5], [3, 9, 3], "perna"),
+     ("leg0", [-3.5, 0, -1.5], [3, 1, 6], "pe"), ("leg1", [0.5, 0, -1.5], [3, 1, 6], "pe")]
+BICHOS["curupira"] = dict(ossos=o, cubos=c, cores={"corpo": "#3a6b2a", "cabeca": "#a86a3c", "cabelo": "#e04a1a", "chama": "#ffb020", "braco": "#a86a3c",
+                                                   "perna": "#a86a3c", "pe": "#8a5430", "barriga": "#2f5a22"},
+                          olhos="#40e060", anim="bipede")
+
 
 # ---------------------------------------------------------------- UV e textura provisória
 def box_uv_tamanho(s):
@@ -255,7 +267,10 @@ def animacoes(nome, tipo, ossos):
     a = {}
     if "head" in nomes and tipo not in ("enguia", "cobra"):
         a[f"animation.am.{nome}.olhar"] = {"loop": True, "bones": {"head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]}}}
-    if tipo.startswith("quadrupede"):
+    if tipo == "bipede":
+        m = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * 38.17) * 70.0 * query.modified_move_speed", 0, 0]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"leg0": m(""), "leg1": m("-"), "arm0": m("-"), "arm1": m("")}}
+    elif tipo.startswith("quadrupede"):
         k = "20.0" if tipo == "quadrupede_lento" else "38.17"
         perna = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * {k}) * 60.0 * query.modified_move_speed", 0, 0]}
         ossos_anim = {"leg0": perna(""), "leg3": perna(""), "leg1": perna("-"), "leg2": perna("-")}
@@ -400,18 +415,33 @@ COMPORTAMENTO = {
                    spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=2, grupo=(1, 1), dens=1)),
 }
 
+def sem_despawn(c):
+    c = dict(c)
+    c.pop("minecraft:despawn", None)
+    return c
+
+
+COMPORTAMENTO["curupira"] = dict(c={**sem_despawn(comum("curupira", 80, (0.6, 1.8), ["mob", "lenda", "monster"])), **terrestre(0.38),
+                                    **caca(6, 32, [familia("player")], efeito=("slowness", 2), vel_ataque=1.3),
+                                    "minecraft:boss": {"name": "Curupira", "hud_range": 30, "should_darken_sky": False},
+                                    "minecraft:fire_immune": {}, "minecraft:knockback_resistance": {"value": 0.6},
+                                    "minecraft:follow_range": {"value": 40, "max": 48}, "minecraft:scale": {"value": 0.9},
+                                    "minecraft:experience_reward": {"on_death": "50"}},
+                                 spawn=None)
+
 LOOT = {
     "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
     "arara": [("am:pena_arara", 0, 2, 1.0)],
     "piranha": [("am:piranha", 1, 1, 1.0)],
     "pirarucu": [("am:pirarucu", 1, 2, 1.0)],
+    "curupira": [("am:cabelo_curupira", 1, 2, 1.0)],
 }
 OVO = {"capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
-       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08")}
+       "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a")}
 NOMES = {"capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
          "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
-         "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda")}
+         "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira")}
 
 
 def loot(nome):
@@ -473,7 +503,8 @@ def main():
             ent["component_groups"] = r["component_groups"]
             ent["events"] = r["events"]
         w(f"BP/entities/{nome}.json", {"format_version": "1.21.50", "minecraft:entity": ent})
-        w(f"BP/spawn_rules/{nome}.json", spawn_rule(nome, comp["spawn"]))
+        if comp.get("spawn"):
+            w(f"BP/spawn_rules/{nome}.json", spawn_rule(nome, comp["spawn"]))
         w(f"BP/loot_tables/entities/am_{nome}.json", loot(nome))
         pt, en = NOMES[nome]
         langs["pt"] += [f"entity.am:{nome}.name={pt}", f"item.spawn_egg.entity.am:{nome}.name=Ovo de {pt}"]

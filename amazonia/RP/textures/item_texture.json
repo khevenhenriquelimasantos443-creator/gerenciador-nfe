@@ -55,6 +55,18 @@
     },
     "am_arpao": {
       "textures": "textures/items/trident"
+    },
+    "am_oferenda": {
+      "textures": "textures/items/mushroom_stew"
+    },
+    "am_apito": {
+      "textures": "textures/items/bamboo"
+    },
+    "am_cabelo_curupira": {
+      "textures": "textures/items/blaze_powder"
+    },
+    "am_amuleto_mata": {
+      "textures": "textures/items/totem"
     }
   }
 }

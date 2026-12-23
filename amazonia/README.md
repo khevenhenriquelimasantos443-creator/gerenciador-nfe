@@ -9,6 +9,19 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`.
 
+## Novidades da 0.3.0 (fase 3: a ira da floresta e o Curupira)
+- **Ira da floresta** (0 a 100, aparece no Diário e na tela quando muda). Sobe 1 por tronco derrubado na selva,
+  10 por bicho protegido morto (onça, preguiça, macaco, boto, sucuri, poraquê) e 15 por filhote. Desce 3 por muda de
+  selva plantada, 30 por oferenda e 1 por minuto sozinha.
+- **A mata reage** (na selva, à noite): a partir de 25, assobios; de 50, frutos pela metade e onças e sucuris rondando;
+  de 75, o **Curupira** vem atrás de você.
+- **Curupira** (chefe, pode matar): rápido, aparece atrás de quem foge, cega por instantes e deixa lento. Vencido, a ira
+  cai para 40 e ele solta a **Mecha de Fogo**. De dia, com a mata calma, ele vai embora.
+- **Oferenda à Mata** (farinha + 2 açaís + guaraná + castanha): use para baixar 30 de ira.
+- **Apito de Taquara** (2 bambus): à noite na selva, chama o Curupira para o desafio.
+- **Amuleto da Mata** (mecha de fogo + castanha + linha + pena de arara): no inventário, a ira sobe só pela metade.
+- **6 missões novas** no Diário.
+
 ## Novidades da 0.2.0 (fase 2: bichos)
 - **10 bichos** que nascem na selva e nos rios quentes: arara-vermelha (voa), capivara (anda em bando, cruza com cana
   ou melancia), onça-pintada (caça capivara e macaco; à noite ataca quem chega perto), preguiça (bem devagar, sobe em

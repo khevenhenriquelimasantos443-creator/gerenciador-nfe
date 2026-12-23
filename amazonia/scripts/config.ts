@@ -1,10 +1,11 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "0.2.0";
+export const VERSAO = "0.3.0";
 export const NS = "am";
 
 export const PROPS = {
   chegou: "am:chegou", // jogador: já fez a chegada de barco
   missoes: "am:missoes", // jogador: JSON { feitas: string[], contagem: Record<string, number> }
+  ira: "am:ira", // jogador: ira da floresta, 0 a 100
 } as const;
 
 export const SELVAS = ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "jungle", "sparse_jungle", "bamboo_jungle"];
@@ -51,3 +52,18 @@ export const MATAPI = {
 } as const;
 
 // Ao comer: peixe e carne crus podem dar mal-estar.
+
+// Fase 3: ira da floresta (0 a 100) e o Curupira. Ver scripts/curupira.ts.
+export const IRA = {
+  tronco: 1, // por tronco derrubado na selva (ou tronco de selva em qualquer lugar)
+  protegido: 10, // matar onça, preguiça, macaco, boto, sucuri ou poraquê
+  filhote: 15, // matar um filhote
+  muda: 3, // plantar uma muda de selva (desce)
+  oferenda: 30, // usar uma oferenda (desce)
+  calmaPorMinuto: 1, // desce sozinha
+  depoisDoCurupira: 40, // vencer o Curupira deixa a ira em no máximo isto
+  colheitaComRaiva: 0.5, // a partir de 50, a chance de frutos cai para a metade
+  chancePredador: 0.2, // a partir de 50, por reação (a cada 30 s, à noite, na selva)
+  chanceCurupira: 0.25, // a partir de 75, por reação
+  intervaloCurupira: 6000, // ticks (5 min) entre duas vindas do Curupira
+} as const;

@@ -1,6 +1,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
+import { ira, textoIra } from "./curupira.js";
 import { contar, dar } from "./inventario.js";
 
 /*
@@ -11,13 +12,19 @@ import { contar, dar } from "./inventario.js";
  *   colocar  colocar o bloco `qtd` vezes
  *   diario   abrir o Diário
  *   avistar  chegar a 16 blocos de um bicho (conferido a cada 2 s)
+ *   usar     usar (tocar com) o item `qtd` vezes
+ *   matar    matar o bicho `qtd` vezes
+ *   calma    deixar a ira da floresta em 0 (conferido a cada 2 s)
  */
 type Objetivo =
   | { tipo: "ter"; item: string; qtd: number }
   | { tipo: "comer"; item: string; qtd: number }
   | { tipo: "colocar"; bloco: string; qtd: number }
   | { tipo: "diario" }
-  | { tipo: "avistar"; bicho: string };
+  | { tipo: "avistar"; bicho: string }
+  | { tipo: "usar"; item: string; qtd: number }
+  | { tipo: "matar"; bicho: string; qtd: number }
+  | { tipo: "calma" };
 type Missao = { id: string; objetivo: Objetivo; recompensa: Array<{ item: string; quantidade: number }> };
 
 export const MISSOES: ReadonlyArray<Missao> = [
@@ -40,6 +47,13 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "pirarucu", objetivo: { tipo: "comer", item: "am:pirarucu_assado", qtd: 1 }, recompensa: [{ item: "am:guarana", quantidade: 3 }] },
   { id: "boto", objetivo: { tipo: "avistar", bicho: "am:boto" }, recompensa: [{ item: "minecraft:prismarine_crystals", quantidade: 2 }] },
   { id: "onca", objetivo: { tipo: "avistar", bicho: "am:onca" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+  // Fase 3: a ira da floresta e o Curupira
+  { id: "plantar_mais", objetivo: { tipo: "colocar", bloco: "minecraft:jungle_sapling", qtd: 8 }, recompensa: [{ item: "am:castanha", quantidade: 4 }] },
+  { id: "oferenda", objetivo: { tipo: "usar", item: "am:oferenda", qtd: 1 }, recompensa: [{ item: "am:guarana", quantidade: 3 }] },
+  { id: "calma", objetivo: { tipo: "calma" }, recompensa: [{ item: "minecraft:emerald", quantidade: 2 }] },
+  { id: "apito", objetivo: { tipo: "ter", item: "am:apito", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 4 }] },
+  { id: "curupira", objetivo: { tipo: "matar", bicho: "am:curupira", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
+  { id: "amuleto", objetivo: { tipo: "ter", item: "am:amuleto_mata", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
 ];
 
 type Estado = { feitas: string[]; contagem: Record<string, number> };
@@ -65,9 +79,10 @@ function progresso(j: Player, m: Missao, e: Estado): number {
   if (o.tipo === "ter") return Math.min(o.qtd, contar(j, o.item));
   if (o.tipo === "diario") return e.contagem[m.id] ?? 0;
   if (o.tipo === "avistar") return e.contagem[m.id] ? 1 : 0;
+  if (o.tipo === "calma") return ira(j) <= 0 ? 1 : 0;
   return Math.min(o.qtd, e.contagem[m.id] ?? 0);
 }
-const alvo = (m: Missao): number => (m.objetivo.tipo === "diario" || m.objetivo.tipo === "avistar" ? 1 : m.objetivo.qtd);
+const alvo = (m: Missao): number => ("qtd" in m.objetivo ? m.objetivo.qtd : 1);
 
 /** Missão de avistar: algum bicho desse tipo a até 16 blocos? */
 function avistou(j: Player, bicho: string): boolean {
@@ -97,7 +112,7 @@ function somar(j: Player, tipo: Objetivo["tipo"], id?: string): void {
   const m = atual(j);
   if (!m || m.objetivo.tipo !== tipo) return;
   const o = m.objetivo;
-  if ((o.tipo === "comer" && o.item !== id) || (o.tipo === "colocar" && o.bloco !== id)) return;
+  if (((o.tipo === "comer" || o.tipo === "usar") && o.item !== id) || (o.tipo === "colocar" && o.bloco !== id) || (o.tipo === "matar" && o.bicho !== id)) return;
   const e = ler(j);
   e.contagem[m.id] = (e.contagem[m.id] ?? 0) + 1;
   gravar(j, e);
@@ -113,6 +128,7 @@ export function abrirDiario(j: Player): void {
         { translate: "am.diario.atual" }, { text: "\n\n§l" }, { translate: `am.missao.${m.id}` }, { text: "§r\n" },
         { translate: `am.missao.${m.id}.dica` }, { text: `\n\n§7${progresso(j, m, e)} / ${alvo(m)}§r\n\n` },
         { translate: "am.diario.feitas", with: [String(e.feitas.length), String(MISSOES.length)] },
+        { text: "\n\n" }, { translate: "am.ira.barra" }, { text: ` ${textoIra(j)}` },
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
   new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).show(j).catch(() => undefined);
@@ -121,14 +137,19 @@ export function abrirDiario(j: Player): void {
 export function registrarMissoes(): void {
   world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (itemStack.typeId === "am:diario") system.run(() => abrirDiario(source));
+    else somar(source, "usar", itemStack.typeId);
   });
   world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => somar(source, "comer", itemStack.typeId));
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => somar(player, "colocar", block.typeId));
+  world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+    const j = damageSource.damagingEntity;
+    if (j instanceof Player) somar(j, "matar", deadEntity.typeId);
+  });
   // As missões de "ter" e "avistar" são conferidas a cada 2 s.
   system.runInterval(() => {
     for (const j of world.getPlayers()) {
       const m = atual(j);
-      if (m?.objetivo.tipo === "ter") conferir(j);
+      if (m?.objetivo.tipo === "ter" || m?.objetivo.tipo === "calma") conferir(j);
       else if (m?.objetivo.tipo === "avistar" && avistou(j, m.objetivo.bicho)) somar(j, "avistar");
     }
   }, 40);

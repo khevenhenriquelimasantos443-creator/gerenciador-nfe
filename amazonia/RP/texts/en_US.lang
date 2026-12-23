@@ -76,6 +76,36 @@ am.missao.boto.dica=Find a boto in the river. They say it turns into a man on pa
 am.missao.onca=Lady of the forest
 am.missao.onca.dica=Find a jaguar. From afar! At night it hunts.
 
+## Phase 3: forest anger and the Curupira
+item.am:oferenda.name=Forest Offering
+item.am:apito.name=Bamboo Whistle
+item.am:cabelo_curupira.name=Curupira's Fire Lock
+item.am:amuleto_mata.name=Forest Amulet
+am.ira.barra=Forest anger:
+am.ira.sobe_25=§6[Amazônia]§r You feel like you are being watched... (forest anger 25)
+am.ira.sobe_50=§c[Amazônia]§r The forest is angry: fruits vanish and beasts prowl at night. Replant or make an offering. (anger 50)
+am.ira.sobe_75=§4[Amazônia]§r Whistles in the woods... The Curupira comes for those who disrespect the forest! (anger 75)
+am.ira.acalma=§2[Amazônia]§r The forest calms down a little.
+am.curupira.titulo=§4Curupira
+am.curupira.sub=His feet point backwards...
+am.curupira.foi=§2[Amazônia]§r The Curupira went back into the forest.
+am.curupira.vencido=§2[Amazônia]§r You defeated the Curupira. The forest respects your strength, but does not forget: anger dropped to 40.
+am.oferenda.aceita=§2[Amazônia]§r The forest accepted your offering. Anger went down.
+am.apito.nao=§2[Amazônia]§r The whistle only calls the Curupira in the jungle, at night.
+am.apito.ja=§2[Amazônia]§r The Curupira is already nearby...
+am.missao.plantar_mais=Give back more
+am.missao.plantar_mais.dica=Plant 8 jungle saplings. Each one calms the forest.
+am.missao.oferenda=Offering
+am.missao.oferenda.dica=Make an offering (flour, 2 açaí, guaraná and a Brazil nut) and use it in the forest.
+am.missao.calma=At peace with the forest
+am.missao.calma.dica=Bring forest anger down to 0. It drops by itself over time, with saplings and offerings.
+am.missao.apito=Bamboo whistle
+am.missao.apito.dica=Craft a whistle from 2 bamboo. Blown at night in the jungle, it calls the Curupira.
+am.missao.curupira=Guardian of the forest
+am.missao.curupira.dica=Defeat the Curupira. Careful: he is fast, blinds you and can kill!
+am.missao.amuleto=Forest Amulet
+am.missao.amuleto.dica=Craft the amulet (fire lock, Brazil nut, string and macaw feather). With it, anger rises only half as fast.
+
 ## Bichos (gerado por tools/gerar-bichos.py)
 entity.am:capivara.name=Capybara
 item.spawn_egg.entity.am:capivara.name=Capybara Spawn Egg
@@ -97,4 +127,6 @@ entity.am:poraque.name=Electric Eel
 item.spawn_egg.entity.am:poraque.name=Electric Eel Spawn Egg
 entity.am:sucuri.name=Anaconda
 item.spawn_egg.entity.am:sucuri.name=Anaconda Spawn Egg
+entity.am:curupira.name=Curupira
+item.spawn_egg.entity.am:curupira.name=Curupira Spawn Egg
 ## fim Bichos
