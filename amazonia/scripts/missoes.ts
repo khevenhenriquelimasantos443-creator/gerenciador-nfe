@@ -8,6 +8,7 @@ import { diasParaLuaCheia } from "./vitoria.js";
 import { chuvosa, diasParaFesta, sobrevivencia } from "./clima.js";
 import { ondeComunidade } from "./comunidade.js";
 import { ira, textoIra } from "./curupira.js";
+import { maisPerto } from "./lugares.js";
 import { contar, dar } from "./inventario.js";
 
 /*
@@ -22,7 +23,7 @@ import { contar, dar } from "./inventario.js";
  *   matar    matar o bicho `qtd` vezes
  *   calma    deixar a ira da floresta em 0 (conferido a cada 2 s)
  *   navegar  andar `qtd` blocos de barco com o motor rabeta
- *   evento   algo que o script avisa (dormir na rede, montar o tapiri, ir à festa)
+ *   evento   algo que o script avisa (dormir na rede, montar o tapiri, ir à festa, chegar a um geoglifo)
  *   lugar    chegar à base ou ao topo das Cabeceiras (o lugar é sorteado quando a missão começa)
  */
 type Objetivo =
@@ -107,6 +108,15 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "naia", extra: true, objetivo: { tipo: "ter", item: "am:flor_naia", qtd: 1 }, recompensa: [{ item: "minecraft:gold_ingot", quantidade: 1 }] },
   { id: "colar_jaci", extra: true, objetivo: { tipo: "ter", item: "am:colar_jaci", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
   { id: "historias", extra: true, objetivo: { tipo: "evento", evento: "historias" }, recompensa: [{ item: "minecraft:enchanted_golden_apple", quantidade: 1 }] },
+  // Pacote 3 (1.3.0): os povos antigos e a copa das árvores
+  { id: "copa", objetivo: { tipo: "evento", evento: "copa" }, recompensa: [{ item: "am:kit_ponte", quantidade: 1 }] },
+  { id: "ponte", objetivo: { tipo: "evento", evento: "ponte" }, recompensa: [{ item: "minecraft:ladder", quantidade: 6 }, { item: "am:telha_palha", quantidade: 3 }] },
+  { id: "casa_arvore", objetivo: { tipo: "evento", evento: "casa_arvore" }, recompensa: [{ item: "am:cafe", quantidade: 2 }] },
+  { id: "geoglifo", objetivo: { tipo: "evento", evento: "geoglifo" }, recompensa: [{ item: "am:oferenda", quantidade: 1 }] },
+  { id: "muiraquita", objetivo: { tipo: "ter", item: "am:muiraquita", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+  { id: "cacos", objetivo: { tipo: "ter", item: "am:caco", qtd: 4 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 4 }] },
+  { id: "vaso", objetivo: { tipo: "colocar", bloco: "am:vaso_marajoara", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
+  { id: "terra_preta", objetivo: { tipo: "colocar", bloco: "am:terra_preta", qtd: 4 }, recompensa: [{ item: "am:maniva", quantidade: 4 }, { item: "am:muda_acai", quantidade: 2 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
   { id: "topo", objetivo: { tipo: "lugar", lugar: "topo" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
@@ -195,6 +205,7 @@ export function abrirDiario(j: Player): void {
   somar(j, "diario");
   const e = ler(j);
   const m = proxima(e);
+  const copa = maisPerto(j, "copa"), geoglifo = maisPerto(j, "geoglifo");
   const extras = MISSOES.filter((x) => x.extra && x !== m && !e.feitas.includes(x.id));
   const corpo = m
     ? { rawtext: [
@@ -208,6 +219,8 @@ export function abrirDiario(j: Player): void {
         ...(azarOuSorte(j) ? [{ text: "\n" }, { translate: azarOuSorte(j)! }] : []),
         ...(ondeComunidade() ? [{ text: "\n" }, { translate: "am.diario.comunidade", with: [ondeComunidade()!] }] : []),
         ...(ondeTepui() ? [{ text: "\n" }, { translate: "am.diario.cabeceiras", with: [ondeTepui()!] }] : []),
+        ...(copa ? [{ text: "\n" }, { translate: "am.diario.copa", with: [copa] }] : []),
+        ...(geoglifo ? [{ text: "\n" }, { translate: "am.diario.geoglifo", with: [geoglifo] }] : []),
         // As extras dependem de uma data ou da sorte: ficam listadas à parte, sem segurar a fila.
         ...(extras.length ? [{ text: "\n\n" }, { translate: "am.diario.extras" }, ...extras.flatMap((x) => [{ text: "\n- " }, { translate: `am.missao.${x.id}` }])] : []),
       ] }

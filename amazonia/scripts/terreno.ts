@@ -1,6 +1,7 @@
 import { BlockPermutation, BlockVolume, Dimension, Vector3, system } from "@minecraft/server";
 
 /*
+ * getTopmostBlock ignora líquidos (visto no servidor 1.26.71): num rio ele devolve o fundo. Por isso a busca primeiro sobe.
  * O chão de verdade na selva. dimension.getTopmostBlock devolve o bloco mais alto, que na floresta é a copa das
  * árvores: aqui a busca desce por folha, tronco, cipó e planta até a terra ou a água.
  */
@@ -15,7 +16,12 @@ export function chaoEm(dim: Dimension, x: number, z: number): Chao | undefined {
   try {
     const t = dim.getTopmostBlock({ x, z });
     if (!t) return undefined;
-    for (let y = t.y; y > t.y - 64; y--) {
+    let topo = t.y;
+    for (; topo < t.y + 64; topo++) {
+      const acima = dim.getBlock({ x, y: topo + 1, z });
+      if (!acima || acima.isAir) break;
+    }
+    for (let y = topo; y > topo - 128; y--) {
       const b = dim.getBlock({ x, y, z });
       if (!b) return undefined;
       if (ehAgua(b.typeId)) return { y, agua: true, id: b.typeId };
@@ -25,6 +31,24 @@ export function chaoEm(dim: Dimension, x: number, z: number): Chao | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** De y para baixo: o primeiro bloco firme (nem planta, nem tronco, nem água). */
+export function chaoAbaixo(dim: Dimension, x: number, y: number, z: number): number | undefined {
+  try {
+    for (let k = y; k > y - 64; k--) {
+      const b = dim.getBlock({ x, y: k, z });
+      if (b && !ehAgua(b.typeId) && !ehMole(b.typeId)) return k;
+    }
+  } catch {
+    // fora do carregado
+  }
+  return undefined;
+}
+/** Chão firme em (x, z): se for água, o fundo dela. */
+export function chaoFirme(dim: Dimension, x: number, z: number): number | undefined {
+  const c = chaoEm(dim, x, z);
+  return c?.agua ? (chaoAbaixo(dim, x, c.y, z) ?? c.y) : c?.y;
 }
 
 /** Há espaço de pé (2 blocos livres) em cima do chão? */

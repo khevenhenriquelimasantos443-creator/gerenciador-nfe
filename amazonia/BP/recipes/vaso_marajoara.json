@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:vaso_marajoara"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "K K",
+      "KCK",
+      " C "
+    ],
+    "key": {
+      "K": {
+        "item": "am:caco"
+      },
+      "C": {
+        "item": "minecraft:clay_ball"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:vaso_marajoara",
+      "count": 1
+    }
+  }
+}

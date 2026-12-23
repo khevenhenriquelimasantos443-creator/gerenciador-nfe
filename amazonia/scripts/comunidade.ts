@@ -38,7 +38,8 @@ function acharMargem(dim: Dimension, c: Vector3): { margem: Vector3; dir: Dir } 
 }
 
 export function construirComunidade(j: Player): void {
-  if (world.getDynamicProperty(PROPS.comunidade)) return;
+  const antes = world.getDynamicProperty(PROPS.comunidade);
+  if (antes && antes !== "construindo") return;
   const dim = j.dimension;
   if (dim.id !== "minecraft:overworld") return;
   world.setDynamicProperty(PROPS.comunidade, "construindo");
@@ -227,7 +228,7 @@ export function ondeComunidade(): string | undefined {
 export function registrarComunidade(): void {
   // Mundos de antes da 0.4.0: quem já chegou ganha a comunidade perto de onde está.
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-    if (!initialSpawn || !player.getDynamicProperty(PROPS.chegou) || world.getDynamicProperty(PROPS.comunidade)) return;
+    if (!initialSpawn || !player.getDynamicProperty(PROPS.chegou) || String(world.getDynamicProperty(PROPS.comunidade)).includes(",")) return; // "construindo" = parou no meio: faz de novo
     system.runTimeout(() => {
       if (!player.isValid) return;
       try {

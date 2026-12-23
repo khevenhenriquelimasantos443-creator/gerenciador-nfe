@@ -67,7 +67,7 @@ for s in set(re.findall(r'spawnParticle\("([^"]+)"', ts)) - PART:
     erro("partícula não existe:", s)
 for s in set(re.findall(r'addEffect\("([^"]+)"', ts)) - EFEITOS:
     erro("efeito não existe:", s)
-IGNORAR = {"minecraft:overworld", "minecraft:nether", "minecraft:the_end", "minecraft:player", "minecraft:cardinal_direction"}
+IGNORAR = {"minecraft:overworld", "minecraft:nether", "minecraft:the_end", "minecraft:player", "minecraft:cardinal_direction", "minecraft:vertical_half"}
 for i in set(re.findall(r'"(minecraft:[a-z_]+)"', ts)) - IGNORAR:
     if i.endswith("_"):
         continue  # só um começo de nome

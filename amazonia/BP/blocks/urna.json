@@ -1,0 +1,57 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:urna",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "am:oferecida": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.am.urna",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_urna",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -6.0,
+          0,
+          -6.0
+        ],
+        "size": [
+          12,
+          15,
+          12
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -6.0,
+          0,
+          -6.0
+        ],
+        "size": [
+          12,
+          15,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#b8622f",
+      "minecraft:loot": "loot_tables/blocks/am_urna.json",
+      "am:urna": {}
+    }
+  }
+}

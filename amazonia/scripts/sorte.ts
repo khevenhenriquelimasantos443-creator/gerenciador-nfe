@@ -1,18 +1,21 @@
 import { Player, system, world } from "@minecraft/server";
 import { PANEMA, PROPS } from "./config.js";
-import { dar, gastarDaMao, naMao } from "./inventario.js";
+import { contar, dar, gastarDaMao, naMao } from "./inventario.js";
 
 /*
  * Panema é o azar de quem quebra promessa ou desrespeita a mata: colheita e pesca rendem a metade por um dia.
  * O banho de cheiro tira a panema e dá sorte (rende uma vez e meia) por 10 minutos.
+ * O muiraquitã na mochila não deixa pegar panema e faz render um quarto a mais.
  */
 const ate = (j: Player, prop: string): number => (j.getDynamicProperty(prop) as number | undefined) ?? 0;
 export const temPanema = (j: Player): boolean => ate(j, PROPS.panema) > world.getAbsoluteTime();
 const temSorte = (j: Player): boolean => ate(j, PROPS.sorte) > world.getAbsoluteTime();
-export const fatorSorte = (j: Player): number => (temPanema(j) ? PANEMA.fator : temSorte(j) ? PANEMA.sorteFator : 1);
+export const fatorSorte = (j: Player): number => (temPanema(j) ? PANEMA.fator : temSorte(j) ? PANEMA.sorteFator : contar(j, "am:muiraquita") > 0 ? PANEMA.muiraquitaFator : 1);
 export const azarOuSorte = (j: Player): string | undefined => (temPanema(j) ? "am.diario.panema" : temSorte(j) ? "am.diario.sorte" : undefined);
 
-export function darPanema(j: Player): void {
+/** `sempre`: nem o muiraquitã protege (quem quebra uma urna). */
+export function darPanema(j: Player, sempre = false): void {
+  if (!sempre && contar(j, "am:muiraquita") > 0) return j.sendMessage({ translate: "am.muiraquita.protegeu" });
   j.setDynamicProperty(PROPS.panema, world.getAbsoluteTime() + PANEMA.duracao);
   j.setDynamicProperty(PROPS.sorte, undefined);
   j.sendMessage({ translate: "am.panema.pegou" });

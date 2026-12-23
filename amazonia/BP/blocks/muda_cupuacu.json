@@ -51,7 +51,8 @@
               "minecraft:coarse_dirt",
               "minecraft:podzol",
               "minecraft:mud",
-              "minecraft:dirt_with_roots"
+              "minecraft:dirt_with_roots",
+              "am:terra_preta"
             ]
           }
         ]

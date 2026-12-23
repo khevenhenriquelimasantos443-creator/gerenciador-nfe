@@ -7,6 +7,7 @@ import { chaoEm, lugarDePe } from "./terreno.js";
 /*
  * Chegada de barco: na primeira vez que o jogador entra, a tela escurece ("Subindo o rio...") e o script procura
  * uma selva em anéis cada vez maiores em volta do ponto de nascimento. Achou: desce na selva com o kit.
+ * Tem de ser terra seca: num mundo só de selva há lagos do tamanho de um mar.
  * Não achou até CHEGADA.raioMax: fica onde estava, com o kit e um aviso.
  */
 function ehSelva(dim: Dimension, x: number, z: number): boolean {
@@ -17,6 +18,18 @@ function ehSelva(dim: Dimension, x: number, z: number): boolean {
     return false;
   }
 }
+
+/** Selva e chão seco na coluna. */
+function serve(dim: Dimension, x: number, z: number): boolean {
+  try {
+    if (!dim.isChunkLoaded({ x, y: 0, z }) || !ehSelva(dim, x, z)) return false;
+    const c = chaoEm(dim, x, z);
+    return !!c && !c.agua;
+  } catch {
+    return false;
+  }
+}
+const EM_VOLTA = [[0, 0], [48, 0], [-48, 0], [0, 48], [0, -48], [34, 34], [-34, 34], [34, -34], [-34, -34]] as const;
 
 function pontos(cx: number, cz: number): Array<{ x: number; z: number }> {
   const lista = [{ x: cx, z: cz }];
@@ -59,7 +72,8 @@ function terminar(j: Player, dim: Dimension, x: number, z: number, achou: boolea
 export function chegar(j: Player): void {
   const dim = world.getDimension("minecraft:overworld");
   const inicio = { x: Math.floor(j.location.x), z: Math.floor(j.location.z) };
-  if (ehSelva(dim, inicio.x, inicio.z)) return terminar(j, dim, inicio.x, inicio.z, true);
+  for (const [dx, dz] of [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16], ...EM_VOLTA])
+    if (serve(dim, inicio.x + dx, inicio.z + dz)) return terminar(j, dim, inicio.x + dx, inicio.z + dz, true);
   const lista = pontos(inicio.x, inicio.z);
   let i = 0, espera = 0;
   const ir = () => {
@@ -84,15 +98,9 @@ export function chegar(j: Player): void {
     espera = 0;
     // 1.0.2: olha o ponto e mais 8 em volta (a 48 blocos), que já estão carregados: acha a selva com menos paradas.
     if (carregado)
-      for (const [dx, dz] of [[0, 0], [48, 0], [-48, 0], [0, 48], [0, -48], [34, 34], [-34, 34], [34, -34], [-34, -34]]) {
+      for (const [dx, dz] of EM_VOLTA) {
         const x = p.x + dx, z = p.z + dz;
-        let ok = false;
-        try {
-          ok = dim.isChunkLoaded({ x, y: 0, z }) && ehSelva(dim, x, z);
-        } catch {
-          ok = false;
-        }
-        if (ok) {
+        if (serve(dim, x, z)) {
           system.clearRun(id);
           return terminar(j, dim, x, z, true);
         }

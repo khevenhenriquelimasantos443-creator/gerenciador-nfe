@@ -1,0 +1,47 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:terra_preta",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:cacos": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_terra_preta",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.5
+      },
+      "minecraft:map_color": "#2a1d16"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:cacos') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_terra_preta_cacos",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:loot": "loot_tables/blocks/am_terra_preta_cacos.json"
+        }
+      }
+    ]
+  }
+}

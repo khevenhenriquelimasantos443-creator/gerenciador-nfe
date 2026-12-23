@@ -19,7 +19,8 @@
           "minecraft:dirt",
           "minecraft:farmland",
           "minecraft:coarse_dirt",
-          "minecraft:podzol"
+          "minecraft:podzol",
+          "am:terra_preta"
         ]
       }
     }

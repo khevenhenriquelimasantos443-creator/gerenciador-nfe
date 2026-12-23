@@ -10,13 +10,17 @@ import { ehAgua, ehMole, por } from "./terreno.js";
  * castanheira e cupuaçuzeiro), que viram árvore. Os frutos ficam na árvore: toque no maduro para colher; ele volta a crescer.
  */
 const estagio = (b: Block, nome: string): number => (b.permutation.getState(nome as never) as unknown as number) ?? 0;
-const mudar = (b: Block, nome: string, v: number) => b.setPermutation(b.permutation.withState(nome as never, v as never));
-const sorte = (chance: number) => Math.random() < chance * (chuvosa() ? 2 : 1);
+/** O tique ainda pode chegar depois que a planta saiu dali: aí o bloco é ar e não tem o estado. */
+const mudar = (b: Block, nome: string, v: number) => {
+  if (b.permutation.getState(nome as never) !== undefined) b.setPermutation(b.permutation.withState(nome as never, v as never));
+};
+/** Chance de crescer: o dobro na estação chuvosa e o dobro em cima de terra preta. */
+const sorte = (chance: number, b: Block) => Math.random() < chance * (chuvosa() ? 2 : 1) * (b.below()?.typeId === "am:terra_preta" ? 2 : 1);
 
 export const roca: BlockCustomComponent = {
   onTick({ block }) {
     const n = estagio(block, "am:estagio");
-    if (n < 3 && sorte(PLANTAS.chanceRoca)) mudar(block, "am:estagio", n + 1);
+    if (n < 3 && sorte(PLANTAS.chanceRoca, block)) mudar(block, "am:estagio", n + 1);
   },
 };
 
@@ -24,7 +28,7 @@ export const roca: BlockCustomComponent = {
 export const fruto: BlockCustomComponent = {
   onTick({ block }) {
     const n = estagio(block, "am:maduro");
-    if (n < 2 && sorte(PLANTAS.chanceFruto)) mudar(block, "am:maduro", n + 1);
+    if (n < 2 && sorte(PLANTAS.chanceFruto, block)) mudar(block, "am:maduro", n + 1);
   },
   onPlayerInteract({ block, player, dimension }) {
     if (!player) return;
@@ -110,7 +114,7 @@ export const NATIVAS = new Set([...Object.keys(ARVORES), "am:pe_guarana"]);
 
 export const muda: BlockCustomComponent = {
   onTick({ block, dimension }) {
-    if (sorte(PLANTAS.chanceMuda)) ARVORES[block.typeId]?.(dimension, block.x, block.y, block.z);
+    if (sorte(PLANTAS.chanceMuda, block)) ARVORES[block.typeId]?.(dimension, block.x, block.y, block.z);
   },
   /** Farinha de osso: cresce na hora em 1 de cada 3 vezes. */
   onPlayerInteract({ block, player, dimension }) {

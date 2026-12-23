@@ -126,6 +126,18 @@
     },
     "am_lume_brasa": {
       "textures": "textures/blocks/am/lume_brasa"
+    },
+    "am_terra_preta": {
+      "textures": "textures/blocks/am/terra_preta"
+    },
+    "am_terra_preta_cacos": {
+      "textures": "textures/blocks/am/terra_preta_cacos"
+    },
+    "am_urna": {
+      "textures": "textures/blocks/am/urna"
+    },
+    "am_vaso_marajoara": {
+      "textures": "textures/blocks/am/vaso_marajoara"
     }
   }
 }

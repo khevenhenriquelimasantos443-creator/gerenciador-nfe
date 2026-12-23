@@ -6,14 +6,17 @@ import { byte, comp, float, int, list, long, nbt, str } from "./nbt.mjs";
 const versao = (v) => list("int", v.map(int));
 const b = (v) => byte(v ? 1 : 0);
 
+// Semente escolhida no servidor (tools/teste, teste "mundo"): num mundo só de selva, muitas começam no meio de um lago enorme.
+export const SEMENTE = 1336546046;
+
 // `testes`: liga o experimento "Beta APIs" (GameTest), só para o mundo de testes do servidor (tools/testar-servidor).
-export function gerarLevelDat(nome, testes = false) {
+export function gerarLevelDat(nome, testes = false, semente = SEMENTE) {
   const dados = comp({
     // Mundo
     LevelName: str(nome),
     Generator: int(1), // 0 = limitado, 1 = infinito, 2 = plano
     BiomeOverride: str("jungle"), // 1.0.2: mundo só de selva (o jogo gera um bioma só); se for ignorado, a chegada procura a selva
-    RandomSeed: long(Math.floor(Math.random() * 2 ** 31)),
+    RandomSeed: long(semente),
     SpawnX: int(0), SpawnY: int(32767), SpawnZ: int(0), // 32767 = o jogo procura o chão
     Time: long(0), currentTick: long(0), LastPlayed: long(0), worldStartCount: long(0),
     StorageVersion: int(10),

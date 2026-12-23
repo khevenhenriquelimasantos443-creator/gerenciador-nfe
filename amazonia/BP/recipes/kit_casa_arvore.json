@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:kit_casa_arvore"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TTT",
+      "PPP",
+      "EEE"
+    ],
+    "key": {
+      "T": {
+        "item": "am:telha_palha"
+      },
+      "P": {
+        "item": "minecraft:jungle_planks"
+      },
+      "E": {
+        "item": "minecraft:ladder"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:kit_casa_arvore",
+      "count": 1
+    }
+  }
+}

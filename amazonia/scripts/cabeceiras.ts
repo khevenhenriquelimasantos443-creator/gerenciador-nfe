@@ -1,7 +1,7 @@
 import { BlockCustomComponent, BlockPermutation, BlockVolume, Dimension, Entity, Player, system, world } from "@minecraft/server";
 import { CABECEIRAS, PROPS } from "./config.js";
 import { dar, gastarDaMao, naMao } from "./inventario.js";
-import { chaoEm, ehAgua, ehMole } from "./terreno.js";
+import { chaoFirme } from "./terreno.js";
 
 /*
  * Fase 6: as Cabeceiras e o Mapinguari.
@@ -51,19 +51,8 @@ export function noLugar(j: Player, lugar: "base" | "topo"): boolean {
   return t.estado === "pronto" && t.topo !== undefined && d <= 14 && j.location.y >= t.topo - 1;
 }
 
-/** Chão firme em (x, z): se for água, o fundo dela. */
-function chao(dim: Dimension, x: number, z: number): number | undefined {
-  const c = chaoEm(dim, x, z);
-  if (!c?.agua) return c?.y;
-  for (let y = c.y; y > c.y - 40; y--) {
-    const b = dim.getBlock({ x, y, z });
-    if (b && !ehAgua(b.typeId) && !ehMole(b.typeId)) return y;
-  }
-  return c.y;
-}
-
 function construir(dim: Dimension, t: Tepui): void {
-  const g = chao(dim, t.x, t.z);
+  const g = chaoFirme(dim, t.x, t.z);
   if (g === undefined) return;
   t.estado = "construindo";
   const T = g + CABECEIRAS.altura;
@@ -94,7 +83,7 @@ function construir(dim: Dimension, t: Tepui): void {
       if (r > lim) continue;
       const x = t.x + dx, z = t.z + dz;
       colunas.push(() => {
-        const base = (chao(dim, x, z) ?? g) - 2;
+        const base = (chaoFirme(dim, x, z) ?? g) - 2;
         const casca = r > lim - 3;
         // Limpa árvores no topo e acima.
         fill(x, T + 1, T + 12, z, "minecraft:air");
@@ -130,7 +119,7 @@ function construir(dim: Dimension, t: Tepui): void {
     }
     // Escada de bambu (andaime) colada na parede oeste, do chão ao topo.
     const ox = t.x - Math.floor(raio(Math.PI)) - 2;
-    const pe = (chao(dim, ox, t.z) ?? g) + 1;
+    const pe = (chaoFirme(dim, ox, t.z) ?? g) + 1;
     fill(ox, pe, T + 1, t.z, "minecraft:scaffolding");
     fill(ox + 1, T + 1, T + 1, t.z, "minecraft:air");
     fill(ox + 1, T, T, t.z, "minecraft:mossy_cobblestone"); // degrau entre a escada e a beira

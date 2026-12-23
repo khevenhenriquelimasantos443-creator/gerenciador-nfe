@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.2.0";
+export const VERSAO = "1.3.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -19,6 +19,8 @@ export const PROPS = {
   sorte: "am:sorte_ate", // jogador: tempo absoluto do mundo em que a sorte do banho de cheiro acaba
   caca: "am:caca", // jogador: "quantidade:dia" de bichos da mata mortos (o Anhangá cobra)
   historias: "am:historias", // jogador: JSON com as lendas já encontradas
+  lugar: "am:lugar:", // mundo, um por lugar (mais "cx,cz"): "x,y,z,estado" dos geoglifos e aldeias da copa
+  muiraquita: "am:muiraquita_achado", // jogador: já ganhou o primeiro
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -153,7 +155,7 @@ export const FESTA = { aCada: 5, alcance: 96 } as const;
 
 // Pacote 2 (1.2.0): mais lendas. As chances valem para cada conferência de 30 s; quando a missão é a da lenda, multiplica.
 export const VEZ_DA_MISSAO = 4;
-export const PANEMA = { duracao: 24000, fator: 0.5, sorteDuracao: 12000, sorteFator: 1.5 } as const;
+export const PANEMA = { duracao: 24000, fator: 0.5, sorteDuracao: 12000, sorteFator: 1.5, muiraquitaFator: 1.25 } as const;
 export const MATINTA = {
   chance: 0.05, intervalo: 24000, assobioTicks: 200, // à noite, na selva
   espera: 4800, // quanto a velha espera pelo café, de manhã
@@ -174,3 +176,18 @@ export const ANHANGA = {
   frutas: ["am:oferenda", "am:cupuacu", "am:acai", "am:guarana", "am:castanha"] as readonly string[],
 } as const;
 export const VITORIA = { chanceNascer: 0.15, longe: 28, minimo: 3, maximo: 6, chanceBotao: 0.35 } as const;
+
+// Pacote 3 (1.3.0): geoglifos, terra preta e a copa das árvores. Ver scripts/lugares.ts, ruinas.ts e copa.ts.
+export const LUGARES = {
+  celula: 256, margem: 48, // um lugar por quadrado de 256 blocos, a pelo menos 48 da beirada
+  montar: 52, // o lugar é montado quando alguém chega a esta distância
+  visita: 13, // conta como visitado
+  longeDaVila: 90, // também das Cabeceiras
+  alturaCopa: 15, // piso da aldeia, acima do chão
+} as const;
+export const RUINAS = { porTick: 10, chanceCacos: 0.4, chanceMuiraquita: 0.15, iraUrna: 10 } as const;
+export const COPA = {
+  ponteMax: 24, casaAltura: 13, casaMinimo: 5,
+  bau1: [[["am:kit_casa_arvore", 1], 0.5], [["am:guarana", 4], 0.7], [["minecraft:emerald", 3], 0.6], [["am:pena_arara", 3], 0.7], [["minecraft:gold_ingot", 2], 0.4]],
+  bau2: [[["am:cafe_grao", 4], 0.7], [["am:repelente", 1], 0.6], [["am:castanha", 6], 0.8], [["minecraft:iron_ingot", 4], 0.6], [["am:oferenda", 1], 0.5], [["minecraft:diamond", 1], 0.2]],
+} as { ponteMax: number; casaAltura: number; casaMinimo: number; bau1: ReadonlyArray<readonly [[string, number], number]>; bau2: ReadonlyArray<readonly [[string, number], number]> };

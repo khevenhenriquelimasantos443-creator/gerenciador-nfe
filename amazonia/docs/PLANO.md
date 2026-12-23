@@ -59,22 +59,24 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
-## Estado (1.2.0)
+## Estado (1.3.0)
 
-Prontos: chegada, Diário (67 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias
-e o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios)
-e o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata).
-**Nada foi testado no jogo ainda.** O que existe é um teste com um mundo simulado e a conferência de nomes contra os arquivos
-oficiais (`python3 tools/conferir.py`, que deve rodar antes de cada versão).
+Prontos: chegada, Diário (75 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
+o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
+o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata)
+e o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore).
+
+**Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): chegada, vila, geoglifo, urnas, aldeia da
+copa, kits e a busca do chão. **Ainda sem teste de verdade:** lendas, chefes, festa, Cabeceiras, telas do Diário e tudo o que é
+visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
 - Tambaqui (peixe).
 - Bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
-- Artes finais dos pacotes 1 e 2 (as de hoje são provisórias; pedidos em `docs/prompt-photoshop/PACOTE-1.md` e `PACOTE-2.md`).
+- Artes finais dos pacotes 1, 2 e 3 (as de hoje são provisórias; pedidos em `docs/prompt-photoshop/PACOTE-1.md` a `PACOTE-3.md`).
 
-**Mundo só de selva:** a 1.0.2 usa o campo `BiomeOverride` do level.dat, que a documentação consultada não menciona. A
-alternativa é `minecraft:replace_biomes`, já usada no Pouso Forçado (`BP/biomes/deserto_seco`), deixando os rios de fora da
-troca. A confirmar no jogo: se as árvores da selva nascem num bioma próprio com a tag `jungle`.
+**Mundo só de selva:** o campo `BiomeOverride` do level.dat funciona (visto no servidor 1.26.71: só selva, mesmo a 5 mil blocos).
+Onde seria oceano vira um lago enorme de selva, por isso a semente é fixa e escolhida (`SEMENTE` em `tools/gerar-mundo.mjs`).
 
 ## Decisões
 

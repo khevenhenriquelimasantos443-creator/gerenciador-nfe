@@ -184,6 +184,18 @@
     },
     "am_colar_jaci": {
       "textures": "textures/items/am/colar_jaci"
+    },
+    "am_caco": {
+      "textures": "textures/items/am/caco"
+    },
+    "am_muiraquita": {
+      "textures": "textures/items/am/muiraquita"
+    },
+    "am_kit_ponte": {
+      "textures": "textures/items/am/kit_ponte"
+    },
+    "am_kit_casa_arvore": {
+      "textures": "textures/items/am/kit_casa_arvore"
     }
   }
 }

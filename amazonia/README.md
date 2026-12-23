@@ -7,7 +7,25 @@ O plano completo está em [docs/PLANO.md](docs/PLANO.md).
 Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo **Amazônia** na lista.
 
 ## Build
-`npm install` (uma vez) e `npm run build`.
+`npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
+
+## Novidades da 1.3.0 (pacote 3: os povos antigos e a copa)
+- **Geoglifos**: desenhos gigantes no chão (valas em círculo ou quadrado, às vezes com um círculo de pedras). Em área
+  alagada viram uma ilha de terra, como os tesos de Marajó. O **Diário mostra o mais perto** que você ainda não visitou.
+- **Urnas antigas**: ofereça uma fruta da mata e receba cacos; a primeira oferta sempre dá o **Muiraquitã** (na mochila: não
+  pega panema e a colheita rende 25% a mais). Quebrar a urna dá panema e sobe a ira.
+- **Terra preta**: mandioca, guaraná, café e mudas nativas crescem o dobro nela. Pegue no geoglifo ou faça com 1 caco,
+  carvão vegetal, farinha de osso e 4 terras. **Vaso Marajoara**: 4 cacos e 2 argilas.
+- **Aldeia da copa**: três casas a 15 blocos do chão, em volta de troncos gigantes, ligadas por pontes, com redes e baús.
+- **Kit de Ponte** (até 24 blocos) e **Kit de Casa na Árvore**: um toque e está pronto.
+- **8 missões novas** (75 no total) e a história das **Icamiabas** nas Histórias da Mata.
+- **Mundo novo com semente escolhida**: rio largo, serra e começo em terra firme. Antes a semente era sorteada a cada versão e
+  muitas começavam no meio de um lago enorme.
+- **Consertos** (achados rodando pela primeira vez no servidor oficial do Minecraft): o add-on não enxergava rio nem lago, então a
+  vila podia nascer no fundo da água e a vitória-régia não aparecia sozinha; a chegada agora procura terra seca; roça
+  arrancada deixava um erro.
+- Geoglifos e aldeias aparecem também em mundo antigo, longe da vila e de construções. A semente nova só vale em mundo novo.
+- As artes novas são provisórias (pedido em `docs/prompt-photoshop/PACOTE-3.md`).
 
 ## Novidades da 1.2.0 (pacote 2: mais lendas)
 - **Matinta Pereira** (à noite, na selva): um pássaro escuro assobia perto de você e não deixa dormir na rede. Toque nele e

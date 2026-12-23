@@ -98,7 +98,7 @@ BEBER = {"can_always_eat": True, "using_converts_to": "am:cuia"}
 AM = "textures/items/am/"
 ITENS = {
     # id: (ícone, componentes, animação)
-    "maniva": (AM + "maniva", {"minecraft:block_placer": {"block": "am:roca_mandioca", "use_on": ["minecraft:grass_block", "minecraft:dirt", "minecraft:farmland", "minecraft:coarse_dirt", "minecraft:podzol"]}}, None),
+    "maniva": (AM + "maniva", {"minecraft:block_placer": {"block": "am:roca_mandioca", "use_on": ["minecraft:grass_block", "minecraft:dirt", "minecraft:farmland", "minecraft:coarse_dirt", "minecraft:podzol", "am:terra_preta"]}}, None),
     "cupuacu": (AM + "cupuacu", COMIDA(4, 0.4), "eat"),
     "creme_cupuacu": (AM + "creme_cupuacu", {**COMIDA(7, 0.7, {"using_converts_to": "minecraft:bowl"}), "minecraft:max_stack_size": 1}, "eat"),
     "cuia": (AM + "cuia", {"minecraft:max_stack_size": 16}, None),
@@ -152,7 +152,7 @@ def bloco(nome, comp, estados=None, perm=None, direcao=None, menu="items"):
 
 GIRAR = [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{d}'", "components": {"minecraft:transformation": {"rotation": [0, g, 0]}}}
          for d, g in (("north", 0), ("west", 90), ("south", 180), ("east", -90))]
-TERRA = ["minecraft:grass_block", "minecraft:dirt", "minecraft:farmland", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mud", "minecraft:dirt_with_roots"]
+TERRA = ["minecraft:grass_block", "minecraft:dirt", "minecraft:farmland", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mud", "minecraft:dirt_with_roots", "am:terra_preta"]
 
 
 def planta(textura, tique=None, comp=None, caixa=(12, 14, 12), saque=None, chao=True, cor="#3a8a3a"):
