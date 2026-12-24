@@ -9,6 +9,10 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.4.1 (artes finais do pacote 3)
+- **8 artes novas** feitas no Photoshop: Terra Preta (com e sem cacos), Urna Antiga, Vaso Marajoara, Caco, Muiraquitã, Kit de
+  Ponte e Kit de Casa na Árvore. Vale também em mundo já criado. Só as artes do pacote 4 ainda são provisórias.
+
 ## Novidades da 1.4.0 (pacote 4: mais bichos)
 - **Tucano**: dê açaí, cupuaçu, guaraná ou café e ele solta a **muda** da fruta. **Tamanduá-bandeira**: manso, gosta de cupim.
 - **Ariranhas**: dê um peixe e a família protege você na água por 5 minutos (jacaré, piranha e poraquê não atacam); às vezes

@@ -7,7 +7,8 @@
 - Modelos 3D dos bichos: gerados por `tools/gerar-bichos.py` (projeto próprio).
 - Sons (`RP/sounds/am`), inclusive a música da festa junina: sintetizados por `tools/gerar-sons.py` (projeto próprio, sem gravações).
 - Geoglifos, terra preta, tesos e urnas: inspirados na arqueologia da Amazônia (Acre, Amapá e ilha de Marajó); desenhos próprios.
-- Artes provisórias do pacote 3: `tools/gerar-pacote3.py` (projeto próprio).
+- Artes do pacote 3 (4 blocos e 4 ícones): desenhadas no Photoshop para este projeto a partir do pedido em
+  `docs/prompt-photoshop/PACOTE-3.md` (versão 1.4.1).
 - Artes dos pacotes 1 e 2 (34 blocos, 22 ícones e 4 bichos): desenhadas no Photoshop para este projeto a partir dos pedidos em
   `docs/prompt-photoshop/PACOTE-1.md` e `PACOTE-2.md` (versão 1.3.1).
 - Artes provisórias do pacote 4: `tools/gerar-pacote4.py` e `tools/gerar-bichos.py` (projeto próprio).
