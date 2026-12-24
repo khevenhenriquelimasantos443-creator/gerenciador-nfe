@@ -8,7 +8,7 @@ import { fatorSorte } from "./sorte.js";
  * - Arpão: peixe morto com o arpão na mão solta o dobro.
  * - Matapi: armadilha de fibra. Dentro da água, a cada 30 s tem chance de pegar algo (até 4). Toque para esvaziar.
  */
-const PEIXES = new Set(["am:piranha", "am:pirarucu"]);
+const PEIXES = new Set(["am:piranha", "am:pirarucu", "am:tambaqui"]);
 
 const peixes = (b: { permutation: { getState(n: never): unknown } }): number => (b.permutation.getState("am:peixes" as never) as number) ?? 0;
 

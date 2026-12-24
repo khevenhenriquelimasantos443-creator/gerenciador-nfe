@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:sapo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "v0": "textures/entity/am/sapo_azul",
+        "v1": "textures/entity/am/sapo_amarelo",
+        "v2": "textures/entity/am/sapo_vermelho"
+      },
+      "geometry": {
+        "default": "geometry.am.sapo"
+      },
+      "animations": {
+        "olhar": "animation.am.sapo.olhar",
+        "andar": "animation.am.sapo.andar"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.am_sapo"
+      ],
+      "spawn_egg": {
+        "base_color": "#1f6fe0",
+        "overlay_color": "#f2c81e"
+      }
+    }
+  }
+}

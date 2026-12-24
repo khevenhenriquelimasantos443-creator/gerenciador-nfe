@@ -196,6 +196,36 @@
     },
     "am_kit_casa_arvore": {
       "textures": "textures/items/am/kit_casa_arvore"
+    },
+    "am_cupim": {
+      "textures": "textures/items/am/cupim"
+    },
+    "am_dardo": {
+      "textures": "textures/items/am/dardo"
+    },
+    "am_dardo_veneno": {
+      "textures": "textures/items/am/dardo_veneno"
+    },
+    "am_zarabatana": {
+      "textures": "textures/items/am/zarabatana"
+    },
+    "am_carne_jacare": {
+      "textures": "textures/items/am/carne_jacare"
+    },
+    "am_carne_jacare_assada": {
+      "textures": "textures/items/am/carne_jacare_assada"
+    },
+    "am_dente_jacare": {
+      "textures": "textures/items/am/dente_jacare"
+    },
+    "am_colar_jacare": {
+      "textures": "textures/items/am/colar_jacare"
+    },
+    "am_tambaqui": {
+      "textures": "textures/items/am/tambaqui"
+    },
+    "am_tambaqui_assado": {
+      "textures": "textures/items/am/tambaqui_assado"
     }
   }
 }

@@ -16,7 +16,7 @@ import { darPanema } from "./sorte.js";
  */
 const SUP = "minecraft:overworld";
 const NASCEU = "am:nasceu", GOLPES = "am:golpes", BRAVO = "am:bravo";
-const CACA = new Set(["am:capivara", "am:macaco", "am:preguica", "am:arara", "am:onca", "am:boto", "minecraft:parrot", "minecraft:ocelot", "minecraft:panda", "minecraft:pig", "minecraft:chicken"]);
+const CACA = new Set(["am:capivara", "am:macaco", "am:preguica", "am:arara", "am:onca", "am:boto", "am:tucano", "am:tamandua", "am:ariranha", "minecraft:parrot", "minecraft:ocelot", "minecraft:panda", "minecraft:pig", "minecraft:chicken"]);
 export const AMIGO = "am_amigo"; // etiqueta do jogador, lida pelo filtro has_tag dos bichos
 
 export function caca(j: Player): number {

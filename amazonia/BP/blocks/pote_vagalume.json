@@ -1,0 +1,60 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:pote_vagalume",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.am.pote_vagalume",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_esteio",
+          "render_method": "opaque"
+        },
+        "vidro": {
+          "texture": "am_pote_vidro",
+          "render_method": "alpha_test"
+        },
+        "luz": {
+          "texture": "am_pote_luz",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          11,
+          8
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          11,
+          8
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 13,
+      "minecraft:map_color": "#d8f04a"
+    }
+  }
+}

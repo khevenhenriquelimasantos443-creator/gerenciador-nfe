@@ -216,6 +216,51 @@ c += [("head", [-3, 19, -9], [1, 6, 1], "chifre"), ("head", [2, 19, -9], [1, 6, 
 BICHOS["anhanga"] = dict(ossos=o, cubos=c, cores={"corpo": "#eef0f4", "cabeca": "#f6f8fa", "perna": "#dfe3ea", "chifre": "#c8b890", "rabo": "#ffffff", "barriga": "#ffffff"},
                          olhos="#ff3a10", anim="quadrupede", brilho=True)
 
+# Pacote 4 (1.4.0): tucano, tamanduá-bandeira, ariranha, jacaré-açu, sapo-ponta-de-flecha, vaga-lumes e tambaqui.
+o = [("body", None, [0, 6, 0]), ("head", "body", [0, 10, -1]), ("wing0", "body", [-2, 9, 0]), ("wing1", "body", [2, 9, 0]), ("tail", "body", [0, 4, 2])]
+c = [("body", [-2, 3, -2], [4, 7, 5], "corpo"), ("body", [-1.5, 6, -3], [3, 4, 1], "peito"), ("head", [-2, 10, -3], [4, 4, 4], "cabeca"), ("head", [-1, 10, -9], [2, 3, 6], "bico"), ("head", [-1, 10, -10], [2, 2, 1], "ponta"),
+     ("wing0", [-3, 4, -1.5], [1, 5, 5], "asa"), ("wing1", [2, 4, -1.5], [1, 5, 5], "asa"), ("tail", [-1.5, 2, 2], [3, 1, 5], "cauda"),
+     ("body", [-1.5, 0, -0.5], [1, 3, 1], "pe"), ("body", [0.5, 0, -0.5], [1, 3, 1], "pe")]
+BICHOS["tucano"] = dict(ossos=o, cubos=c, cores={"corpo": "#17171c", "peito": "#f6f2e4", "cabeca": "#1c1c22", "bico": "#f28a1e", "ponta": "#1a1410", "asa": "#121217", "cauda": "#17171c", "pe": "#4a78a8", "barriga": "#c8302a"},
+                        olhos="#4ab0e8", anim="ave")
+
+o, c = quadrupede((7, 8, 16), (4, 5, 5), (3, 6, 3))
+o += [("tail", "body", [0, 11, 8])]
+c += [("head", [-1, 10, -19], [2, 3, 7], "focinho"), ("body", [-4, 9, -7], [8, 3, 7], "listra"), ("tail", [-1.5, 4, 8], [3, 9, 13], "cauda"),
+      ("head", [-2, 15, -8], [1, 1, 1], "orelha"), ("head", [1, 15, -8], [1, 1, 1], "orelha")]
+BICHOS["tamandua"] = dict(ossos=o, cubos=c, cores={"corpo": "#5e5348", "cabeca": "#7a6c5c", "focinho": "#6b5d4e", "listra": "#1c1816", "cauda": "#4a4038", "perna": "#3a322c", "orelha": "#2a2420", "barriga": "#3a322c"},
+                          olhos="#0e0b0a", anim="quadrupede_lento")
+
+o, c = quadrupede((6, 5, 16), (6, 5, 5), (2, 3, 2))
+o += [("tail", "body", [0, 6, 8])]
+c += [("head", [-2, 4, -13], [4, 2, 1], "focinho"), ("head", [-2, 3, -11], [4, 1, 3], "garganta"), ("tail", [-1.5, 5, 8], [3, 2, 11], "cauda")]
+BICHOS["ariranha"] = dict(ossos=o, cubos=c, cores={"corpo": "#5a3a24", "cabeca": "#643f28", "focinho": "#7a5238", "garganta": "#ecdcb4", "cauda": "#4c301d", "perna": "#442a19", "barriga": "#6e4a30"},
+                          olhos="#120c08", anim="rasteiro")
+
+o, c = quadrupede((10, 6, 20), (8, 5, 6), (3, 3, 4))
+o += [("tail", "body", [0, 6, 10]), ("tail2", "tail", [0, 6, 21])]
+c += [("head", [-3, 5, -24], [6, 3, 9], "focinho"), ("body", [-2, 9, -9], [4, 1, 18], "crista"), ("head", [-3, 10, -13], [2, 1, 2], "orbita"), ("head", [1, 10, -13], [2, 1, 2], "orbita"),
+      ("tail", [-3, 4, 10], [6, 4, 11], "cauda"), ("tail2", [-1.5, 4, 21], [3, 4, 11], "cauda")]
+BICHOS["jacare"] = dict(ossos=o, cubos=c, cores={"corpo": "#22261e", "cabeca": "#262b21", "focinho": "#2c3226", "crista": "#14170f", "orbita": "#30372a", "cauda": "#1e221a", "perna": "#1a1e16", "barriga": "#d8cc9a"},
+                        olhos="#e8b830", pintas="#3c4430", anim="rasteiro")
+
+# Sapo: três cores (variantes) com o mesmo mapa de UV.
+o, c = quadrupede((5, 3, 5), (5, 3, 3), (1, 1, 2))
+c += [("head", [-2.5, 5, -4], [1, 1, 1], "olho"), ("head", [1.5, 5, -4], [1, 1, 1], "olho"), ("leg0", [-3.5, 0, 0], [1, 2, 3], "coxa"), ("leg1", [2.5, 0, 0], [1, 2, 3], "coxa")]
+SAPO = lambda cor, cab, perna, barriga, pinta: {"corpo": cor, "cabeca": cab, "perna": perna, "coxa": perna, "olho": "#0c0c0c", "barriga": barriga, "_pintas": pinta}
+BICHOS["sapo"] = dict(ossos=o, cubos=c, cores=SAPO("#1f6fe0", "#2f86f0", "#1a4aa8", "#3a90f0", "#0a1430"), olhos="#0c0c0c", pintas="#0a1430", anim="quadrupede",
+                      variantes={"sapo_azul": SAPO("#1f6fe0", "#2f86f0", "#1a4aa8", "#3a90f0", "#0a1430"), "sapo_amarelo": SAPO("#f2c81e", "#ffd83a", "#1c1810", "#e0b020", "#1c1810"),
+                                 "sapo_vermelho": SAPO("#d8301e", "#e84428", "#2a3a8a", "#c02a1a", "#301008")})
+
+# Vaga-lumes: um enxame de pontinhos de luz (um bicho só, para pesar pouco).
+o = [(f"v{i}", None, p) for i, p in enumerate(([0, 8, 0], [6, 12, 3], [-6, 5, -3], [3, 15, -6], [-4, 13, 6], [7, 4, -5]))]
+c = [(on, [p[0] - 0.5, p[1] - 0.5, p[2] - 0.5], [1, 1, 1], "luz") for on, _, p in o]
+BICHOS["vagalume"] = dict(ossos=o, cubos=c, cores={"corpo": "#e8ff70", "luz": "#e8ff70"}, olhos="#e8ff70", anim="enxame", brilho=True)
+
+o, c = peixe((3, 9, 11), (3, 7, 3), (1, 7, 4), nadadeira=(1, 2, 5))
+BICHOS["tambaqui"] = dict(ossos=o, cubos=c, cores={"corpo": "#6e7a3e", "cabeca": "#5e6a36", "cauda": "#2a2c1c", "nadadeira": "#2a2c1c", "barriga": "#1c1e14"},
+                          olhos="#e8c040", anim="peixe")
+
 # Curupira (fase 3): menino de cabelo de fogo e pés virados para trás (o pé sai para +z, para trás).
 o = [("body", None, [0, 15, 0]), ("head", "body", [0, 20, 0]), ("arm0", "body", [-5.5, 19, 0]), ("arm1", "body", [5.5, 19, 0]),
      ("leg0", None, [-2, 10, 0]), ("leg1", None, [2, 10, 0])]
@@ -368,6 +413,15 @@ def animacoes(nome, tipo, ossos):
         if "tail" in nomes:
             ossos_anim["tail"] = {"rotation": [-20, "math.sin(query.life_time * 120) * 12", 0]}
         a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": ossos_anim}
+    elif tipo == "rasteiro":  # corpo baixo: a cauda só vai de um lado para o outro
+        perna = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * 38.17) * 45.0 * query.modified_move_speed", 0, 0]}
+        rabo = lambda atraso: {"rotation": [0, f"math.sin(query.life_time * 140 - {atraso}) * (6 + 16 * query.modified_move_speed)", 0]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"leg0": perna(""), "leg3": perna(""), "leg1": perna("-"), "leg2": perna("-"),
+                                                                   "tail": rabo(0), **({"tail2": rabo(60)} if "tail2" in nomes else {})}}
+    elif tipo == "enxame":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {o[0]: {
+            "position": [f"math.sin(query.life_time * {50 + 13 * i} + {i * 70}) * 5", f"math.sin(query.life_time * {70 + 9 * i} + {i * 40}) * 4", f"math.cos(query.life_time * {45 + 11 * i} + {i * 95}) * 5"],
+            "scale": f"math.clamp(0.4 + math.sin(query.life_time * {110 + 17 * i} + {i * 80}), 0, 1)"} for i, o in enumerate(ossos)}}
     elif tipo == "ave":
         a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {
             "wing0": {"rotation": [0, 0, "query.is_on_ground ? 0 : -math.abs(math.sin(query.life_time * 1300)) * 70"]},
@@ -392,6 +446,7 @@ def animacoes(nome, tipo, ossos):
 
 # ---------------------------------------------------------------- comportamento
 SEM_AMULETO = {"test": "has_tag", "subject": "other", "operator": "!=", "value": "am_amigo"}  # ver scripts/anhanga.ts
+SEM_ESCOLTA = {"test": "has_tag", "subject": "other", "operator": "!=", "value": "am_escolta"}  # ariranhas do seu lado: ver scripts/fauna.ts
 ARA_PLAYER_NOITE = {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "is_daytime", "value": False}, SEM_AMULETO]}
 
 
@@ -462,6 +517,16 @@ def reproducao(nome, itens):
     }
 
 
+def anfibio(vel, ar=True):
+    """Anda e nada (sucuri, ariranha, jacaré); volta para a água sozinho."""
+    return {"minecraft:movement": {"value": vel}, "minecraft:underwater_movement": {"value": vel}, "minecraft:movement.amphibious": {"max_turn": 15}, "minecraft:jump.static": {},
+            "minecraft:navigation.generic": {"is_amphibious": True, "can_path_over_water": True, "can_swim": True, "can_walk": True, "can_breach": ar, "can_sink": False},
+            "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True, "generates_bubbles": False},
+            "minecraft:behavior.random_swim": {"priority": 5, "speed_multiplier": 1.0, "xz_dist": 14, "y_dist": 3, "interval": 20},
+            "minecraft:behavior.move_to_water": {"priority": 6, "search_range": 16, "search_height": 5, "search_count": 1, "goal_radius": 0.1},
+            "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.8}}
+
+
 def panico(vel=1.4):
     return {"minecraft:behavior.panic": {"priority": 1, "speed_multiplier": vel}}
 
@@ -491,12 +556,12 @@ COMPORTAMENTO = {
     "boto": dict(c={**comum("boto", 20, (0.9, 0.6), ["mob", "aquatico"]), **aquatico(0.13, ar=True), **panico(1.6)},
                  spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [RIO_QUENTE, SELVA]}, peso=3, grupo=(1, 2), dens=2)),
     "piranha": dict(c={**comum("piranha", 4, (0.4, 0.4), ["mob", "aquatico", "peixe"]), **aquatico(0.16),
-                       **caca(3, 10, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}, SEM_AMULETO]}, familia("presa")], vel_ataque=1.6)},
+                       **caca(3, 10, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}, SEM_AMULETO, SEM_ESCOLTA]}, familia("presa")], vel_ataque=1.6)},
                     spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=10, grupo=(3, 6), dens=10)),
     "pirarucu": dict(c={**comum("pirarucu", 20, (0.8, 0.6), ["mob", "aquatico", "peixe"]), **aquatico(0.1), **panico(1.5)},
                      spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=4, grupo=(1, 1), dens=3)),
     "poraque": dict(c={**comum("poraque", 10, (0.5, 0.4), ["mob", "aquatico", "peixe"]), **aquatico(0.1),
-                       **caca(4, 3, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}, SEM_AMULETO]}], efeito=("slowness", 3))},
+                       **caca(4, 3, [{"all_of": [familia("player"), {"test": "in_water", "subject": "other", "value": True}, SEM_AMULETO, SEM_ESCOLTA]}], efeito=("slowness", 3))},
                     spawn=dict(pop="water_animal", onde="water", bioma={"any_of": [SELVA, RIO_QUENTE]}, peso=2, grupo=(1, 1), dens=2)),
     "sucuri": dict(c={**comum("sucuri", 40, (0.9, 0.5), ["mob", "predador"]), "minecraft:movement": {"value": 0.15}, "minecraft:underwater_movement": {"value": 0.15},
                       "minecraft:movement.amphibious": {"max_turn": 15}, "minecraft:jump.static": {},
@@ -507,6 +572,37 @@ COMPORTAMENTO = {
                       **caca(5, 6, [{"all_of": [familia("player"), SEM_AMULETO]}, familia("presa")], efeito=("slowness", 4))},
                    spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=2, grupo=(1, 1), dens=1)),
 }
+
+AGUA_DA_MATA = {"any_of": [SELVA, RIO_QUENTE]}
+TOCAR = lambda texto: {"minecraft:interact": {"interactions": [{"on_interact": {"filters": familia("player"), "event": "am:toque", "target": "self"}, "interact_text": texto}]}}
+TOQUE = {"am:toque": {}}  # quem age é o script, em scripts/fauna.ts
+_arara = COMPORTAMENTO["arara"]["c"]
+COMPORTAMENTO["tucano"] = dict(c={**_arara, **comum("tucano", 6, (0.5, 0.9), ["mob", "ave"]), **TOCAR("action.interact.feed")}, eventos=TOQUE,
+                               spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=6, grupo=(1, 2), dens=4))
+# Tamanduá: manso, mas quem bate leva o abraço (as garras).
+COMPORTAMENTO["tamandua"] = dict(c={**comum("tamandua", 24, (0.9, 1.0), ["mob"]), **terrestre(0.16), **{k: v for k, v in caca(8, 8, []).items() if "nearest" not in k},
+                                    **TOCAR("action.interact.feed")},
+                                 eventos=TOQUE, spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=4, grupo=(1, 1), dens=2))
+_ariranha = caca(4, 10, [familia("jacare"), familia("peixe")], vel_ataque=1.4)
+_ariranha["minecraft:behavior.hurt_by_target"]["alert_same_type"] = True  # mexeu com uma, mexeu com a família
+_ariranha["minecraft:behavior.nearest_attackable_target"]["attack_interval"] = 20  # sem isto, acabam com os peixes do rio
+COMPORTAMENTO["ariranha"] = dict(c={**comum("ariranha", 20, (0.7, 0.6), ["mob"]), **anfibio(0.2), **_ariranha, **TOCAR("action.interact.feed")}, eventos=TOQUE,
+                                 spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=4, grupo=(2, 4), dens=4))
+COMPORTAMENTO["jacare"] = dict(c={**comum("jacare", 45, (1.2, 0.7), ["mob", "predador"]), **anfibio(0.14), "minecraft:scale": {"value": 1.15}, "minecraft:knockback_resistance": {"value": 0.6},
+                                  **caca(8, 7, [{"all_of": [familia("player"), SEM_AMULETO, SEM_ESCOLTA]}, familia("presa")], vel_ataque=1.7)},
+                               spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=2, grupo=(1, 1), dens=2))
+COMPORTAMENTO["sapo"] = dict(c={**comum("sapo", 3, (0.4, 0.4), ["mob"]), **terrestre(0.14), **panico(1.5), "minecraft:variant": {"value": 0}, **TOCAR("am.botao.veneno")},
+                             grupos={f"am:cor{i}": {"minecraft:variant": {"value": i}} for i in range(3)},
+                             eventos={**TOQUE, "minecraft:entity_spawned": {"randomize": [{"weight": 1, "add": {"component_groups": [f"am:cor{i}"]}} for i in range(3)]}},
+                             spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=6, grupo=(1, 3), dens=4))
+_vaga = {k: v for k, v in _arara.items() if "panic" not in k and "float" not in k}
+COMPORTAMENTO["vagalume"] = dict(c={**_vaga, **comum("vagalume", 1, (1.0, 1.0), ["inseto"]), "minecraft:movement": {"value": 0.08}, "minecraft:flying_speed": {"value": 0.08},
+                                    "minecraft:physics": {"has_gravity": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, **TOCAR("am.botao.pegar"),
+                                    "minecraft:behavior.random_fly": {"priority": 2, "xz_dist": 6, "y_dist": 1, "y_offset": 0, "speed_multiplier": 1.0, "can_land_on_trees": False, "avoid_damage_blocks": True}},
+                                 eventos=TOQUE, spawn=None)
+COMPORTAMENTO["tambaqui"] = dict(c={**comum("tambaqui", 10, (0.6, 0.6), ["mob", "aquatico", "peixe"]), **aquatico(0.11), **panico(1.5)},
+                                 spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=6, grupo=(1, 3), dens=5))
+
 
 def sem_despawn(c):
     c = dict(c)
@@ -549,10 +645,10 @@ def troca(quer, qtd_quer, da, qtd_da, usos=12):
 
 ESM = "minecraft:emerald"
 TROCAS = {
-    "pescador": [troca("am:piranha", 6, ESM, 1), troca("am:camarao", 10, ESM, 1), troca("am:pirarucu", 2, ESM, 2),
+    "pescador": [troca("am:piranha", 6, ESM, 1), troca("am:camarao", 10, ESM, 1), troca("am:pirarucu", 2, ESM, 2), troca("am:tambaqui", 4, ESM, 1),
                  troca(ESM, 2, "am:matapi", 1), troca(ESM, 4, "am:arpao", 1, 4), troca(ESM, 1, "minecraft:jungle_boat", 1, 4),
                  troca(ESM, 10, "am:motor_rabeta", 1, 2), troca(ESM, 1, "am:jambu", 4),
-                 troca(ESM, 1, "am:cuia", 3), troca(ESM, 2, "am:rede", 1, 4)],
+                 troca(ESM, 1, "am:cuia", 3), troca(ESM, 2, "am:rede", 1, 4), troca(ESM, 5, "am:zarabatana", 1, 2)],
     "farinheira": [troca("am:mandioca", 12, ESM, 1), troca("am:acai", 10, ESM, 1), troca("am:castanha", 8, ESM, 1),
                    troca(ESM, 1, "am:farinha", 8), troca(ESM, 2, "am:tucupi", 1, 8), troca(ESM, 3, "am:tacaca", 1, 6),
                    troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2),
@@ -628,6 +724,8 @@ COMPORTAMENTO["anhanga"] = dict(c={**lenda("anhanga", 40), **terrestre(0.25), "m
                                 spawn=None, eventos={"am:conversa": {}})
 
 LOOT = {
+    "jacare": [("am:carne_jacare", 1, 3, 1.0), ("am:dente_jacare", 1, 3, 1.0)],
+    "tambaqui": [("am:tambaqui", 1, 2, 1.0)],
     "boitata": [("am:brasa_boitata", 2, 3, 1.0)],
     "capivara": [("am:carne_capivara", 1, 3, 1.0), ("minecraft:leather", 0, 1, 1.0)],
     "arara": [("am:pena_arara", 0, 2, 1.0)],
@@ -638,17 +736,34 @@ LOOT = {
     "cobra_grande": [("am:escama_cobra", 3, 5, 1.0)],
     "mapinguari": [("am:garra_mapinguari", 2, 3, 1.0)],
 }
-OVO = {"matinta_ave": ("#2a2430", "#ff5a1a"), "matinta": ("#3a3040", "#c8c4bc"), "boitata": ("#f08a1a", "#fff0a0"), "anhanga": ("#eef0f4", "#ff3a10"),
+OVO = {"tucano": ("#17171c", "#f28a1e"), "tamandua": ("#5e5348", "#1c1816"), "ariranha": ("#5a3a24", "#ecdcb4"), "jacare": ("#22261e", "#e8b830"), "sapo": ("#1f6fe0", "#f2c81e"),
+       "vagalume": ("#1a2a18", "#e8ff70"), "tambaqui": ("#6e7a3e", "#1c1e14"),
+       "matinta_ave": ("#2a2430", "#ff5a1a"), "matinta": ("#3a3040", "#c8c4bc"), "boitata": ("#f08a1a", "#fff0a0"), "anhanga": ("#eef0f4", "#ff3a10"),
        "capivara": ("#8a5a3b", "#5e3c25"), "onca": ("#d9a441", "#2a1d12"), "preguica": ("#8b7b64", "#d8c7a6"), "macaco": ("#6b4a2e", "#e6c9a8"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
        "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0"),
        "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040"), "mapinguari": ("#4a3a2a", "#e03020")}
-NOMES = {"matinta_ave": ("Matinta Pereira", "Matinta Pereira"), "matinta": ("Velha Matinta", "Old Matinta"), "boitata": ("Boitatá", "Boitatá"), "anhanga": ("Anhangá", "Anhangá"),
+NOMES = {"tucano": ("Tucano", "Toucan"), "tamandua": ("Tamanduá-bandeira", "Giant Anteater"), "ariranha": ("Ariranha", "Giant Otter"), "jacare": ("Jacaré-açu", "Black Caiman"),
+         "sapo": ("Sapo-ponta-de-flecha", "Poison Dart Frog"), "vagalume": ("Vaga-lumes", "Fireflies"), "tambaqui": ("Tambaqui", "Tambaqui"),
+         "matinta_ave": ("Matinta Pereira", "Matinta Pereira"), "matinta": ("Velha Matinta", "Old Matinta"), "boitata": ("Boitatá", "Boitatá"), "anhanga": ("Anhangá", "Anhangá"),
          "capivara": ("Capivara", "Capybara"), "onca": ("Onça-pintada", "Jaguar"), "preguica": ("Preguiça", "Sloth"), "macaco": ("Macaco-prego", "Capuchin Monkey"),
          "arara": ("Arara-vermelha", "Scarlet Macaw"), "boto": ("Boto-cor-de-rosa", "Pink River Dolphin"), "piranha": ("Piranha", "Piranha"),
          "pirarucu": ("Pirarucu", "Arapaima"), "poraque": ("Poraquê", "Electric Eel"), "sucuri": ("Sucuri", "Anaconda"), "curupira": ("Curupira", "Curupira"), "pescador": ("Pescador Ribeirinho", "Riverside Fisher"),
          "farinheira": ("Farinheira", "Flour Maker"), "iara": ("Iara", "Iara"), "boto_encantado": ("Moço de Branco", "Man in White"),
          "saci": ("Saci", "Saci"), "cobra_grande": ("Cobra Grande", "Great Serpent"), "mapinguari": ("Mapinguari", "Mapinguari")}
+
+
+# bicho: (parado, machucado, morte, passo, tom, volume)
+_P = ("fish.hurt", "fish.death", None)
+VOZES = {
+    "capivara": ("pig.say", "pig.hurt", "pig.death", "pig.step", 1.3, 0.5), "onca": ("polarbear.idle", "polarbear.hurt", "polarbear.death", "wolf.step", 0.8, 0.8),
+    "preguica": ("panda.idle", "panda.hurt", "panda.death", None, 1.3, 0.4), "macaco": ("fox.ambient", "fox.hurt", "fox.death", None, 1.5, 0.7),
+    "arara": ("parrot.idle", "parrot.hurt", "parrot.death", "parrot.step", 0.8, 0.9), "boto": ("dolphin.idle_water", "dolphin.hurt", "dolphin.death", None, 1.1, 0.7),
+    "piranha": (None, *_P, 1.2, 0.5), "pirarucu": (None, *_P, 0.6, 0.6), "poraque": (None, *_P, 0.8, 0.5), "tambaqui": (None, *_P, 0.8, 0.6),
+    "sucuri": ("cat.hiss", "cat.hiss", "spider.death", None, 0.5, 0.5), "tucano": ("frog.ambient", "parrot.hurt", "parrot.death", "parrot.step", 0.6, 0.8),
+    "tamandua": ("sniffer.sniffsniff", "sniffer.hurt", "sniffer.death", "wolf.step", 1.2, 0.5), "ariranha": ("dolphin.play", "fox.hurt", "fox.death", None, 1.4, 0.7),
+    "jacare": ("hoglin.ambient", "hoglin.hurt", "hoglin.death", None, 0.5, 0.7), "sapo": ("frog.ambient", "frog.hurt", "frog.death", None, 1.6, 0.5),
+}
 
 
 def loot(nome):
@@ -698,18 +813,27 @@ def main():
         anims = animacoes(nome, b["anim"], b["ossos"])
         w(f"RP/animations/am_{nome}.animation.json", {"format_version": "1.8.0", "animations": anims})
         apelidos = {k.split(".")[-1]: k for k in anims}
+        cores = b.get("variantes") or {nome: None}  # variantes: várias texturas, escolhidas por query.variant
+        texs = {"default": f"textures/entity/am/{nome}"} if not b.get("variantes") else {f"v{i}": f"textures/entity/am/{t}" for i, t in enumerate(cores)}
+        controle = "controller.render.am_brilho" if b.get("brilho") else f"controller.render.am_{nome}" if b.get("variantes") else "controller.render.default"
+        if b.get("variantes"):
+            w(f"RP/render_controllers/am_{nome}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {controle: {
+                "arrays": {"textures": {"Array.cores": [f"Texture.v{i}" for i in range(len(cores))]}}, "geometry": "Geometry.default",
+                "materials": [{"*": "Material.default"}], "textures": ["Array.cores[query.variant]"]}}})
         w(f"RP/entity/am_{nome}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-            "identifier": f"am:{nome}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/am/{nome}"},
+            "identifier": f"am:{nome}", "materials": {"default": "entity_alphatest"}, "textures": texs,
             "geometry": {"default": f"geometry.am.{nome}"}, "animations": apelidos, "scripts": {"animate": list(apelidos)},
-            "render_controllers": ["controller.render.am_brilho" if b.get("brilho") else "controller.render.default"], "spawn_egg": {"base_color": OVO[nome][0], "overlay_color": OVO[nome][1]}}}})
+            "render_controllers": [controle], "spawn_egg": {"base_color": OVO[nome][0], "overlay_color": OVO[nome][1]}}}})
         # Arte aprovada (tools/artes/entity/) vale mais que a provisória desenhada aqui.
-        aprovada = os.path.join(RAIZ, f"tools/artes/entity/{nome}.png")
-        if os.path.exists(aprovada) and Image.open(aprovada).size == (larg, alt):
-            shutil.copyfile(aprovada, os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
-        else:
+        for tex, cor in cores.items():
+            aprovada = os.path.join(RAIZ, f"tools/artes/entity/{tex}.png")
+            if os.path.exists(aprovada) and Image.open(aprovada).size == (larg, alt):
+                shutil.copyfile(aprovada, os.path.join(RAIZ, f"RP/textures/entity/am/{tex}.png"))
+                continue
             if os.path.exists(aprovada):
-                print(f"AVISO: {nome}: a arte aprovada tem outro tamanho (o modelo mudou); usando a provisória")
-            pintar(nome, b, b["cubos"], uvs, larg, alt).save(os.path.join(RAIZ, f"RP/textures/entity/am/{nome}.png"))
+                print(f"AVISO: {tex}: a arte aprovada tem outro tamanho (o modelo mudou); usando a provisória")
+            visual = {**b, "cores": cor, "pintas": cor["_pintas"]} if cor else b
+            pintar(tex, visual, b["cubos"], uvs, larg, alt).save(os.path.join(RAIZ, f"RP/textures/entity/am/{tex}.png"))
         mapa_uv(nome, b["cubos"], uvs, larg, alt)
         comp = COMPORTAMENTO[nome]
         ent = {"description": {"identifier": f"am:{nome}", "is_spawnable": True, "is_summonable": True}, "components": comp["c"]}
@@ -720,7 +844,7 @@ def main():
         if comp.get("rep"):
             r = reproducao(nome, comp["rep"])
             ent["component_groups"] = r["component_groups"]
-            ent["events"] = r["events"]
+            ent["events"] = {**r["events"], **comp.get("eventos", {})}
         w(f"BP/entities/{nome}.json", {"format_version": "1.21.50", "minecraft:entity": ent})
         if comp.get("spawn"):
             w(f"BP/spawn_rules/{nome}.json", spawn_rule(nome, comp["spawn"]))
@@ -732,6 +856,9 @@ def main():
     # Lendas que brilham no escuro (como o vex do jogo).
     w("RP/render_controllers/am_brilho.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.am_brilho": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], "ignore_lighting": True}}})
+    # Sons: vozes do próprio jogo, com o tom mudado para cada bicho.
+    w("RP/sounds.json", {"entity_sounds": {"entities": {f"am:{n}": {"volume": v, "pitch": [t, round(t * 1.2, 2)], "events": {
+        **({"ambient": f"mob.{a}"} if a else {}), "hurt": f"mob.{m}", "death": f"mob.{d}", **({"step": f"mob.{p}"} if p else {})}} for n, (a, m, d, p, t, v) in VOZES.items()}}})
     for nome, trocas in TROCAS.items():
         w(f"BP/trading/am_{nome}.json", {"tiers": [{"total_exp_required": 0, "trades": trocas}]})
     for arq, lingua in (("RP/texts/pt_BR.lang", "pt"), ("RP/texts/en_US.lang", "en")):

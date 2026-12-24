@@ -117,6 +117,12 @@
                   "subject": "other",
                   "operator": "!=",
                   "value": "am_amigo"
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "am_escolta"
                 }
               ]
             },

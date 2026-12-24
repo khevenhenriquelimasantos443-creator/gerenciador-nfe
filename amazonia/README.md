@@ -9,6 +9,23 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.4.0 (pacote 4: mais bichos)
+- **Tucano**: dê açaí, cupuaçu, guaraná ou café e ele solta a **muda** da fruta. **Tamanduá-bandeira**: manso, gosta de cupim.
+- **Ariranhas**: dê um peixe e a família protege você na água por 5 minutos (jacaré, piranha e poraquê não atacam); às vezes
+  uma traz peixe.
+- **Jacaré-açu**: caça na água. À noite, os **olhos vermelhos** denunciam onde ele está. Os dentes viram o **Colar de Dentes de
+  Jacaré** (força e resistência na água e no barco).
+- **Sapo-ponta-de-flecha** (azul, amarelo ou vermelho): toque com dardos na mochila para envenenar até 4, sem ferir o sapo.
+- **Zarabatana**: segure e solte. O dardo comum machuca; o envenenado **paralisa por 8 segundos** (nas lendas, só deixa lento).
+- **Vaga-lumes** à noite na selva: com um frasco de vidro viram o **Pote de Vaga-lumes** (luz 13).
+- **Tambaqui**: jogue uma fruta na água e ele vem. **Costela de Tambaqui** assada.
+- **Cupinzeiro**: quebrado dá cupim (e pode morder); aceso com tocha ou isqueiro, a fumaça espanta mosquito por uns 10 minutos.
+- **Caderno de Campo** (botão no Diário): 17 bichos para anotar, cada um com a vida real, o uso no jogo e pistas dos que faltam.
+- **11 missões novas** (86 no total). O bicho que a missão pede aparece por perto de tempos em tempos.
+- Todos os bichos ganharam **voz** (sons do próprio jogo, com outro tom).
+- Vale em mundo já criado; o cupinzeiro só nasce em terreno novo.
+- As artes novas são provisórias (pedido em `docs/prompt-photoshop/PACOTE-4.md`).
+
 ## Novidades da 1.3.1 (artes finais dos pacotes 1 e 2)
 - **60 artes novas** feitas no Photoshop: 34 blocos, 22 ícones e 4 bichos (Matinta de dia e de noite, Boitatá e Anhangá).
   Roça, guaraná, repelente, palha, bolo e pé de moleque deixaram de usar texturas do próprio Minecraft.

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:vagalume",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/vagalume"
+      },
+      "geometry": {
+        "default": "geometry.am.vagalume"
+      },
+      "animations": {
+        "andar": "animation.am.vagalume.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.am_brilho"
+      ],
+      "spawn_egg": {
+        "base_color": "#1a2a18",
+        "overlay_color": "#e8ff70"
+      }
+    }
+  }
+}

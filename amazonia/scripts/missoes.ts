@@ -2,6 +2,7 @@ import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS } from "./config.js";
 import { marcarTepui, noLugar, ondeTepui } from "./cabeceiras.js";
+import { abrirCaderno } from "./caderno.js";
 import { abrirHistorias } from "./historias.js";
 import { azarOuSorte } from "./sorte.js";
 import { diasParaLuaCheia } from "./vitoria.js";
@@ -117,6 +118,18 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "cacos", objetivo: { tipo: "ter", item: "am:caco", qtd: 4 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 4 }] },
   { id: "vaso", objetivo: { tipo: "colocar", bloco: "am:vaso_marajoara", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
   { id: "terra_preta", objetivo: { tipo: "colocar", bloco: "am:terra_preta", qtd: 4 }, recompensa: [{ item: "am:maniva", quantidade: 4 }, { item: "am:muda_acai", quantidade: 2 }] },
+  // Pacote 4 (1.4.0): mais bichos
+  { id: "tucano", objetivo: { tipo: "avistar", bicho: "am:tucano" }, recompensa: [{ item: "am:acai", quantidade: 4 }] },
+  { id: "semente", objetivo: { tipo: "evento", evento: "semente" }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 8 }] },
+  { id: "tambaqui", objetivo: { tipo: "comer", item: "am:tambaqui_assado", qtd: 1 }, recompensa: [{ item: "am:farinha", quantidade: 6 }] },
+  { id: "cupinzeiro", objetivo: { tipo: "evento", evento: "fumaca" }, recompensa: [{ item: "am:cupim", quantidade: 4 }] },
+  { id: "tamandua", objetivo: { tipo: "evento", evento: "tamandua" }, recompensa: [{ item: "minecraft:bamboo", quantidade: 8 }] },
+  { id: "ariranha", objetivo: { tipo: "evento", evento: "escolta" }, recompensa: [{ item: "am:zarabatana", quantidade: 1 }, { item: "am:dardo", quantidade: 8 }] },
+  { id: "sapo", objetivo: { tipo: "ter", item: "am:dardo_veneno", qtd: 4 }, recompensa: [{ item: "am:dardo", quantidade: 8 }] },
+  { id: "zarabatana", objetivo: { tipo: "evento", evento: "paralisar" }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
+  { id: "colar_jacare", objetivo: { tipo: "ter", item: "am:colar_jacare", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
+  { id: "vagalume", objetivo: { tipo: "colocar", bloco: "am:pote_vagalume", qtd: 1 }, recompensa: [{ item: "minecraft:glass_bottle", quantidade: 3 }] },
+  { id: "caderno", extra: true, objetivo: { tipo: "evento", evento: "caderno" }, recompensa: [{ item: "minecraft:diamond", quantidade: 5 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
   { id: "topo", objetivo: { tipo: "lugar", lugar: "topo" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
@@ -225,12 +238,13 @@ export function abrirDiario(j: Player): void {
         ...(extras.length ? [{ text: "\n\n" }, { translate: "am.diario.extras" }, ...extras.flatMap((x) => [{ text: "\n- " }, { translate: `am.missao.${x.id}` }])] : []),
       ] }
     : { rawtext: [{ translate: "am.missao.todas" }] };
-  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).button({ translate: "am.diario.historias" })
+  new ActionFormData().title({ translate: "item.am:diario.name" }).body(corpo).button({ translate: "am.diario.fechar" }).button({ translate: "am.diario.historias" }).button({ translate: "am.diario.caderno" })
     .button({ translate: sobrevivencia(j) ? "am.diario.desligar" : "am.diario.ligar" })
     .show(j)
     .then((r) => {
       if (r.selection === 1) return abrirHistorias(j);
-      if (r.selection !== 2) return;
+      if (r.selection === 2) return abrirCaderno(j);
+      if (r.selection !== 3) return;
       j.setDynamicProperty(PROPS.semSobrevivencia, sobrevivencia(j) ? true : undefined);
       j.sendMessage({ translate: sobrevivencia(j) ? "am.sobrevivencia.ligada" : "am.sobrevivencia.desligada" });
     })

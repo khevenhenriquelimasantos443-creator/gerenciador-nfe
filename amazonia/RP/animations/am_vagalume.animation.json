@@ -1,0 +1,58 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.vagalume.andar": {
+      "loop": true,
+      "bones": {
+        "v0": {
+          "position": [
+            "math.sin(query.life_time * 50 + 0) * 5",
+            "math.sin(query.life_time * 70 + 0) * 4",
+            "math.cos(query.life_time * 45 + 0) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 110 + 0), 0, 1)"
+        },
+        "v1": {
+          "position": [
+            "math.sin(query.life_time * 63 + 70) * 5",
+            "math.sin(query.life_time * 79 + 40) * 4",
+            "math.cos(query.life_time * 56 + 95) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 127 + 80), 0, 1)"
+        },
+        "v2": {
+          "position": [
+            "math.sin(query.life_time * 76 + 140) * 5",
+            "math.sin(query.life_time * 88 + 80) * 4",
+            "math.cos(query.life_time * 67 + 190) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 144 + 160), 0, 1)"
+        },
+        "v3": {
+          "position": [
+            "math.sin(query.life_time * 89 + 210) * 5",
+            "math.sin(query.life_time * 97 + 120) * 4",
+            "math.cos(query.life_time * 78 + 285) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 161 + 240), 0, 1)"
+        },
+        "v4": {
+          "position": [
+            "math.sin(query.life_time * 102 + 280) * 5",
+            "math.sin(query.life_time * 106 + 160) * 4",
+            "math.cos(query.life_time * 89 + 380) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 178 + 320), 0, 1)"
+        },
+        "v5": {
+          "position": [
+            "math.sin(query.life_time * 115 + 350) * 5",
+            "math.sin(query.life_time * 115 + 200) * 4",
+            "math.cos(query.life_time * 100 + 475) * 5"
+          ],
+          "scale": "math.clamp(0.4 + math.sin(query.life_time * 195 + 400), 0, 1)"
+        }
+      }
+    }
+  }
+}

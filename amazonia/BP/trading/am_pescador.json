@@ -57,6 +57,23 @@
         {
           "wants": [
             {
+              "item": "am:tambaqui",
+              "quantity": 4
+            }
+          ],
+          "gives": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 12,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
               "item": "minecraft:emerald",
               "quantity": 2
             }
@@ -171,6 +188,23 @@
           ],
           "trader_exp": 2,
           "max_uses": 4,
+          "reward_exp": true
+        },
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 5
+            }
+          ],
+          "gives": [
+            {
+              "item": "am:zarabatana",
+              "quantity": 1
+            }
+          ],
+          "trader_exp": 2,
+          "max_uses": 2,
           "reward_exp": true
         }
       ]

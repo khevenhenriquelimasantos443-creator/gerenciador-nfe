@@ -1,5 +1,5 @@
 import { BlockVolume, Player, WeatherType, system, world } from "@minecraft/server";
-import { ESTACAO, FESTA, MOSQUITO, PROPS } from "./config.js";
+import { ESTACAO, FAUNA, FESTA, MOSQUITO, PROPS } from "./config.js";
 import { ehNoite, naSelva } from "./curupira.js";
 import { ehAgua } from "./terreno.js";
 
@@ -46,11 +46,13 @@ function aguaPorPerto(j: Player): boolean {
     }
   return false;
 }
-/** Fumaça espanta mosquito: fogueira acesa por perto. */
+/** Fumaça espanta mosquito: fogueira acesa por perto, ou um cupinzeiro soltando fumaça (alcança o dobro). */
 function fogoPorPerto(j: Player): boolean {
   const r = MOSQUITO.raioFogo, { x, y, z } = j.location;
   try {
     const v = new BlockVolume({ x: x - r, y: y - 2, z: z - r }, { x: x + r, y: y + 2, z: z + r });
+    const R = FAUNA.raioFumaca, longe = new BlockVolume({ x: x - R, y: y - 4, z: z - R }, { x: x + R, y: y + 4, z: z + R });
+    if (j.dimension.containsBlock(longe, { includeTypes: ["am:cupinzeiro_fumaca"] }, true)) return true;
     return j.dimension.containsBlock(v, { includeTypes: ["minecraft:campfire", "minecraft:soul_campfire", "am:rede", "am:lume_boitata"] }, true);
   } catch {
     return false;

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:tambaqui_assado",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_tambaqui_assado",
+      "minecraft:display_name": {
+        "value": "item.am:tambaqui_assado.name"
+      },
+      "minecraft:food": {
+        "nutrition": 8,
+        "saturation_modifier": 0.7
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.35
+      }
+    }
+  }
+}

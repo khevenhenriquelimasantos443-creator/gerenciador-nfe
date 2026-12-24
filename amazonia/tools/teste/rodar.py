@@ -75,7 +75,7 @@ def rodar(d, nome, limite, saida):
 
 
 if __name__ == "__main__":
-    srv, nomes = sys.argv[1], sys.argv[2:] or ["geoglifo", "copa", "kits", "chao", "vila"]
+    srv, nomes = sys.argv[1], sys.argv[2:] or ["geoglifo", "copa", "kits", "chao", "vila", "fauna", "zarabatana"]
     pastas = [preparar(srv, n, i) for i, n in enumerate(nomes)]
     saida = {}
     ts = [threading.Thread(target=rodar, args=(d, n, 170, saida)) for d, n in zip(pastas, nomes)]
@@ -86,5 +86,5 @@ if __name__ == "__main__":
         ok = any(f"PASSOU {n}" in l for l in saida[n])
         ruim += not ok
         print(f"===== {n}: {'passou' if ok else 'FALHOU'}")
-        print("\n".join(l[:400] for l in saida[n] if re.search(r"\[TESTE\]|error|fail|warn", l, re.I) and "ExperimentalGameplay" not in l))
+        print("\n".join(l[:900] for l in saida[n] if re.search(r"\[TESTE\]|error|fail|warn", l, re.I) and "ExperimentalGameplay" not in l))
     sys.exit(ruim)

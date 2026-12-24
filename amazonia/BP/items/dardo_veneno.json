@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:dardo_veneno",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_dardo_veneno",
+      "minecraft:display_name": {
+        "value": "item.am:dardo_veneno.name"
+      },
+      "minecraft:projectile": {
+        "projectile_entity": "am:dardo_veneno_voador",
+        "minimum_critical_power": 9.0
+      }
+    }
+  }
+}

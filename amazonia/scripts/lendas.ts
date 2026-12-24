@@ -20,7 +20,7 @@ import { chaoEm, lugarDePe } from "./terreno.js";
 const SUPERFICIE = "minecraft:overworld";
 const perto = (dim: Dimension, tipo: string, p: Vector3, r = 96) => dim.getEntities({ type: tipo, location: p, maxDistance: r });
 /** Um ponto de água na superfície a 10–16 blocos do jogador (8 tentativas). */
-function aguaPerto(j: Player): Vector3 | undefined {
+export function aguaPerto(j: Player): Vector3 | undefined {
   for (let k = 0; k < 8; k++) {
     const a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 6;
     const x = Math.floor(j.location.x + Math.cos(a) * d), z = Math.floor(j.location.z + Math.sin(a) * d);

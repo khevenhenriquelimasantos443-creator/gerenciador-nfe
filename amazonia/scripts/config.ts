@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.3.1";
+export const VERSAO = "1.4.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -21,6 +21,8 @@ export const PROPS = {
   historias: "am:historias", // jogador: JSON com as lendas já encontradas
   lugar: "am:lugar:", // mundo, um por lugar (mais "cx,cz"): "x,y,z,estado" dos geoglifos e aldeias da copa
   muiraquita: "am:muiraquita_achado", // jogador: já ganhou o primeiro
+  escolta: "am:escolta_ate", // jogador: tempo absoluto do mundo em que as ariranhas vão embora
+  caderno: "am:caderno", // jogador: JSON com os bichos já anotados no Caderno de Campo
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -58,6 +60,10 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:castanha": [["absorption", 20, 0]],
   "am:piranha": [["hunger", 15, 0]],
   "am:pirarucu": [["hunger", 15, 0]],
+  "am:tambaqui": [["hunger", 15, 0]],
+  "am:tambaqui_assado": [["regeneration", 5, 0]],
+  "am:carne_jacare": [["hunger", 15, 0]],
+  "am:carne_jacare_assada": [["strength", 30, 0]],
   "am:carne_capivara": [["hunger", 15, 0]],
   "am:pirarucu_assado": [["regeneration", 4, 0]],
   "am:jambu": [["nausea", 4, 0]], // a boca formiga
@@ -74,13 +80,13 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
 export const MATAPI = {
   chance: 0.35,
   max: 4,
-  saque: [["am:camarao", 0.65], ["am:piranha", 0.3], ["am:pirarucu", 0.05]] as ReadonlyArray<readonly [string, number]>,
+  saque: [["am:camarao", 0.6], ["am:piranha", 0.25], ["am:tambaqui", 0.1], ["am:pirarucu", 0.05]] as ReadonlyArray<readonly [string, number]>,
 } as const;
 
 // Fase 3: ira da floresta (0 a 100) e o Curupira. Ver scripts/curupira.ts.
 export const IRA = {
   tronco: 1, // por tronco derrubado na selva (ou tronco de selva em qualquer lugar)
-  protegido: 10, // matar onça, preguiça, macaco, boto, sucuri ou poraquê
+  protegido: 10, // matar onça, preguiça, macaco, boto, sucuri, poraquê, tucano, tamanduá, ariranha ou sapo
   filhote: 15, // matar um filhote
   muda: 3, // plantar uma muda de selva (desce)
   mudaNativa: 5, // plantar açaizeiro, castanheira, cupuaçuzeiro ou guaraná (desce)
@@ -191,3 +197,20 @@ export const COPA = {
   bau1: [[["am:kit_casa_arvore", 1], 0.5], [["am:guarana", 4], 0.7], [["minecraft:emerald", 3], 0.6], [["am:pena_arara", 3], 0.7], [["minecraft:gold_ingot", 2], 0.4]],
   bau2: [[["am:cafe_grao", 4], 0.7], [["am:repelente", 1], 0.6], [["am:castanha", 6], 0.8], [["minecraft:iron_ingot", 4], 0.6], [["am:oferenda", 1], 0.5], [["minecraft:diamond", 1], 0.2]],
 } as { ponteMax: number; casaAltura: number; casaMinimo: number; bau1: ReadonlyArray<readonly [[string, number], number]>; bau2: ReadonlyArray<readonly [[string, number], number]> };
+
+// Pacote 4 (1.4.0): tucano, tamanduá, ariranha, jacaré-açu, sapo, vaga-lumes, tambaqui e cupinzeiro. Ver scripts/fauna.ts.
+export const FAUNA = {
+  sementes: { "am:acai": "am:muda_acai", "am:cupuacu": "am:muda_cupuacu", "am:guarana": "am:pe_guarana", "am:cafe_grao": "am:pe_cafe" } as Readonly<Record<string, string>>,
+  descansoTucano: 2400, digestao: 80, // ticks
+  calmaIra: 2, // cuidar de um bicho protegido acalma um pouco a mata
+  peixes: ["am:piranha", "am:tambaqui", "am:camarao", "am:pirarucu", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish"] as readonly string[],
+  escolta: 6000, chancePresente: 0.4, // 5 minutos; o presente é sorteado a cada 30 s
+  dardosPorSapo: 4, descansoSapo: 1200,
+  paralisia: 160, // 8 s
+  enxames: 2, chanceEnxame: 0.35,
+  ceva: ["am:acai", "am:cupuacu", "am:guarana", "am:castanha", "minecraft:melon_slice", "minecraft:sweet_berries", "minecraft:apple"] as readonly string[],
+  chanceTrazer: 0.6,
+  chanceApagar: 1 / 30, // por conferência de 2 s, em 10 passos: uns 10 minutos de fumaça
+  chanceMordida: 0.4,
+  raioFumaca: 10,
+} as const;

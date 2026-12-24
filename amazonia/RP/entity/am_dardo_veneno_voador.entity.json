@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:dardo_veneno_voador",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/dardo_veneno"
+      },
+      "geometry": {
+        "default": "geometry.am.dardo"
+      },
+      "animations": {
+        "voar": "animation.am.dardo.voar"
+      },
+      "scripts": {
+        "animate": [
+          "voar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -10,3 +10,5 @@
 - Artes provisórias do pacote 3: `tools/gerar-pacote3.py` (projeto próprio).
 - Artes dos pacotes 1 e 2 (34 blocos, 22 ícones e 4 bichos): desenhadas no Photoshop para este projeto a partir dos pedidos em
   `docs/prompt-photoshop/PACOTE-1.md` e `PACOTE-2.md` (versão 1.3.1).
+- Artes provisórias do pacote 4: `tools/gerar-pacote4.py` e `tools/gerar-bichos.py` (projeto próprio).
+- Vozes dos bichos: sons do próprio Minecraft, chamados pelo nome, com outro tom (nenhum arquivo copiado).

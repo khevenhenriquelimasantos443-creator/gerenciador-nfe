@@ -138,6 +138,15 @@
     },
     "am_vaso_marajoara": {
       "textures": "textures/blocks/am/vaso_marajoara"
+    },
+    "am_cupinzeiro": {
+      "textures": "textures/blocks/am/cupinzeiro"
+    },
+    "am_pote_vidro": {
+      "textures": "textures/blocks/am/pote_vidro"
+    },
+    "am_pote_luz": {
+      "textures": "textures/blocks/am/pote_luz"
     }
   }
 }

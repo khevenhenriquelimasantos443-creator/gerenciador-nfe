@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:tambaqui",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/tambaqui"
+      },
+      "geometry": {
+        "default": "geometry.am.tambaqui"
+      },
+      "animations": {
+        "andar": "animation.am.tambaqui.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#6e7a3e",
+        "overlay_color": "#1c1e14"
+      }
+    }
+  }
+}

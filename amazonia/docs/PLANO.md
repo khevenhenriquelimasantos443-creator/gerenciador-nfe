@@ -59,20 +59,21 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
 
-## Estado (1.3.1)
+## Estado (1.4.0)
 
-Prontos: chegada, Diário (75 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
+Prontos: chegada, Diário (86 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
 o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata)
-e o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore).
+o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore)
+e o pacote 4 (tucano, tamanduá, ariranha, jacaré-açu, sapo e zarabatana, vaga-lumes, tambaqui, cupinzeiro e Caderno de Campo).
 
-**Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): chegada, vila, geoglifo, urnas, aldeia da
+**Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): bichos do pacote 4, zarabatana, ceva, chegada, vila, geoglifo, urnas, aldeia da
 copa, kits e a busca do chão. **Ainda sem teste de verdade:** lendas, chefes, festa, Cabeceiras, telas do Diário e tudo o que é
 visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
-- Tambaqui (peixe).
 - Bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
+- Artes finais do pacote 4 (pedido em `docs/prompt-photoshop/PACOTE-4.md`).
 - Artes finais do pacote 3 (as de hoje são provisórias; pedido em `docs/prompt-photoshop/PACOTE-3.md`).
 
 **Mundo só de selva:** o campo `BiomeOverride` do level.dat funciona (visto no servidor 1.26.71: só selva, mesmo a 5 mil blocos).

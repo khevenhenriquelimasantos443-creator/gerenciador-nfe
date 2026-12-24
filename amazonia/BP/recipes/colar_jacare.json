@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:colar_jacare"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "S S",
+      "DDD",
+      " D "
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:string"
+      },
+      "D": {
+        "item": "am:dente_jacare"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:colar_jacare",
+      "count": 1
+    }
+  }
+}

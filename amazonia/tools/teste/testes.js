@@ -296,6 +296,200 @@ teste("mata", 2400, async (t) => {
   log("PASSOU mata");
 });
 
+// Pacote 4: um palco no alto, os bichos novos em volta, e cada um fazendo o que promete.
+const evento = (j, id) => JSON.parse(j.getDynamicProperty("am:missoes") ?? "{}").contagem?.[id];
+async function palco(t, agua = false) {
+  const j = robo(t), o = t.worldBlockLocation({ x: 1, y: 2, z: 1 }), y = o.y + 40;
+  dim().runCommand(`fill ${o.x - 12} ${y - 5} ${o.z - 12} ${o.x + 12} ${y} ${o.z + 12} grass_block`);
+  dim().runCommand(`fill ${o.x - 12} ${y + 1} ${o.z - 12} ${o.x + 12} ${y + 8} ${o.z + 12} air`);
+  if (agua) dim().runCommand(`fill ${o.x - 10} ${y - 4} ${o.z + 2} ${o.x + 10} ${y} ${o.z + 11} water`);
+  dim().runCommand("gamerule domobspawning false");
+  j.teleport({ x: o.x + 0.5, y: y + 1, z: o.z + 0.5 });
+  await system.waitTicks(20);
+  const na = (dx, dy, dz) => ({ x: o.x + dx + 0.5, y: y + 1 + dy, z: o.z + dz + 0.5 });
+  const bicho = (id, dx = 0, dz = 2, dy = 0) => dim().spawnEntity(id, na(dx, dy, dz));
+  const dar = (slot, id, n = 1) => j.getComponent("minecraft:inventory").container.setItem(slot, id && new ItemStack(id, n));
+  return { j, na, bicho, dar, y };
+}
+const tocar = async (j, e) => {
+  e.teleport({ x: j.location.x, y: j.location.y, z: j.location.z + 1.6 });
+  await system.waitTicks(1);
+  j.lookAtEntity(e);
+  await system.waitTicks(2);
+  exigir(j.interactWithEntity(e), `o toque em ${e.typeId} não pegou`);
+  await system.waitTicks(8);
+};
+
+teste("fauna", 1600, async (t) => {
+  const { j, na, bicho, dar } = await palco(t);
+  // Tucano: sem fruta não acontece nada; com fruta, a muda aparece e ele descansa.
+  const tuc = bicho("am:tucano");
+  await tocar(j, tuc);
+  exigir(!evento(j, "semente"), "semente sem fruta");
+  dar(5, "am:acai", 3);
+  await tocar(j, tuc);
+  exigir(quantos(j, "am:acai") === 2, `tucano não comeu: ${quantos(j, "am:acai")}`);
+  await ate(() => evento(j, "semente"), 200, "o tucano soltar a muda");
+  if (!quantos(j, "am:muda_acai")) await ate(() => dim().getEntities({ type: "minecraft:item" }).some((e) => e.getComponent("minecraft:item").itemStack.typeId === "am:muda_acai") || quantos(j, "am:muda_acai"), 100, "a muda no chão");
+  await tocar(j, tuc);
+  exigir(quantos(j, "am:acai") === 2, "o tucano comeu de barriga cheia");
+  tuc.remove();
+  // Tamanduá, com o cupim na mochila e depois na mão.
+  const tam = bicho("am:tamandua");
+  dar(6, "am:cupim", 4);
+  await tocar(j, tam);
+  exigir(quantos(j, "am:cupim") === 3 && evento(j, "tamandua") === 1, `tamanduá: ${quantos(j, "am:cupim")} cupins, evento ${evento(j, "tamandua")}`);
+  dar(6);
+  mao(j, "am:cupim", 3);
+  await tocar(j, tam);
+  log(`cupim na mão: sobraram ${quantos(j, "am:cupim")}, evento ${evento(j, "tamandua")}`);
+  exigir(quantos(j, "am:cupim") === 2, "com o cupim na mão, gastou errado");
+  exigir(evento(j, "tamandua") === 2, "com o cupim na mão, a missão não contou");
+  tam.remove();
+  mao(j, "minecraft:stick");
+  // Ariranha: um peixe, e a etiqueta de escolta. Bater nela desfaz.
+  const ari = bicho("am:ariranha");
+  dar(7, "am:piranha", 2);
+  await tocar(j, ari);
+  exigir(quantos(j, "am:piranha") === 1 && j.hasTag("am_escolta") && evento(j, "ariranha") === 1, `a escolta não começou: ${quantos(j, "am:piranha")} ${j.hasTag("am_escolta")} ${evento(j, "ariranha")} ${ari.isValid && JSON.stringify(ari.location)} ${JSON.stringify(j.location)} ${j.getDynamicProperty("am:escolta_ate")} ${world.getAbsoluteTime()}`);
+  j.attackEntity(ari);
+  await system.waitTicks(10);
+  exigir(!j.hasTag("am_escolta"), "bater na ariranha não acabou com a escolta");
+  dim().getEntities({ type: "am:ariranha" }).forEach((e) => e.remove());
+  // Sapo: envenena a mão; com dardos, envenena os dardos (4 por vez) e descansa.
+  const sap = bicho("am:sapo");
+  await tocar(j, sap);
+  exigir(j.getEffect("poison"), "o sapo não envenenou a mão");
+  dar(8, "am:dardo", 6);
+  await tocar(j, sap);
+  exigir(quantos(j, "am:dardo") === 2 && quantos(j, "am:dardo_veneno") === 4, `dardos ${quantos(j, "am:dardo")}/${quantos(j, "am:dardo_veneno")}`);
+  await tocar(j, sap);
+  exigir(quantos(j, "am:dardo") === 2, "o sapo deu veneno sem descansar");
+  sap.remove();
+  // Cupinzeiro: aceso com tocha, vira fumaça.
+  const c = na(2, 0, 0);
+  dim().setBlockType(c, "am:cupinzeiro");
+  dar(9, "minecraft:torch", 2);
+  j.interactWithBlock(t.relativeBlockLocation(dim().getBlock(c).location), Direction.West);
+  await system.waitTicks(10);
+  exigir(dim().getBlock(c).typeId === "am:cupinzeiro_fumaca" && quantos(j, "minecraft:torch") === 1, `cupinzeiro: ${dim().getBlock(c).typeId}`);
+  await system.waitTicks(100);
+  // Vaga-lumes: de noite, com frasco, viram pote; de dia, somem.
+  dim().runCommand("time set midnight");
+  await system.waitTicks(5);
+  const v = bicho("am:vagalume", 0, 2, 1);
+  dar(10, "minecraft:glass_bottle");
+  await tocar(j, v);
+  exigir(!v.isValid && quantos(j, "am:pote_vagalume") === 1, "o pote de vaga-lumes não veio");
+  const v2 = bicho("am:vagalume", 3, 3, 1);
+  await system.waitTicks(60);
+  exigir(v2.isValid, "o vaga-lume sumiu de noite");
+  dim().runCommand("time set noon");
+  await ate(() => !v2.isValid, 100, "o vaga-lume dormir de dia");
+  // O caderno confere a cada 3 segundos: os três ficam por perto até lá.
+  dim().runCommand("time set midnight");
+  for (const id of ["am:tucano", "am:tamandua", "am:vagalume"]) bicho(id, 0, 3, 1);
+  await system.waitTicks(80);
+  const cad = JSON.parse(j.getDynamicProperty("am:caderno") ?? "[]");
+  log(`caderno: ${cad.join(", ")}`);
+  exigir(["tucano", "tamandua", "vagalume"].every((b) => cad.includes(b)), "o caderno não anotou");
+  log("PASSOU fauna");
+});
+
+teste("zarabatana", 1200, async (t) => {
+  const { j, na, bicho, dar } = await palco(t, true);
+  mao(j, "am:zarabatana");
+  dar(5, "am:dardo", 5);
+  const atirar = async (alvo) => {
+    j.lookAtLocation(t.relativeLocation({ x: alvo.location.x, y: alvo.location.y + 0.9, z: alvo.location.z }));
+    await system.waitTicks(3);
+    const p = alvo.location;
+    j.useItemInSlot(0);
+    for (let i = 0; i < 15; i++) {
+      await system.waitTicks(1);
+      alvo.teleport(p); // o alvo não foge da mira
+    }
+    j.stopUsingItem();
+    await system.waitTicks(15);
+  };
+  // Dardo comum: gasta um e machuca.
+  const cap = bicho("minecraft:cow", 0, -7);
+  cap.addEffect("slowness", 2000, { amplifier: 9 });
+  await system.waitTicks(5);
+  const vida = (e) => e.getComponent("minecraft:health").currentValue;
+  const antes = vida(cap);
+  await atirar(cap);
+  exigir(quantos(j, "am:dardo") === 4, `dardos: ${quantos(j, "am:dardo")}`);
+  log(`vaca: ${antes} -> ${vida(cap)}`);
+  exigir(vida(cap) < antes, "o dardo não machucou");
+  cap.remove();
+  // Dardo envenenado: a onça para, quase sem dano.
+  dar(5);
+  dar(6, "am:dardo_veneno", 4);
+  const on = bicho("am:onca", 0, -7);
+  await atirar(on);
+  log(`onça: vida ${vida(on)}, lentidão ${on.getEffect("slowness")?.amplifier}, fraqueza ${on.getEffect("weakness")?.amplifier}, veneno ${quantos(j, "am:dardo_veneno")}`);
+  exigir(on.getEffect("slowness")?.amplifier === 9 && vida(on) >= 28, "a onça não ficou paralisada");
+  exigir(evento(j, "zarabatana") === 1, "a missão da zarabatana não contou");
+  on.remove();
+  // Ceva: fruta na água vira tambaqui.
+  const a = na(0, -1, 6);
+  exigir(dim().getBlock(a).typeId.includes("water"), "sem água no palco");
+  dim().spawnItem(new ItemStack("am:guarana", 2), a);
+  await ate(() => dim().getEntities({ type: "am:tambaqui" }).length === 2, 300, "o tambaqui vir");
+  // Jacaré: ataca na água, mas não quem está com a escolta.
+  j.teleport(na(0, -2, 6));
+  j.addTag("am_escolta");
+  j.setDynamicProperty("am:escolta_ate", world.getAbsoluteTime() + 6000);
+  const ja = bicho("am:jacare", 4, 6, -2);
+  let mordidas = 0; // só as do jacaré: na água o robô também pode sufocar
+  world.afterEvents.entityHurt.subscribe((e) => {
+    if (e.hurtEntity.id === j.id && e.damageSource.damagingEntity?.typeId === "am:jacare") mordidas++;
+  });
+  j.addEffect("water_breathing", 2000);
+  await system.waitTicks(100);
+  exigir(!mordidas, "o jacaré atacou quem tem escolta");
+  j.setDynamicProperty("am:escolta_ate", 0);
+  await ate(() => mordidas, 400, () => `o jacaré atacar (está a ${Math.hypot(ja.location.x - j.location.x, ja.location.z - j.location.z).toFixed(1)})`);
+  log(`o jacaré mordeu: vida ${vida(j)}`);
+  j.addEffect("instant_health", 1, { amplifier: 4 });
+  ja.remove();
+  dar(7, "am:colar_jacare");
+  await ate(() => j.getEffect("resistance") && j.getEffect("strength"), 100, "o colar na água");
+  log("PASSOU zarabatana");
+});
+
+// Mede o que nasce sozinho na selva: cupinzeiros no terreno e bichos em volta do robô, em um minuto (com a regra ligada).
+teste("nascem", 3000, async (t) => {
+  const j = robo(t);
+  const o = t.worldBlockLocation({ x: 1, y: 2, z: 1 });
+  dim().runCommand(`tickingarea add ${o.x - 70} 0 ${o.z - 70} ${o.x + 70} 0 ${o.z + 70} mata true`);
+  await ate(() => [-68, 0, 68].every((x) => [-68, 0, 68].every((z) => dim().isChunkLoaded({ x: o.x + x, y: 0, z: o.z + z }))), 1200, "carregar");
+  let n = 0;
+  for (let x = -64; x < 64; x += 16)
+    for (let z = -64; z < 64; z += 16) {
+      const v = new BlockVolume({ x: o.x + x, y: 58, z: o.z + z }, { x: o.x + x + 15, y: 110, z: o.z + z + 15 });
+      n += [...dim().getBlocks(v, { includeTypes: ["am:cupinzeiro"] }, true).getBlockLocationIterator()].length;
+      await system.waitTicks(1);
+    }
+  log(`cupinzeiros em 128x128 blocos: ${n}`);
+  const c = chaoEm(dim(), o.x + 20, o.z + 20);
+  j.teleport({ x: o.x + 20, y: c.y + 1, z: o.z + 20 });
+  j.addEffect("resistance", 20000, { amplifier: 4 });
+  j.addEffect("water_breathing", 20000);
+  world.gameRules.doMobSpawning = true; // o GameTest desliga
+  const vistos = new Map();
+  for (let i = 0; i < 60; i++) {
+    for (const e of dim().getEntities()) vistos.set(e.id, e.typeId);
+    await system.waitTicks(20);
+  }
+  const conta = {};
+  for (const id of vistos.values()) conta[id] = (conta[id] ?? 0) + 1;
+  log(`regra ${world.gameRules.doMobSpawning} dificuldade ${world.getDifficulty()} bioma ${dim().getBiome(j.location).id} robô ${JSON.stringify(j.location)} hora ${world.getTimeOfDay()}`);
+  log(`nasceram: ${JSON.stringify(conta)}; caderno ${j.getDynamicProperty("am:caderno")}`);
+  log("PASSOU nascem");
+});
+
 // Mede a semente: quanto há de terra em volta do começo, e se a água, a aldeia da copa e o geoglifo estão perto.
 teste("mundo", 2400, async (t) => {
   await system.waitTicks(20);
