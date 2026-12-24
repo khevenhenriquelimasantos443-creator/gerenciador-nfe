@@ -1,6 +1,6 @@
 // Build da Amazônia: compila o TypeScript, confere os JSON e empacota.
 // - dist/amazonia.mcaddon: os dois packs + o mundo pronto (é este que se usa; cada importação cria um mundo novo);
-// - dist/amazonia.mcworld: só o mundo, com os packs dentro;
+// - dist/amazonia.mcworld: só o mundo, com os packs dentro (e o TERRENO, que não sai separado: ele muda o terreno de qualquer mundo);
 // - dist/amazonia_BP.mcpack / _RP.mcpack: só os packs, para outros mundos.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -34,7 +34,7 @@ rmSync(join(RAIZ, "BP/scripts"), { recursive: true, force: true });
 execFileSync(process.execPath, [join(RAIZ, "node_modules/typescript/bin/tsc"), "-p", join(RAIZ, "tsconfig.json")], { stdio: "inherit" });
 
 console.log("> validando JSON");
-for (const arq of [...listar(join(RAIZ, "BP")), ...listar(join(RAIZ, "RP"))].filter((a) => a.endsWith(".json"))) {
+for (const arq of [...listar(join(RAIZ, "BP")), ...listar(join(RAIZ, "RP")), ...listar(join(RAIZ, "TERRENO"))].filter((a) => a.endsWith(".json"))) {
   try {
     JSON.parse(readFileSync(arq, "utf8"));
   } catch (e) {
@@ -53,15 +53,16 @@ writeFileSync(join(DIST, `${NOME}_BP.mcpack`), bp);
 writeFileSync(join(DIST, `${NOME}_RP.mcpack`), rp);
 
 const cabecalho = (pasta) => JSON.parse(readFileSync(join(RAIZ, pasta, "manifest.json"), "utf8")).header;
-const bpH = cabecalho("BP"), rpH = cabecalho("RP");
+const bpH = cabecalho("BP"), rpH = cabecalho("RP"), teH = cabecalho("TERRENO");
 const texto = (s) => Buffer.from(s, "utf8");
 const mundo = gerarZip([
   { nome: "level.dat", dados: gerarLevelDat("Amazônia") },
   { nome: "levelname.txt", dados: texto("Amazônia") },
-  { nome: "world_behavior_packs.json", dados: texto(JSON.stringify([{ pack_id: bpH.uuid, version: bpH.version }], null, 2)) },
+  { nome: "world_behavior_packs.json", dados: texto(JSON.stringify([bpH, teH].map((h) => ({ pack_id: h.uuid, version: h.version })), null, 2)) },
   { nome: "world_resource_packs.json", dados: texto(JSON.stringify([{ pack_id: rpH.uuid, version: rpH.version }], null, 2)) },
   ...dbVazio(),
   ...comCreditos(empacotar(join(RAIZ, "BP"), `behavior_packs/${NOME}_BP/`), `behavior_packs/${NOME}_BP/`),
+  ...empacotar(join(RAIZ, "TERRENO"), `behavior_packs/${NOME}_TERRENO/`),
   ...comCreditos(empacotar(join(RAIZ, "RP"), `resource_packs/${NOME}_RP/`), `resource_packs/${NOME}_RP/`),
 ]);
 writeFileSync(join(DIST, `${NOME}.mcworld`), mundo);

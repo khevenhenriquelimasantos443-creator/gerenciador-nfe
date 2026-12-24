@@ -120,6 +120,16 @@
           "volume": 0.8
         }
       ]
+    },
+    "am.capelobo": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/am/capelobo",
+          "volume": 1.0
+        }
+      ]
     }
   }
 }

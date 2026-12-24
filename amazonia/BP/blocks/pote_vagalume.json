@@ -12,7 +12,9 @@
       "minecraft:material_instances": {
         "*": {
           "texture": "am_esteio",
-          "render_method": "opaque"
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
         },
         "vidro": {
           "texture": "am_pote_vidro",

@@ -109,7 +109,7 @@ def blocos():
                              ("luz", [-2, 2, -1], [1, 1, 1], luz), ("luz", [1, 4, 1], [1, 1, 1], luz), ("luz", [-1, 6, 1], [1, 1, 1], luz), ("luz", [1, 1, -2], [1, 1, 1], luz), ("luz", [0, 5, -2], [1, 1, 1], luz)])
     p1.bloco("pote_vagalume", {
         "minecraft:geometry": "geometry.am.pote_vagalume",
-        "minecraft:material_instances": p1.mat("am_esteio", vidro={"texture": "am_pote_vidro", "render_method": "alpha_test"}, luz={"texture": "am_pote_luz", "render_method": "alpha_test", "ambient_occlusion": 0.0, "face_dimming": False}),
+        "minecraft:material_instances": p1.mat("am_esteio", "alpha_test", vidro={"texture": "am_pote_vidro", "render_method": "alpha_test"}, luz={"texture": "am_pote_luz", "render_method": "alpha_test", "ambient_occlusion": 0.0, "face_dimming": False}),
         "minecraft:collision_box": {"origin": [-4, 0, -4], "size": [8, 11, 8]}, "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 11, 8]},
         "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.3}, "minecraft:light_dampening": 0, "minecraft:light_emission": 13, "minecraft:map_color": "#d8f04a"})
 

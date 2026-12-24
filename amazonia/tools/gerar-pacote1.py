@@ -292,16 +292,16 @@ def receitas():
     solta("pe_guarana", ["am:guarana", "am:guarana", "minecraft:dirt"], "am:pe_guarana")
 
 
-def natureza(lista=None):
+def natureza(lista=None, bioma="jungle", chao=("minecraft:grass_block", "minecraft:dirt", "minecraft:podzol")):
     """Mudas espalhadas na selva pelo próprio jogo, antes das árvores (depois, o "chão" seria a copa). Elas viram árvore quando alguém passa por perto. 1 chance em `raro` por chunk."""
     for nome, estados, raro, grupo in lista or (("muda_acai", {}, 5, 2), ("muda_cupuacu", {}, 9, 1), ("muda_castanheira", {}, 16, 1), ("pe_guarana", {"am:maduro": 2}, 7, 2), ("roca_mandioca", {"am:estagio": 3}, 8, 3)):
         w(f"BP/features/{nome}_nat.json", {"format_version": "1.13.0", "minecraft:single_block_feature": {
             "description": {"identifier": f"am:{nome}_nat"}, "places_block": {"name": f"am:{nome}", "states": estados} if estados else f"am:{nome}",
             "enforce_placement_rules": False, "enforce_survivability_rules": False,
-            "may_attach_to": {"bottom": ["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol"]}, "may_replace": ["minecraft:air", "minecraft:short_grass", "minecraft:fern"]}})
+            "may_attach_to": {"bottom": list(chao)}, "may_replace": ["minecraft:air", "minecraft:short_grass", "minecraft:fern"]}})
         w(f"BP/feature_rules/{nome}_nat_regra.json", {"format_version": "1.13.0", "minecraft:feature_rules": {
             "description": {"identifier": f"am:{nome}_nat_regra", "places_feature": f"am:{nome}_nat"},
-            "conditions": {"placement_pass": "before_surface_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "jungle"}]},
+            "conditions": {"placement_pass": "before_surface_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": bioma}]},
             "distribution": {"iterations": grupo, "scatter_chance": {"numerator": 1, "denominator": raro}, "x": {"distribution": "uniform", "extent": [0, 16]},
                              "y": "query.heightmap(variable.worldx, variable.worldz)", "z": {"distribution": "uniform", "extent": [0, 16]}}}})
 

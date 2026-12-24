@@ -1,0 +1,43 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.galo_da_serra.olhar": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.am.galo_da_serra.andar": {
+      "loop": true,
+      "bones": {
+        "wing0": {
+          "rotation": [
+            0,
+            0,
+            "query.is_on_ground ? 0 : -math.abs(math.sin(query.life_time * 1300)) * 70"
+          ]
+        },
+        "wing1": {
+          "rotation": [
+            0,
+            0,
+            "query.is_on_ground ? 0 : math.abs(math.sin(query.life_time * 1300)) * 70"
+          ]
+        },
+        "tail": {
+          "rotation": [
+            20,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ import { lugarDePe } from "./terreno.js";
  * O Amuleto da Mata (no inventário) corta pela metade o que a ira sobe.
  */
 const NIVEIS = [25, 50, 75] as const;
-const PROTEGIDOS = new Set(["am:onca", "am:preguica", "am:macaco", "am:boto", "am:sucuri", "am:poraque", "am:tucano", "am:tamandua", "am:ariranha", "am:sapo"]);
+const PROTEGIDOS = new Set(["am:onca", "am:preguica", "am:macaco", "am:boto", "am:sucuri", "am:poraque", "am:tucano", "am:tamandua", "am:ariranha", "am:sapo", "am:galo_da_serra", "am:gaviao_real"]);
 
 export const ira = (j: Player): number => {
   const v = j.getDynamicProperty(PROPS.ira);

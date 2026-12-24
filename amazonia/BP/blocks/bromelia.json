@@ -1,0 +1,81 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:bromelia",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:cheia": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:collision_box": false,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_bromelia_vazia",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          14,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.2
+      },
+      "minecraft:map_color": "#5aa83a",
+      "minecraft:tick": {
+        "interval_range": [
+          600,
+          1200
+        ],
+        "looping": true
+      },
+      "am:bromelia": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:cheia') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_bromelia_cheia",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0.0,
+              "face_dimming": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

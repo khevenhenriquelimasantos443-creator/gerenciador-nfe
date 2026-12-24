@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "am:serra"
+    },
+    "components": {
+      "minecraft:fog_appearance": {
+        "fog_identifier": "minecraft:fog_default"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#3A9AB8"
+      },
+      "minecraft:biome_music": {
+        "music_definition": "meadow"
+      }
+    }
+  }
+}

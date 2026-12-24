@@ -7,7 +7,7 @@ import { BlockPermutation, BlockVolume, Dimension, Vector3, system } from "@mine
  */
 const MOLE = /(_leaves|_log|_wood|vine|_sapling|bamboo|short_grass|tall_grass|fern|cocoa|melon_block|flower|dandelion|poppy|bush|kelp|seagrass|leaf_litter|snow_layer|scaffolding|mushroom|orchid|tulip|daisy|allium|bluet)/;
 export const ehAgua = (id: string | undefined): boolean => id === "minecraft:water" || id === "minecraft:flowing_water";
-export const ehMole = (id: string): boolean => id === "minecraft:air" || MOLE.test(id) || (id.startsWith("am:") && /muda_|pe_|roca_|cacho_|fruto_|ourico|cupinzeiro/.test(id));
+export const ehMole = (id: string): boolean => id === "minecraft:air" || MOLE.test(id) || (id.startsWith("am:") && /muda_|pe_|roca_|cacho_|fruto_|ourico|cupinzeiro|bromelia|cristal_serra/.test(id));
 
 export type Chao = { y: number; agua: boolean; id: string };
 

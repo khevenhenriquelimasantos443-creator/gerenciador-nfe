@@ -1,11 +1,12 @@
 import { BlockCustomComponent, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { FAUNA, PROPS } from "./config.js";
+import { FAUNA, PROPS, SERRA } from "./config.js";
 import { BICHOS } from "./caderno.js";
 import { estaChovendo } from "./clima.js";
 import { ehNoite, mudarIra, naSelva } from "./curupira.js";
 import { contar, dar, naMao, tirarUm } from "./inventario.js";
 import { aguaPerto, chaoPerto } from "./lendas.js";
 import { atual, progredir } from "./missoes.js";
+import { darSorte } from "./sorte.js";
 
 /*
  * Pacote 4 (1.4.0): os bichos que faltavam e o que cada um faz.
@@ -17,6 +18,8 @@ import { atual, progredir } from "./missoes.js";
  * - Zarabatana: o dardo envenenado paralisa o bicho por uns segundos (nas lendas, só deixa lento).
  * - Vaga-lumes: aparecem à noite; com um frasco de vidro, viram lampião.
  * - Tambaqui: vem comer fruta jogada na água (a ceva).
+ * - Galo-da-serra (1.5.0): ganhou fruta, dança e dá sorte por 5 minutos.
+ * - Gavião-real (1.5.0): ganhou carne crua, deixa penas (do manto). De longe, sem machucar.
  * - Cupinzeiro: aceso, a fumaça espanta mosquito.
  */
 const SUP = "minecraft:overworld";
@@ -95,6 +98,36 @@ function sapo(j: Player, e: Entity): void {
   e.setDynamicProperty(DESCANSO, agora() + FAUNA.descansoSapo);
   j.playSound("mob.frog.ambient", { pitch: 1.6 });
   j.sendMessage({ translate: "am.sapo.veneno", with: [String(n)] });
+}
+
+function galo(j: Player, e: Entity): void {
+  if (descansando(e)) return j.sendMessage({ translate: "am.galo.cansado" });
+  if (!tirarUm(j, FAUNA.ceva)) return j.sendMessage({ translate: "am.galo.dica" });
+  e.setDynamicProperty(DESCANSO, agora() + FAUNA.descansoTucano);
+  // A dança: roda e pula por 4 segundos.
+  let n = 0;
+  const id = system.runInterval(() => {
+    if (!e.isValid || ++n > 20) return system.clearRun(id);
+    e.setRotation({ x: 0, y: (n * 45) % 360 });
+    if (n % 4 === 1) e.applyImpulse({ x: 0, y: 0.25, z: 0 });
+    if (n % 5 === 1) enfeite(e.dimension, "minecraft:note_particle", { x: e.location.x, y: e.location.y + 1.2, z: e.location.z }, 2, 0.8);
+  }, 4);
+  gostou(e);
+  j.playSound("mob.parrot.idle", { pitch: 0.7 });
+  mudarIra(j, -FAUNA.calmaIra);
+  j.sendMessage({ translate: darSorte(j, SERRA.sorteDanca) ? "am.galo.dancou" : "am.galo.panema" });
+  progredir(j, "evento", "danca", 1);
+}
+
+function gaviao(j: Player, e: Entity): void {
+  if (descansando(e)) return j.sendMessage({ translate: "am.gaviao.cheio" });
+  if (!tirarUm(j, SERRA.carnes)) return j.sendMessage({ translate: "am.gaviao.dica" });
+  e.setDynamicProperty(DESCANSO, agora() + SERRA.descansoGaviao);
+  gostou(e);
+  dar(j, "am:pena_gaviao", SERRA.penas);
+  j.playSound("mob.parrot.eat", { pitch: 0.6 });
+  mudarIra(j, -FAUNA.calmaIra);
+  j.sendMessage({ translate: "am.gaviao.pena" });
 }
 
 function vagalume(j: Player, e: Entity): void {
@@ -200,7 +233,7 @@ function noRio(j: Player): boolean {
 
 export function registrarFauna(): void {
   // O toque chega pelo evento que o próprio bicho dispara (minecraft:interact); quem tocou é o jogador mais perto.
-  const TOQUE: Readonly<Record<string, (j: Player, e: Entity) => void>> = { "am:tucano": tucano, "am:tamandua": tamandua, "am:ariranha": ariranha, "am:sapo": sapo, "am:vagalume": vagalume };
+  const TOQUE: Readonly<Record<string, (j: Player, e: Entity) => void>> = { "am:tucano": tucano, "am:tamandua": tamandua, "am:ariranha": ariranha, "am:sapo": sapo, "am:vagalume": vagalume, "am:galo_da_serra": galo, "am:gaviao_real": gaviao };
   world.afterEvents.dataDrivenEntityTrigger.subscribe(
     ({ entity: e }) => {
       const j = e.isValid ? e.dimension.getPlayers({ location: e.location, maxDistance: 8, closest: 1 })[0] : undefined;

@@ -147,6 +147,42 @@
     },
     "am_pote_luz": {
       "textures": "textures/blocks/am/pote_luz"
+    },
+    "am_bromelia_cheia": {
+      "textures": "textures/blocks/am/bromelia_cheia"
+    },
+    "am_bromelia_vazia": {
+      "textures": "textures/blocks/am/bromelia_vazia"
+    },
+    "am_cristal_serra": {
+      "textures": "textures/blocks/am/cristal_serra"
+    },
+    "am_mascara_madeira": {
+      "textures": "textures/blocks/am/mascara_madeira"
+    },
+    "am_mascara_curupira": {
+      "textures": "textures/blocks/am/mascara_curupira"
+    },
+    "am_mascara_iara": {
+      "textures": "textures/blocks/am/mascara_iara"
+    },
+    "am_mascara_cobra": {
+      "textures": "textures/blocks/am/mascara_cobra"
+    },
+    "am_mascara_matinta": {
+      "textures": "textures/blocks/am/mascara_matinta"
+    },
+    "am_mascara_boitata": {
+      "textures": "textures/blocks/am/mascara_boitata"
+    },
+    "am_mascara_anhanga": {
+      "textures": "textures/blocks/am/mascara_anhanga"
+    },
+    "am_mascara_mapinguari": {
+      "textures": "textures/blocks/am/mascara_mapinguari"
+    },
+    "am_mascara_capelobo": {
+      "textures": "textures/blocks/am/mascara_capelobo"
     }
   }
 }

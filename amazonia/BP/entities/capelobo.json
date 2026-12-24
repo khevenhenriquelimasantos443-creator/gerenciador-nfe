@@ -1,0 +1,191 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "am:capelobo",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "am_bicho",
+          "capelobo",
+          "mob",
+          "lenda"
+        ]
+      },
+      "minecraft:health": {
+        "value": 120,
+        "max": 120
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 2.2
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/am_capelobo.json"
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 6,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      },
+      "minecraft:persistent": {},
+      "minecraft:boss": {
+        "name": "Capelobo",
+        "hud_range": 30,
+        "should_darken_sky": false
+      },
+      "minecraft:movement": {
+        "value": 0.27
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": false,
+        "can_swim": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": false
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:scale": {
+        "value": 1.15
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.8
+      },
+      "minecraft:attack": {
+        "damage": 9,
+        "effect_name": "slowness",
+        "effect_duration": 2
+      },
+      "minecraft:follow_range": {
+        "value": 40,
+        "max": 48
+      },
+      "minecraft:experience_reward": {
+        "on_death": "80"
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "am:fechado"
+          ]
+        }
+      },
+      "am:gritar": {
+        "remove": {
+          "component_groups": [
+            "am:fechado"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "am:gritando"
+          ]
+        }
+      },
+      "am:avancar": {
+        "remove": {
+          "component_groups": [
+            "am:gritando"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "am:fechado"
+          ]
+        }
+      }
+    },
+    "component_groups": {
+      "am:fechado": {
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.35,
+          "track_target": true
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 32,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 32
+            }
+          ]
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "all",
+              "deals_damage": "yes",
+              "damage_multiplier": 0.25
+            }
+          ]
+        },
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "am:gritando": {
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "all",
+              "deals_damage": "yes",
+              "damage_multiplier": 2.0
+            }
+          ]
+        },
+        "minecraft:variant": {
+          "value": 1
+        },
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      }
+    }
+  }
+}

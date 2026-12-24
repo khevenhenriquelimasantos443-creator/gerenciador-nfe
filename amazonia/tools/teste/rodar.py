@@ -40,9 +40,10 @@ def preparar(origem, nome, i, semente=None):
     m = json.load(open(os.path.join(bp, "manifest.json"), encoding="utf8"))
     m["dependencies"] = [x for x in m["dependencies"] if "module_name" not in x] + [{"module_name": k, "version": v} for k, v in BETA.items()]
     json.dump(m, open(os.path.join(bp, "manifest.json"), "w"))
-    for q, arq in (("BP", "world_behavior_packs.json"), ("RP", "world_resource_packs.json")):
-        h = json.load(open(os.path.join(A, q, "manifest.json"), encoding="utf8"))["header"]
-        json.dump([{"pack_id": h["uuid"], "version": h["version"]}], open(os.path.join(M, arq), "w"))
+    shutil.copytree(os.path.join(A, "TERRENO"), os.path.join(M, "behavior_packs/bp1"))
+    for qs, arq in ((("BP", "TERRENO"), "world_behavior_packs.json"), (("RP",), "world_resource_packs.json")):
+        hs = [json.load(open(os.path.join(A, q, "manifest.json"), encoding="utf8"))["header"] for q in qs]
+        json.dump([{"pack_id": h["uuid"], "version": h["version"]} for h in hs], open(os.path.join(M, arq), "w"))
     return d
 
 

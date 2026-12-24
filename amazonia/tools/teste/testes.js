@@ -1,7 +1,8 @@
 // Testes com jogador simulado (GameTest) no servidor Bedrock. Não vão no add-on.
 // tools/teste/rodar.py junta este arquivo a uma cópia do BP já compilado, então aqui dá para importar os scripts de verdade.
-import { BlockVolume, Direction, GameMode, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Direction, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { register } from "@minecraft/server-gametest";
+import { marcarTepui, tepui } from "./cabeceiras.js";
 import { maisPerto } from "./lugares.js";
 import { temPanema } from "./sorte.js";
 import { chaoEm, ehAgua, ehMole } from "./terreno.js";
@@ -519,4 +520,210 @@ teste("mundo", 2400, async (t) => {
   log(`SEMENTE ${world.seed} terra ${Math.round((terra / total) * 100)}% começo ${c?.agua ? "água" : "seco"} ${c?.y} água a ${Math.round(agua)} pico ${alto}`);
   linhas.forEach((l) => log(`|${l}|`));
   log("PASSOU mundo");
+});
+
+// ---------------------------------------------------------------- pacote 5
+teste("serra", 3400, async (t) => {
+  const j = robo(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 400, "a chegada");
+  marcarTepui(j);
+  const m = tepui();
+  exigir(m.x === -228 && m.z === -620, `as Cabeceiras não ficaram no lugar do mapa: ${JSON.stringify(m)} semente ${world.seed} bioma ${dim().getBiome(j.location).id}`);
+  j.addEffect("resistance", 20000, { amplifier: 4 });
+  j.teleport({ x: m.x + 45, y: 200, z: m.z });
+  j.addEffect("slow_falling", 400);
+  dim().runCommand(`tickingarea add ${m.x - 40} 0 ${m.z - 40} ${m.x + 40} 0 ${m.z + 40} tep true`);
+  await ate(() => dim().isChunkLoaded({ x: m.x, y: 0, z: m.z }), 800, "carregar a Serra");
+  log(`bioma do lugar: ${dim().getBiome({ x: m.x, y: 145, z: m.z })?.id}`);
+  await ate(() => tepui().gruta, 1600, () => `o tepui ficar pronto: ${JSON.stringify(tepui())} robô ${JSON.stringify(j.location)}`);
+  await system.waitTicks(200); // a água desce
+  const T = tepui().topo - 1;
+  // Corte leste-oeste pelo meio: cachoeira, poço, gruta.
+  const L = { ...LETRA, sandstone: "S", red_sandstone: "R", stone: "s", cristal_serra: "c", bromelia: "b", moss_block: "m", mossy_stone_bricks: "M", altar: "A", flowing_water: "~", scaffolding: "H", soul_lantern: "i", dirt: "." };
+  for (let y = T + 4; y >= T - 40; y--) {
+    let l = "";
+    for (let x = m.x - 27; x <= m.x + 34; x++) {
+      const b = dim().getBlock({ x, y, z: m.z });
+      l += L[b.typeId.split(":")[1]] ?? "?";
+    }
+    log(`${y} |${l}|`);
+  }
+  const caixa = (id, x0, y0, z0, x1, y1, z1) => [...dim().getBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), { includeTypes: id }, true).getBlockLocationIterator()];
+  const bau = caixa(["minecraft:chest"], m.x - 12, T - 45, m.z - 12, m.x + 12, T - 5, m.z + 12)[0];
+  exigir(bau, "a gruta ficou sem baú");
+  const agua = caixa(["minecraft:water", "minecraft:flowing_water"], m.x - 11, bau.y, m.z - 11, m.x + 11, bau.y + 9, m.z + 11).length;
+  const cr = caixa(["am:cristal_serra"], m.x - 12, bau.y, m.z - 12, m.x + 12, bau.y, m.z + 12).length;
+  const topo = caixa(["am:bromelia", "am:cristal_serra"], m.x - 26, T + 1, m.z - 26, m.x + 26, T + 1, m.z + 26).length;
+  log(`gruta: ${agua} de água, ${cr} cristais; topo: ${topo} bromélias e cristais`);
+  exigir(agua === 0 && cr >= 8 && topo >= 10, "a gruta alagou ou faltou cristal");
+  // As três cachoeiras chegam até embaixo?
+  for (const a of [0, 2.1, 4.2]) {
+    const x = Math.round(m.x + Math.cos(a) * 23), z = Math.round(m.z + Math.sin(a) * 23);
+    const n = caixa(["minecraft:water", "minecraft:flowing_water"], x - 6, T - 30, z - 6, x + 6, T, z + 6).length;
+    log(`cachoeira ${a}: ${n} blocos de água`);
+    exigir(n >= 25, "uma cachoeira não desceu");
+  }
+  // De pé na gruta e na saída dela: tem passagem?
+  for (let x = m.x + 8; x < m.x + 23; x++) exigir(["minecraft:air", "am:cristal_serra", "minecraft:water", "minecraft:flowing_water"].includes(dim().getBlock({ x, y: bau.y, z: m.z }).typeId), `passagem fechada em ${x - m.x}: ${dim().getBlock({ x, y: bau.y, z: m.z }).typeId}`);
+  // Tepui de um mundo antigo (pronto, sem a gruta): ganha a gruta sem estragar o altar nem o que alguém construiu.
+  const casa = { x: m.x + 3, y: bau.y, z: m.z + 3 };
+  dim().getBlock(casa).setType("minecraft:oak_planks");
+  world.setDynamicProperty("am:tepui", JSON.stringify({ ...tepui(), gruta: undefined }));
+  j.teleport({ x: m.x + 2, y: T + 2, z: m.z + 6 });
+  await ate(() => tepui().gruta, 300, "o tepui antigo ganhar a gruta");
+  await system.waitTicks(10);
+  exigir(dim().getBlock(casa).typeId === "minecraft:oak_planks" && dim().getBlock({ x: m.x, y: T + 1, z: m.z }).typeId === "am:altar", "a gruta estragou construção");
+  log("PASSOU serra");
+});
+
+teste("serra_bichos", 1200, async (t) => {
+  const { j, na, bicho, dar } = await palco(t);
+  const g = bicho("am:galo_da_serra");
+  await tocar(j, g);
+  exigir(!evento(j, "galo"), "dançou sem fruta");
+  dar(5, "am:acai", 2);
+  await tocar(j, g);
+  exigir(quantos(j, "am:acai") === 1 && evento(j, "galo") === 1 && j.getDynamicProperty("am:sorte_ate") > world.getAbsoluteTime(), `galo: ${quantos(j, "am:acai")} ${evento(j, "galo")}`);
+  await system.waitTicks(90);
+  exigir(g.isValid, "o galo sumiu na dança");
+  g.remove();
+  const v = bicho("am:gaviao_real");
+  dar(6, "minecraft:beef", 2);
+  await tocar(j, v);
+  exigir(quantos(j, "am:pena_gaviao") === 2 && quantos(j, "minecraft:beef") === 1, `gavião: ${quantos(j, "am:pena_gaviao")} penas`);
+  await tocar(j, v);
+  exigir(quantos(j, "minecraft:beef") === 1, "o gavião comeu de papo cheio");
+  j.attackEntity(v);
+  await system.waitTicks(20);
+  v.isValid && v.remove();
+  const c = na(2, 0, 0);
+  dim().setBlockPermutation(c, BlockPermutation.resolve("am:bromelia", { "am:cheia": true }));
+  mao(j, "am:cuia");
+  const tinha = quantos(j, "am:cuia_agua"); // o kit do começo já traz algumas
+  j.interactWithBlock(t.relativeBlockLocation(dim().getBlock(c).location), Direction.West);
+  await system.waitTicks(10);
+  exigir(quantos(j, "am:cuia_agua") === tinha + 1 && dim().getBlock(c).permutation.getState("am:cheia") === false && evento(j, "bromelia") === 1, `bromélia: ${quantos(j, "am:cuia_agua")} ${evento(j, "bromelia")}`);
+  log("PASSOU serra_bichos");
+});
+
+teste("capelobo", 1400, async (t) => {
+  const { j, bicho } = await palco(t);
+  dim().runCommand("time set midnight");
+  j.addEffect("resistance", 20000, { amplifier: 4 });
+  const c = bicho("am:capelobo", 0, 6);
+  await system.waitTicks(20);
+  const vida = () => c.getComponent("minecraft:health").currentValue, grita = () => c.getComponent("minecraft:variant")?.value === 1;
+  const cheia = vida();
+  c.applyDamage(20, { cause: "entityAttack", damagingEntity: j });
+  await system.waitTicks(12);
+  const couro = cheia - vida();
+  await ate(grita, 400, "o Capelobo gritar");
+  await system.waitTicks(12);
+  const antes = vida(), onde = { ...c.location };
+  c.applyDamage(20, { cause: "entityAttack", damagingEntity: j });
+  await system.waitTicks(12);
+  const umbigo = antes - vida();
+  log(`vida ${cheia}; golpe de 20: no couro ${couro}, no umbigo ${umbigo}; andou gritando ${Math.hypot(c.location.x - onde.x, c.location.z - onde.z).toFixed(1)}`);
+  exigir(couro === 5 && umbigo === 40, "o dano do Capelobo está errado");
+  await ate(() => !grita(), 200, "o Capelobo voltar a atacar");
+  await system.waitTicks(20);
+  const depois = vida();
+  c.applyDamage(20, { cause: "entityAttack", damagingEntity: j });
+  await system.waitTicks(12);
+  exigir(depois - vida() === 5, `o couro não voltou: ${depois} -> ${vida()}`);
+  c.applyDamage(999, { cause: "entityAttack", damagingEntity: j });
+  c.isValid && c.applyDamage(999, { cause: "entityAttack", damagingEntity: j });
+  await system.waitTicks(30);
+  exigir(evento(j, "capelobo") === 1, "a missão do Capelobo não contou");
+  const unhas = quantos(j, "am:unha_capelobo") + dim().getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === "am:unha_capelobo").length;
+  exigir(unhas > 0, "o Capelobo não deixou unha");
+  const c2 = bicho("am:capelobo", 0, 6);
+  await system.waitTicks(20);
+  dim().runCommand("time set day");
+  await ate(() => !c2.isValid, 100, "o Capelobo sumir de dia");
+  log("PASSOU capelobo");
+});
+
+teste("manto", 1200, async (t) => {
+  const { j, na } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada, que também teleporta");
+  const cair = async (item) => {
+    mao(j, item);
+    await system.waitTicks(15);
+    const p = na(0, 20, -10);
+    j.getComponent("minecraft:health").resetToMaxValue();
+    j.teleport(p, { rotation: { x: 10, y: 0 } });
+    const t0 = system.currentTick;
+    let vmax = 0;
+    await ate(() => {
+      const v = j.getVelocity();
+      vmax = Math.max(vmax, Math.hypot(v.x, v.z));
+      return system.currentTick - t0 > 10 && (j.isOnGround || j.isInWater);
+    }, 700, () => `cair com ${item}: ${JSON.stringify(j.location)}`);
+    return { longe: Math.hypot(j.location.x - p.x, j.location.z - p.z), desceu: p.y - j.location.y, ticks: system.currentTick - t0, vmax, vida: j.getComponent("minecraft:health").currentValue };
+  };
+  const a = await cair("am:manto_gaviao");
+  log(`com manto: ${JSON.stringify(a)}`);
+  exigir(a.longe > 50 && a.vida === 20 && a.vmax < 1.2, "o manto não planou direito");
+  await system.waitTicks(20);
+  exigir(evento(j, "planar") === 1, "a missão de planar não contou");
+  log("PASSOU manto");
+});
+
+teste("mascara", 900, async (t) => {
+  const { j, na, dar } = await palco(t);
+  const p = na(0, 0, 4), c = dim().getBlock(p);
+  c.setType("minecraft:stone");
+  const lados = { North: "north", South: "south", East: "east", West: "west" };
+  dar(0, "am:mascara_iara", 8);
+  j.selectedSlotIndex = 0;
+  for (const [d, s] of Object.entries(lados)) {
+    j.teleport({ North: na(0, 0, 2), South: na(0, 0, 6), East: na(2, 0, 4), West: na(-2, 0, 4) }[d]);
+    await system.waitTicks(5);
+    j.useItemInSlotOnBlock(0, t.relativeBlockLocation(c.location), Direction[d]);
+    await system.waitTicks(8);
+    const v = d === "North" ? c.north() : d === "South" ? c.south() : d === "East" ? c.east() : c.west();
+    exigir(v.typeId === "am:mascara_iara" && v.permutation.getState("minecraft:block_face") === s, `máscara no lado ${d}: ${v.typeId} ${JSON.stringify(v.permutation.getAllStates())}`);
+  }
+  await system.waitTicks(10);
+  j.teleport(na(0, 0, 1));
+  await system.waitTicks(5);
+  dar(0);
+  exigir(j.interactWithBlock(t.relativeBlockLocation(c.north().location), Direction.North), "o toque não pegou");
+  await system.waitTicks(10);
+  exigir(j.getEffect("water_breathing") && evento(j, "mascara") === 1, "a bênção não veio");
+  c.north().setPermutation(BlockPermutation.resolve("am:mascara_cobra", { "minecraft:block_face": "north" }));
+  j.interactWithBlock(t.relativeBlockLocation(c.north().location), Direction.North);
+  await system.waitTicks(10);
+  exigir(!j.getEffect("strength"), "duas bênçãos no mesmo dia");
+  dim().runCommand("time add 24000");
+  await system.waitTicks(5);
+  j.interactWithBlock(t.relativeBlockLocation(c.north().location), Direction.North);
+  await system.waitTicks(10);
+  exigir(j.getEffect("strength"), "no dia seguinte, a bênção não veio");
+  log("PASSOU mascara");
+});
+
+// De noite, com o nascimento natural ligado por 60 s: só os bichos da Amazônia, nenhum monstro do jogo.
+teste("monstros", 2400, async (t) => {
+  const j = robo(t), o = t.worldBlockLocation({ x: 1, y: 2, z: 1 });
+  dim().runCommand(`tickingarea add ${o.x - 70} 0 ${o.z - 70} ${o.x + 70} 0 ${o.z + 70} mata true`);
+  await ate(() => [-68, 0, 68].every((x) => [-68, 0, 68].every((z) => dim().isChunkLoaded({ x: o.x + x, y: 0, z: o.z + z }))), 1200, "carregar");
+  const c = chaoEm(dim(), o.x + 20, o.z + 20);
+  j.teleport({ x: o.x + 20, y: c.y + 1, z: o.z + 20 });
+  j.addEffect("resistance", 20000, { amplifier: 4 });
+  j.addEffect("water_breathing", 20000);
+  world.setTimeOfDay(15000);
+  world.gameRules.doMobSpawning = true;
+  const v = new Map();
+  for (let i = 0; i < 60; i++) {
+    for (const e of dim().getEntities()) v.set(e.id, e.typeId);
+    await system.waitTicks(20);
+  }
+  const n = {};
+  for (const id of v.values()) n[id] = (n[id] ?? 0) + 1;
+  log(`nasceram de noite: ${JSON.stringify(n)}`);
+  const ruins = Object.keys(n).filter((x) => /zombie|skeleton|creeper|spider|witch|enderman|slime|drowned|phantom|pillager|bogged|stray|husk/.test(x));
+  exigir(!ruins.length && Object.keys(n).some((x) => x.startsWith("am:")), `nasceu monstro: ${ruins}`);
+  log("PASSOU monstros");
 });

@@ -132,7 +132,16 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "caderno", extra: true, objetivo: { tipo: "evento", evento: "caderno" }, recompensa: [{ item: "minecraft:diamond", quantidade: 5 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
+  // Pacote 5 (1.5.0): a Serra
+  { id: "galo", objetivo: { tipo: "evento", evento: "danca" }, recompensa: [{ item: "am:cupuacu", quantidade: 3 }] },
+  { id: "bromelia", objetivo: { tipo: "evento", evento: "bromelia" }, recompensa: [{ item: "am:carne_capivara", quantidade: 4 }] },
+  { id: "gaviao", objetivo: { tipo: "ter", item: "am:pena_gaviao", qtd: 2 }, recompensa: [{ item: "am:pena_gaviao", quantidade: 2 }] },
+  { id: "manto", objetivo: { tipo: "ter", item: "am:manto_gaviao", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
   { id: "topo", objetivo: { tipo: "lugar", lugar: "topo" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
+  { id: "planar", objetivo: { tipo: "evento", evento: "planar" }, recompensa: [{ item: "minecraft:emerald", quantidade: 6 }] },
+  { id: "capelobo", objetivo: { tipo: "evento", evento: "capelobo" }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
+  { id: "mascara", objetivo: { tipo: "evento", evento: "mascara" }, recompensa: [{ item: "am:cristal_serra", quantidade: 4 }] },
+  { id: "mascaras", extra: true, objetivo: { tipo: "evento", evento: "mascaras" }, recompensa: [{ item: "minecraft:netherite_ingot", quantidade: 1 }] },
   { id: "coracao", objetivo: { tipo: "ter", item: "am:coracao_floresta", qtd: 1 }, recompensa: [{ item: "minecraft:totem_of_undying", quantidade: 1 }] },
   { id: "mapinguari", objetivo: { tipo: "matar", bicho: "am:mapinguari", qtd: 1 }, recompensa: [{ item: "minecraft:netherite_ingot", quantidade: 1 }] },
   { id: "facao_garra", objetivo: { tipo: "ter", item: "am:facao_garra", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 4 }] },

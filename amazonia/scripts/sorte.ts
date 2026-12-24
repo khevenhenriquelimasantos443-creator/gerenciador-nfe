@@ -13,6 +13,13 @@ const temSorte = (j: Player): boolean => ate(j, PROPS.sorte) > world.getAbsolute
 export const fatorSorte = (j: Player): number => (temPanema(j) ? PANEMA.fator : temSorte(j) ? PANEMA.sorteFator : contar(j, "am:muiraquita") > 0 ? PANEMA.muiraquitaFator : 1);
 export const azarOuSorte = (j: Player): string | undefined => (temPanema(j) ? "am.diario.panema" : temSorte(j) ? "am.diario.sorte" : undefined);
 
+/** Sorte por uns minutos (a dança do galo-da-serra). Não tira a panema: para isso é o banho de cheiro. */
+export function darSorte(j: Player, ticks: number): boolean {
+  if (temPanema(j)) return false;
+  j.setDynamicProperty(PROPS.sorte, Math.max(ate(j, PROPS.sorte), world.getAbsoluteTime() + ticks));
+  return true;
+}
+
 /** `sempre`: nem o muiraquitã protege (quem quebra uma urna). */
 export function darPanema(j: Player, sempre = false): void {
   if (!sempre && contar(j, "am:muiraquita") > 0) return j.sendMessage({ translate: "am.muiraquita.protegeu" });

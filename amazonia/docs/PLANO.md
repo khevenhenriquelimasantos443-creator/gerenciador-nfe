@@ -57,26 +57,31 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Artes: pedidas ao AI Studio "uma por uma, sem código que desenha", em lotes de 8 a 10, e aplicadas só depois
   de você aprovar (como no Pouso Forçado). Enquanto a arte não chega, o item usa a textura parecida do jogo.
 - Créditos em `CREDITOS.md`.
-- Cada versão: `VERSAO` em `scripts/config.ts`, versão nos dois manifests, "Novidades" no README, `npm run build`.
+- Cada versão: `VERSAO` em `scripts/config.ts`, versão nos três manifests (`tools/versao.py`), "Novidades" no README, `npm run build`.
 
-## Estado (1.4.1)
+## Estado (1.5.0)
 
-Prontos: chegada, Diário (86 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
+Prontos: chegada, Diário (94 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
 o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata)
-o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore)
-e o pacote 4 (tucano, tamanduá, ariranha, jacaré-açu, sapo e zarabatana, vaga-lumes, tambaqui, cupinzeiro e Caderno de Campo).
+o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore),
+o pacote 4 (tucano, tamanduá, ariranha, jacaré-açu, sapo e zarabatana, vaga-lumes, tambaqui, cupinzeiro e Caderno de Campo)
+e o pacote 5 (Serra, gruta e cachoeiras, galo-da-serra, gavião-real, Capelobo, Manto do Gavião, bromélia e máscaras de parede).
+
+**Sem monstros do Minecraft no mundo normal** (pedido do dono, 1.5.0): `tools/gerar-sem-monstros.py` troca as regras de nascimento.
+Por isso a linha vem da palha.
 
 **Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): bichos do pacote 4, zarabatana, ceva, chegada, vila, geoglifo, urnas, aldeia da
-copa, kits e a busca do chão. **Ainda sem teste de verdade:** lendas, chefes, festa, Cabeceiras, telas do Diário e tudo o que é
+copa, kits, a busca do chão, Cabeceiras (cachoeiras e gruta), Capelobo, manto, máscaras e a noite sem monstros. **Ainda sem teste de verdade:** as outras lendas, Mapinguari, festa, telas do Diário e tudo o que é
 visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
-- Bioma próprio de serra (hoje é uma montanha montada por script) e troféus de pôr na parede.
-- Artes finais do pacote 4 (pedido em `docs/prompt-photoshop/PACOTE-4.md`).
+- Artes finais dos pacotes 4 e 5 (pedidos em `docs/prompt-photoshop/PACOTE-4.md` e `PACOTE-5.md`).
 
-**Mundo só de selva:** o campo `BiomeOverride` do level.dat funciona (visto no servidor 1.26.71: só selva, mesmo a 5 mil blocos).
-Onde seria oceano vira um lago enorme de selva, por isso a semente é fixa e escolhida (`SEMENTE` em `tools/gerar-mundo.mjs`).
+**O terreno do mapa:** o pack `TERRENO` (gerado por `tools/gerar-terreno.py`) troca os biomas do mundo normal por selva e serra
+(`minecraft:replace_biomes`). Ele vai só dentro do `.mcworld`, nunca separado, para não mudar o terreno dos mundos dos jogadores.
+Até a 1.4.1 o mapa usava o campo `BiomeOverride` do level.dat, que não aceita `replace_biomes` nem tem rio. A semente é fixa e escolhida
+(`SEMENTE` em `tools/gerar-mundo.mjs`); se mudar, medir de novo `CABECEIRAS.mapa` em `scripts/config.ts`.
 
 ## Decisões
 

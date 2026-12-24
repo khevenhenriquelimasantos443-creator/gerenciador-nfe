@@ -1,0 +1,29 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "am:bromelia_nat"
+    },
+    "places_block": {
+      "name": "am:bromelia",
+      "states": {
+        "am:cheia": true
+      }
+    },
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_attach_to": {
+      "bottom": [
+        "minecraft:grass_block",
+        "minecraft:dirt",
+        "minecraft:sandstone",
+        "minecraft:stone"
+      ]
+    },
+    "may_replace": [
+      "minecraft:air",
+      "minecraft:short_grass",
+      "minecraft:fern"
+    ]
+  }
+}

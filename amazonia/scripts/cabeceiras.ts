@@ -1,7 +1,7 @@
 import { BlockCustomComponent, BlockPermutation, BlockVolume, Dimension, Entity, Player, system, world } from "@minecraft/server";
 import { CABECEIRAS, PROPS } from "./config.js";
-import { dar, gastarDaMao, naMao } from "./inventario.js";
-import { chaoFirme } from "./terreno.js";
+import { criarBau, dar, gastarDaMao, naMao } from "./inventario.js";
+import { chaoEm, chaoFirme } from "./terreno.js";
 
 /*
  * Fase 6: as Cabeceiras e o Mapinguari.
@@ -13,7 +13,7 @@ import { chaoFirme } from "./terreno.js";
  *   metade da vida e flecha não entra no couro dele. Vencido: Cocar do Guardião para quem estiver perto e o fim.
  */
 const SUP = "minecraft:overworld";
-type Tepui = { x: number; z: number; topo?: number; estado: "marcado" | "construindo" | "pronto" };
+type Tepui = { x: number; z: number; topo?: number; estado: "marcado" | "construindo" | "pronto"; /** 1.5.0: já tem as cachoeiras e a gruta */ gruta?: true };
 
 export function tepui(): Tepui | undefined {
   const v = world.getDynamicProperty(PROPS.tepui);
@@ -29,6 +29,10 @@ const gravar = (t: Tepui) => world.setDynamicProperty(PROPS.tepui, JSON.stringif
 /** Sorteia o lugar das Cabeceiras (uma vez por mundo). */
 export function marcarTepui(j: Player): void {
   if (tepui()) return;
+  if (world.seed === CABECEIRAS.mapa.semente && j.dimension.getBiome(j.location).id.startsWith("am:")) {
+    gravar({ x: CABECEIRAS.mapa.x, z: CABECEIRAS.mapa.z, estado: "marcado" });
+    return j.sendMessage({ translate: "am.cabeceiras.marcado" });
+  }
   let ox = j.location.x, oz = j.location.z;
   const c = world.getDynamicProperty(PROPS.comunidade);
   if (typeof c === "string" && c.includes(",")) [ox, , oz] = c.split(",").map(Number);
@@ -51,6 +55,81 @@ export function noLugar(j: Player, lugar: "base" | "topo"): boolean {
   return t.estado === "pronto" && t.topo !== undefined && d <= 14 && j.location.y >= t.topo - 1;
 }
 
+/** O contorno do tepui: distância do centro à beira em cada direção. */
+const raio = (ang: number) => CABECEIRAS.raio + 3 * Math.sin(3 * ang) + 2 * Math.sin(5 * ang + 1);
+// Só mexe no que é da natureza: num mundo antigo, alguém pode ter construído ali.
+const NATUREZA = ["air", "grass_block", "dirt", "stone", "sandstone", "red_sandstone", "mossy_cobblestone", "water", "flowing_water", "sand", "gravel", "clay", "andesite", "diorite", "granite", "tuff", "short_grass", "tall_grass", "fern", "large_fern",
+  "jungle_leaves", "jungle_log", "oak_leaves", "oak_log", "vine", "coarse_dirt", "podzol", "moss_block", "bamboo", "cocoa", "melon_block", "jungle_sapling"].map((x) => `minecraft:${x}`);
+
+/** 1.5.0: mais duas cachoeiras, o poço e a gruta de cristal atrás da cachoeira do leste. Também melhora os tepuis já prontos. */
+function gruta(dim: Dimension, t: Tepui): void {
+  t.gruta = true;
+  gravar(t);
+  if (t.topo === undefined) return;
+  const T = t.topo - 1, borda = Math.floor(raio(0)) + 1;
+  const encher = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, id: string) => {
+    if (y1 < y0) return;
+    try {
+      dim.fillBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), id, { blockFilter: { includeTypes: NATUREZA }, ignoreChunkBoundErrors: true });
+    } catch {
+      // fora do carregado
+    }
+  };
+  const planta = (x: number, y: number, z: number, id: string) => {
+    try {
+      const b = dim.getBlock({ x, y, z });
+      if (b?.isAir) b.setPermutation(BlockPermutation.resolve(id));
+    } catch {
+      // fora do carregado
+    }
+  };
+  // Cachoeiras a sudoeste e a noroeste: a primeira coluna de fora da beira.
+  for (const a of [2.1, 4.2])
+    for (const k of [-0.06, 0, 0.06]) {
+      let r = CABECEIRAS.raio - 6;
+      while (r < CABECEIRAS.raio + 8) {
+        const dx = Math.round(Math.cos(a + k) * r), dz = Math.round(Math.sin(a + k) * r);
+        if (Math.hypot(dx, dz) > raio(Math.atan2(dz, dx))) {
+          encher(t.x + dx, T, t.z + dz, t.x + dx, T, t.z + dz, "minecraft:water");
+          break;
+        }
+        r += 0.5;
+      }
+    }
+  // O poço onde a cachoeira do leste cai: 9 blocos de largura, 2 de fundo, com beira de pedra.
+  const px = t.x + borda + 2, pz = t.z, F = Math.min(T - 12, chaoFirme(dim, px + 1, pz) ?? T - CABECEIRAS.altura);
+  for (let dx = -5; dx <= 5; dx++)
+    for (let dz = -5; dz <= 5; dz++) {
+      const r = Math.hypot(dx, dz), x = px + dx, z = pz + dz;
+      if (r > 5.3 || x < t.x + borda) continue;
+      const c = chaoFirme(dim, x, z) ?? F;
+      encher(x, Math.min(c, F - 3), z, x, F - 2, z, "minecraft:mossy_cobblestone");
+      if (r <= 4.3) encher(x, F - 1, z, x, F, z, "minecraft:water");
+      else encher(x, F - 1, z, x, F, z, "minecraft:mossy_cobblestone");
+      encher(x, F + 1, z, x, F + (r <= 4.3 ? 6 : 3), z, "minecraft:air");
+    }
+  for (let dz = -1; dz <= 1; dz++) encher(t.x + borda, F + 1, t.z + dz, t.x + borda, T, t.z + dz, "minecraft:water");
+  // A gruta: chão um bloco acima do poço, para a água não entrar.
+  const piso = F + 1;
+  for (let dx = -11; dx <= 11; dx++)
+    for (let dz = -11; dz <= 11; dz++) {
+      const r = Math.hypot(dx, dz);
+      if (r > 11.3) continue;
+      const x = t.x + dx, z = t.z + dz, teto = piso + 3 + Math.round(6 * Math.sqrt(Math.max(0, 1 - (r / 11.3) ** 2)));
+      const c = chaoEm(dim, x, z);
+      if (!c) continue;
+      encher(x, piso - 6, z, x, piso, z, "minecraft:stone");
+      encher(x, piso + 1, z, x, Math.min(T - 4, teto), z, "minecraft:air");
+      const s = Math.random();
+      if (s < 0.1) planta(x, piso + 1, z, "am:cristal_serra");
+      else if (s < 0.14) encher(x, piso, z, x, piso, z, "minecraft:moss_block");
+    }
+  encher(t.x + 10, piso, t.z - 1, t.x + borda - 1, piso, t.z + 1, "minecraft:stone");
+  encher(t.x + 10, piso + 1, t.z - 1, t.x + borda - 1, piso + 3, t.z + 1, "minecraft:air");
+  if (dim.getBlock({ x: t.x - 7, y: piso + 1, z: t.z })?.isAir)
+    criarBau(dim, { x: t.x - 7, y: piso + 1, z: t.z }, [["am:cristal_serra", 4], ["am:pena_gaviao", 2], ["minecraft:diamond", 2], ["minecraft:gold_ingot", 5], ["am:cafe", 2], ["am:oferenda", 1]]);
+}
+
 function construir(dim: Dimension, t: Tepui): void {
   const g = chaoFirme(dim, t.x, t.z);
   if (g === undefined) return;
@@ -59,7 +138,6 @@ function construir(dim: Dimension, t: Tepui): void {
   t.topo = T + 1;
   gravar(t);
   const R = CABECEIRAS.raio;
-  const raio = (ang: number) => R + 3 * Math.sin(3 * ang) + 2 * Math.sin(5 * ang + 1);
   const fill = (x: number, y0: number, y1: number, z: number, id: string) => {
     if (y1 < y0) return;
     try {
@@ -96,7 +174,10 @@ function construir(dim: Dimension, t: Tepui): void {
           }
         } else fill(x, T - 3, T - 1, z, "minecraft:sandstone");
         fill(x, T, T, z, "minecraft:grass_block");
-        if (!casca && Math.random() < 0.04) por(x, T + 1, z, "minecraft:jungle_sapling");
+        const s = Math.random();
+        if (!casca && s < 0.03) por(x, T + 1, z, "minecraft:jungle_sapling");
+        else if (!casca && s < 0.07) por(x, T + 1, z, "am:bromelia", { "am:cheia": true });
+        else if (!casca && s < 0.09) por(x, T + 1, z, "am:cristal_serra");
         else if (Math.random() < 0.25) por(x, T + 1, z, "minecraft:short_grass");
       });
     }
@@ -124,7 +205,7 @@ function construir(dim: Dimension, t: Tepui): void {
     fill(ox + 1, T + 1, T + 1, t.z, "minecraft:air");
     fill(ox + 1, T, T, t.z, "minecraft:mossy_cobblestone"); // degrau entre a escada e a beira
     t.estado = "pronto";
-    gravar(t);
+    gruta(dim, t);
     for (const j of dim.getPlayers({ location: { x: t.x, y: T, z: t.z }, maxDistance: 160 })) j.sendMessage({ translate: "am.cabeceiras.pronto" });
   };
   let i = 0;
@@ -209,6 +290,8 @@ export function registrarCabeceiras(): void {
         console.warn(`[Amazônia] tepui: ${e}`);
       }
     }
+    // Tepui de antes da 1.5.0: ganha as cachoeiras e a gruta quando alguém chega perto.
+    if (t?.estado === "pronto" && !t.gruta && dim.getPlayers({ location: { x: t.x, y: t.topo ?? 90, z: t.z }, maxDistance: 48 }).length) gruta(dim, t);
     for (const m of dim.getEntities({ type: "am:mapinguari" })) furia(m);
     // Cocar do Guardião: 2 corações a mais enquanto estiver no inventário.
     for (const j of world.getPlayers()) {

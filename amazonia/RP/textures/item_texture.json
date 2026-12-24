@@ -226,6 +226,15 @@
     },
     "am_tambaqui_assado": {
       "textures": "textures/items/am/tambaqui_assado"
+    },
+    "am_pena_gaviao": {
+      "textures": "textures/items/am/pena_gaviao"
+    },
+    "am_unha_capelobo": {
+      "textures": "textures/items/am/unha_capelobo"
+    },
+    "am_manto_gaviao": {
+      "textures": "textures/items/am/manto_gaviao"
     }
   }
 }

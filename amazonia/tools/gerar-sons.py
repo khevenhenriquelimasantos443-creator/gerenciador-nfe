@@ -215,11 +215,21 @@ def jaci():
     return eco(x, 0.2, 0.35)
 
 
+def capelobo():
+    """Grito rouco que sobe e quebra, com o sopro do focinho no fim."""
+    dur = 2.2
+    x = fm(lambda t: 170 + 330 * np.sin(np.pi * min(1, t / 1.5)) + 26 * np.sin(2 * np.pi * 34 * t), dur, 0.8)
+    r = suave(rng.normal(0, 1, len(x)), 4)
+    t = t_(dur)
+    sopro = r * np.maximum(0, t - 1.4) * 2.5
+    return eco(np.tanh(2.2 * (x * np.minimum(1, np.maximum(0, 1.7 - t) * 3) * 0.7 + r * 0.7 + sopro)) * envelope(len(x), 0.08, 0.6), 0.2, 0.4)
+
+
 SONS = {  # nome: (função, categoria, alcance, volume)
     "assobio": (assobio, "hostile", 48, 0.9), "canto_iara": (canto_iara, "hostile", 40, 0.9), "mosquito": (mosquito, "neutral", 8, 0.7),
     "rabeta": (rabeta, "neutral", 32, 0.7), "mapinguari": (mapinguari, "hostile", 64, 1.0), "mata_dia": (mata_dia, "ambient", 16, 0.6),
     "mata_noite": (mata_noite, "ambient", 16, 0.6), "festa": (festa, "record", 48, 0.8),
-    "matinta": (matinta, "hostile", 64, 0.9), "boitata": (boitata, "hostile", 48, 1.0), "anhanga": (anhanga, "neutral", 48, 0.8), "jaci": (jaci, "player", 16, 0.8),
+    "matinta": (matinta, "hostile", 64, 0.9), "boitata": (boitata, "hostile", 48, 1.0), "anhanga": (anhanga, "neutral", 48, 0.8), "jaci": (jaci, "player", 16, 0.8), "capelobo": (capelobo, "hostile", 64, 1.0),
 }
 
 if __name__ == "__main__":

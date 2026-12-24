@@ -6,8 +6,9 @@ import { byte, comp, float, int, list, long, nbt, str } from "./nbt.mjs";
 const versao = (v) => list("int", v.map(int));
 const b = (v) => byte(v ? 1 : 0);
 
-// Semente escolhida no servidor (tools/teste, teste "mundo"): num mundo só de selva, muitas começam no meio de um lago enorme.
-export const SEMENTE = 1336546046;
+// Semente escolhida no servidor, com o pack TERRENO: começo seco, lagos em volta, selva fechada e a Serra a uns 560 blocos ao norte.
+// Se mudar, medir de novo o lugar das Cabeceiras (CABECEIRAS.mapa em scripts/config.ts).
+export const SEMENTE = 136;
 
 // `testes`: liga o experimento "Beta APIs" (GameTest), só para o mundo de testes do servidor (tools/testar-servidor).
 export function gerarLevelDat(nome, testes = false, semente = SEMENTE) {
@@ -15,7 +16,7 @@ export function gerarLevelDat(nome, testes = false, semente = SEMENTE) {
     // Mundo
     LevelName: str(nome),
     Generator: int(1), // 0 = limitado, 1 = infinito, 2 = plano
-    BiomeOverride: str("jungle"), // 1.0.2: mundo só de selva (o jogo gera um bioma só); se for ignorado, a chegada procura a selva
+    // Até a 1.4.1 o mundo usava BiomeOverride "jungle" (um bioma só). Agora quem faz a selva, os rios e a serra é o pack TERRENO/.
     RandomSeed: long(semente),
     SpawnX: int(0), SpawnY: int(32767), SpawnZ: int(0), // 32767 = o jogo procura o chão
     Time: long(0), currentTick: long(0), LastPlayed: long(0), worldStartCount: long(0),

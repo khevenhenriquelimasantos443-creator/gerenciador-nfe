@@ -9,6 +9,23 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.5.0 (pacote 5: a Serra)
+- **Sem monstros do Minecraft na superfície**: zumbi, esqueleto, creeper, aranha, bruxa, enderman, slime, afogado, phantom e
+  patrulhas não nascem mais no mundo normal, nem de noite nem em caverna. Continuam: as lendas, os bichos da mata que atacam,
+  o Nether, o End e os geradores de masmorra. A **linha** agora sai da palha (3 palhas = 1 linha).
+- **Mapa novo**: selva com rios e lagos de verdade e a **Serra**, um bioma de pedra a uns 600 blocos ao norte do começo. As
+  Cabeceiras ficam lá, num lugar fixo.
+- **Cabeceiras**: três cachoeiras, um poço e uma **gruta de cristal** atrás da cachoeira do leste, com baú.
+- **Galo-da-serra**: dê uma fruta e ele dança: 5 minutos de sorte. **Gavião-real**: dê carne ou peixe cru e ele deixa penas.
+- **Manto do Gavião** (4 penas, 1 cristal, 3 linhas): pule de um lugar alto com ele na mão e plane para onde olhar.
+- **Bromélia**: toque com a cuia vazia e tire água limpa. **Cristal da Serra**: ilumina.
+- **Capelobo** (à noite, na Serra): o couro segura quase todo golpe. Quando ele para e grita, bata no umbigo: vale o dobro.
+- **8 máscaras de parede**, uma por lenda, feitas com o troféu dela. Tocar numa máscara dá uma bênção por dia.
+- **8 missões novas** (94 no total), o Capelobo nas Histórias da Mata e 2 bichos no Caderno de Campo.
+- Mundo já criado também recebe tudo, menos o terreno da Serra: lá, os bichos novos e o Capelobo aparecem em volta das
+  Cabeceiras, que ganham as cachoeiras e a gruta quando você chega perto.
+- As artes novas são provisórias (pedido em `docs/prompt-photoshop/PACOTE-5.md`).
+
 ## Novidades da 1.4.1 (artes finais do pacote 3)
 - **8 artes novas** feitas no Photoshop: Terra Preta (com e sem cacos), Urna Antiga, Vaso Marajoara, Caco, Muiraquitã, Kit de
   Ponte e Kit de Casa na Árvore. Vale também em mundo já criado. Só as artes do pacote 4 ainda são provisórias.

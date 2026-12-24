@@ -1,8 +1,8 @@
-"""Troca a versão nos dois manifests: python3 tools/versao.py 0.2.0 (o VERSAO de scripts/config.ts muda junto)."""
+"""Troca a versão nos três manifests: python3 tools/versao.py 0.2.0 (o VERSAO de scripts/config.ts muda junto)."""
 import json, re, sys, os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 v = [int(x) for x in sys.argv[1].split(".")]
-for p in ("BP/manifest.json", "RP/manifest.json"):
+for p in ("BP/manifest.json", "RP/manifest.json", "TERRENO/manifest.json"):
     p = os.path.join(RAIZ, p)
     d = json.load(open(p, encoding="utf8"))
     d["header"]["version"] = v

@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.4.1";
+export const VERSAO = "1.5.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -23,6 +23,8 @@ export const PROPS = {
   muiraquita: "am:muiraquita_achado", // jogador: já ganhou o primeiro
   escolta: "am:escolta_ate", // jogador: tempo absoluto do mundo em que as ariranhas vão embora
   caderno: "am:caderno", // jogador: JSON com os bichos já anotados no Caderno de Campo
+  bencao: "am:bencao", // jogador: dia da última bênção de uma máscara
+  mascaras: "am:mascaras", // jogador: JSON com as máscaras que já deram a bênção
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -118,7 +120,11 @@ export const LENDAS = {
 } as const;
 
 // Fase 6: as Cabeceiras (tepui) e o Mapinguari. Ver scripts/cabeceiras.ts.
-export const CABECEIRAS = { distancia: 450, raio: 20, altura: 34, colunasPorTick: 12 } as const;
+export const CABECEIRAS = {
+  distancia: 450, raio: 20, altura: 34, colunasPorTick: 12,
+  // No mapa que vem no add-on, as Cabeceiras ficam num lugar medido dentro da Serra (a mesma SEMENTE de tools/gerar-mundo.mjs).
+  mapa: { semente: "136", x: -228, z: -620 },
+} as const;
 
 // Pacote 1 (1.1.0). Plantas: cada tentativa de crescer vem do tick do bloco (30 a 60 s); na estação chuvosa cresce o dobro.
 export const PLANTAS = {
@@ -214,3 +220,31 @@ export const FAUNA = {
   chanceMordida: 0.4,
   raioFumaca: 10,
 } as const;
+
+// Pacote 5 (1.5.0): a Serra, o Capelobo, o manto e as máscaras. Ver scripts/serra.ts, capelobo.ts e mascaras.ts.
+export const SERRA = {
+  perto: 80, // nos mundos sem a Serra, vale a volta das Cabeceiras
+  bichos: { "am:galo_da_serra": 3, "am:gaviao_real": 1 } as Readonly<Record<string, number>>, // quantos o script traz, a cada 30 s
+  chanceBicho: 0.5,
+  carnes: ["minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit", "am:carne_capivara", "am:carne_jacare", "am:pirarucu", "am:tambaqui", "am:piranha"] as readonly string[],
+  penas: 2, descansoGaviao: 6000, sorteDanca: 6000,
+  chanceEncher: 0.35, // bromélia, a cada 30 a 60 s; na chuva, sempre
+} as const;
+export const MANTO = { frente: 0.55, queda: -0.13, minimo: 20 } as const; // blocos por tick; a missão pede um voo de 20 blocos
+export const CAPELOBO = {
+  chance: 0.12, intervalo: 18000, // à noite, na Serra
+  avanco: 200, grito: 90, // ticks: 10 s atacando, 4,5 s com o umbigo à mostra
+  alcanceGrito: 12,
+} as const;
+/** O que cada máscara dá a quem toca nela: efeito, segundos e força. A do Curupira acalma a mata. */
+export const MASCARAS: Readonly<Record<string, ReadonlyArray<readonly [string, number, number]>>> = {
+  "am:mascara_curupira": [],
+  "am:mascara_iara": [["water_breathing", 600, 0]],
+  "am:mascara_cobra": [["strength", 480, 0]],
+  "am:mascara_matinta": [["night_vision", 600, 0]],
+  "am:mascara_boitata": [["fire_resistance", 600, 0]],
+  "am:mascara_anhanga": [["speed", 480, 0]],
+  "am:mascara_mapinguari": [["resistance", 480, 0]],
+  "am:mascara_capelobo": [["jump_boost", 480, 0], ["haste", 480, 0]],
+};
+export const CALMA_MASCARA = 15;
