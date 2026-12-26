@@ -1,0 +1,81 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:defumador",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:pela": {
+          "values": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.am.defumador",
+        "bone_visibility": {
+          "pela1": "q.block_state('am:pela') == 1",
+          "pela2": "q.block_state('am:pela') == 2",
+          "pela3": "q.block_state('am:pela') == 3",
+          "pela4": "q.block_state('am:pela') == 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_defumador",
+          "render_method": "opaque"
+        },
+        "pau": {
+          "texture": "am_esteio",
+          "render_method": "opaque"
+        },
+        "pela": {
+          "texture": "am_pela",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          8,
+          14
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -7
+        ],
+        "size": [
+          16,
+          16,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#a05a34",
+      "minecraft:tick": {
+        "interval_range": [
+          60,
+          100
+        ],
+        "looping": true
+      },
+      "am:defumador": {}
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.onca_boi.andar": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "query.variant == 2 ? -80 : math.cos(query.modified_distance_moved * 30) * 55.0 * query.modified_move_speed",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "query.variant == 2 ? -80 : math.cos(query.modified_distance_moved * 30) * 55.0 * query.modified_move_speed",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "query.variant == 2 ? -80 : -math.cos(query.modified_distance_moved * 30) * 55.0 * query.modified_move_speed",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "query.variant == 2 ? -80 : -math.cos(query.modified_distance_moved * 30) * 55.0 * query.modified_move_speed",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "query.variant == 2 ? -7 : 0",
+            0
+          ],
+          "rotation": [
+            "query.variant == 2 ? 22 + math.sin(query.life_time * 120) * 3 : 0",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "query.variant == 2 ? -20 : -45",
+            "math.sin(query.life_time * 150) * (query.variant == 1 ? 30 : 12)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

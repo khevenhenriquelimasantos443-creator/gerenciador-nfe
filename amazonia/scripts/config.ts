@@ -1,5 +1,6 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.6.2";
+export const SUPERFICIE = "minecraft:overworld";
+export const VERSAO = "1.7.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -29,6 +30,8 @@ export const PROPS = {
   encante: "am:encante", // mundo: "x,y,z,estado" da cúpula no fundo do rio
   encanteVolta: "am:encante_volta", // jogador: "x,y,z" de onde ele saiu para o Encante
   ipupiara: "am:ipupiara_vencido", // mundo: dia em que o Ipupiara foi vencido pela última vez
+  respeito: "am:respeito", // jogador: -6 a 6, como ele trata as seringueiras (a Mãe da Seringueira vê)
+  leite: "am:leite_ate", // jogador: tempo absoluto do mundo em que a bênção da Mãe da Seringueira acaba
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -97,6 +100,7 @@ export const IRA = {
   filhote: 15, // matar um filhote
   muda: 3, // plantar uma muda de selva (desce)
   mudaNativa: 5, // plantar açaizeiro, castanheira, cupuaçuzeiro ou guaraná (desce)
+  ferirSeringueira: 6, // cortar por cima da ferida
   oferenda: 30, // usar uma oferenda (desce)
   calmaPorMinuto: 1, // desce sozinha
   depoisDoCurupira: 40, // vencer o Curupira deixa a ira em no máximo isto
@@ -252,6 +256,7 @@ export const MASCARAS: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:mascara_mapinguari": [["resistance", 480, 0]],
   "am:mascara_capelobo": [["jump_boost", 480, 0], ["haste", 480, 0]],
   "am:mascara_ipupiara": [["conduit_power", 480, 0]],
+  "am:mascara_onca_boi": [["strength", 300, 0], ["speed", 300, 0]],
 };
 export const CALMA_MASCARA = 15;
 
@@ -270,4 +275,19 @@ export const IPUPIARA = {
   volta: 3, // dias
   solto: 160, armando: 35, cansado: 100, // ticks
   alcance: 4.5, abraco: 12,
+} as const;
+
+// Pacote 7 (1.7.0): o seringal. Ver scripts/seringal.ts, bola.ts, mata7.ts e onca_boi.ts.
+export const SERINGAL = { celula: 384, margem: 40, afastado: 66 } as const; // um por quadrado de 384 blocos, longe dos outros lugares
+export const SERINGA = {
+  latex: 2, // por tigelinha cheia
+  chanceEncher: 0.6, chanceSecar: 0.4, chanceFechar: 0.16, // por tique do bloco (25 a 45 s): enche em 1 min, fecha em uns 4
+  respeito: 6, respeitoMinimo: 3, chanceMae: 0.2, bencao: 72000, // três dias de leite dobrado
+  queda: 0.5, oleo: 200, // andiroba: um terço do tanque da poronga
+} as const;
+export const ONCA_BOI = { chance: 0.05, intervalo: 24000, turno: 160, cura: 1 } as const; // à noite, na selva; turnos de 8 s
+export const BOLA = { chute: 0.38, forte: 0.55, alto: 0.42, quique: 0.65, freio: 0.97, agua: 0.88, missao: 8 } as const; // blocos por tique
+export const MATA7 = {
+  chanceMuda: 0.25, descansoAnta: 1200,
+  chanceUirapuru: 0.04, intervaloUirapuru: 24000, duracaoUirapuru: 3600, ouvir: 6, sorte: 6000, calma: 10, // ouvir: segundos agachado
 } as const;

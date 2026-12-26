@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:surucucu",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/surucucu"
+      },
+      "geometry": {
+        "default": "geometry.am.surucucu"
+      },
+      "animations": {
+        "andar": "animation.am.surucucu.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#c08a4a",
+        "overlay_color": "#1e130a"
+      }
+    }
+  }
+}

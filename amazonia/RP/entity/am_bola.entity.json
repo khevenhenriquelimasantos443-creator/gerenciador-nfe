@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:bola",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/bola"
+      },
+      "geometry": {
+        "default": "geometry.am.bola"
+      },
+      "animations": {
+        "andar": "animation.am.bola.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#3a2c22",
+        "overlay_color": "#6a5442"
+      }
+    }
+  }
+}

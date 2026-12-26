@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:casco_onca_boi",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_casco_onca_boi",
+      "minecraft:display_name": {
+        "value": "item.am:casco_onca_boi.name"
+      }
+    }
+  }
+}

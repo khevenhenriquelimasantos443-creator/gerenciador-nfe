@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:onca_boi",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/onca_boi"
+      },
+      "geometry": {
+        "default": "geometry.am.onca_boi"
+      },
+      "animations": {
+        "andar": "animation.am.onca_boi.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#b8742a",
+        "overlay_color": "#1a1614"
+      }
+    }
+  }
+}

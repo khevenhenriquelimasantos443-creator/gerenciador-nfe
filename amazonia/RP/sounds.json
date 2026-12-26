@@ -1,6 +1,68 @@
 {
   "entity_sounds": {
     "entities": {
+      "am:cutia": {
+        "volume": 0.5,
+        "pitch": [
+          0.7,
+          0.84
+        ],
+        "events": {
+          "ambient": "mob.rabbit.idle",
+          "hurt": "mob.rabbit.hurt",
+          "death": "mob.rabbit.death",
+          "step": "mob.rabbit.hop"
+        }
+      },
+      "am:anta": {
+        "volume": 0.5,
+        "pitch": [
+          1.4,
+          1.68
+        ],
+        "events": {
+          "ambient": "mob.sniffer.idle",
+          "hurt": "mob.sniffer.hurt",
+          "death": "mob.sniffer.death",
+          "step": "mob.sniffer.step"
+        }
+      },
+      "am:surucucu": {
+        "volume": 0.6,
+        "pitch": [
+          0.6,
+          0.72
+        ],
+        "events": {
+          "hurt": "mob.cat.hiss",
+          "death": "mob.spider.death"
+        }
+      },
+      "am:uirapuru": {
+        "volume": 0.4,
+        "pitch": [
+          1.6,
+          1.92
+        ],
+        "events": {
+          "hurt": "mob.parrot.hurt",
+          "death": "mob.parrot.death",
+          "step": "mob.parrot.step"
+        }
+      },
+      "am:onca_boi": {
+        "volume": 0.8,
+        "pitch": [
+          1.1,
+          1.32
+        ],
+        "events": {
+          "ambient": "mob.ravager.ambient",
+          "hurt": "mob.ravager.hurt",
+          "death": "mob.ravager.death",
+          "step": "mob.ravager.step"
+        }
+      },
       "am:peixe_boi": {
         "volume": 0.5,
         "pitch": [

@@ -59,26 +59,27 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos três manifests (`tools/versao.py`), "Novidades" no README, `npm run build`.
 
-## Estado (1.6.2)
+## Estado (1.7.0)
 
-Prontos: chegada, Diário (102 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
+Prontos: chegada, Diário (116 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
 o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata)
 o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore),
 o pacote 4 (tucano, tamanduá, ariranha, jacaré-açu, sapo e zarabatana, vaga-lumes, tambaqui, cupinzeiro e Caderno de Campo)
 o pacote 5 (Serra, gruta e cachoeiras, galo-da-serra, gavião-real, Capelobo, Manto do Gavião, bromélia e máscaras de parede)
-e o pacote 6 (Cobra Norato, Encante, Ipupiara, tarrafa, peixe-boi, tartaruga, arraia e Cuia Encantada).
+o pacote 6 (Cobra Norato, Encante, Ipupiara, tarrafa, peixe-boi, tartaruga, arraia e Cuia Encantada)
+e o pacote 7 (seringal, látex e defumador, botas, poronga, bola, cutia, anta, surucucu, uirapuru, Mãe da Seringueira e Onça-boi).
 
 **Sem monstros do Minecraft no mundo normal** (pedido do dono, 1.5.0): `tools/gerar-sem-monstros.py` troca as regras de nascimento.
 Por isso a linha vem da palha.
 
 **Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): bichos do pacote 4, zarabatana, ceva, chegada, vila, geoglifo, urnas, aldeia da
 copa, kits, a busca do chão, Cabeceiras (cachoeiras e gruta), Capelobo, manto, máscaras, a noite sem monstros, tarrafa,
-bichos do rio, Norato, Encante e Ipupiara. **Ainda sem teste de verdade:** as outras lendas, Mapinguari, festa, telas do Diário e tudo o que é
+bichos do rio, Norato, Encante, Ipupiara, seringal, látex, defumador, botas, poronga, bola, bichos do pacote 7 e Onça-boi. **Ainda sem teste de verdade:** as outras lendas, Mapinguari, festa, telas do Diário e tudo o que é
 visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
-- Nada pendente dos pacotes 1 a 6.
+- Nada pendente dos pacotes 1 a 7.
 
 **O terreno do mapa:** o pack `TERRENO` (gerado por `tools/gerar-terreno.py`) troca os biomas do mundo normal por selva e serra
 (`minecraft:replace_biomes`). Ele vai só dentro do `.mcworld`, nunca separado, para não mudar o terreno dos mundos dos jogadores.

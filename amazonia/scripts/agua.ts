@@ -67,7 +67,8 @@ function encherCuia(j: Player): void {
 // ---------------------------------------------------------------- panela de barro
 const est = (b: Block, n: string) => b.permutation.getState(n as never) as unknown;
 const FOGO = new Set(["minecraft:campfire", "minecraft:soul_campfire", "minecraft:fire", "minecraft:soul_fire", "minecraft:lava", "minecraft:magma", "minecraft:lit_furnace", "am:forno_farinha", "am:lume_boitata"]);
-function temFogo(b: Block): boolean {
+/** Fogo aceso logo abaixo do bloco (panela e defumador). */
+export function temFogo(b: Block): boolean {
   const f = b.below();
   return !!f && FOGO.has(f.typeId) && f.permutation.getState("extinguished" as never) !== (true as never);
 }

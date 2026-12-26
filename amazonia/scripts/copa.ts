@@ -3,7 +3,7 @@ import { COPA, LUGARES } from "./config.js";
 import { criarBau, gastarDaMao, naMao } from "./inventario.js";
 import { Lugar, registrarMontador, registrarVisita } from "./lugares.js";
 import { progredir } from "./missoes.js";
-import { aosPoucos, chaoAbaixo, coluna, ehAgua, ehMole, por } from "./terreno.js";
+import { aosPoucos, chaoAbaixo, coluna, ehAgua, ehMole, ehTronco, por } from "./terreno.js";
 
 /*
  * Copa das árvores.
@@ -99,7 +99,7 @@ function montarAldeia(dim: Dimension, _l: Lugar, X: number, g: number, Z: number
 
 // ---------------------------------------------------------------- kits
 const aviso = (j: Player, chave: string) => j.onScreenDisplay.setActionBar({ translate: chave });
-const cede = (b: Block | undefined): boolean => !!b && (ehMole(b.typeId) || ehAgua(b.typeId)) && !/_log|_wood/.test(b.typeId);
+const cede = (b: Block | undefined): boolean => !!b && (ehMole(b.typeId) || ehAgua(b.typeId)) && !ehTronco(b.typeId);
 
 function montarPonte(j: Player): void {
   const dim = j.dimension, o = j.getViewDirection();
@@ -163,7 +163,7 @@ function montarCasa(j: Player): void {
     for (let dz = -3; dz <= 3; dz++)
       for (let dy = 0; dy <= 4; dy++) {
         const b = dim.getBlock({ x: t.x + dx, y: D + dy, z: t.z + dz });
-        if (!b || (!cede(b) && !/_log|_wood/.test(b.typeId))) return aviso(j, "am.casa.espaco");
+        if (!b || (!cede(b) && !ehTronco(b.typeId))) return aviso(j, "am.casa.espaco");
       }
   gastarDaMao(j);
   const livre = (x: number, y: number, z: number) => cede(dim.getBlock({ x, y, z }));

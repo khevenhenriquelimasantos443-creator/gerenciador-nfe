@@ -54,7 +54,7 @@ async function ate(cond, ticks, msg) {
 }
 const achar = (id, x, y, z, r) => [...dim().getBlocks(new BlockVolume({ x: x - r, y: y - 6, z: z - r }, { x: x + r, y: y + 24, z: z + r }), { includeTypes: [id] }, true).getBlockLocationIterator()];
 const LETRA = { air: " ", grass_block: ",", short_grass: ",", dirt: ".", coarse_dirt: "v", moss_block: "v", grass_path: "=", terra_preta: "T", urna: "U", roca_mandioca: "m", mossy_cobblestone: "#", andesite: "#", jungle_slab: "-", jungle_fence: "+",
-  jungle_log: "O", ladder: "H", telha_palha: "^", chest: "B", rede: "R", vaso_marajoara: "V", lantern: "i", jungle_leaves: "*", vine: "'", water: "~" };
+  jungle_log: "O", ladder: "H", telha_palha: "^", chest: "B", rede: "R", vaso_marajoara: "V", lantern: "i", jungle_leaves: "*", vine: "'", water: "~", seringueira: "S", defumador: "D", campfire: "F", jungle_planks: "p", crafting_table: "c", barrel: "b", jungle_stairs: "s" };
 const letra = (b) => (b ? LETRA[b.typeId.split(":")[1]] ?? "?" : "!");
 /** Mapa visto de cima: o bloco mais alto entre y0 e y1. */
 function mapa(titulo, x, z, r, y0, y1) {
@@ -84,7 +84,7 @@ async function ir(t, tipo) {
   j.addEffect("resistance", 20000, { amplifier: 4 });
   j.addEffect("slow_falling", 20000);
   j.teleport({ x: x + 40, y: 130, z });
-  const chave = `am:lugar:${Math.floor(x / 256)},${Math.floor(z / 256)}`;
+  const chave = tipo === "seringal" ? `am:lugar:s:${Math.floor(x / 384)},${Math.floor(z / 384)}` : `am:lugar:${Math.floor(x / 256)},${Math.floor(z / 256)}`;
   const inicio = system.currentTick;
   const v = await ate(() => {
     const s = world.getDynamicProperty(chave);
@@ -963,4 +963,255 @@ teste("encante", 3600, async (t) => {
   log(`de volta em ${JSON.stringify(j.location)}`);
   exigir(Math.hypot(j.location.x - p.x, j.location.z - p.z) < 4, "voltou para o lugar errado");
   log("PASSOU encante");
+});
+
+// ---------------------------------------------------------------- pacote 7
+const est = (b, n) => dim().getBlock(b).permutation.getState(n);
+teste("seringal", 3600, async (t) => {
+  const { j, chave, X, Y, Z } = await ir(t, "seringal");
+  await system.waitTicks(20);
+  mapa("de cima (sem telhado)", X, Z, 17, Y, Y + 4);
+  const troncos = achar("am:seringueira", X, Y, Z, 17), pes = new Set(troncos.map((p) => `${p.x},${p.z}`));
+  log(`troncos ${troncos.length} em ${pes.size} árvores; folhas ${achar("minecraft:jungle_leaves", X, Y + 6, Z, 17).length}`);
+  exigir(pes.size >= 5, "poucas seringueiras");
+  exigir(achar("am:defumador", X, Y, Z, 8).length === 1 && achar("minecraft:campfire", X, Y, Z, 8).length === 1, "sem defumador");
+  const bau = achar("minecraft:chest", X, Y, Z, 8);
+  exigir(bau.length === 1 && dim().getBlock(bau[0]).getComponent("minecraft:inventory").container.getItem(0)?.typeId === "am:faca_seringa", "baú errado");
+  exigir(dim().getEntities({ type: "am:seringueiro", location: { x: X, y: Y, z: Z }, maxDistance: 16 }).length === 1, "sem seringueiro");
+  j.teleport({ x: X - 2.5, y: Y + 2, z: Z + 2.5 });
+  await ate(() => world.getDynamicProperty(chave).endsWith(",v"), 200, "contar a visita");
+  exigir(evento(j, "seringal") === 1, "a missão não contou");
+  const cheia = troncos.find((p) => est(p, "am:corte") === 2);
+  exigir(cheia && est(cheia, "am:tigela") === true, "nenhuma tigelinha cheia");
+  j.teleport({ x: cheia.x + 0.5, y: cheia.y, z: cheia.z - 1.2 });
+  await system.waitTicks(5);
+  j.interactWithBlock(t.relativeBlockLocation(cheia), Direction.North);
+  await system.waitTicks(10);
+  exigir(quantos(j, "am:latex") === 2 && quantos(j, "am:tigelinha") === 1 && est(cheia, "am:corte") === 3, `colheita: ${quantos(j, "am:latex")} látex, corte ${est(cheia, "am:corte")}`);
+  log("PASSOU seringal");
+});
+
+teste("borracha", 1600, async (t) => {
+  const { j, na, bicho, dar } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  dim().runCommand("weather clear");
+  dim().runCommand("time set noon");
+  j.teleport(na(-7, 0, 0));
+  const toca = async (p, lado = Direction.North) => {
+    j.interactWithBlock(t.relativeBlockLocation(dim().getBlock(p).location), lado);
+    await system.waitTicks(6);
+  };
+  const usar = (id, n = 1) => { dar(0, id, n); j.selectedSlotIndex = 0; };
+  // Seis árvores de dois blocos; o corte vai no de baixo.
+  const arvores = [-9, -8, -7, -6, -5, -4].map((x) => na(x, 0, 2));
+  for (const p of arvores) for (const y of [0, 1]) dim().getBlock({ ...p, y: p.y + y }).setType("am:seringueira");
+  for (const [i, p] of arvores.entries()) {
+    usar("am:faca_seringa");
+    await toca(p);
+    exigir(est(p, "am:corte") === 1 && est(p, "am:lado") === 0, `corte ${i}: ${est(p, "am:corte")} lado ${est(p, "am:lado")}`);
+    if (i === 0) {
+      const faca = j.getComponent("minecraft:inventory").container.getItem(0);
+      exigir(faca?.getComponent("minecraft:durability")?.damage === 1, "a faca não gastou");
+      await toca({ ...p, y: p.y + 1 });
+      exigir(est({ ...p, y: p.y + 1 }, "am:corte") === 0, "cortou duas vezes a mesma árvore");
+    }
+    usar("am:tigelinha", 2);
+    await toca(p);
+    exigir(est(p, "am:tigela") === true && quantos(j, "am:tigelinha") === 1, "não pendurou");
+  }
+  exigir(evento(j, "sangrar") >= 6, "a missão da sangria não contou");
+  dar(0, undefined);
+  // Defumador: sem fogo não aceita; com fogo, quatro camadas.
+  const d = na(-7, 0, -2), fogo = na(-7, -1, -2);
+  dim().getBlock(d).setType("am:defumador");
+  usar("am:latex", 6);
+  await toca(d, Direction.South);
+  exigir(est(d, "am:pela") === 0 && quantos(j, "am:latex") === 6, "defumou sem fogo");
+  dim().setBlockType(fogo, "minecraft:campfire");
+  await system.waitTicks(4);
+  for (let i = 0; i < 4; i++) await toca(d, Direction.South);
+  exigir(est(d, "am:pela") === 4 && quantos(j, "am:latex") === 2, `péla ${est(d, "am:pela")}, látex ${quantos(j, "am:latex")}`);
+  await toca(d, Direction.South);
+  exigir(quantos(j, "am:pela_borracha") === 1 && evento(j, "defumar") === 1, "não tirou a péla");
+  // Botas: a surucucu não machuca, a queda machuca metade.
+  const vida = j.getComponent("minecraft:health"), eq = j.getComponent("minecraft:equippable");
+  for (const e of j.getEffects()) j.removeEffect(e.typeId);
+  const cobra = bicho("am:surucucu", 6, 6);
+  const golpe = async (n, o) => { vida.setCurrentValue(20); const a = vida.currentValue; j.applyDamage(n, o); await system.waitTicks(14); return a - vida.currentValue; };
+  const semBotas = await golpe(4, { cause: "entityAttack", damagingEntity: cobra }), veneno = !!j.getEffect("poison");
+  j.removeEffect("poison");
+  const quedaSem = await golpe(8, { cause: "fall" });
+  eq.setEquipment("Feet", new ItemStack("am:botas_borracha", 1));
+  const comBotas = await golpe(4, { cause: "entityAttack", damagingEntity: cobra }), veneno2 = !!j.getEffect("poison");
+  const quedaCom = await golpe(8, { cause: "fall" });
+  log(`surucucu: sem botas ${semBotas} (veneno ${veneno}), com botas ${comBotas} (veneno ${veneno2}); queda de 8: ${quedaSem} e ${quedaCom}`);
+  exigir(semBotas > 0 && veneno && comBotas === 0 && !veneno2 && quedaCom < quedaSem, "as botas não protegeram");
+  exigir(evento(j, "botas") === 1, "a missão das botas não contou");
+  // A cobra de verdade ataca quem chega perto.
+  eq.setEquipment("Feet", undefined);
+  vida.setCurrentValue(20);
+  cobra.teleport({ x: j.location.x + 1, y: j.location.y, z: j.location.z });
+  await ate(() => vida.currentValue < 20, 200, "a surucucu dar o bote");
+  cobra.remove();
+  // Poronga: no escuro dá visão noturna e gasta; vazia, apaga; andiroba enche.
+  dim().runCommand("time set midnight");
+  const lampiao = new ItemStack("am:poronga", 1);
+  eq.setEquipment("Head", lampiao);
+  await ate(() => j.getEffect("night_vision"), 120, "a poronga acender");
+  const gasto = () => { const s = eq.getEquipment("Head"); return s.getComponent("minecraft:durability").damage; };
+  exigir(gasto() >= 1 && evento(j, "poronga") >= 1, "a poronga não gastou");
+  lampiao.getComponent("minecraft:durability").damage = 599;
+  eq.setEquipment("Head", lampiao);
+  j.removeEffect("night_vision");
+  await system.waitTicks(90);
+  exigir(!j.getEffect("night_vision") && eq.getEquipment("Head"), "poronga vazia: acesa ou quebrou");
+  usar("am:andiroba", 2);
+  await system.waitTicks(2);
+  j.useItemInSlot(0);
+  await system.waitTicks(20);
+  exigir(quantos(j, "am:andiroba") === 1 && gasto() < 420, `abastecer: ${quantos(j, "am:andiroba")} andirobas, gasto ${gasto()}`);
+  // O leite enche com o tique do próprio bloco.
+  await ate(() => arvores.some((p) => est(p, "am:corte") === 2), 1000, "uma tigelinha encher");
+  const cheia = arvores.find((p) => est(p, "am:corte") === 2), tinha = quantos(j, "am:latex");
+  j.teleport({ x: cheia.x, y: cheia.y, z: cheia.z - 1.6 });
+  await system.waitTicks(4);
+  await toca(cheia);
+  exigir(quantos(j, "am:latex") > tinha && est(cheia, "am:corte") === 3, "não colheu");
+  log("PASSOU borracha");
+});
+
+teste("bola", 1000, async (t) => {
+  const { j, na, dar } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  dim().runCommand(`fill ${Math.floor(na(-9, 0, 0).x)} ${na(0, 0, 0).y} ${Math.floor(na(0, 0, -10).z)} ${Math.floor(na(9, 0, 0).x)} ${na(0, 6, 0).y} ${Math.floor(na(0, 0, 11).z)} air`);
+  dim().runCommand(`fill ${Math.floor(na(-9, 0, 0).x)} ${na(0, 0, 0).y - 1} ${Math.floor(na(0, 0, 11).z)} ${Math.floor(na(-4, 0, 0).x)} ${na(0, 0, 0).y - 1} ${Math.floor(na(0, 0, 30).z)} grass_block`);
+  dim().runCommand(`fill ${Math.floor(na(-9, 0, 0).x)} ${na(0, 0, 0).y} ${Math.floor(na(0, 0, 11).z)} ${Math.floor(na(-4, 0, 0).x)} ${na(0, 0, 0).y + 4} ${Math.floor(na(0, 0, 30).z)} air`);
+  j.teleport(na(-7, 0, -10), { rotation: { x: 0, y: 0 } });
+  j.lookAtLocation(t.relativeLocation(na(-7, 1, 10)));
+  dar(0, "am:bola_borracha");
+  j.selectedSlotIndex = 0;
+  await system.waitTicks(10);
+  j.useItemInSlot(0);
+  await system.waitTicks(20);
+  const bola = () => dim().getEntities({ type: "am:bola" })[0];
+  exigir(bola() && !quantos(j, "am:bola_borracha"), "a bola não foi para o chão");
+  const de = { ...bola().location }, chao = de.y;
+  j.lookAtLocation(t.relativeLocation({ x: de.x, y: de.y + 1.2, z: de.z + 8 }));
+  await system.waitTicks(2);
+  bola().triggerEvent("am:toque");
+  let alto = 0, desceu = false, quique = 0;
+  const alturas = [];
+  for (let i = 0; i < 160; i++) {
+    await system.waitTicks(1);
+    const h = bola().location.y - chao;
+    alturas.push(h.toFixed(1));
+    if (!desceu) alto = Math.max(alto, h);
+    if (alto > 0.4 && h < 0.1) desceu = true;
+    if (desceu) quique = Math.max(quique, h);
+  }
+  const p = bola().location, longe = Math.hypot(p.x - de.x, p.z - de.z);
+  log(`chute: ${longe.toFixed(1)} blocos, altura ${alto.toFixed(1)}, quique ${quique.toFixed(1)}; ${alturas.slice(0, 60).join(" ")}`);
+  exigir(longe >= 9 && quique > 0.15, "chute fraco ou sem quique");
+  j.isSneaking = true;
+  j.teleport({ x: p.x, y: p.y, z: p.z - 1.5 });
+  await system.waitTicks(8);
+  bola().triggerEvent("am:toque");
+  await system.waitTicks(8);
+  exigir(!bola() && quantos(j, "am:bola_borracha") === 1, "não pegou a bola de volta");
+  log(`missão da bola: ${evento(j, "bola") ?? 0}`);
+  log("PASSOU bola");
+});
+
+teste("mata7", 1600, async (t) => {
+  const { j, na, bicho, dar } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  dim().runCommand("time set noon");
+  j.teleport(na(-7, 0, 0));
+  await system.waitTicks(5);
+  // Cutia: enterra a castanha e nasce a muda.
+  const c = bicho("am:cutia", -6, 2);
+  c.triggerEvent("am:toque");
+  await system.waitTicks(5);
+  exigir(!evento(j, "cutia"), "plantou sem castanha");
+  dar(5, "am:castanha", 3);
+  c.triggerEvent("am:toque");
+  await system.waitTicks(5);
+  exigir(quantos(j, "am:castanha") === 2, "a cutia não pegou a castanha");
+  await ate(() => evento(j, "cutia"), 500, "a cutia enterrar");
+  exigir(achar("am:muda_castanheira", Math.floor(j.location.x), Math.floor(j.location.y), Math.floor(j.location.z), 20).length, "sem muda");
+  c.remove();
+  // Anta: com fruta, deixa montar.
+  const a = bicho("am:anta", -7, 3);
+  exigir(!a.getComponent("minecraft:rideable"), "a anta já nasce mansa");
+  dar(6, "am:cupuacu", 2);
+  a.triggerEvent("am:toque");
+  await system.waitTicks(10);
+  exigir(quantos(j, "am:cupuacu") === 1 && a.getComponent("minecraft:rideable"), "a anta não amansou");
+  exigir(a.getComponent("minecraft:rideable").addRider(j), "não montou");
+  await ate(() => evento(j, "anta"), 200, "contar o passeio");
+  a.triggerEvent("am:cansar");
+  await system.waitTicks(10);
+  exigir(!a.getComponent("minecraft:rideable"), "a anta não cansou");
+  a.remove();
+  // Uirapuru: agachado e perto, ele canta e dá sorte.
+  j.teleport(na(-7, 0, 0));
+  const u = bicho("am:uirapuru", -7, 3);
+  j.isSneaking = true;
+  await ate(() => evento(j, "uirapuru"), 300, "ouvir o uirapuru");
+  exigir(!u.isValid && j.getDynamicProperty("am:sorte_ate") > world.getAbsoluteTime(), "uirapuru sem sorte");
+  j.isSneaking = false;
+  // Mãe da Seringueira: abençoa quem respeita; o leite dobra.
+  j.setDynamicProperty("am:respeito", 4);
+  dim().runCommand("time set 23500");
+  const m = bicho("am:mae_seringueira", -7, 3);
+  m.triggerEvent("am:conversa");
+  await system.waitTicks(10);
+  exigir(evento(j, "mae_seringueira") === 1 && j.getDynamicProperty("am:leite_ate") > world.getAbsoluteTime(), "sem bênção");
+  dim().runCommand("time set noon");
+  await ate(() => !m.isValid, 400, "a Mãe ir embora de dia");
+  // Muda de seringueira cresce com farinha de osso.
+  const p = na(-7, 0, 4);
+  dim().runCommand(`fill ${Math.floor(p.x) - 3} ${p.y} ${Math.floor(p.z) - 3} ${Math.floor(p.x) + 3} ${p.y + 14} ${Math.floor(p.z) + 3} air`);
+  dim().getBlock(p).setType("am:muda_seringueira");
+  j.teleport(na(-7, 0, 2));
+  dar(0, "minecraft:bone_meal", 40);
+  j.selectedSlotIndex = 0;
+  await system.waitTicks(4);
+  for (let i = 0; i < 30 && dim().getBlock(p).typeId !== "am:seringueira"; i++) {
+    j.interactWithBlock(t.relativeBlockLocation(dim().getBlock(p).location), Direction.North);
+    await system.waitTicks(4);
+  }
+  exigir(dim().getBlock(p).typeId === "am:seringueira", `a muda não cresceu: ${dim().getBlock(p).typeId}`);
+  log("PASSOU mata7");
+});
+
+teste("onca_boi", 1600, async (t) => {
+  const { j, bicho } = await palco(t);
+  dim().runCommand("time set midnight");
+  j.addEffect("resistance", 20000, { amplifier: 4 });
+  const a = bicho("am:onca_boi", 0, 6), b = bicho("am:onca_boi", 4, 6);
+  const fase = (e) => e.getComponent("minecraft:variant")?.value, vida = (e) => e.getComponent("minecraft:health").currentValue;
+  await ate(() => [fase(a), fase(b)].sort().join() === "0,2", 100, () => `os turnos: ${fase(a)} ${fase(b)}`);
+  const golpe = async (e) => { const v = vida(e); e.applyDamage(8, { cause: "entityAttack", damagingEntity: j }); await system.waitTicks(1); return v - vida(e); };
+  const caca = fase(a) === 0 ? a : b, dorme = caca === a ? b : a;
+  const g1 = await golpe(caca), g2 = await golpe(dorme);
+  log(`golpe de 8: caçando ${g1}, deitada ${g2}`);
+  exigir(g1 === 2 && g2 === 12, "o dano da Onça-boi está errado");
+  const onde = { ...dorme.location };
+  await system.waitTicks(40);
+  log(`deitada recuperou para ${vida(dorme)}; andou ${Math.hypot(dorme.location.x - onde.x, dorme.location.z - onde.z).toFixed(1)}`);
+  await ate(() => fase(caca) === 2 && fase(dorme) === 0, 250, "a troca de turno");
+  caca.applyDamage(900, { cause: "entityAttack", damagingEntity: j });
+  await ate(() => fase(dorme) === 1, 100, "a viúva ficar furiosa");
+  exigir(!evento(j, "onca_boi"), "contou antes da hora");
+  await system.waitTicks(12);
+  const g3 = await golpe(dorme);
+  exigir(g3 === 8, `viúva: ${g3}`);
+  await system.waitTicks(12);
+  dorme.applyDamage(900, { cause: "entityAttack", damagingEntity: j });
+  await ate(() => evento(j, "onca_boi"), 60, "contar a vitória");
+  await system.waitTicks(20);
+  const cascos = dim().getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === "am:casco_onca_boi").length + quantos(j, "am:casco_onca_boi");
+  exigir(cascos >= 1, "sem casco");
+  log("PASSOU onca_boi");
 });

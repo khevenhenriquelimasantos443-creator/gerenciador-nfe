@@ -9,6 +9,21 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.7.0 (pacote 7: o seringal)
+- **Seringal**: barracão abandonado na mata, com defumador, baú, estrada de seringa e um seringueiro que troca. O Diário mostra o mais perto.
+- **Seringueira**: corte com a Faca de Seringa, pendure a Tigelinha e colha o látex. Na chuva não corre. Depois, a árvore descansa.
+- **Defumador**: em cima da fogueira, 4 látex viram uma péla, e cada péla dá 4 borrachas.
+- **Botas de Borracha** (seguram a picada da surucucu, a ferroada da arraia, o choque do poraquê e metade da queda), **Poronga** (luz na
+  cabeça, abastecida com andiroba) e **Bola de Borracha** (chute, quica no chão e na parede).
+- **Quatro bichos**: a cutia enterra a castanha e nasce uma castanheira; a anta deixa montar em troca de fruta; a surucucu dá o bote em quem
+  chega perto; o uirapuru canta, a mata cala, e quem escuta agachado ganha sorte.
+- **Mãe da Seringueira**: colha 3 vezes sem ferir as árvores e ela aparece ao amanhecer. O látex dobra por 3 dias.
+- **Onça-boi**, chefe em casal: uma ataca com o couro fechado, a outra deita com a guarda aberta. O casco faz a 10ª máscara (força e velocidade).
+- 2 borrachas viram 1 bola de slime.
+- **14 missões novas** (116 no total), 3 Histórias da Mata e 4 bichos no Caderno de Campo.
+- Vale em mundo já criado; mudas de seringueira nascem sozinhas só em terreno novo. As artes novas são provisórias (pedido em
+  `docs/prompt-photoshop/PACOTE-7.md`).
+
 ## Novidades da 1.6.2 (artes finais do pacote 5)
 - **17 artes novas** feitas no Photoshop: 11 blocos (8 máscaras, bromélia com e sem água e Cristal da Serra), 3 ícones (pena, unha
   e manto) e 3 texturas de bichos (galo-da-serra, gavião-real e Capelobo). Todas as artes pedidas dos pacotes 1 a 6 são finais; só a

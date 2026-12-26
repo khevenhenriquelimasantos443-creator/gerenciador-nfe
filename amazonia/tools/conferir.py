@@ -71,7 +71,7 @@ IGNORAR = {"minecraft:overworld", "minecraft:nether", "minecraft:the_end", "mine
 for i in set(re.findall(r'"(minecraft:[a-z_]+)"', ts)) - IGNORAR:
     if i.endswith("_"):
         continue  # só um começo de nome
-    if not (tem_item(i) or i in BICHOS or i in {"minecraft:inventory", "minecraft:health", "minecraft:durability", "minecraft:riding", "minecraft:equippable", "minecraft:item", "minecraft:tameable", "minecraft:projectile", "minecraft:is_tamed", "minecraft:ageable", "minecraft:is_baby", "minecraft:stripped", "minecraft:rideable", "minecraft:movement"}) and i not in PART:
+    if not (tem_item(i) or i in BICHOS or i in {"minecraft:inventory", "minecraft:health", "minecraft:durability", "minecraft:riding", "minecraft:equippable", "minecraft:item", "minecraft:tameable", "minecraft:projectile", "minecraft:is_tamed", "minecraft:ageable", "minecraft:is_baby", "minecraft:stripped", "minecraft:rideable", "minecraft:movement", "minecraft:variant"}) and i not in PART:
         erro("código usa nome desconhecido:", i)
 
 textos = {}

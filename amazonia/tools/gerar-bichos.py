@@ -330,6 +330,43 @@ BICHOS["ipupiara"] = dict(ossos=o, cubos=c, cores={"corpo": "#2e5a5a", "cabeca":
                           olhos="#f8e860", escamas="#4a8480", anim="ipupiara")
 
 
+# Pacote 7 (1.7.0): o seringal. Cutia, anta, surucucu, uirapuru, seringueiro, Mãe da Seringueira, Onça-boi e a bola de borracha.
+o, c = quadrupede((5, 5, 9), (4, 4, 5), (1, 4, 2))
+c += [("head", [-2, 10, -6.5], [1, 2, 1], "orelha"), ("head", [1, 10, -6.5], [1, 2, 1], "orelha"), ("body", [-2, 5, 4.5], [4, 3, 1], "garupa")]
+BICHOS["cutia"] = dict(ossos=o, cubos=c, cores={"corpo": "#7a4a26", "cabeca": "#6e4224", "perna": "#3c2616", "orelha": "#c89078", "garupa": "#c8641e", "barriga": "#c8a070"}, olhos="#120c08", anim="quadrupede")
+
+o, c = quadrupede((12, 11, 20), (7, 8, 9), (4, 7, 4))
+c += [("head", [-1.5, 11, -21], [3, 4, 3], "tromba"), ("head", [-4, 18, -13], [2, 3, 1], "orelha"), ("head", [2, 18, -13], [2, 3, 1], "orelha"), ("body", [-1, 18, -10], [2, 1, 10], "crina")]
+BICHOS["anta"] = dict(ossos=o, cubos=c, cores={"corpo": "#5a4636", "cabeca": "#66503e", "perna": "#3a2c22", "tromba": "#76604c", "orelha": "#e8e0d0", "crina": "#2a1e16", "barriga": "#7a6450"}, olhos="#0e0a08", anim="quadrupede")
+
+o, c = corrente((4, 3, 6), (3, 3, 8), 6)
+BICHOS["surucucu"] = dict(ossos=o, cubos=c, cores={"corpo": "#c08a4a", "cabeca": "#a8743a", "cauda": "#6e5230", "barriga": "#ecdcb4"}, olhos="#f0c030", pintas="#1e130a", anim="cobra")
+
+o = [("body", None, [0, 3, 0]), ("head", "body", [0, 6, -1]), ("wing0", "body", [-2, 5.5, 0]), ("wing1", "body", [2, 5.5, 0]), ("tail", "body", [0, 4, 2])]
+c = [("body", [-2, 2, -2], [4, 4, 5], "corpo"), ("head", [-1.5, 5, -4], [3, 3, 3], "cabeca"), ("head", [-0.5, 5.5, -6], [1, 1, 2], "bico"), ("body", [-1.5, 3, -2.5], [3, 3, 1], "peito"),
+     ("wing0", [-3, 2.5, -1], [1, 3, 4], "asa"), ("wing1", [2, 2.5, -1], [1, 3, 4], "asa"), ("tail", [-1, 4, 3], [2, 1, 4], "cauda"), ("body", [-1.5, 0, 0], [1, 2, 1], "pe"), ("body", [0.5, 0, 0], [1, 2, 1], "pe")]
+BICHOS["uirapuru"] = dict(ossos=o, cubos=c, cores={"corpo": "#6a4426", "cabeca": "#b4501e", "peito": "#d06a26", "bico": "#2a2420", "asa": "#4e321c", "cauda": "#3e2816", "pe": "#8a7a6a", "barriga": "#a89078"}, olhos="#101010", anim="ave")
+
+BICHOS["seringueiro"] = pessoa({"corpo": "#d8cfb4", "cabeca": "#8a5a3c", "braco": "#8a5a3c", "perna": "#46566a", "bota": "#1e1c1c", "chapeu": "#6e5a34", "lampiao": "#c89a3a", "bolsa": "#5a4024", "barriga": "#d8cfb4"},
+                               [("head", [-4.5, 30, -4.5], [9, 3, 9], "chapeu"), ("head", [-1.5, 30, -6.5], [3, 4, 2], "lampiao"), ("leg0", [-4.5, 0, -2.5], [5, 6, 5], "bota"), ("leg1", [-0.5, 0, -2.5], [5, 6, 5], "bota"), ("body", [4, 13, -2.5], [2, 5, 5], "bolsa")])
+
+BICHOS["mae_seringueira"] = pessoa({"corpo": "#3e6a34", "cabeca": "#9c8468", "braco": "#8c765c", "perna": "#7c6850", "cabelo": "#2e4a22", "folha": "#5a9a44", "leite": "#f6f2e6", "barriga": "#3e6a34"},
+                                   [("head", [-4.5, 30, -4.5], [9, 3, 9], "cabelo"), ("head", [-4.5, 14, 2], [9, 16, 3], "cabelo"), ("head", [-5, 32, -5], [10, 2, 10], "folha"), ("body", [-5, 9, -3], [10, 4, 6], "folha"),
+                                    ("leg0", [-3.5, 3, -2.5], [3, 5, 1], "leite"), ("leg1", [0.5, 3, -2.5], [3, 5, 1], "leite")])
+
+# Onça-boi: onça do tamanho de um touro, com cascos no lugar das patas.
+o, c = quadrupede((11, 11, 24), (9, 8, 9), (4, 11, 4))
+o.append(("tail", "body", [0, 20, 12]))
+c += [("tail", [-1, 19, 12], [2, 2, 14], "cauda"), ("tail", [-1.5, 18.5, 26], [3, 3, 3], "ponta"), ("head", [-2.5, 15, -22], [5, 4, 3], "focinho"), ("head", [-4.5, 23, -16], [3, 2, 1], "orelha"), ("head", [1.5, 23, -16], [3, 2, 1], "orelha")]
+for i, (x, z) in enumerate([(-6, 7.5), (1, 7.5), (-6, -12.5), (1, -12.5)]):
+    c.append((f"leg{i}", [x, 0, z], [5, 3, 5], "casco"))
+BICHOS["onca_boi"] = dict(ossos=o, cubos=c, cores={"corpo": "#b8742a", "cabeca": "#c08032", "perna": "#a4662a", "cauda": "#b8742a", "ponta": "#1e140e", "focinho": "#e8d8b4", "orelha": "#2a1c12", "casco": "#1a1614", "barriga": "#ecd8ac"},
+                          olhos="#ff5020", pintas="#241610", anim="onca_boi")
+
+BICHOS["bola"] = dict(ossos=[("body", None, [0, 4, 0])], cubos=[("body", [-4, 1, -3], [8, 6, 6], "corpo"), ("body", [-3, 1, -4], [6, 6, 8], "corpo"), ("body", [-3, 0, -3], [6, 8, 6], "corpo")],
+                      cores={"corpo": "#3a2c22"}, anim="bola")
+
+
 def box_uv_tamanho(s):
     w_, h_, d_ = [max(1, int(round(x))) for x in s]
     return 2 * (d_ + w_), d_ + h_
@@ -480,6 +517,15 @@ def animacoes(nome, tipo, ossos):
     elif tipo == "arraia":  # as abas ondulam; a cauda acompanha
         bate = lambda s: {"rotation": [0, 0, f"{s}math.sin(query.life_time * 260) * (8 + 18 * query.modified_move_speed)"]}
         a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"wing0": bate(""), "wing1": bate("-"), "tail": {"rotation": [0, "math.sin(query.life_time * 160) * 12", 0]}, "tail2": {"rotation": [0, "math.sin(query.life_time * 160 - 60) * 16", 0]}}}
+    elif tipo == "onca_boi":  # variante 2: deitada, descansando; variante 1: furiosa
+        perna = lambda s, dobra: {"rotation": [f"query.variant == 2 ? {dobra} : {s}math.cos(query.modified_distance_moved * 30) * 55.0 * query.modified_move_speed", 0, 0], "position": [0, "query.variant == 2 ? -7 : 0", 0]}
+        desce = {"position": [0, "query.variant == 2 ? -7 : 0", 0]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"leg0": perna("", -80), "leg3": perna("", -80), "leg1": perna("-", -80), "leg2": perna("-", -80), "body": desce,
+                                           "head": {**desce, "rotation": ["query.variant == 2 ? 22 + math.sin(query.life_time * 120) * 3 : 0", 0, 0]},
+                                           "tail": {"rotation": ["query.variant == 2 ? -20 : -45", "math.sin(query.life_time * 150) * (query.variant == 1 ? 30 : 12)", 0]}}}
+        del a[f"animation.am.{nome}.olhar"]
+    elif tipo == "bola":
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"body": {"rotation": ["query.modified_distance_moved * 110", 0, 0]}}}
     elif tipo.startswith("quadrupede"):
         k = "20.0" if tipo == "quadrupede_lento" else "38.17"
         perna = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * {k}) * 60.0 * query.modified_move_speed", 0, 0]}
@@ -723,6 +769,8 @@ TROCAS = {
                  troca(ESM, 2, "am:matapi", 1), troca(ESM, 4, "am:arpao", 1, 4), troca(ESM, 1, "minecraft:jungle_boat", 1, 4),
                  troca(ESM, 10, "am:motor_rabeta", 1, 2), troca(ESM, 1, "am:jambu", 4),
                  troca(ESM, 1, "am:cuia", 3), troca(ESM, 2, "am:rede", 1, 4), troca(ESM, 5, "am:zarabatana", 1, 2)],
+    "seringueiro": [troca("am:pela_borracha", 1, ESM, 2), troca("am:latex", 8, ESM, 1), troca("am:farinha", 10, ESM, 1), troca(ESM, 1, "am:tigelinha", 4), troca(ESM, 3, "am:faca_seringa", 1, 4), troca(ESM, 2, "am:muda_seringueira", 1),
+                    troca(ESM, 5, "am:poronga", 1, 2), troca(ESM, 2, "am:andiroba", 6), troca(ESM, 4, "am:bola_borracha", 1, 4), troca(ESM, 6, "am:defumador", 1, 2)],
     "farinheira": [troca("am:mandioca", 12, ESM, 1), troca("am:acai", 10, ESM, 1), troca("am:castanha", 8, ESM, 1),
                    troca(ESM, 1, "am:farinha", 8), troca(ESM, 2, "am:tucupi", 1, 8), troca(ESM, 3, "am:tacaca", 1, 6),
                    troca(ESM, 2, "am:beiju", 3), troca(ESM, 3, "am:oferenda", 1, 4), troca(ESM, 6, "am:forno_farinha", 1, 2),
@@ -848,7 +896,42 @@ COMPORTAMENTO["ipupiara"] = dict(c={**lenda("ipupiara", 180, "Ipupiara"), **terr
                                           "am:cansar": {"remove": {"component_groups": ["am:solto", "am:armando"]}, "add": {"component_groups": ["am:cansado"]}},
                                           "am:soltar": {"remove": {"component_groups": ["am:armando", "am:cansado"]}, "add": {"component_groups": ["am:solto"]}}})
 
+# Pacote 7 (1.7.0): o seringal. Ver scripts/seringal.ts, bola.ts, mata7.ts e onca_boi.ts.
+COMPORTAMENTO["cutia"] = dict(c={**comum("cutia", 8, (0.5, 0.6), ["mob", "presa"]), **terrestre(0.32), **panico(1.6), **TOCAR("action.interact.feed")}, eventos=TOQUE,
+                              spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=6, grupo=(1, 2), dens=4))
+# Anta: ganhou fruta, deixa montar por 2 minutos (o temporizador do próprio jogo tira o grupo).
+COMPORTAMENTO["anta"] = dict(c={**comum("anta", 40, (1.2, 1.3), ["mob"]), **terrestre(0.2), "minecraft:scale": {"value": 1.1}, "minecraft:knockback_resistance": {"value": 0.6}, "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 0.6}},
+                             grupos={"am:arisca": TOCAR("action.interact.feed"),
+                                     "am:amiga": {"minecraft:rideable": {"seat_count": 1, "family_types": ["player"], "interact_text": "action.interact.mount", "seats": [{"position": [0.0, 1.15, 0.1]}]}, "minecraft:input_ground_controlled": {}, "minecraft:movement": {"value": 0.3},
+                                                  "minecraft:timer": {"looping": False, "time": 120, "time_down_event": {"event": "am:cansar", "target": "self"}}}},
+                             eventos={**TOQUE, "minecraft:entity_spawned": {"add": {"component_groups": ["am:arisca"]}}, "am:amansar": {"remove": {"component_groups": ["am:arisca"]}, "add": {"component_groups": ["am:amiga"]}},
+                                      "am:cansar": {"remove": {"component_groups": ["am:amiga"]}, "add": {"component_groups": ["am:arisca"]}}},
+                             spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=3, grupo=(1, 1), dens=2))
+COMPORTAMENTO["surucucu"] = dict(c={**comum("surucucu", 14, (0.7, 0.4), ["mob"]), **terrestre(0.16), **caca(4, 4, [{"all_of": [familia("player"), SEM_AMULETO]}], vel_ataque=1.4)},
+                                 spawn=dict(pop="animal", onde="surface", bioma=SELVA, peso=2, grupo=(1, 1), dens=1))
+COMPORTAMENTO["uirapuru"] = dict(c={**_arara, **comum("uirapuru", 4, (0.4, 0.5), ["mob", "ave", "lenda"]), "minecraft:movement": {"value": 0.25}, "minecraft:flying_speed": {"value": 0.25}}, spawn=None)
+COMPORTAMENTO["seringueiro"] = ribeirinho("seringueiro")
+COMPORTAMENTO["mae_seringueira"] = dict(c={**lenda("mae_seringueira", 40), **terrestre(0.2), **_manso, "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.4},
+                                           "minecraft:behavior.look_at_player": {"priority": 2, "look_distance": 16, "probability": 0.6}, **CONVERSA("action.interact.talk")},
+                                        spawn=None, eventos={"am:conversa": {}})
+# Onça-boi: anda em casal. Uma caça com o couro fechado enquanto a outra descansa, com a guarda aberta; o script troca os turnos. A viúva fica furiosa.
+_caca = caca(9, 32, [familia("player")], vel_ataque=1.45)
+_avanca = {k: v for k, v in _caca.items() if k != "minecraft:attack"}
+_fases = ["am:cacando", "am:descansando", "am:furiosa"]
+_fase = lambda n: {"remove": {"component_groups": [f for f in _fases if f != n]}, "add": {"component_groups": [n]}}
+COMPORTAMENTO["onca_boi"] = dict(c={**lenda("onca_boi", 90, "Onça-boi"), **terrestre(0.29), "minecraft:collision_box": {"width": 1.3, "height": 1.6}, "minecraft:scale": {"value": 1.1}, "minecraft:knockback_resistance": {"value": 0.9},
+                                    "minecraft:attack": _caca["minecraft:attack"], "minecraft:follow_range": {"value": 40, "max": 48}, "minecraft:experience_reward": {"on_death": "60"}},
+                                 spawn=None,
+                                 grupos={"am:cacando": {**_avanca, **_couro(0.25), "minecraft:variant": {"value": 0}}, "am:descansando": {**_couro(1.5), **_parado, "minecraft:variant": {"value": 2}},
+                                         "am:furiosa": {**_avanca, **_couro(1.0), "minecraft:movement": {"value": 0.33}, "minecraft:variant": {"value": 1}}},
+                                 eventos={"minecraft:entity_spawned": {"add": {"component_groups": ["am:cacando"]}}, "am:cacar": _fase("am:cacando"), "am:descansar": _fase("am:descansando"), "am:enfurecer": _fase("am:furiosa")})
+COMPORTAMENTO["bola"] = dict(c={"minecraft:type_family": {"family": ["bola", "inanimate"]}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:collision_box": {"width": 0.5, "height": 0.5}, "minecraft:physics": {}, "minecraft:persistent": {},
+                                "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:breathable": {"breathes_air": True, "breathes_water": True, "total_supply": 15, "suffocate_time": 0},
+                                "minecraft:buoyant": {"apply_gravity": True, "base_buoyancy": 1.05, "simulate_waves": True, "liquid_blocks": ["minecraft:water", "minecraft:flowing_water"]}, **TOCAR("am.botao.chutar")},
+                             spawn=None, eventos=TOQUE)
+
 LOOT = {
+    "onca_boi": [("am:casco_onca_boi", 1, 2, 1.0)],
     "arraia": [("am:ferrao_arraia", 1, 1, 1.0)],
     "ipupiara": [("am:bigode_ipupiara", 2, 3, 1.0)],
     "jacare": [("am:carne_jacare", 1, 3, 1.0), ("am:dente_jacare", 1, 3, 1.0)],
@@ -864,7 +947,9 @@ LOOT = {
     "mapinguari": [("am:garra_mapinguari", 2, 3, 1.0)],
     "capelobo": [("am:unha_capelobo", 2, 3, 1.0)],
 }
-OVO = {"peixe_boi": ("#5c6468", "#e8c8c4"), "tartaruga": ("#5a5232", "#d8c88a"), "arraia": ("#6a4e30", "#d8a850"), "norato": ("#d8c078", "#3a8ad0"), "honorato": ("#e8e0c8", "#17120e"), "ipupiara": ("#2e5a5a", "#c8503a"),
+OVO = {"cutia": ("#7a4a26", "#c8641e"), "anta": ("#5a4636", "#e8e0d0"), "surucucu": ("#c08a4a", "#1e130a"), "uirapuru": ("#6a4426", "#d06a26"), "seringueiro": ("#d8cfb4", "#46566a"),
+       "mae_seringueira": ("#3e6a34", "#f6f2e6"), "onca_boi": ("#b8742a", "#1a1614"), "bola": ("#3a2c22", "#6a5442"),
+       "peixe_boi": ("#5c6468", "#e8c8c4"), "tartaruga": ("#5a5232", "#d8c88a"), "arraia": ("#6a4e30", "#d8a850"), "norato": ("#d8c078", "#3a8ad0"), "honorato": ("#e8e0c8", "#17120e"), "ipupiara": ("#2e5a5a", "#c8503a"),
        "galo_da_serra": ("#f2701a", "#26201e"), "gaviao_real": ("#3a3e46", "#eceae2"), "capelobo": ("#3c2c22", "#f0a080"),
        "tucano": ("#17171c", "#f28a1e"), "tamandua": ("#5e5348", "#1c1816"), "ariranha": ("#5a3a24", "#ecdcb4"), "jacare": ("#22261e", "#e8b830"), "sapo": ("#1f6fe0", "#f2c81e"),
        "vagalume": ("#1a2a18", "#e8ff70"), "tambaqui": ("#6e7a3e", "#1c1e14"),
@@ -873,7 +958,9 @@ OVO = {"peixe_boi": ("#5c6468", "#e8c8c4"), "tartaruga": ("#5a5232", "#d8c88a"),
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
        "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0"),
        "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040"), "mapinguari": ("#4a3a2a", "#e03020")}
-NOMES = {"peixe_boi": ("Peixe-boi", "Amazonian Manatee"), "tartaruga": ("Tartaruga-da-amazônia", "Giant River Turtle"), "arraia": ("Arraia-de-fogo", "Freshwater Stingray"),
+NOMES = {"cutia": ("Cutia", "Agouti"), "anta": ("Anta", "Tapir"), "surucucu": ("Surucucu", "Bushmaster"), "uirapuru": ("Uirapuru", "Musician Wren"), "seringueiro": ("Seringueiro", "Rubber Tapper"),
+         "mae_seringueira": ("Mãe da Seringueira", "Mother of the Rubber Tree"), "onca_boi": ("Onça-boi", "Ox-hoofed Jaguar"), "bola": ("Bola de Borracha", "Rubber Ball"),
+         "peixe_boi": ("Peixe-boi", "Amazonian Manatee"), "tartaruga": ("Tartaruga-da-amazônia", "Giant River Turtle"), "arraia": ("Arraia-de-fogo", "Freshwater Stingray"),
          "norato": ("Cobra Norato", "Cobra Norato"), "honorato": ("Honorato", "Honorato"), "ipupiara": ("Ipupiara", "Ipupiara"),
          "galo_da_serra": ("Galo-da-serra", "Cock-of-the-rock"), "gaviao_real": ("Gavião-real", "Harpy Eagle"), "capelobo": ("Capelobo", "Capelobo"),
          "tucano": ("Tucano", "Toucan"), "tamandua": ("Tamanduá-bandeira", "Giant Anteater"), "ariranha": ("Ariranha", "Giant Otter"), "jacare": ("Jacaré-açu", "Black Caiman"),
@@ -889,6 +976,8 @@ NOMES = {"peixe_boi": ("Peixe-boi", "Amazonian Manatee"), "tartaruga": ("Tartaru
 # bicho: (parado, machucado, morte, passo, tom, volume)
 _P = ("fish.hurt", "fish.death", None)
 VOZES = {
+    "cutia": ("rabbit.idle", "rabbit.hurt", "rabbit.death", "rabbit.hop", 0.7, 0.5), "anta": ("sniffer.idle", "sniffer.hurt", "sniffer.death", "sniffer.step", 1.4, 0.5), "surucucu": (None, "cat.hiss", "spider.death", None, 0.6, 0.6),
+    "uirapuru": (None, "parrot.hurt", "parrot.death", "parrot.step", 1.6, 0.4), "onca_boi": ("ravager.ambient", "ravager.hurt", "ravager.death", "ravager.step", 1.1, 0.8),
     "peixe_boi": ("dolphin.idle_water", "dolphin.hurt", "dolphin.death", None, 0.5, 0.5), "tartaruga": ("turtle.ambient", "turtle.hurt", "turtle.death", "turtle.step", 0.8, 0.5), "arraia": (None, *_P, 0.5, 0.5),
     "norato": ("cat.hiss", "cat.hiss", "spider.death", None, 0.7, 0.4), "ipupiara": ("drowned.say_water", "drowned.hurt_water", "drowned.death_water", "drowned.step", 0.5, 1.0),
     "capivara": ("pig.say", "pig.hurt", "pig.death", "pig.step", 1.3, 0.5), "onca": ("polarbear.idle", "polarbear.hurt", "polarbear.death", "wolf.step", 0.8, 0.8),

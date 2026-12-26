@@ -1,5 +1,5 @@
 import { BlockVolume, Dimension, Player, system, world } from "@minecraft/server";
-import { ehBiomaSelva, LUGARES, PROPS } from "./config.js";
+import { ehBiomaSelva, LUGARES, PROPS, SERINGAL } from "./config.js";
 import { chaoEm } from "./terreno.js";
 
 /*
@@ -7,10 +7,11 @@ import { chaoEm } from "./terreno.js";
  * geoglifo e aldeia da copa como num tabuleiro: há sempre um de cada por perto. A posição sai da semente do mundo, então
  * nada fica guardado até alguém chegar lá. O lugar só é montado (aos poucos) quando um jogador está a LUGARES.montar blocos.
  * Vale em mundo antigo: não monta onde não é selva nem onde há construção.
+ * O seringal (1.7.0) usa uma grade à parte, de SERINGAL.celula blocos, com a chave "s:cx,cz": nada muda nos lugares que já existiam.
  * Guardado por lugar, no mundo: "x,y,z,estado" (c = montando, p = pronto, v = visitado) ou "ruim:motivo".
  */
 const SUP = "minecraft:overworld";
-export type TipoLugar = "geoglifo" | "copa";
+export type TipoLugar = "geoglifo" | "copa" | "seringal";
 export type Lugar = { chave: string; tipo: TipoLugar; x: number; z: number; forma: number };
 type Feito = { x: number; y: number; z: number; estado: string };
 type Montador = (dim: Dimension, l: Lugar, x: number, y: number, z: number, fim: () => void) => void;
@@ -41,6 +42,22 @@ function lugarDe(cx: number, cz: number): Lugar {
   }
   return l;
 }
+/** Seringal da célula: o primeiro de 6 pontos sorteados que fique longe de geoglifos e aldeias da copa; sem nenhum, não há. */
+const seringais = new Map<string, Lugar | null>();
+function seringalDe(cx: number, cz: number): Lugar | null {
+  const chave = `s:${cx},${cz}`;
+  let l = seringais.get(chave);
+  if (l === undefined) {
+    l = null;
+    const c = SERINGAL.celula, folga = c - SERINGAL.margem * 2;
+    for (let n = 0; n < 6 && !l; n++) {
+      const x = Math.floor(cx * c + SERINGAL.margem + sorteio(cx, cz, 10 + n * 2) * folga), z = Math.floor(cz * c + SERINGAL.margem + sorteio(cx, cz, 11 + n * 2) * folga);
+      if (vizinhos(x, z, 1).every((v) => Math.hypot(v.x - x, v.z - z) >= SERINGAL.afastado)) l = { chave, tipo: "seringal", x, z, forma: 0 };
+    }
+    seringais.set(chave, l);
+  }
+  return l;
+}
 function feito(l: Lugar): Feito | "ruim" | undefined {
   const v = world.getDynamicProperty(PROPS.lugar + l.chave);
   if (typeof v !== "string") return undefined;
@@ -65,10 +82,21 @@ function livre(l: Lugar): boolean {
     }
   return true;
 }
-function emVolta(j: Player, raio: number): Lugar[] {
-  const cx = Math.floor(j.location.x / LUGARES.celula), cz = Math.floor(j.location.z / LUGARES.celula);
+/** Geoglifos e aldeias da copa das células em volta de (x, z). */
+function vizinhos(x: number, z: number, raio: number): Lugar[] {
+  const cx = Math.floor(x / LUGARES.celula), cz = Math.floor(z / LUGARES.celula);
   const r: Lugar[] = [];
   for (let dx = -raio; dx <= raio; dx++) for (let dz = -raio; dz <= raio; dz++) r.push(lugarDe(cx + dx, cz + dz));
+  return r;
+}
+function emVolta(j: Player, raio: number): Lugar[] {
+  const r = vizinhos(j.location.x, j.location.z, raio);
+  const cx = Math.floor(j.location.x / SERINGAL.celula), cz = Math.floor(j.location.z / SERINGAL.celula);
+  for (let dx = -raio; dx <= raio; dx++)
+    for (let dz = -raio; dz <= raio; dz++) {
+      const s = seringalDe(cx + dx, cz + dz);
+      if (s) r.push(s);
+    }
   return r;
 }
 

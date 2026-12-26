@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:faca_seringa",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_faca_seringa",
+      "minecraft:display_name": {
+        "value": "item.am:faca_seringa.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 160
+      },
+      "minecraft:damage": {
+        "value": 3
+      }
+    }
+  }
+}

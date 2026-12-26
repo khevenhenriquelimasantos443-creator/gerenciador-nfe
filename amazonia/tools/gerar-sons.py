@@ -246,12 +246,41 @@ def buzio():
     return eco((x + 0.12 * r) * envelope(len(x), 0.35, 0.9), 0.35, 0.45)
 
 
+def uirapuru():
+    """Canto de flauta: frases curtas, com saltos grandes e pausas, como quem conversa sozinho na mata."""
+    frases = [[(1320, .22), (1760, .30), (1480, .16), (2217, .42)], [(1976, .18), (1480, .24), (1661, .50)], [(1320, .16), (1661, .16), (1976, .16), (2637, .55)], [(2217, .20), (1760, .22), (1320, .60)]]
+    partes = []
+    for frase in frases:
+        for f, d in frase:
+            v = fm(lambda t, f=f, d=d: f * (1 - 0.035 * np.exp(-t / 0.02)) + 14 * np.sin(2 * np.pi * 6.5 * t) * min(1, t / 0.25), d, 0.10)
+            v = v + suave(rng.normal(0, 1, len(v)), 2) * 0.05  # sopro
+            partes += [v * envelope(len(v), 0.018, min(0.09, d / 3)), np.zeros(int(0.035 * TX))]
+        partes.append(np.zeros(int(0.42 * TX)))
+    return eco(np.concatenate(partes), 0.21, 0.42, 5)
+
+
+def onca_boi():
+    """Esturro de onça que termina em mugido."""
+    d = 2.6
+    t = t_(d)
+    esturro = fm(lambda t: 78 + 22 * np.sin(2 * np.pi * 0.9 * t), d, 0.9) * (0.45 + 0.55 * np.sin(2 * np.pi * 17 * t) ** 2)
+    ar = suave(rng.normal(0, 1, len(t)), 14) * 2.2 * (0.5 + 0.5 * np.sin(2 * np.pi * 17 * t) ** 2)
+    x = (esturro + ar) * envelope(len(t), 0.12, 0.9)
+    m = fm(lambda t: 118 + 62 * np.sin(np.pi * min(1, t / 1.7)), 1.7, 0.8)
+    m = m * envelope(len(m), 0.25, 0.5) * 0.9
+    y = np.zeros(int(3.4 * TX))
+    y[:len(x)] += x
+    y[int(1.6 * TX):int(1.6 * TX) + len(m)] += m
+    return eco(y, 0.17, 0.35)
+
+
 SONS = {  # nome: (função, categoria, alcance, volume)
     "assobio": (assobio, "hostile", 48, 0.9), "canto_iara": (canto_iara, "hostile", 40, 0.9), "mosquito": (mosquito, "neutral", 8, 0.7),
     "rabeta": (rabeta, "neutral", 32, 0.7), "mapinguari": (mapinguari, "hostile", 64, 1.0), "mata_dia": (mata_dia, "ambient", 16, 0.6),
     "mata_noite": (mata_noite, "ambient", 16, 0.6), "festa": (festa, "record", 48, 0.8),
     "matinta": (matinta, "hostile", 64, 0.9), "boitata": (boitata, "hostile", 48, 1.0), "anhanga": (anhanga, "neutral", 48, 0.8), "jaci": (jaci, "player", 16, 0.8), "capelobo": (capelobo, "hostile", 64, 1.0),
     "ipupiara": (ipupiara, "hostile", 48, 1.0), "buzio": (buzio, "player", 48, 0.9),
+    "uirapuru": (uirapuru, "neutral", 40, 0.9), "onca_boi": (onca_boi, "hostile", 64, 1.0),
 }
 
 if __name__ == "__main__":

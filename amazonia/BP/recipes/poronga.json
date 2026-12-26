@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "am:poronga"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " T ",
+      "FAF"
+    ],
+    "key": {
+      "T": {
+        "item": "minecraft:torch"
+      },
+      "F": {
+        "item": "minecraft:iron_ingot"
+      },
+      "A": {
+        "item": "am:andiroba"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:poronga",
+      "count": 1
+    }
+  }
+}

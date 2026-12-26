@@ -1,0 +1,206 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:seringueira",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:corte": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        },
+        "am:lado": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        },
+        "am:tigela": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.am.seringueira",
+        "bone_visibility": {
+          "tigela": "q.block_state('am:tigela') == true",
+          "leite": "q.block_state('am:tigela') == true && q.block_state('am:corte') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_seringueira",
+          "render_method": "opaque"
+        },
+        "topo": {
+          "texture": "am_seringueira_topo",
+          "render_method": "opaque"
+        },
+        "frente": {
+          "texture": "am_seringueira",
+          "render_method": "opaque"
+        },
+        "lata": {
+          "texture": "am_tigelinha",
+          "render_method": "opaque"
+        },
+        "leite": {
+          "texture": "am_latex",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.0,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_axe')"
+            },
+            "destroy_speed": 6.0
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 5
+      },
+      "minecraft:map_color": "#9a9282",
+      "minecraft:tick": {
+        "interval_range": [
+          500,
+          900
+        ],
+        "looping": true
+      },
+      "am:seringueira": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:lado') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:lado') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:lado') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:corte') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_seringueira",
+              "render_method": "opaque"
+            },
+            "topo": {
+              "texture": "am_seringueira_topo",
+              "render_method": "opaque"
+            },
+            "frente": {
+              "texture": "am_seringueira_corte",
+              "render_method": "opaque"
+            },
+            "lata": {
+              "texture": "am_tigelinha",
+              "render_method": "opaque"
+            },
+            "leite": {
+              "texture": "am_latex",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:corte') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_seringueira",
+              "render_method": "opaque"
+            },
+            "topo": {
+              "texture": "am_seringueira_topo",
+              "render_method": "opaque"
+            },
+            "frente": {
+              "texture": "am_seringueira_corte",
+              "render_method": "opaque"
+            },
+            "lata": {
+              "texture": "am_tigelinha",
+              "render_method": "opaque"
+            },
+            "leite": {
+              "texture": "am_latex",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('am:corte') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_seringueira",
+              "render_method": "opaque"
+            },
+            "topo": {
+              "texture": "am_seringueira_topo",
+              "render_method": "opaque"
+            },
+            "frente": {
+              "texture": "am_seringueira_cicatriz",
+              "render_method": "opaque"
+            },
+            "lata": {
+              "texture": "am_tigelinha",
+              "render_method": "opaque"
+            },
+            "leite": {
+              "texture": "am_latex",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -138,6 +138,21 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "encante", objetivo: { tipo: "evento", evento: "encante" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
   { id: "ipupiara", objetivo: { tipo: "evento", evento: "ipupiara" }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
   { id: "cuia_encantada", objetivo: { tipo: "ter", item: "am:cuia_encantada", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 6 }] },
+  // Pacote 7 (1.7.0): o seringal
+  { id: "seringal", objetivo: { tipo: "evento", evento: "seringal" }, recompensa: [{ item: "minecraft:emerald", quantidade: 3 }] },
+  { id: "sangrar", objetivo: { tipo: "evento", evento: "sangrar" }, recompensa: [{ item: "am:tigelinha", quantidade: 4 }] },
+  { id: "latex", objetivo: { tipo: "ter", item: "am:latex", qtd: 4 }, recompensa: [{ item: "am:latex", quantidade: 2 }] },
+  { id: "defumar", objetivo: { tipo: "evento", evento: "defumar" }, recompensa: [{ item: "am:muda_seringueira", quantidade: 2 }] },
+  { id: "muda_seringueira", objetivo: { tipo: "colocar", bloco: "am:muda_seringueira", qtd: 2 }, recompensa: [{ item: "am:latex", quantidade: 4 }] },
+  { id: "botas_borracha", objetivo: { tipo: "ter", item: "am:botas_borracha", qtd: 1 }, recompensa: [{ item: "am:castanha", quantidade: 4 }] },
+  { id: "botas", objetivo: { tipo: "evento", evento: "botas" }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
+  { id: "bola", objetivo: { tipo: "evento", evento: "bola" }, recompensa: [{ item: "am:creme_cupuacu", quantidade: 2 }] },
+  { id: "cutia", objetivo: { tipo: "evento", evento: "cutia" }, recompensa: [{ item: "am:guarana", quantidade: 4 }] },
+  { id: "anta", objetivo: { tipo: "evento", evento: "anta" }, recompensa: [{ item: "am:cupuacu", quantidade: 4 }] },
+  { id: "poronga", objetivo: { tipo: "evento", evento: "poronga" }, recompensa: [{ item: "am:andiroba", quantidade: 4 }] },
+  { id: "uirapuru", extra: true, objetivo: { tipo: "evento", evento: "uirapuru" }, recompensa: [{ item: "minecraft:diamond", quantidade: 2 }] },
+  { id: "mae_seringueira", extra: true, objetivo: { tipo: "evento", evento: "mae_seringueira" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
+  { id: "onca_boi", objetivo: { tipo: "evento", evento: "onca_boi" }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
   { id: "caderno", extra: true, objetivo: { tipo: "evento", evento: "caderno" }, recompensa: [{ item: "minecraft:diamond", quantidade: 5 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },
@@ -236,7 +251,7 @@ export function abrirDiario(j: Player): void {
   somar(j, "diario");
   const e = ler(j);
   const m = proxima(e);
-  const copa = maisPerto(j, "copa"), geoglifo = maisPerto(j, "geoglifo");
+  const copa = maisPerto(j, "copa"), geoglifo = maisPerto(j, "geoglifo"), seringal = maisPerto(j, "seringal");
   const extras = MISSOES.filter((x) => x.extra && x !== m && !e.feitas.includes(x.id));
   const corpo = m
     ? { rawtext: [
@@ -252,6 +267,7 @@ export function abrirDiario(j: Player): void {
         ...(ondeTepui() ? [{ text: "\n" }, { translate: "am.diario.cabeceiras", with: [ondeTepui()!] }] : []),
         ...(copa ? [{ text: "\n" }, { translate: "am.diario.copa", with: [copa] }] : []),
         ...(geoglifo ? [{ text: "\n" }, { translate: "am.diario.geoglifo", with: [geoglifo] }] : []),
+        ...(seringal ? [{ text: "\n" }, { translate: "am.diario.seringal", with: [seringal] }] : []),
         // As extras dependem de uma data ou da sorte: ficam listadas à parte, sem segurar a fila.
         ...(extras.length ? [{ text: "\n\n" }, { translate: "am.diario.extras" }, ...extras.flatMap((x) => [{ text: "\n- " }, { translate: `am.missao.${x.id}` }])] : []),
       ] }

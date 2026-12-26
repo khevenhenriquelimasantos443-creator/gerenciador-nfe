@@ -3,7 +3,7 @@ import { IRA, PLANTAS } from "./config.js";
 import { chuvosa } from "./clima.js";
 import { mudarIra } from "./curupira.js";
 import { fatorSorte } from "./sorte.js";
-import { ehAgua, ehMole, por } from "./terreno.js";
+import { coluna, ehAgua, ehMole, ehTronco, por } from "./terreno.js";
 
 /*
  * Plantas de verdade: a roça de mandioca (planta com a maniva), o pé de guaraná e as mudas nativas (açaizeiro,
@@ -59,7 +59,7 @@ function cabe(dim: Dimension, x: number, y: number, z: number, altura: number, l
       for (let dz = 0; dz < largura; dz++) {
         if (!dx && !dy && !dz) continue; // a própria muda
         const b = dim.getBlock({ x: x + dx, y: y + dy, z: z + dz });
-        if (!b || !ehMole(b.typeId) || ehAgua(b.typeId) || /_log|_wood/.test(b.typeId)) return false;
+        if (!b || !ehMole(b.typeId) || ehAgua(b.typeId) || ehTronco(b.typeId)) return false;
       }
   return true;
 }
@@ -105,10 +105,24 @@ function castanheira(dim: Dimension, x: number, y: number, z: number): boolean {
   return true;
 }
 
+/** Seringueira: tronco reto e copa alta. `forcar`: a do seringal, que abre o próprio lugar. */
+export function seringueiraAdulta(dim: Dimension, x: number, y: number, z: number, forcar = false): boolean {
+  const h = 6 + Math.floor(Math.random() * 3);
+  if (forcar) coluna(dim, x, y, y + h + 1, z, "minecraft:air");
+  else if (!cabe(dim, x, y, z, h + 2)) return false;
+  for (let i = 0; i < h; i++) por(dim, x, y + i, z, "am:seringueira");
+  for (let dy = -1; dy <= 2; dy++) {
+    const r = dy === 2 ? 1 : dy === -1 ? 1 : 2;
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.abs(dx) + Math.abs(dz) < r * 2 || r === 1) folha(dim, x + dx, y + h + dy, z + dz);
+  }
+  return true;
+}
+
 const ARVORES: Readonly<Record<string, (d: Dimension, x: number, y: number, z: number) => boolean>> = {
   "am:muda_acai": acaizeiro,
   "am:muda_cupuacu": cupuacuzeiro,
   "am:muda_castanheira": castanheira,
+  "am:muda_seringueira": (d, x, y, z) => seringueiraAdulta(d, x, y, z),
 };
 export const NATIVAS = new Set([...Object.keys(ARVORES), "am:pe_guarana"]);
 

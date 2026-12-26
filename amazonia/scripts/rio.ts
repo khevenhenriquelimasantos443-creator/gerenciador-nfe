@@ -6,6 +6,7 @@ import { vez } from "./historias.js";
 import { dar, gastarDaMao, naMao, tirarUm } from "./inventario.js";
 import { aguaPerto, podeVir } from "./lendas.js";
 import { atual, progredir } from "./missoes.js";
+import { avisarBotas, deBotas, gastarBotas } from "./seringal.js";
 import { fatorSorte } from "./sorte.js";
 import { chaoEm, ehAgua, livreEm } from "./terreno.js";
 
@@ -167,6 +168,10 @@ function pisarNaArraia(j: Player): void {
   const a = j.dimension.getEntities({ type: "am:arraia", location: j.location, maxDistance: 1.6 })[0];
   if (!a) return;
   ferroada.set(j.id, system.currentTick);
+  if (deBotas(j)) {
+    gastarBotas(j);
+    return avisarBotas(j);
+  }
   if (j.isSneaking) {
     const dx = a.location.x - j.location.x, dz = a.location.z - j.location.z, d = Math.hypot(dx, dz) || 1;
     a.applyImpulse({ x: (dx / d) * 0.5, y: 0.05, z: (dz / d) * 0.5 });

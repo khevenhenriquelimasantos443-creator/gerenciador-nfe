@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:mascara_onca_boi",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_mascara_onca_boi",
+      "minecraft:display_name": {
+        "value": "tile.am:mascara_onca_boi.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:mascara_onca_boi",
+        "replace_block_item": true
+      }
+    }
+  }
+}

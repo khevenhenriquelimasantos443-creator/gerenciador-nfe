@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:muda_seringueira",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_muda_seringueira",
+      "minecraft:display_name": {
+        "value": "tile.am:muda_seringueira.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:muda_seringueira",
+        "replace_block_item": true
+      }
+    }
+  }
+}

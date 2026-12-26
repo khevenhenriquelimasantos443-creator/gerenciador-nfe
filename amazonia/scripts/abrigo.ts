@@ -2,7 +2,7 @@ import { BlockCustomComponent, Player, WeatherType, system, world } from "@minec
 import { ehNoite } from "./curupira.js";
 import { gastarDaMao, naMao } from "./inventario.js";
 import { progredir } from "./missoes.js";
-import { ehMole, chaoEm, por } from "./terreno.js";
+import { ehMole, chaoEm, por, ehTronco } from "./terreno.js";
 
 /*
  * Rede de dormir e tapiri (abrigo de palha).
@@ -49,7 +49,7 @@ function montarTapiri(j: Player): void {
       const { x, z } = P(u, v);
       for (let dy = 1; dy <= 4; dy++) {
         const b = dim.getBlock({ x, y: y + dy, z });
-        if (!b || !ehMole(b.typeId) || b.typeId.includes("_log")) return j.sendMessage({ translate: "am.tapiri.espaco" });
+        if (!b || !ehMole(b.typeId) || ehTronco(b.typeId)) return j.sendMessage({ translate: "am.tapiri.espaco" });
       }
     }
   gastarDaMao(j);

@@ -307,6 +307,39 @@
     },
     "am_bloco_mascara_ipupiara": {
       "textures": "textures/blocks/am/mascara_ipupiara"
+    },
+    "am_faca_seringa": {
+      "textures": "textures/items/am/faca_seringa"
+    },
+    "am_tigelinha": {
+      "textures": "textures/items/am/tigelinha"
+    },
+    "am_latex": {
+      "textures": "textures/items/am/latex"
+    },
+    "am_pela_borracha": {
+      "textures": "textures/items/am/pela_borracha"
+    },
+    "am_borracha": {
+      "textures": "textures/items/am/borracha"
+    },
+    "am_botas_borracha": {
+      "textures": "textures/items/am/botas_borracha"
+    },
+    "am_poronga": {
+      "textures": "textures/items/am/poronga"
+    },
+    "am_bola_borracha": {
+      "textures": "textures/items/am/bola_borracha"
+    },
+    "am_casco_onca_boi": {
+      "textures": "textures/items/am/casco_onca_boi"
+    },
+    "am_bloco_mascara_onca_boi": {
+      "textures": "textures/blocks/am/mascara_onca_boi"
+    },
+    "am_bloco_muda_seringueira": {
+      "textures": "textures/blocks/am/muda_seringueira"
     }
   }
 }

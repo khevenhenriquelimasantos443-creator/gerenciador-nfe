@@ -150,6 +150,26 @@
           "volume": 0.9
         }
       ]
+    },
+    "am.uirapuru": {
+      "category": "neutral",
+      "max_distance": 40.0,
+      "sounds": [
+        {
+          "name": "sounds/am/uirapuru",
+          "volume": 0.9
+        }
+      ]
+    },
+    "am.onca_boi": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/am/onca_boi",
+          "volume": 1.0
+        }
+      ]
     }
   }
 }
