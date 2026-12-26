@@ -1,6 +1,6 @@
 """Modelos com volume para a roça, os pés e os frutos (1.5.1). Antes eram duas folhas cruzadas, que de lado e de cima pareciam rasgadas.
 Cada modelo usa pedaços da própria textura do estágio (a aprovada, se houver), escolhidos onde ela é cheia: arte nova não pede ajuste aqui.
-Usado por gerar-pacote1.py (roça, guaraná, frutos) e gerar-pacote2.py (café).
+Usado por gerar-pacote1.py (roça, guaraná, frutos), gerar-pacote2.py (café) e gerar-pacote5.py (bromélia e cristal).
 """
 import os
 
@@ -39,11 +39,11 @@ def bola(im, larg, alt, y):
     return r
 
 
-def folhas(uv, y, n, desvio, cai, raio):
+def folhas(uv, y, n, desvio, cai, raio, comp=None):
     """n folhas em volta do caule, caídas `cai` graus."""
     u, v, w, h = uv
     f = {"uv": [u, v], "uv_size": [w, h]}
-    return [("corpo", [raio, y, -h / 2], [w, 0, h], {"up": f, "down": f}, [0, desvio + i * 360 / n, -cai], [0, y, 0]) for i in range(n)]
+    return [("corpo", [raio, y, -h / 2], [comp or w, 0, h], {"up": f, "down": f}, [0, desvio + i * 360 / n, -cai], [0, y, 0]) for i in range(n)]
 
 
 def cruz(uv, y, w, h):
@@ -82,6 +82,30 @@ def pe(im):
     return bola(im, 9, 8, 5) + cruz([0, 0, 16, 16], -0.5, 17, 16)
 
 
+def bromelia(im):
+    """Roseta de folhas em dois andares, copo no meio (a água é o miolo da arte, que muda quando seca) e a flor em pé."""
+    copo = (6, 9, 4, 2)
+    im = im.copy()
+    im.paste((0, 0, 0, 0), (5, 0, 11, 12))  # folha só sai da parte verde: nem flor, nem água
+    lado = janela(im, 5, 3)
+    c = [caixa([-3, 0, -3], [6, 5, 6], janela(im, 5, 3), copo)]
+    c += folhas(lado, 0.8, 6, 0, -18, 2, 7)
+    c += folhas(lado, 2.5, 6, 30, -42, 1.8, 6)
+    c += [("corpo", o, t, u, [0, g, 0], [0, 0, 0]) for g in (45, -45) for _, o, t, u in [("", [-3, 5, 0], [6, 7, 0], {k: {"uv": [5, 0], "uv_size": [6, 6]} for k in ("north", "south")})]]
+    return c
+
+
+def cristal(im):
+    """Torrão de arenito com cinco pontas de cristal inclinadas para fora."""
+    pedra = lambda o, t: caixa(o, t, (4, 13, min(8, t[0]), 2), (4, 13, min(8, t[0]), 3))
+    c = [pedra([-4.5, 0, -4.5], [9, 2, 9]), pedra([-5.5, 0, -2.5], [4, 3, 5]), pedra([1, 0, -5.5], [4.5, 2.6, 4]), pedra([-1, 0, 1.5], [6, 3, 4])]
+    c += [caixa([-1.5, 1, -1.5], [3, 10, 3], (7, 2, 3, 8), (7, 5, 3, 3)), caixa([-0.75, 11, -0.75], [1.5, 2, 1.5], (8, 2, 1, 2), (8, 2, 1, 1))]
+    for i, (g, alto, cai) in enumerate(((20, 7, 30), (110, 5, 38), (200, 6, 32), (290, 4.5, 40))):
+        for _, o, t, u in (caixa([1, 1, -1], [2, alto, 2], (2, 7, 3, 3), (2, 7, 2, 2)), caixa([1.5, 1 + alto, -0.5], [1, 1.2, 1], (3, 7, 1, 1))):
+            c.append(("corpo", o, t, u, [0, g, -cai], [0, 1, 0]))
+    return c
+
+
 def modelar(p1, bloco, textura, estagios):
     """estagios: {n: função(im) -> cubos}; grava uma geometria por estágio e troca a cruz do bloco (n = 0 é o estado de fábrica)."""
     import json
@@ -93,6 +117,15 @@ def modelar(p1, bloco, textura, estagios):
         p1.geo(f"{bloco}_{n}", fazer(im))
         alvo = b["components"] if n == 0 else b["permutations"][n - 1]["components"]
         alvo["minecraft:geometry"] = f"geometry.am.{bloco}_{n}"
+    p1.w(f"BP/blocks/{bloco}.json", d)
+
+
+def modelo_unico(p1, bloco, textura, fazer):
+    """Um modelo só para o bloco inteiro (os estados trocam apenas a textura)."""
+    import json
+    p1.geo(bloco, fazer(Image.open(os.path.join(p1.R, f"RP/textures/blocks/am/{textura}.png")).convert("RGBA")))
+    d = json.load(open(os.path.join(p1.R, f"BP/blocks/{bloco}.json"), encoding="utf8"))
+    d["minecraft:block"]["components"]["minecraft:geometry"] = f"geometry.am.{bloco}"
     p1.w(f"BP/blocks/{bloco}.json", d)
 
 

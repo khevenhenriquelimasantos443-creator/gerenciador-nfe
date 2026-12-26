@@ -9,6 +9,12 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.6.2 (artes finais do pacote 5)
+- **17 artes novas** feitas no Photoshop: 11 blocos (8 máscaras, bromélia com e sem água e Cristal da Serra), 3 ícones (pena, unha
+  e manto) e 3 texturas de bichos (galo-da-serra, gavião-real e Capelobo). Todas as artes pedidas dos pacotes 1 a 6 são finais; só a
+  madeira do verso das máscaras segue gerada pelo projeto.
+- **Bromélia e Cristal da Serra com volume**, como a mandioca na 1.5.1. Vale também para os que já estão no mundo.
+
 ## Novidades da 1.6.1 (artes finais do pacote 6)
 - **17 artes novas** feitas no Photoshop: 4 blocos (ninho de tartaruga e máscara do Ipupiara), 7 ícones e 6 texturas de bichos
   (peixe-boi, tartaruga, arraia, Cobra Norato, Honorato e Ipupiara). Vale também em mundo já criado. Só as artes do pacote 5 ainda

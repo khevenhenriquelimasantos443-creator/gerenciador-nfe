@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:geometry": "geometry.am.cristal_serra",
       "minecraft:collision_box": false,
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0

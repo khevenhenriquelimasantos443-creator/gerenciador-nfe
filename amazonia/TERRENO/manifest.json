@@ -4,7 +4,7 @@
     "name": "Amazônia: Terreno do mapa",
     "description": "Só para o mapa Amazônia: selva, rios e serra.",
     "uuid": "0c3f3f0e-5b1b-4a53-9a55-6d6a1f0b8e21",
-    "version": [1, 6, 1],
+    "version": [1, 6, 2],
     "min_engine_version": [1, 26, 30]
   },
   "modules": [
@@ -12,7 +12,7 @@
       "description": "Biomas",
       "type": "data",
       "uuid": "b7b6d0c2-7a0e-4a3c-8f0c-2f7f4a1d9e42",
-      "version": [1, 6, 1]
+      "version": [1, 6, 2]
     }
   ]
 }

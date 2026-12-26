@@ -114,6 +114,8 @@ if __name__ == "__main__":
     texturas()
     p1.itens(ITENS)
     blocos()
+    p1.p3.modelo_unico(p1, "bromelia", "bromelia_cheia", p1.p3.bromelia)
+    p1.p3.modelo_unico(p1, "cristal_serra", "cristal_serra", p1.p3.cristal)
     p1.p3.icones(p1, {"bromelia": "bromelia_cheia", "cristal_serra": "cristal_serra", **{f"mascara_{n}": f"mascara_{n}" for n in CARAS}})
     receitas()
     chao = ["minecraft:grass_block", "minecraft:dirt", "minecraft:sandstone", "minecraft:stone"]

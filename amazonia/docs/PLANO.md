@@ -59,7 +59,7 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos três manifests (`tools/versao.py`), "Novidades" no README, `npm run build`.
 
-## Estado (1.6.1)
+## Estado (1.6.2)
 
 Prontos: chegada, Diário (102 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
@@ -78,7 +78,7 @@ bichos do rio, Norato, Encante e Ipupiara. **Ainda sem teste de verdade:** as ou
 visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
-- Artes finais do pacote 5 (pedido em `docs/prompt-photoshop/PACOTE-5.md`).
+- Nada pendente dos pacotes 1 a 6.
 
 **O terreno do mapa:** o pack `TERRENO` (gerado por `tools/gerar-terreno.py`) troca os biomas do mundo normal por selva e serra
 (`minecraft:replace_biomes`). Ele vai só dentro do `.mcworld`, nunca separado, para não mudar o terreno dos mundos dos jogadores.
