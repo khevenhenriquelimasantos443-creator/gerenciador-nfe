@@ -9,6 +9,11 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.6.1 (artes finais do pacote 6)
+- **17 artes novas** feitas no Photoshop: 4 blocos (ninho de tartaruga e máscara do Ipupiara), 7 ícones e 6 texturas de bichos
+  (peixe-boi, tartaruga, arraia, Cobra Norato, Honorato e Ipupiara). Vale também em mundo já criado. Só as artes do pacote 5 ainda
+  são provisórias.
+
 ## Novidades da 1.6.0 (pacote 6: o fundo do rio)
 - **Cobra Norato**: cobra clara e mansa, à noite, perto do rio (mais na lua cheia). Dê **Leite de Castanha** (4 castanhas e 1 cuia
   de água) ou leite de vaca e toque nela com o facão: Honorato volta a ser gente e dá o **Búzio do Encante**.
