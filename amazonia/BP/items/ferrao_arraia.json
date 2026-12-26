@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:ferrao_arraia",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_ferrao_arraia",
+      "minecraft:display_name": {
+        "value": "item.am:ferrao_arraia.name"
+      }
+    }
+  }
+}

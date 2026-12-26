@@ -2,9 +2,9 @@
   "format_version": 2,
   "header": {
     "name": "Amazônia: Lendas e Sobrevivência (Comportamento)",
-    "description": "Versão 1.5.1 · Minecraft 26.30+ · Sobreviva na floresta amazônica.",
+    "description": "Versão 1.6.0 · Minecraft 26.30+ · Sobreviva na floresta amazônica.",
     "uuid": "6e6c373a-2ab8-4620-ab26-41fb33109d92",
-    "version": [1, 5, 1],
+    "version": [1, 6, 0],
     "min_engine_version": [1, 26, 30]
   },
   "modules": [
@@ -12,21 +12,21 @@
       "description": "Itens e receitas",
       "type": "data",
       "uuid": "a515ee58-678a-4d33-9106-51dc00607431",
-      "version": [1, 5, 1]
+      "version": [1, 6, 0]
     },
     {
       "description": "Scripts",
       "type": "script",
       "language": "javascript",
       "uuid": "50bfcb33-c72b-4077-8050-cb9bb4b0e2c6",
-      "version": [1, 5, 1],
+      "version": [1, 6, 0],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "6a78e362-e529-426c-9ee2-190934a4f4a9",
-      "version": [1, 5, 1]
+      "version": [1, 6, 0]
     },
     {
       "module_name": "@minecraft/server",

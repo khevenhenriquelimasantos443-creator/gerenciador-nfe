@@ -7,11 +7,11 @@ import { atual, progredir } from "./missoes.js";
  * Histórias da Mata: um livro dentro do Diário. Cada lenda abre a sua página na primeira vez que o jogador chega perto dela;
  * a página conta a história e como lidar com ela. As que faltam mostram só uma pista.
  */
-const HISTORIAS = ["curupira", "iara", "boto", "saci", "cobra", "matinta", "boitata", "anhanga", "naia", "icamiabas", "capelobo", "mapinguari"] as const;
+const HISTORIAS = ["curupira", "iara", "boto", "saci", "cobra", "matinta", "boitata", "anhanga", "naia", "icamiabas", "capelobo", "norato", "encante", "ipupiara", "mapinguari"] as const;
 type Historia = (typeof HISTORIAS)[number];
 const DE_QUEM: Readonly<Record<string, Historia>> = {
   "am:curupira": "curupira", "am:iara": "iara", "am:boto_encantado": "boto", "am:saci": "saci", "am:cobra_grande": "cobra",
-  "am:matinta_ave": "matinta", "am:matinta": "matinta", "am:boitata": "boitata", "am:anhanga": "anhanga", "am:mapinguari": "mapinguari", "am:capelobo": "capelobo",
+  "am:matinta_ave": "matinta", "am:matinta": "matinta", "am:boitata": "boitata", "am:anhanga": "anhanga", "am:mapinguari": "mapinguari", "am:capelobo": "capelobo", "am:norato": "norato", "am:honorato": "norato", "am:ipupiara": "ipupiara",
 };
 
 function lidas(j: Player): string[] {

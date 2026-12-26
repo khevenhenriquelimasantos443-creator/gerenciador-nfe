@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "am:dardo_ferrao"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "am:ferrao_arraia"
+      },
+      {
+        "item": "am:dardo"
+      },
+      {
+        "item": "am:dardo"
+      },
+      {
+        "item": "am:dardo"
+      },
+      {
+        "item": "am:dardo"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:dardo_veneno",
+      "count": 4
+    }
+  }
+}

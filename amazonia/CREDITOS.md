@@ -1,7 +1,7 @@
 # Créditos: Amazônia
 
 - Ideia, código e textos: projeto próprio (2026).
-- Lendas usadas (Curupira, Iara, Boto, Saci, Mapinguari, Cobra Grande, Matinta Pereira, Boitatá, Anhangá, Naiá e a vitória-régia, Icamiabas e o muiraquitã, Capelobo): folclore brasileiro, domínio público.
+- Lendas usadas (Curupira, Iara, Boto, Saci, Mapinguari, Cobra Grande, Matinta Pereira, Boitatá, Anhangá, Naiá e a vitória-régia, Icamiabas e o muiraquitã, Capelobo, Cobra Norato, o Encante e o Ipupiara): folclore brasileiro, domínio público.
 - Artes (39 ícones, 5 blocos e 18 texturas de bichos e lendas): desenhadas no Photoshop para este projeto a partir do
   pedido em `docs/prompt-photoshop/PROMPT.md` (versão 1.0.1). Os originais aprovados ficam em `tools/artes/`.
 - Modelos 3D dos bichos: gerados por `tools/gerar-bichos.py` (projeto próprio).
@@ -13,5 +13,5 @@
   `docs/prompt-photoshop/PACOTE-1.md` e `PACOTE-2.md` (versão 1.3.1).
 - Artes do pacote 4 (3 blocos, 10 ícones e 11 texturas de bichos): desenhadas no Photoshop para este projeto a partir do pedido em
   `docs/prompt-photoshop/PACOTE-4.md` (versão 1.5.1).
-- Artes provisórias do pacote 5: `tools/gerar-pacote5.py` e `tools/gerar-bichos.py` (projeto próprio).
+- Artes provisórias dos pacotes 5 e 6: `tools/gerar-pacote5.py`, `tools/gerar-pacote6.py` e `tools/gerar-bichos.py` (projeto próprio).
 - Vozes dos bichos: sons do próprio Minecraft, chamados pelo nome, com outro tom (nenhum arquivo copiado).

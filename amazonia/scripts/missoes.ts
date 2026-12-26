@@ -129,6 +129,15 @@ export const MISSOES: ReadonlyArray<Missao> = [
   { id: "zarabatana", objetivo: { tipo: "evento", evento: "paralisar" }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
   { id: "colar_jacare", objetivo: { tipo: "ter", item: "am:colar_jacare", qtd: 1 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
   { id: "vagalume", objetivo: { tipo: "colocar", bloco: "am:pote_vagalume", qtd: 1 }, recompensa: [{ item: "minecraft:glass_bottle", quantidade: 3 }] },
+  // Pacote 6 (1.6.0): o fundo do rio
+  { id: "tarrafa", objetivo: { tipo: "evento", evento: "tarrafa" }, recompensa: [{ item: "am:jambu", quantidade: 4 }] },
+  { id: "peixe_boi", objetivo: { tipo: "evento", evento: "peixe_boi" }, recompensa: [{ item: "am:castanha", quantidade: 4 }] },
+  { id: "tartaruga", objetivo: { tipo: "evento", evento: "tartaruga" }, recompensa: [{ item: "minecraft:emerald", quantidade: 4 }] },
+  { id: "leite", objetivo: { tipo: "ter", item: "am:leite_castanha", qtd: 1 }, recompensa: [{ item: "am:cuia_agua", quantidade: 1 }] },
+  { id: "norato", objetivo: { tipo: "evento", evento: "norato" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+  { id: "encante", objetivo: { tipo: "evento", evento: "encante" }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 2 }] },
+  { id: "ipupiara", objetivo: { tipo: "evento", evento: "ipupiara" }, recompensa: [{ item: "minecraft:diamond", quantidade: 3 }] },
+  { id: "cuia_encantada", objetivo: { tipo: "ter", item: "am:cuia_encantada", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 6 }] },
   { id: "caderno", extra: true, objetivo: { tipo: "evento", evento: "caderno" }, recompensa: [{ item: "minecraft:diamond", quantidade: 5 }] },
   // Fase 6: as Cabeceiras e o Mapinguari
   { id: "cabeceiras", objetivo: { tipo: "lugar", lugar: "base" }, recompensa: [{ item: "minecraft:cooked_beef", quantidade: 8 }] },

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "am:leite_castanha"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "am:castanha"
+      },
+      {
+        "item": "am:cuia_agua"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "am:leite_castanha",
+      "count": 1
+    }
+  }
+}

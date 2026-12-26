@@ -9,6 +9,20 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.6.0 (pacote 6: o fundo do rio)
+- **Cobra Norato**: cobra clara e mansa, à noite, perto do rio (mais na lua cheia). Dê **Leite de Castanha** (4 castanhas e 1 cuia
+  de água) ou leite de vaca e toque nela com o facão: Honorato volta a ser gente e dá o **Búzio do Encante**.
+- **Encante**: a cidade no fundo do rio, numa cúpula de vidro com água em volta. Toque o búzio dentro de um rio da selva. Há uma por
+  mundo, com 2 baús, e o redemoinho do lado sul leva de volta.
+- **Ipupiara**, o chefe do Encante: fuja quando ele abrir os braços e bata quando ele cansar. Volta em 3 dias. O bigode dele faz a
+  **Cuia Encantada** (água que não acaba) e a 9ª máscara (respirar e enxergar debaixo d'água).
+- **Tarrafa**: rede de pesca. Pega os peixes que estiverem na água e mais alguns; cada ponto do rio descansa 2 minutos.
+- **Peixe-boi**: dê uma planta e respire debaixo d'água por 3 minutos. **Tartaruga-da-amazônia**: faz ninhos à noite na beira do
+  rio; solte os filhotes na água e a ira da mata cai. **Arraia**: ande agachado na água para não ser ferroado; o ferrão envenena 4
+  dardos.
+- **8 missões novas** (102 no total), 3 Histórias da Mata e 3 bichos no Caderno de Campo.
+- Vale em mundo já criado. As artes novas são provisórias (pedido em `docs/prompt-photoshop/PACOTE-6.md`).
+
 ## Novidades da 1.5.1 (artes finais do pacote 4 e plantas com volume)
 - **Plantas consertadas**: mandioca, guaraná, café, açaí, cupuaçu e ouriço de castanha eram duas folhas cruzadas, com buracos e
   aparência de papel de lado. Agora têm volume, com as mesmas artes (`tools/plantas3d.py`). Vale para as que já estão plantadas.

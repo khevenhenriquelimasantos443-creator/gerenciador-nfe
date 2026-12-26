@@ -3,6 +3,9 @@ import { VERSAO } from "./config.js";
 import { matapi, registrarBichos } from "./bichos.js";
 import { altar, registrarCabeceiras } from "./cabeceiras.js";
 import { registrarCapelobo } from "./capelobo.js";
+import { registrarEncante } from "./encante.js";
+import { registrarNorato } from "./norato.js";
+import { ninho, registrarRio } from "./rio.js";
 import { mascara } from "./mascaras.js";
 import { bromelia, registrarSerra } from "./serra.js";
 import { registrarAbrigo, rede } from "./abrigo.js";
@@ -56,11 +59,14 @@ registrarFauna();
 registrarCaderno();
 registrarSerra();
 registrarCapelobo();
+registrarRio();
+registrarNorato();
+registrarEncante();
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("am:matapi", matapi);
   blockComponentRegistry.registerCustomComponent("am:forno_farinha", fornoFarinha);
   blockComponentRegistry.registerCustomComponent("am:altar", altar);
-  for (const [nome, c] of [["am:roca", roca], ["am:fruto", fruto], ["am:muda", muda], ["am:panela", panela], ["am:rede", rede], ["am:vitoria", vitoria], ["am:urna", urna], ["am:cupinzeiro", cupinzeiro], ["am:bromelia", bromelia], ["am:mascara", mascara]] as const) blockComponentRegistry.registerCustomComponent(nome, c);
+  for (const [nome, c] of [["am:roca", roca], ["am:fruto", fruto], ["am:muda", muda], ["am:panela", panela], ["am:rede", rede], ["am:vitoria", vitoria], ["am:urna", urna], ["am:cupinzeiro", cupinzeiro], ["am:bromelia", bromelia], ["am:mascara", mascara], ["am:ninho", ninho]] as const) blockComponentRegistry.registerCustomComponent(nome, c);
 });
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) player.sendMessage(`§7[Amazônia ${VERSAO}]`);

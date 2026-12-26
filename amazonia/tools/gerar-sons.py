@@ -225,11 +225,33 @@ def capelobo():
     return eco(np.tanh(2.2 * (x * np.minimum(1, np.maximum(0, 1.7 - t) * 3) * 0.7 + r * 0.7 + sopro)) * envelope(len(x), 0.08, 0.6), 0.2, 0.4)
 
 
+def ipupiara():
+    """Rugido grave debaixo d'água, com bolhas subindo."""
+    dur = 2.4
+    t = t_(dur)
+    x = fm(lambda u: 62 + 30 * np.sin(np.pi * min(1, u / 1.8)) + 9 * np.sin(2 * np.pi * 17 * u), dur, 1.6)
+    r = suave(rng.normal(0, 1, len(x)), 14)
+    bolhas = np.zeros(len(x))
+    for q in np.linspace(0.3, 2.0, 16):
+        m = (t >= q) & (t < q + 0.07)
+        bolhas[m] += np.sin(2 * np.pi * (320 + 2600 * (t[m] - q)) * (t[m] - q)) * np.sin(np.pi * (t[m] - q) / 0.07) * 0.35
+    return eco(np.tanh(2.4 * x + 1.6 * r) * envelope(len(x), 0.15, 0.7) + bolhas, 0.25, 0.4)
+
+
+def buzio():
+    """Búzio soprado: uma nota longa e redonda que sobe um pouco, com ar."""
+    dur = 3.0
+    x = fm(lambda u: 196 + 24 * min(1, u / 0.5) + 2.5 * np.sin(2 * np.pi * 5 * u), dur, 0.35)
+    r = suave(rng.normal(0, 1, len(x)), 6)
+    return eco((x + 0.12 * r) * envelope(len(x), 0.35, 0.9), 0.35, 0.45)
+
+
 SONS = {  # nome: (função, categoria, alcance, volume)
     "assobio": (assobio, "hostile", 48, 0.9), "canto_iara": (canto_iara, "hostile", 40, 0.9), "mosquito": (mosquito, "neutral", 8, 0.7),
     "rabeta": (rabeta, "neutral", 32, 0.7), "mapinguari": (mapinguari, "hostile", 64, 1.0), "mata_dia": (mata_dia, "ambient", 16, 0.6),
     "mata_noite": (mata_noite, "ambient", 16, 0.6), "festa": (festa, "record", 48, 0.8),
     "matinta": (matinta, "hostile", 64, 0.9), "boitata": (boitata, "hostile", 48, 1.0), "anhanga": (anhanga, "neutral", 48, 0.8), "jaci": (jaci, "player", 16, 0.8), "capelobo": (capelobo, "hostile", 64, 1.0),
+    "ipupiara": (ipupiara, "hostile", 48, 1.0), "buzio": (buzio, "player", 48, 0.9),
 }
 
 if __name__ == "__main__":

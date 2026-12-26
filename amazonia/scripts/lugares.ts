@@ -91,7 +91,7 @@ export function maisPerto(j: Player, tipo: TipoLugar): string | undefined {
 const OBRA = ["minecraft:chest", "minecraft:crafting_table", "minecraft:furnace", "minecraft:bed", "minecraft:torch", "minecraft:oak_planks", "minecraft:jungle_planks", "minecraft:cobblestone", "minecraft:glass",
   "am:rede", "am:telha_palha", "am:panela_barro", "am:forno_farinha"];
 /** O primeiro bloco de construção que houver no lugar. */
-function temObra(dim: Dimension, x: number, y: number, z: number, raio: number): string | undefined {
+export function temObra(dim: Dimension, x: number, y: number, z: number, raio: number): string | undefined {
   try {
     const v = new BlockVolume({ x: x - raio, y: y - 1, z: z - raio }, { x: x + raio, y: y + 22, z: z + raio });
     const p = dim.getBlocks(v, { includeTypes: OBRA }, true).getBlockLocationIterator().next().value;

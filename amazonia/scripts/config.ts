@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.5.1";
+export const VERSAO = "1.6.0";
 export const NS = "am";
 
 export const PROPS = {
@@ -25,6 +25,10 @@ export const PROPS = {
   caderno: "am:caderno", // jogador: JSON com os bichos já anotados no Caderno de Campo
   bencao: "am:bencao", // jogador: dia da última bênção de uma máscara
   mascaras: "am:mascaras", // jogador: JSON com as máscaras que já deram a bênção
+  norato: "am:norato", // jogador: true = já quebrou o encanto do Honorato
+  encante: "am:encante", // mundo: "x,y,z,estado" da cúpula no fundo do rio
+  encanteVolta: "am:encante_volta", // jogador: "x,y,z" de onde ele saiu para o Encante
+  ipupiara: "am:ipupiara_vencido", // mundo: dia em que o Ipupiara foi vencido pela última vez
   estacao: "am:estacao", // mundo: "seca" ou "chuva" (a última anunciada)
 } as const;
 
@@ -76,6 +80,7 @@ export const AO_COMER: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:creme_cupuacu": [["regeneration", 8, 0]],
   "am:bolo_macaxeira": [["absorption", 60, 0]],
   "am:pe_de_moleque": [["speed", 60, 0]],
+  "am:leite_castanha": [["regeneration", 6, 0]],
 };
 
 // Fase 2: matapi (armadilha de peixe). Tenta a cada 30 s (o tick do bloco), guarda até 4.
@@ -151,7 +156,7 @@ export const SEDE = {
   aoRenascer: 60,
   chanceMalEstar: 0.4, // beber água do rio sem ferver
   bebidas: {
-    "am:cuia_agua": 40, "am:cuia_rio": 40, "minecraft:potion": 35, "minecraft:milk_bucket": 30, "am:tacaca": 25, "am:tucupi": 15, "am:cafe": 15,
+    "am:cuia_agua": 40, "am:cuia_rio": 40, "am:cuia_encantada": 40, "am:leite_castanha": 30, "minecraft:potion": 35, "minecraft:milk_bucket": 30, "am:tacaca": 25, "am:tucupi": 15, "am:cafe": 15,
     "am:cupuacu": 12, "am:creme_cupuacu": 15, "am:acai_com_farinha": 10, "am:acai": 4, "am:guarana": 4, "minecraft:melon_slice": 8,
     "minecraft:apple": 5, "minecraft:mushroom_stew": 12, "minecraft:rabbit_stew": 12, "minecraft:beetroot_soup": 12, "minecraft:sweet_berries": 3,
   } as Readonly<Record<string, number>>,
@@ -246,5 +251,23 @@ export const MASCARAS: Readonly<Record<string, ReadonlyArray<readonly [string, n
   "am:mascara_anhanga": [["speed", 480, 0]],
   "am:mascara_mapinguari": [["resistance", 480, 0]],
   "am:mascara_capelobo": [["jump_boost", 480, 0], ["haste", 480, 0]],
+  "am:mascara_ipupiara": [["conduit_power", 480, 0]],
 };
 export const CALMA_MASCARA = 15;
+
+// Pacote 6 (1.6.0): o fundo do rio. Ver scripts/rio.ts, norato.ts e encante.ts.
+export const RIO = {
+  alcanceTarrafa: 9, raioTarrafa: 3.5, esperaTarrafa: 50,
+  descansoPonto: 2400, // ticks até o mesmo ponto do rio (8x8) dar peixe de novo
+  chanceAchado: 0.12, achados: ["am:caco", "minecraft:clay_ball", "minecraft:gold_nugget", "minecraft:string", "minecraft:nautilus_shell"] as readonly string[],
+  plantas: ["minecraft:seagrass", "minecraft:kelp", "minecraft:waterlily", "am:jambu", "minecraft:melon_slice", "minecraft:wheat", "am:acai"] as readonly string[],
+  folego: 180, descansoPeixeBoi: 2400, calma: 2, // segundos de fôlego; ticks de descanso
+  chanceNinho: 0.12, intervaloNinho: 12000, chanceAbrir: 0.5, filhotes: 3, calmaFilhote: 3, iraNinho: 10,
+} as const;
+export const NORATO = { chance: 0.06, intervalo: 12000 } as const; // à noite, perto do rio; na lua cheia, o triplo
+export const ENCANTE = { raio: 12, alturas: [-40, -24, -8] as readonly number[], colunasPorTick: 12, redemoinho: 60 } as const;
+export const IPUPIARA = {
+  volta: 3, // dias
+  solto: 160, armando: 35, cansado: 100, // ticks
+  alcance: 4.5, abraco: 12,
+} as const;

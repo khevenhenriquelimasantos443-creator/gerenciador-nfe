@@ -59,24 +59,26 @@ floresta e com os ribeirinhos. Quem desmata sem limite desperta a ira do Curupir
 - Créditos em `CREDITOS.md`.
 - Cada versão: `VERSAO` em `scripts/config.ts`, versão nos três manifests (`tools/versao.py`), "Novidades" no README, `npm run build`.
 
-## Estado (1.5.1)
+## Estado (1.6.0)
 
-Prontos: chegada, Diário (94 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
+Prontos: chegada, Diário (102 missões), bichos, Curupira e ira, ribeirinhos, lendas, Cabeceiras e Mapinguari, artes próprias,
 o pacote 1 (plantas, água e sede, mosquitos, estações, rede, tapiri, festa junina, sons próprios),
 o pacote 2 (Matinta Pereira, panema e banho de cheiro, Boitatá, Anhangá, vitória-régia, café, Histórias da Mata)
 o pacote 3 (geoglifos, urnas e muiraquitã, terra preta, aldeia da copa, kits de ponte e de casa na árvore),
 o pacote 4 (tucano, tamanduá, ariranha, jacaré-açu, sapo e zarabatana, vaga-lumes, tambaqui, cupinzeiro e Caderno de Campo)
-e o pacote 5 (Serra, gruta e cachoeiras, galo-da-serra, gavião-real, Capelobo, Manto do Gavião, bromélia e máscaras de parede).
+o pacote 5 (Serra, gruta e cachoeiras, galo-da-serra, gavião-real, Capelobo, Manto do Gavião, bromélia e máscaras de parede)
+e o pacote 6 (Cobra Norato, Encante, Ipupiara, tarrafa, peixe-boi, tartaruga, arraia e Cuia Encantada).
 
 **Sem monstros do Minecraft no mundo normal** (pedido do dono, 1.5.0): `tools/gerar-sem-monstros.py` troca as regras de nascimento.
 Por isso a linha vem da palha.
 
 **Testado no servidor oficial 1.26.71** com jogador simulado (`tools/teste/rodar.py`): bichos do pacote 4, zarabatana, ceva, chegada, vila, geoglifo, urnas, aldeia da
-copa, kits, a busca do chão, Cabeceiras (cachoeiras e gruta), Capelobo, manto, máscaras e a noite sem monstros. **Ainda sem teste de verdade:** as outras lendas, Mapinguari, festa, telas do Diário e tudo o que é
+copa, kits, a busca do chão, Cabeceiras (cachoeiras e gruta), Capelobo, manto, máscaras, a noite sem monstros, tarrafa,
+bichos do rio, Norato, Encante e Ipupiara. **Ainda sem teste de verdade:** as outras lendas, Mapinguari, festa, telas do Diário e tudo o que é
 visual (só dá para ver no celular). Antes de cada versão: `python3 tools/conferir.py`.
 
 **Prometido neste plano e ainda NÃO feito:**
-- Artes finais do pacote 5 (pedido em `docs/prompt-photoshop/PACOTE-5.md`).
+- Artes finais dos pacotes 5 e 6 (pedidos em `docs/prompt-photoshop/PACOTE-5.md` e `PACOTE-6.md`).
 
 **O terreno do mapa:** o pack `TERRENO` (gerado por `tools/gerar-terreno.py`) troca os biomas do mundo normal por selva e serra
 (`minecraft:replace_biomes`). Ele vai só dentro do `.mcworld`, nunca separado, para não mudar o terreno dos mundos dos jogadores.

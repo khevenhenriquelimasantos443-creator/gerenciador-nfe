@@ -183,6 +183,18 @@
     },
     "am_mascara_capelobo": {
       "textures": "textures/blocks/am/mascara_capelobo"
+    },
+    "am_ninho_areia": {
+      "textures": "textures/blocks/am/ninho_areia"
+    },
+    "am_ninho_ovos": {
+      "textures": "textures/blocks/am/ninho_ovos"
+    },
+    "am_ninho_aberto": {
+      "textures": "textures/blocks/am/ninho_aberto"
+    },
+    "am_mascara_ipupiara": {
+      "textures": "textures/blocks/am/mascara_ipupiara"
     }
   }
 }

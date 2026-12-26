@@ -1,0 +1,64 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.am.ipupiara.olhar": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.am.ipupiara.andar": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 50.0 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 38.17) * 50.0 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "query.variant == 1 ? (-80) : (query.variant == 2 ? (-10) : (-math.cos(query.modified_distance_moved * 38.17) * 50.0 * query.modified_move_speed - 15))",
+            "query.variant == 1 ? (55) : (query.variant == 2 ? (0) : (0))",
+            "query.variant == 1 ? (0) : (query.variant == 2 ? (4) : (4))"
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "query.variant == 1 ? (-80) : (query.variant == 2 ? (-10) : (math.cos(query.modified_distance_moved * 38.17) * 50.0 * query.modified_move_speed - 15))",
+            "query.variant == 1 ? (-55) : (query.variant == 2 ? (0) : (0))",
+            "query.variant == 1 ? (0) : (query.variant == 2 ? (-4) : (-4))"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "query.variant == 1 ? (-6) : (query.variant == 2 ? (32 + math.sin(query.life_time * 400) * 4) : (8))",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            20,
+            "math.sin(query.life_time * 160) * 14",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

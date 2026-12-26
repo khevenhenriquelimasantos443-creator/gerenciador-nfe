@@ -701,6 +701,12 @@ teste("mascara", 900, async (t) => {
   j.interactWithBlock(t.relativeBlockLocation(c.north().location), Direction.North);
   await system.waitTicks(10);
   exigir(j.getEffect("strength"), "no dia seguinte, a bênção não veio");
+  c.north().setPermutation(BlockPermutation.resolve("am:mascara_ipupiara", { "minecraft:block_face": "north" }));
+  dim().runCommand("time add 24000");
+  await system.waitTicks(5);
+  j.interactWithBlock(t.relativeBlockLocation(c.north().location), Direction.North);
+  await system.waitTicks(10);
+  exigir(j.getEffect("conduit_power"), "a máscara do Ipupiara não deu a bênção");
   log("PASSOU mascara");
 });
 
@@ -757,4 +763,204 @@ teste("plantas", 900, async (t) => {
     x++;
   }
   log("PASSOU plantas");
+});
+
+// Pacote 6: tarrafa, peixe-boi, ninho de tartaruga e arraia.
+teste("rio", 1600, async (t) => {
+  const { j, na, bicho, dar } = await palco(t, true);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  j.teleport(na(0, 0, 0));
+  j.addEffect("resistance", 20000, { amplifier: 1 });
+  await system.waitTicks(10);
+  const itens = () => { const c = j.getComponent("minecraft:inventory").container; let n = 0; for (let i = 0; i < c.size; i++) n += c.getItem(i)?.amount ?? 0; return n; };
+  // Tarrafa: pega o peixe que está na água e mais o do ponto; a segunda no mesmo ponto só pega o que estiver lá.
+  const agua = na(0, -1, 6);
+  exigir(dim().getBlock(agua).typeId.includes("water"), "sem água no palco");
+  dar(0, "am:tarrafa");
+  j.selectedSlotIndex = 0;
+  const olhar = () => j.lookAtLocation(t.relativeLocation({ x: agua.x, y: agua.y + 0.6, z: agua.z }));
+  olhar();
+  await system.waitTicks(10);
+  dim().spawnEntity("am:tambaqui", agua);
+  let antes = itens();
+  j.useItemInSlot(0);
+  await system.waitTicks(40);
+  const rede = j.getComponent("minecraft:inventory").container.getItem(0), dur = rede?.getComponent("minecraft:durability"), gasto = dur?.damage;
+  log(`primeira rede: +${itens() - antes}, tambaqui ${quantos(j, "am:tambaqui")}, gasto ${gasto}`);
+  exigir(gasto === 1, "a tarrafa não gastou");
+  exigir(itens() - antes >= 2 && quantos(j, "am:tambaqui") >= 1, "a tarrafa não pegou");
+  exigir(evento(j, "tarrafa") === 1, "a missão da tarrafa não contou");
+  await system.waitTicks(20);
+  antes = itens();
+  olhar();
+  j.useItemInSlot(0);
+  await system.waitTicks(40);
+  exigir(itens() === antes, `o ponto pescado deu ${itens() - antes}`);
+  // Peixe-boi.
+  dar(1, "am:jambu", 2);
+  const pb = bicho("am:peixe_boi", 0, 6, -1);
+  j.teleport(na(0, 0, 3));
+  await system.waitTicks(10);
+  pb.triggerEvent("am:toque");
+  await system.waitTicks(10);
+  exigir(j.getEffect("water_breathing")?.duration > 3000 && quantos(j, "am:jambu") === 1 && evento(j, "peixe_boi") === 1, "o peixe-boi não respondeu");
+  pb.remove();
+  // Ninho: fechado não dá nada; aberto dá 3 filhotes, que viram tartarugas na água.
+  const chao = dim().getBlock(na(2, -1, 0)), b = chao.above();
+  b.setType("am:ninho_tartaruga");
+  j.selectedSlotIndex = 5;
+  j.interactWithBlock(t.relativeBlockLocation(b.location), Direction.Up);
+  await system.waitTicks(5);
+  exigir(b.typeId === "am:ninho_tartaruga" && quantos(j, "am:filhote_tartaruga") === 0, "o ninho fechado abriu");
+  b.setPermutation(b.permutation.withState("am:aberto", true));
+  j.interactWithBlock(t.relativeBlockLocation(b.location), Direction.Up);
+  await system.waitTicks(5);
+  exigir(b.isAir && quantos(j, "am:filhote_tartaruga") === 3, "o ninho aberto não deu filhotes");
+  const inv = j.getComponent("minecraft:inventory").container;
+  let k = 0;
+  while (inv.getItem(k)?.typeId !== "am:filhote_tartaruga") k++;
+  inv.setItem(k, undefined);
+  dar(0, "am:filhote_tartaruga", 3);
+  j.selectedSlotIndex = 0;
+  const livre = na(-7, -1, 4); // longe do acampamento da chegada, que fica em cima do palco
+  j.teleport(na(-7, 0, 0));
+  await system.waitTicks(5);
+  j.lookAtLocation(t.relativeLocation({ x: livre.x, y: livre.y + 0.6, z: livre.z }));
+  await system.waitTicks(10);
+  j.useItemInSlot(0);
+  await system.waitTicks(10);
+  const f = dim().getEntities({ type: "am:tartaruga" })[0];
+  log(`filhote: ${!!f}, bebê ${f?.hasComponent("minecraft:is_baby")}, restam ${quantos(j, "am:filhote_tartaruga")}`);
+  exigir(f?.hasComponent("minecraft:is_baby") && quantos(j, "am:filhote_tartaruga") === 2 && evento(j, "tartaruga") === 1, "o filhote não foi solto");
+  // Arraia: ferroa quem pisa, não quem anda agachado.
+  j.addEffect("water_breathing", 2000);
+  j.teleport(na(-7, -2, 7));
+  j.isSneaking = true;
+  await system.waitTicks(10);
+  const junto = () => dim().spawnEntity("am:arraia", { x: j.location.x + 0.6, y: j.location.y, z: j.location.z });
+  const longe = (e) => Math.hypot(e.location.x - j.location.x, e.location.y - j.location.y, e.location.z - j.location.z).toFixed(1);
+  let a = junto();
+  await system.waitTicks(25);
+  log(`agachado ${j.isSneaking}, na água ${j.isInWater}: arraia a ${longe(a)} blocos, veneno ${!!j.getEffect("poison")}`);
+  exigir(j.isInWater && !j.getEffect("poison") && Number(longe(a)) > 1, "a arraia não se afastou de quem estava agachado");
+  a.remove();
+  j.isSneaking = false;
+  await system.waitTicks(70);
+  a = junto();
+  await ate(() => j.getEffect("poison"), 60, () => `a arraia ferroar (a ${longe(a)} blocos, na água ${j.isInWater}, agachado ${j.isSneaking})`);
+  a.kill();
+  log("PASSOU rio");
+});
+
+// Cobra Norato, o Encante (a cúpula inteira) e o Ipupiara.
+teste("encante", 3600, async (t) => {
+  const { j, na, bicho, dar } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  dim().runCommand("time set midnight");
+  j.teleport(na(0, 0, 0));
+  j.addEffect("resistance", 20000, { amplifier: 3 });
+  await system.waitTicks(10);
+  const n = bicho("am:norato", 0, 4);
+  n.triggerEvent("am:conversa");
+  await system.waitTicks(5);
+  exigir(n.isValid && n.getDynamicProperty("am:leite") !== true, "a cobra aceitou sem leite");
+  dar(1, "am:leite_castanha", 1);
+  n.triggerEvent("am:conversa");
+  await system.waitTicks(5);
+  exigir(n.getDynamicProperty("am:leite") === true && quantos(j, "am:leite_castanha") === 0, "a cobra não bebeu");
+  dar(0, "am:facao");
+  j.selectedSlotIndex = 0;
+  n.triggerEvent("am:conversa");
+  await system.waitTicks(10);
+  exigir(!n.isValid && dim().getEntities({ type: "am:honorato" }).length === 1 && quantos(j, "am:buzio") === 1 && evento(j, "norato") === 1, "o encanto não quebrou");
+  // Procura água de verdade, na selva ou no rio.
+  const o = j.location;
+  dim().runCommand(`tickingarea add circle ${Math.floor(o.x)} 64 ${Math.floor(o.z)} 4 perto true`);
+  await system.waitTicks(60);
+  let p;
+  for (let r = 8; r <= 60 && !p; r += 4)
+    for (let a = 0; a < 16 && !p; a++) {
+      const x = Math.floor(o.x + Math.cos(a * 0.3927) * r), z = Math.floor(o.z + Math.sin(a * 0.3927) * r), c = chaoEm(dim(), x, z);
+      if (c?.agua && c.y > 55 && /jungle|river/.test(dim().getBiome({ x, y: c.y, z }).id)) p = { x: x + 0.5, y: c.y + 0.2, z: z + 0.5 };
+    }
+  if (!p) {
+    const x = Math.floor(o.x) + 30, z = Math.floor(o.z), c = chaoEm(dim(), x, z);
+    dim().fillBlocks(new BlockVolume({ x: x - 2, y: c.y - 1, z: z - 2 }, { x: x + 2, y: c.y, z: z + 2 }), "minecraft:water");
+    p = { x: x + 0.5, y: c.y + 0.2, z: z + 0.5 };
+    log("sem água por perto: fiz uma poça");
+  }
+  log(`rio em ${JSON.stringify(p)}, bioma ${dim().getBiome(p).id}`);
+  dar(0, "am:buzio");
+  j.teleport(p);
+  await system.waitTicks(15);
+  const inicio = system.currentTick;
+  j.useItemInSlot(0);
+  const v = await ate(() => /p$/.test(world.getDynamicProperty("am:encante") ?? "") && world.getDynamicProperty("am:encante"), 900, () => `a cúpula: ${world.getDynamicProperty("am:encante")}`);
+  await ate(() => j.location.y < 20, 100, "ir para o Encante");
+  const [X, Y, Z] = v.split(",").map(Number);
+  log(`Encante em ${v}, pronto em ${system.currentTick - inicio} ticks; robô em ${JSON.stringify(j.location)}`);
+  exigir(evento(j, "encante") === 1, "a missão do Encante não contou");
+  await system.waitTicks(60);
+  // Nada de água dentro (só o redemoinho) nem vidro faltando; por fora, a pedra fecha tudo.
+  let dentro = 0, furos = 0, vazou = 0;
+  for (let dx = -17; dx <= 17; dx++) {
+    for (let dz = -17; dz <= 17; dz++)
+      for (let dy = 0; dy <= 17; dy++) {
+        const d = Math.hypot(dx, dz, dy), b = dim().getBlock({ x: X + dx, y: Y + dy, z: Z + dz });
+        if (d <= 12 && dy > 0 && ehAgua(b?.typeId)) dentro++;
+        if (d > 13.6 && d <= 14.9 && !ehAgua(b?.typeId)) furos++;
+        if (d > 16.9 && d <= 17.6 && dy < 17 && ehAgua(b?.typeId)) vazou++;
+      }
+    await system.waitTicks(1);
+  }
+  log(`água dentro ${dentro}, falhas na água ${furos}, água fora ${vazou}; chão ${dim().getBlock({ x: X, y: Y, z: Z }).typeId}, centro ${dim().getBlock({ x: X, y: Y + 3, z: Z }).typeId}`);
+  exigir(!dentro && !vazou && furos < 20, "a cúpula vaza");
+  mapa("Encante visto de cima (chão):", X, Z, 14, Y, Y + 1);
+  const bau = dim().getBlock({ x: X - 7, y: Y + 1, z: Z - 6 });
+  exigir(bau.typeId === "minecraft:chest" && bau.getComponent("minecraft:inventory").container.getItem(0), "sem baú");
+  // Ipupiara: vem quando se chega ao meio.
+  j.teleport({ x: X + 0.5, y: Y + 1, z: Z + 3.5 });
+  const i = await ate(() => dim().getEntities({ type: "am:ipupiara" })[0], 100, "o Ipupiara vir");
+  const vida = () => i.getComponent("minecraft:health").currentValue, fase = () => i.getComponent("minecraft:variant")?.value;
+  const golpe = async () => {
+    await system.waitTicks(12);
+    const a = vida();
+    i.applyDamage(20, { cause: "entityAttack", damagingEntity: j });
+    await system.waitTicks(3);
+    return a - vida();
+  };
+  const couro = await golpe();
+  let abracos = 0;
+  world.afterEvents.entityHurt.subscribe((e) => {
+    if (e.hurtEntity.id === j.id && e.damageSource.damagingEntity?.id === i.id) abracos++;
+  });
+  await ate(() => fase() === 1, 400, "ele abrir os braços");
+  j.teleport({ x: i.location.x + 1.5, y: Y + 1, z: i.location.z });
+  const antes = abracos;
+  await ate(() => fase() !== 1, 80, "ele fechar os braços");
+  exigir(abracos > antes && fase() === 0, `quem ficou perto não foi abraçado (fase ${fase()})`);
+  await ate(() => fase() === 1, 400, "ele abrir os braços de novo");
+  j.teleport({ x: X + 0.5 - Math.sign(i.location.x - X || 1) * 8, y: Y + 1, z: Z + 0.5 });
+  await ate(() => fase() === 2, 80, "ele cansar");
+  const cansado = await golpe();
+  log(`golpe de 20: no couro ${couro}, cansado ${cansado}`);
+  exigir(Math.round(couro) === 7 && Math.round(cansado) === 35, "o dano do Ipupiara está errado");
+  await ate(() => fase() === 0, 160, "ele voltar a atacar");
+  for (let k = 0; k < 6 && i.isValid; k++) {
+    i.applyDamage(400, { cause: "entityAttack", damagingEntity: j });
+    await system.waitTicks(12);
+  }
+  await system.waitTicks(20);
+  exigir(evento(j, "ipupiara") === 1, "a missão do Ipupiara não contou");
+  const bigode = quantos(j, "am:bigode_ipupiara") + dim().getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === "am:bigode_ipupiara").length;
+  exigir(bigode > 0, "ele não deixou o bigode");
+  j.teleport({ x: X + 0.5, y: Y + 1, z: Z + 2.5 });
+  await system.waitTicks(60);
+  exigir(!dim().getEntities({ type: "am:ipupiara" }).some((e) => e.isValid && e.getComponent("minecraft:health").currentValue > 0), "ele voltou cedo demais");
+  // Volta pelo redemoinho.
+  j.teleport({ x: X + 0.5, y: Y + 0.2, z: Z + 10.5 });
+  await ate(() => j.location.y > 50, 100, "voltar pelo redemoinho");
+  log(`de volta em ${JSON.stringify(j.location)}`);
+  exigir(Math.hypot(j.location.x - p.x, j.location.z - p.z) < 4, "voltou para o lugar errado");
+  log("PASSOU encante");
 });

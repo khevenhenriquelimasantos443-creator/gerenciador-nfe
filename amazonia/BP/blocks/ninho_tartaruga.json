@@ -1,0 +1,85 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "am:ninho_tartaruga",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "am:aberto": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.am.ninho",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "am_ninho_areia",
+          "render_method": "opaque"
+        },
+        "topo": {
+          "texture": "am_ninho_ovos",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          3,
+          14
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          5,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#dccf98",
+      "minecraft:loot": "loot_tables/blocks/am_ninho_tartaruga.json",
+      "minecraft:tick": {
+        "interval_range": [
+          600,
+          1000
+        ],
+        "looping": true
+      },
+      "am:ninho": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('am:aberto') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "am_ninho_areia",
+              "render_method": "opaque"
+            },
+            "topo": {
+              "texture": "am_ninho_aberto",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

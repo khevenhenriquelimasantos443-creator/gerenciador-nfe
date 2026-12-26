@@ -7,7 +7,7 @@ import { progredir } from "./missoes.js";
  * Caderno de Campo: o álbum dos bichos da mata, dentro do Diário. Cada bicho entra na primeira vez que o jogador chega
  * perto dele, com o que ele é na vida real e para que serve no jogo. Os que faltam mostram só onde procurar.
  */
-export const BICHOS = ["arara", "tucano", "galo_da_serra", "gaviao_real", "macaco", "preguica", "tamandua", "capivara", "onca", "sapo", "vagalume", "sucuri", "jacare", "ariranha", "boto", "piranha", "tambaqui", "pirarucu", "poraque"] as const;
+export const BICHOS = ["arara", "tucano", "galo_da_serra", "gaviao_real", "macaco", "preguica", "tamandua", "capivara", "onca", "sapo", "vagalume", "sucuri", "jacare", "ariranha", "boto", "piranha", "tambaqui", "pirarucu", "poraque", "peixe_boi", "tartaruga", "arraia"] as const;
 type Bicho = (typeof BICHOS)[number];
 
 export function anotados(j: Player): string[] {

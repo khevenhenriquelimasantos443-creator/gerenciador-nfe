@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:ipupiara",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/ipupiara"
+      },
+      "geometry": {
+        "default": "geometry.am.ipupiara"
+      },
+      "animations": {
+        "olhar": "animation.am.ipupiara.olhar",
+        "andar": "animation.am.ipupiara.andar"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#2e5a5a",
+        "overlay_color": "#c8503a"
+      }
+    }
+  }
+}

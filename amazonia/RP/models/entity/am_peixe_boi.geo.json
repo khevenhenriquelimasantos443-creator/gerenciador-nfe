@@ -1,0 +1,203 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.am.peixe_boi",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4.4,
+        "visible_bounds_height": 4.4,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            4.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                0,
+                -9.0
+              ],
+              "size": [
+                10,
+                9,
+                18
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                1.0,
+                -15.0
+              ],
+              "size": [
+                7,
+                7,
+                6
+              ],
+              "uv": [
+                0,
+                27
+              ]
+            },
+            {
+              "origin": [
+                -2.5,
+                1,
+                -17
+              ],
+              "size": [
+                5,
+                4,
+                2
+              ],
+              "uv": [
+                48,
+                27
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                -0.5,
+                -4
+              ],
+              "size": [
+                6,
+                1,
+                6
+              ],
+              "uv": [
+                34,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "pivot": [
+            0,
+            4.5,
+            9.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                2.0,
+                9.0
+              ],
+              "size": [
+                5,
+                5,
+                6
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "nad0",
+          "pivot": [
+            -5,
+            3,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                2,
+                -7
+              ],
+              "size": [
+                4,
+                1,
+                5
+              ],
+              "uv": [
+                0,
+                40
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "nad1",
+          "pivot": [
+            5,
+            3,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5,
+                2,
+                -7
+              ],
+              "size": [
+                4,
+                1,
+                5
+              ],
+              "uv": [
+                18,
+                40
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "remo",
+          "pivot": [
+            0,
+            4.5,
+            15
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                4,
+                15
+              ],
+              "size": [
+                10,
+                1,
+                7
+              ],
+              "uv": [
+                0,
+                46
+              ]
+            }
+          ],
+          "parent": "tail"
+        }
+      ]
+    }
+  ]
+}

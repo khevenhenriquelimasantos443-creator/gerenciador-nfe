@@ -130,6 +130,26 @@
           "volume": 1.0
         }
       ]
+    },
+    "am.ipupiara": {
+      "category": "hostile",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/ipupiara",
+          "volume": 1.0
+        }
+      ]
+    },
+    "am.buzio": {
+      "category": "player",
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/am/buzio",
+          "volume": 0.9
+        }
+      ]
     }
   }
 }

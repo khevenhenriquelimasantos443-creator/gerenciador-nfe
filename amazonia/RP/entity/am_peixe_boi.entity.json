@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:peixe_boi",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/peixe_boi"
+      },
+      "geometry": {
+        "default": "geometry.am.peixe_boi"
+      },
+      "animations": {
+        "andar": "animation.am.peixe_boi.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#5c6468",
+        "overlay_color": "#e8c8c4"
+      }
+    }
+  }
+}

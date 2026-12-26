@@ -298,6 +298,38 @@ BICHOS["curupira"] = dict(ossos=o, cubos=c, cores={"corpo": "#3a6b2a", "cabeca":
 
 
 # ---------------------------------------------------------------- UV e textura provisória
+# Pacote 6 (1.6.0): o fundo do rio. Peixe-boi, tartaruga-da-amazônia, arraia, Cobra Norato, Honorato e Ipupiara.
+o, c = peixe((10, 9, 18), (7, 7, 6), (5, 5, 6))
+o += [("nad0", "body", [-5, 3, -5]), ("nad1", "body", [5, 3, -5]), ("remo", "tail", [0, 4.5, 15])]
+c += [("body", [-2.5, 1, -17], [5, 4, 2], "focinho"), ("nad0", [-9, 2, -7], [4, 1, 5], "nadadeira"), ("nad1", [5, 2, -7], [4, 1, 5], "nadadeira"), ("remo", [-5, 4, 15], [10, 1, 7], "remo"), ("body", [-3, -0.5, -4], [6, 1, 6], "peito")]
+BICHOS["peixe_boi"] = dict(ossos=o, cubos=c, cores={"corpo": "#5c6468", "cabeca": "#666e72", "cauda": "#565e62", "focinho": "#7e8688", "nadadeira": "#4a5256", "remo": "#4a5256", "peito": "#e8c8c4", "barriga": "#8a8c8c"},
+                           olhos="#0c0c0c", anim="golfinho")
+
+o, c = quadrupede((12, 4, 14), (4, 4, 5), (4, 2, 4))
+c += [("body", [-4, 6, -5], [8, 2, 10], "casco")]
+BICHOS["tartaruga"] = dict(ossos=o, cubos=c, cores={"corpo": "#5a5232", "cabeca": "#6a6a48", "perna": "#4e5038", "casco": "#4a4226", "barriga": "#d8c88a"}, olhos="#101010", pintas="#3a3620", anim="rasteiro")
+
+o = [("body", None, [0, 1, 0]), ("wing0", "body", [-4, 1, 0]), ("wing1", "body", [4, 1, 0]), ("tail", "body", [0, 1, 6]), ("tail2", "tail", [0, 1, 14])]
+c = [("body", [-4, 0, -6], [8, 2, 12], "corpo"), ("wing0", [-9, 0.5, -4.5], [5, 1, 9], "aba"), ("wing1", [4, 0.5, -4.5], [5, 1, 9], "aba"), ("body", [-3, 2, -4], [2, 1, 2], "orbita"), ("body", [1, 2, -4], [2, 1, 2], "orbita"),
+     ("tail", [-1, 0.5, 6], [2, 1, 8], "cauda"), ("tail2", [-0.5, 0.5, 14], [1, 1, 6], "cauda"), ("tail", [-0.5, 1.5, 10], [1, 1, 3], "ferrao")]
+BICHOS["arraia"] = dict(ossos=o, cubos=c, cores={"corpo": "#6a4e30", "aba": "#7a5c3a", "orbita": "#2a1c10", "cauda": "#4e3822", "ferrao": "#f0e8d0", "barriga": "#e8dcc0"}, olhos="#f0d060", pintas="#d8a850", anim="arraia")
+
+o, c = corrente((7, 5, 9), (6, 6, 11), 8)
+c += [("head", [-1.5, 5, -6], [3, 2, 3], "coroa")]
+BICHOS["norato"] = dict(ossos=o, cubos=c, cores={"corpo": "#d8c078", "cabeca": "#e4d08c", "cauda": "#b8984e", "coroa": "#f8f0c8", "barriga": "#f4ecd0"}, olhos="#3a8ad0", pintas="#8a6a2e", anim="cobra")
+BICHOS["honorato"] = pessoa({"corpo": "#e8e0c8", "cabeca": "#8a5a3a", "braco": "#8a5a3a", "perna": "#4a6a7a", "cabelo": "#17120e", "colar": "#d8b040", "barriga": "#e8e0c8"},
+                            [("head", [-4.5, 30, -4.5], [9, 3, 9], "cabelo"), ("head", [-4.5, 25, 2], [9, 5, 3], "cabelo"), ("body", [-3, 20, -2.6], [6, 3, 1], "colar")])
+
+# Ipupiara: gente do fundo do rio, de pele de peixe, bigodes compridos e cauda nas costas. Pés de nadadeira.
+o = [("body", None, [0, 22, 0]), ("head", "body", [0, 28, -2]), ("arm0", "body", [-7, 26, 0]), ("arm1", "body", [7, 26, 0]), ("leg0", None, [-3, 12, 0]), ("leg1", None, [3, 12, 0]), ("tail", "body", [0, 13, 4])]
+c = [("body", [-6, 12, -4], [12, 15, 8], "corpo"), ("body", [-1, 14, 4], [2, 14, 3], "crista"), ("head", [-5, 26, -8], [10, 8, 9], "cabeca"), ("head", [-4, 26, -10], [8, 3, 2], "focinho"), ("head", [-1, 34, -6], [2, 3, 7], "crista"),
+     ("head", [-8, 22, -10], [3, 6, 1], "bigode"), ("head", [5, 22, -10], [3, 6, 1], "bigode"),
+     ("arm0", [-10, 9, -2.5], [4, 18, 5], "braco"), ("arm1", [6, 9, -2.5], [4, 18, 5], "braco"), ("arm0", [-11, 6, -3], [5, 3, 6], "mao"), ("arm1", [6, 6, -3], [5, 3, 6], "mao"),
+     ("leg0", [-5.5, 1, -2.5], [5, 11, 5], "perna"), ("leg1", [0.5, 1, -2.5], [5, 11, 5], "perna"), ("leg0", [-6.5, 0, -6], [6, 1, 9], "pe"), ("leg1", [0.5, 0, -6], [6, 1, 9], "pe"), ("tail", [-2, 6, 4], [4, 8, 4], "cauda")]
+BICHOS["ipupiara"] = dict(ossos=o, cubos=c, cores={"corpo": "#2e5a5a", "cabeca": "#346666", "focinho": "#6a9088", "crista": "#c8503a", "bigode": "#e8d8a8", "braco": "#2a5252", "mao": "#1c3a3c", "perna": "#264a4c", "pe": "#1c3a3c", "cauda": "#264a4c", "barriga": "#a8c0a0"},
+                          olhos="#f8e860", escamas="#4a8480", anim="ipupiara")
+
+
 def box_uv_tamanho(s):
     w_, h_, d_ = [max(1, int(round(x))) for x in s]
     return 2 * (d_ + w_), d_ + h_
@@ -436,6 +468,18 @@ def animacoes(nome, tipo, ossos):
             "arm0": {"rotation": [f"query.variant == 1 ? -160 : ({m('-')} - 20)", 0, "query.variant == 1 ? 25 + math.sin(query.life_time * 900) * 6 : 0"]},
             "arm1": {"rotation": [f"query.variant == 1 ? -160 : ({m('')} - 20)", 0, "query.variant == 1 ? -25 - math.sin(query.life_time * 900) * 6 : 0"]},
             "body": {"rotation": ["query.variant == 1 ? -12 : 8", 0, 0]}}}
+    elif tipo == "ipupiara":  # variante 1: abre os braços para agarrar; variante 2: cansado, curvado e com os braços caídos
+        m = lambda s: f"{s}math.cos(query.modified_distance_moved * 38.17) * 50.0 * query.modified_move_speed"
+        v = lambda abre, cansa, normal: f"query.variant == 1 ? ({abre}) : (query.variant == 2 ? ({cansa}) : ({normal}))"
+        ofega = "math.sin(query.life_time * 400)"
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {
+            "leg0": {"rotation": [m(""), 0, 0]}, "leg1": {"rotation": [m("-"), 0, 0]},
+            "arm0": {"rotation": [v("-80", "-10", m("-") + " - 15"), v("55", "0", "0"), v("0", "4", "4")]},
+            "arm1": {"rotation": [v("-80", "-10", m("") + " - 15"), v("-55", "0", "0"), v("0", "-4", "-4")]},
+            "body": {"rotation": [v("-6", f"32 + {ofega} * 4", "8"), 0, 0]}, "tail": {"rotation": [20, "math.sin(query.life_time * 160) * 14", 0]}}}
+    elif tipo == "arraia":  # as abas ondulam; a cauda acompanha
+        bate = lambda s: {"rotation": [0, 0, f"{s}math.sin(query.life_time * 260) * (8 + 18 * query.modified_move_speed)"]}
+        a[f"animation.am.{nome}.andar"] = {"loop": True, "bones": {"wing0": bate(""), "wing1": bate("-"), "tail": {"rotation": [0, "math.sin(query.life_time * 160) * 12", 0]}, "tail2": {"rotation": [0, "math.sin(query.life_time * 160 - 60) * 16", 0]}}}
     elif tipo.startswith("quadrupede"):
         k = "20.0" if tipo == "quadrupede_lento" else "38.17"
         perna = lambda s: {"rotation": [f"{s}math.cos(query.modified_distance_moved * {k}) * 60.0 * query.modified_move_speed", 0, 0]}
@@ -773,7 +817,40 @@ COMPORTAMENTO["capelobo"] = dict(c={**lenda("capelobo", 120, "Capelobo"), **terr
                                           "am:gritar": {"remove": {"component_groups": ["am:fechado"]}, "add": {"component_groups": ["am:gritando"]}},
                                           "am:avancar": {"remove": {"component_groups": ["am:gritando"]}, "add": {"component_groups": ["am:fechado"]}}})
 
+# Pacote 6 (1.6.0): o fundo do rio. Ver scripts/rio.ts, norato.ts e encante.ts.
+COMPORTAMENTO["peixe_boi"] = dict(c={**comum("peixe_boi", 30, (1.1, 0.8), ["mob", "aquatico"]), **aquatico(0.06, ar=True), **panico(1.8), "minecraft:scale": {"value": 1.25}, **TOCAR("action.interact.feed")}, eventos=TOQUE,
+                                  spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=2, grupo=(1, 2), dens=2))
+COMPORTAMENTO["tartaruga"] = dict(c={**comum("tartaruga", 24, (0.9, 0.5), ["mob"]), **anfibio(0.09), **panico(1.2)},
+                                  grupos={"am:filhote": {"minecraft:is_baby": {}, "minecraft:scale": {"value": 0.35}, "minecraft:ageable": {"duration": 2400, "grow_up": {"event": "am:crescer", "target": "self"}}}},
+                                  eventos={"am:filhote": {"add": {"component_groups": ["am:filhote"]}}, "am:crescer": {"remove": {"component_groups": ["am:filhote"]}}},
+                                  spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=3, grupo=(1, 2), dens=3))
+COMPORTAMENTO["arraia"] = dict(c={**comum("arraia", 10, (0.9, 0.3), ["mob", "aquatico"]), **aquatico(0.05), "minecraft:physics": {"has_gravity": True}},
+                               spawn=dict(pop="water_animal", onde="water", bioma=AGUA_DA_MATA, peso=2, grupo=(1, 1), dens=2))
+_manso = {"minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:knockback_resistance": {"value": 1.0}}
+COMPORTAMENTO["norato"] = dict(c={**lenda("norato", 60), **anfibio(0.12), **_manso, "minecraft:collision_box": {"width": 1.1, "height": 0.8}, "minecraft:scale": {"value": 1.3},
+                                  "minecraft:behavior.look_at_player": {"priority": 2, "look_distance": 16, "probability": 0.5}, **CONVERSA("action.interact.talk")},
+                               spawn=None, eventos={"am:conversa": {}})
+COMPORTAMENTO["honorato"] = dict(c={**lenda("honorato", 40), **terrestre(0.4), **_manso, "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.5},
+                                    "minecraft:behavior.look_at_player": {"priority": 2, "look_distance": 12, "probability": 0.5}, **CONVERSA("action.interact.talk")},
+                                 spawn=None, eventos={"am:conversa": {}})
+# Ipupiara: o abraço dele quebra os ossos. Ele abre os braços (grupo am:armando) e agarra quem estiver perto; se não pegar ninguém, cansa e fica aberto.
+_caca = caca(9, 24, [familia("player")], efeito=("slowness", 2), vel_ataque=1.3)
+_parado = {"minecraft:movement": {"value": 0.0}}
+COMPORTAMENTO["ipupiara"] = dict(c={**lenda("ipupiara", 180, "Ipupiara"), **terrestre(0.27), "minecraft:collision_box": {"width": 1.0, "height": 2.4}, "minecraft:scale": {"value": 1.2}, "minecraft:knockback_resistance": {"value": 1.0},
+                                    "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True},
+                                    "minecraft:attack": _caca["minecraft:attack"], "minecraft:follow_range": {"value": 32, "max": 40}, "minecraft:experience_reward": {"on_death": "120"}},
+                                 spawn=None,
+                                 grupos={"am:solto": {**{k: v for k, v in _caca.items() if k != "minecraft:attack"}, **_couro(0.35), "minecraft:variant": {"value": 0}},
+                                         "am:armando": {**_couro(0.35), **_parado, "minecraft:variant": {"value": 1}},
+                                         "am:cansado": {**_couro(1.75), **_parado, "minecraft:variant": {"value": 2}}},
+                                 eventos={"minecraft:entity_spawned": {"add": {"component_groups": ["am:solto"]}},
+                                          "am:armar": {"remove": {"component_groups": ["am:solto", "am:cansado"]}, "add": {"component_groups": ["am:armando"]}},
+                                          "am:cansar": {"remove": {"component_groups": ["am:solto", "am:armando"]}, "add": {"component_groups": ["am:cansado"]}},
+                                          "am:soltar": {"remove": {"component_groups": ["am:armando", "am:cansado"]}, "add": {"component_groups": ["am:solto"]}}})
+
 LOOT = {
+    "arraia": [("am:ferrao_arraia", 1, 1, 1.0)],
+    "ipupiara": [("am:bigode_ipupiara", 2, 3, 1.0)],
     "jacare": [("am:carne_jacare", 1, 3, 1.0), ("am:dente_jacare", 1, 3, 1.0)],
     "tambaqui": [("am:tambaqui", 1, 2, 1.0)],
     "boitata": [("am:brasa_boitata", 2, 3, 1.0)],
@@ -787,7 +864,8 @@ LOOT = {
     "mapinguari": [("am:garra_mapinguari", 2, 3, 1.0)],
     "capelobo": [("am:unha_capelobo", 2, 3, 1.0)],
 }
-OVO = {"galo_da_serra": ("#f2701a", "#26201e"), "gaviao_real": ("#3a3e46", "#eceae2"), "capelobo": ("#3c2c22", "#f0a080"),
+OVO = {"peixe_boi": ("#5c6468", "#e8c8c4"), "tartaruga": ("#5a5232", "#d8c88a"), "arraia": ("#6a4e30", "#d8a850"), "norato": ("#d8c078", "#3a8ad0"), "honorato": ("#e8e0c8", "#17120e"), "ipupiara": ("#2e5a5a", "#c8503a"),
+       "galo_da_serra": ("#f2701a", "#26201e"), "gaviao_real": ("#3a3e46", "#eceae2"), "capelobo": ("#3c2c22", "#f0a080"),
        "tucano": ("#17171c", "#f28a1e"), "tamandua": ("#5e5348", "#1c1816"), "ariranha": ("#5a3a24", "#ecdcb4"), "jacare": ("#22261e", "#e8b830"), "sapo": ("#1f6fe0", "#f2c81e"),
        "vagalume": ("#1a2a18", "#e8ff70"), "tambaqui": ("#6e7a3e", "#1c1e14"),
        "matinta_ave": ("#2a2430", "#ff5a1a"), "matinta": ("#3a3040", "#c8c4bc"), "boitata": ("#f08a1a", "#fff0a0"), "anhanga": ("#eef0f4", "#ff3a10"),
@@ -795,7 +873,9 @@ OVO = {"galo_da_serra": ("#f2701a", "#26201e"), "gaviao_real": ("#3a3e46", "#ece
        "arara": ("#c8202a", "#1f5fbf"), "boto": ("#e8a3b1", "#f4c8d0"), "piranha": ("#8a9aa0", "#c8402a"), "pirarucu": ("#5a6b58", "#a02a2a"),
        "poraque": ("#3d3a2a", "#c87a2a"), "sucuri": ("#4f5a2a", "#151a08"), "curupira": ("#e04a1a", "#3a6b2a"), "pescador": ("#3f6fa8", "#d8b860"), "farinheira": ("#c84a6a", "#f0e0a0"),
        "iara": ("#2f8a7a", "#1a1410"), "boto_encantado": ("#f0f0ea", "#e8a3b1"), "saci": ("#3a2418", "#d01818"), "cobra_grande": ("#1a1d18", "#f0e040"), "mapinguari": ("#4a3a2a", "#e03020")}
-NOMES = {"galo_da_serra": ("Galo-da-serra", "Cock-of-the-rock"), "gaviao_real": ("Gavião-real", "Harpy Eagle"), "capelobo": ("Capelobo", "Capelobo"),
+NOMES = {"peixe_boi": ("Peixe-boi", "Amazonian Manatee"), "tartaruga": ("Tartaruga-da-amazônia", "Giant River Turtle"), "arraia": ("Arraia-de-fogo", "Freshwater Stingray"),
+         "norato": ("Cobra Norato", "Cobra Norato"), "honorato": ("Honorato", "Honorato"), "ipupiara": ("Ipupiara", "Ipupiara"),
+         "galo_da_serra": ("Galo-da-serra", "Cock-of-the-rock"), "gaviao_real": ("Gavião-real", "Harpy Eagle"), "capelobo": ("Capelobo", "Capelobo"),
          "tucano": ("Tucano", "Toucan"), "tamandua": ("Tamanduá-bandeira", "Giant Anteater"), "ariranha": ("Ariranha", "Giant Otter"), "jacare": ("Jacaré-açu", "Black Caiman"),
          "sapo": ("Sapo-ponta-de-flecha", "Poison Dart Frog"), "vagalume": ("Vaga-lumes", "Fireflies"), "tambaqui": ("Tambaqui", "Tambaqui"),
          "matinta_ave": ("Matinta Pereira", "Matinta Pereira"), "matinta": ("Velha Matinta", "Old Matinta"), "boitata": ("Boitatá", "Boitatá"), "anhanga": ("Anhangá", "Anhangá"),
@@ -809,6 +889,8 @@ NOMES = {"galo_da_serra": ("Galo-da-serra", "Cock-of-the-rock"), "gaviao_real": 
 # bicho: (parado, machucado, morte, passo, tom, volume)
 _P = ("fish.hurt", "fish.death", None)
 VOZES = {
+    "peixe_boi": ("dolphin.idle_water", "dolphin.hurt", "dolphin.death", None, 0.5, 0.5), "tartaruga": ("turtle.ambient", "turtle.hurt", "turtle.death", "turtle.step", 0.8, 0.5), "arraia": (None, *_P, 0.5, 0.5),
+    "norato": ("cat.hiss", "cat.hiss", "spider.death", None, 0.7, 0.4), "ipupiara": ("drowned.say_water", "drowned.hurt_water", "drowned.death_water", "drowned.step", 0.5, 1.0),
     "capivara": ("pig.say", "pig.hurt", "pig.death", "pig.step", 1.3, 0.5), "onca": ("polarbear.idle", "polarbear.hurt", "polarbear.death", "wolf.step", 0.8, 0.8),
     "preguica": ("panda.idle", "panda.hurt", "panda.death", None, 1.3, 0.4), "macaco": ("fox.ambient", "fox.hurt", "fox.death", None, 1.5, 0.7),
     "arara": ("parrot.idle", "parrot.hurt", "parrot.death", "parrot.step", 0.8, 0.9), "boto": ("dolphin.idle_water", "dolphin.hurt", "dolphin.death", None, 1.1, 0.7),

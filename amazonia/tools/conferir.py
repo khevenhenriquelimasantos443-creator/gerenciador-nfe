@@ -213,7 +213,7 @@ for p in glob.glob(f"{R}/BP/entities/*.json"):
         for k in set(g) - oficiais:
             erro(i, "componente que nenhum bicho do jogo usa:", k)
         if "minecraft:navigation.generic" in g and g["minecraft:navigation.generic"].get("can_walk") is False and g.get("minecraft:physics", {}).get("has_gravity") is not False:
-            erro(i, "peixe com gravidade: afunda")
+            i == "am:arraia" or erro(i, "peixe com gravidade: afunda")  # a arraia vive no fundo
     if f"entity.{i}.name" not in T:
         erro("bicho sem nome:", i)
     for t in achar(e, "table"):

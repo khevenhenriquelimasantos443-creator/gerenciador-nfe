@@ -1,6 +1,67 @@
 {
   "entity_sounds": {
     "entities": {
+      "am:peixe_boi": {
+        "volume": 0.5,
+        "pitch": [
+          0.5,
+          0.6
+        ],
+        "events": {
+          "ambient": "mob.dolphin.idle_water",
+          "hurt": "mob.dolphin.hurt",
+          "death": "mob.dolphin.death"
+        }
+      },
+      "am:tartaruga": {
+        "volume": 0.5,
+        "pitch": [
+          0.8,
+          0.96
+        ],
+        "events": {
+          "ambient": "mob.turtle.ambient",
+          "hurt": "mob.turtle.hurt",
+          "death": "mob.turtle.death",
+          "step": "mob.turtle.step"
+        }
+      },
+      "am:arraia": {
+        "volume": 0.5,
+        "pitch": [
+          0.5,
+          0.6
+        ],
+        "events": {
+          "hurt": "mob.fish.hurt",
+          "death": "mob.fish.death"
+        }
+      },
+      "am:norato": {
+        "volume": 0.4,
+        "pitch": [
+          0.7,
+          0.84
+        ],
+        "events": {
+          "ambient": "mob.cat.hiss",
+          "hurt": "mob.cat.hiss",
+          "death": "mob.spider.death"
+        }
+      },
+      "am:ipupiara": {
+        "volume": 1.0,
+        "pitch": [
+          0.5,
+          0.6
+        ],
+        "events": {
+          "ambient": "mob.drowned.say_water",
+          "hurt": "mob.drowned.hurt_water",
+          "death": "mob.drowned.death_water",
+          "step": "mob.drowned.step"
+        }
+      },
       "am:capivara": {
         "volume": 0.5,
         "pitch": [

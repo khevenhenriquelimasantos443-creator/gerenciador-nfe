@@ -283,6 +283,30 @@
     },
     "am_bloco_mascara_capelobo": {
       "textures": "textures/blocks/am/mascara_capelobo"
+    },
+    "am_tarrafa": {
+      "textures": "textures/items/am/tarrafa"
+    },
+    "am_filhote_tartaruga": {
+      "textures": "textures/items/am/filhote_tartaruga"
+    },
+    "am_ferrao_arraia": {
+      "textures": "textures/items/am/ferrao_arraia"
+    },
+    "am_leite_castanha": {
+      "textures": "textures/items/am/leite_castanha"
+    },
+    "am_buzio": {
+      "textures": "textures/items/am/buzio"
+    },
+    "am_bigode_ipupiara": {
+      "textures": "textures/items/am/bigode_ipupiara"
+    },
+    "am_cuia_encantada": {
+      "textures": "textures/items/am/cuia_encantada"
+    },
+    "am_bloco_mascara_ipupiara": {
+      "textures": "textures/blocks/am/mascara_ipupiara"
     }
   }
 }

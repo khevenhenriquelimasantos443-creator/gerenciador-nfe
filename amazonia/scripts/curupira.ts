@@ -12,7 +12,7 @@ import { lugarDePe } from "./terreno.js";
  * O Amuleto da Mata (no inventário) corta pela metade o que a ira sobe.
  */
 const NIVEIS = [25, 50, 75] as const;
-const PROTEGIDOS = new Set(["am:onca", "am:preguica", "am:macaco", "am:boto", "am:sucuri", "am:poraque", "am:tucano", "am:tamandua", "am:ariranha", "am:sapo", "am:galo_da_serra", "am:gaviao_real"]);
+const PROTEGIDOS = new Set(["am:onca", "am:preguica", "am:macaco", "am:boto", "am:sucuri", "am:poraque", "am:tucano", "am:tamandua", "am:ariranha", "am:sapo", "am:galo_da_serra", "am:gaviao_real", "am:peixe_boi", "am:tartaruga"]);
 
 export const ira = (j: Player): number => {
   const v = j.getDynamicProperty(PROPS.ira);
@@ -44,7 +44,7 @@ export const textoIra = (j: Player) => barra(ira(j));
 
 export function naSelva(j: Player): boolean {
   try {
-    return j.dimension.id === "minecraft:overworld" && ehBiomaSelva(j.dimension.getBiome(j.location).id);
+    return j.dimension.id === "minecraft:overworld" && j.location.y > 5 && ehBiomaSelva(j.dimension.getBiome(j.location).id);
   } catch {
     return false;
   }

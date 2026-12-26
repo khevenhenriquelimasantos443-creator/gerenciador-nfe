@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "am:norato",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/am/norato"
+      },
+      "geometry": {
+        "default": "geometry.am.norato"
+      },
+      "animations": {
+        "andar": "animation.am.norato.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#d8c078",
+        "overlay_color": "#3a8ad0"
+      }
+    }
+  }
+}

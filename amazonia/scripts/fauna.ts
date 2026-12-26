@@ -199,8 +199,8 @@ function ceva(j: Player): void {
 }
 
 /** Bicho que a missão atual pede e não está por perto: aparece um, sem depender só do nascimento natural do jogo. */
-const DA_MISSAO: Readonly<Record<string, string>> = { semente: "tucano", tamandua: "tamandua", ariranha: "ariranha", sapo: "sapo", colar_jacare: "jacare", tambaqui: "tambaqui", vagalume: "vagalume", pena: "arara" };
-const DA_AGUA = new Set(["boto", "piranha", "pirarucu", "poraque", "tambaqui", "ariranha", "jacare"]);
+const DA_MISSAO: Readonly<Record<string, string>> = { semente: "tucano", tamandua: "tamandua", ariranha: "ariranha", sapo: "sapo", colar_jacare: "jacare", tambaqui: "tambaqui", vagalume: "vagalume", pena: "arara", peixe_boi: "peixe_boi" };
+const DA_AGUA = new Set(["boto", "piranha", "pirarucu", "poraque", "tambaqui", "ariranha", "jacare", "peixe_boi", "tartaruga", "arraia"]);
 function trazer(j: Player): void {
   const m = atual(j);
   if (!m) return;
