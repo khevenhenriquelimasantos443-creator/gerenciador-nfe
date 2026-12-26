@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:pe_cafe",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_pe_cafe",
+      "minecraft:display_name": {
+        "value": "tile.am:pe_cafe.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:pe_cafe",
+        "replace_block_item": true
+      }
+    }
+  }
+}

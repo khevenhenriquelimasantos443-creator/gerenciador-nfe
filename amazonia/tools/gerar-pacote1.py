@@ -6,8 +6,13 @@ tools/artes/items com o mesmo nome, ela vale mais.
 import json
 import os
 import shutil
+import sys
+from types import SimpleNamespace
 
 from PIL import Image
+
+sys.dont_write_bytecode = True
+import plantas3d as p3
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
@@ -177,16 +182,16 @@ def saque(nome, *linhas):
 
 
 def geo(nome, cubos, ossos=None):
-    """cubos: (osso, origem, tamanho, uv dict por face ou None = automático)."""
+    """cubos: (osso, origem, tamanho, uv dict por face ou None = automático[, rotação, pivô])."""
     b = {}
-    for osso, o, t, uv in cubos:
+    for osso, o, t, uv, *giro in cubos:
         if uv is None:
             u = {}
             for f, (l, a) in {"north": (t[0], t[1]), "south": (t[0], t[1]), "east": (t[2], t[1]), "west": (t[2], t[1]), "up": (t[0], t[2]), "down": (t[0], t[2])}.items():
                 if l and a:
                     u[f] = {"uv": [0, 0], "uv_size": [min(16, l), min(16, a)]}
             uv = u
-        b.setdefault(osso, []).append({"origin": o, "size": t, "uv": uv})
+        b.setdefault(osso, []).append({"origin": o, "size": t, "uv": uv, **({"rotation": giro[0], "pivot": giro[1]} if giro else {})})
     w(f"RP/models/blocks/am_{nome}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": f"geometry.am.{nome}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
         "bones": [{"name": k, "pivot": [0, 0, 0], "cubes": v} for k, v in b.items()]}]})
@@ -234,6 +239,15 @@ def blocos():
               [{"condition": f"q.block_state('am:maduro') == {i}", "components": {"minecraft:material_instances": mat(f"am_{nome}_{i}", "alpha_test"), **({"minecraft:loot": cheio} if i == 2 else {})}} for i in (1, 2)], menu="none")
     for nome in ("muda_acai", "muda_cupuacu", "muda_castanheira"):
         bloco(nome, planta(f"am_{nome}", [900, 1800], "am:muda"))
+
+    # Volume (ver plantas3d.py). O estágio 0 da roça continua em cruz, como a muda do jogo.
+    eu = SimpleNamespace(R=R, w=w, geo=geo)
+    p3.modelar(eu, "roca_mandioca", "roca_mandioca", {n: (lambda im, n=n: p3.roca(im, n)) for n in (1, 2, 3)})
+    p3.modelar(eu, "pe_guarana", "pe_guarana", {n: p3.pe for n in range(3)})
+    p3.modelar(eu, "cacho_acai", "cacho_acai", {0: lambda im: p3.fruto(im, 6, 7), 1: lambda im: p3.fruto(im, 7, 9), 2: lambda im: p3.fruto(im, 7, 10)})
+    p3.modelar(eu, "fruto_cupuacu", "fruto_cupuacu", {0: lambda im: p3.fruto(im, 4, 5), 1: lambda im: p3.fruto(im, 5, 7), 2: lambda im: p3.fruto(im, 6, 9)})
+    p3.modelar(eu, "ourico", "ourico", {0: lambda im: p3.fruto(im, 5, 5), 1: lambda im: p3.fruto(im, 6, 6), 2: lambda im: p3.fruto(im, 8, 8)})
+    p3.icones(eu, {"muda_acai": "muda_acai", "muda_cupuacu": "muda_cupuacu", "muda_castanheira": "muda_castanheira", "pe_guarana": "pe_guarana_2", "bandeirinhas": "bandeirinhas"})
 
     # Telha de palha
     bloco("telha_palha", {"minecraft:geometry": "minecraft:geometry.full_block", "minecraft:material_instances": mat("am_telha_palha"), "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.5},

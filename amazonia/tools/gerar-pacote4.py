@@ -8,6 +8,7 @@ import sys
 sys.dont_write_bytecode = True
 import json
 import os
+import shutil
 
 from PIL import Image
 
@@ -57,6 +58,10 @@ def texturas():
     p1.arte("blocks", "pote_luz", LUZ, {"y": "#d8f04a", "Y": "#fffbc0"})
     # Dardo voando: haste (linhas 0 e 1) e penugem (linhas 4 a 7).
     for nome, pena, ponta in (("dardo", "#f2ead6", "#5e3a1c"), ("dardo_veneno", "#f2c81e", "#5ae04a")):
+        aprovada = os.path.join(p1.R, f"tools/artes/entity/{nome}.png")
+        if os.path.exists(aprovada):
+            shutil.copyfile(aprovada, os.path.join(p1.R, f"RP/textures/entity/am/{nome}.png"))
+            continue
         im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         cor = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
         for x in range(16):

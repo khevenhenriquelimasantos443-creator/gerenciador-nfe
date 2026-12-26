@@ -16,7 +16,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:geometry": "geometry.am.pe_guarana_0",
       "minecraft:material_instances": {
         "*": {
           "texture": "am_guarana_0",
@@ -85,7 +85,8 @@
               "ambient_occlusion": 0.0,
               "face_dimming": false
             }
-          }
+          },
+          "minecraft:geometry": "geometry.am.pe_guarana_1"
         }
       },
       {
@@ -98,7 +99,8 @@
               "ambient_occlusion": 0.0,
               "face_dimming": false
             }
-          }
+          },
+          "minecraft:geometry": "geometry.am.pe_guarana_2"
         }
       }
     ]

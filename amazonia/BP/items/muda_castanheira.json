@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:muda_castanheira",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_muda_castanheira",
+      "minecraft:display_name": {
+        "value": "tile.am:muda_castanheira.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:muda_castanheira",
+        "replace_block_item": true
+      }
+    }
+  }
+}

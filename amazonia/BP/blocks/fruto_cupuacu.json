@@ -16,7 +16,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:geometry": "geometry.am.fruto_cupuacu_0",
       "minecraft:material_instances": {
         "*": {
           "texture": "am_fruto_cupuacu_0",
@@ -67,7 +67,8 @@
               "ambient_occlusion": 0.0,
               "face_dimming": false
             }
-          }
+          },
+          "minecraft:geometry": "geometry.am.fruto_cupuacu_1"
         }
       },
       {
@@ -81,7 +82,8 @@
               "face_dimming": false
             }
           },
-          "minecraft:loot": "loot_tables/blocks/am_fruto_cupuacu_maduro.json"
+          "minecraft:loot": "loot_tables/blocks/am_fruto_cupuacu_maduro.json",
+          "minecraft:geometry": "geometry.am.fruto_cupuacu_2"
         }
       }
     ]

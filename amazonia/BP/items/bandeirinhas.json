@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:bandeirinhas",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_bandeirinhas",
+      "minecraft:display_name": {
+        "value": "tile.am:bandeirinhas.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:bandeirinhas",
+        "replace_block_item": true
+      }
+    }
+  }
+}

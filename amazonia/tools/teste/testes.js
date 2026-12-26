@@ -727,3 +727,34 @@ teste("monstros", 2400, async (t) => {
   exigir(!ruins.length && Object.keys(n).some((x) => x.startsWith("am:")), `nasceu monstro: ${ruins}`);
   log("PASSOU monstros");
 });
+
+// Item com o mesmo ID do bloco (ícone plano): planta, colhe e quebra como antes.
+teste("plantas", 900, async (t) => {
+  const { j, na, dar } = await palco(t);
+  await ate(() => j.getDynamicProperty("am:chegou"), 200, "a chegada");
+  j.teleport(na(0, 0, 0));
+  await system.waitTicks(10);
+  let x = -4;
+  for (const id of ["am:muda_acai", "am:muda_cupuacu", "am:muda_castanheira", "am:pe_guarana", "am:pe_cafe", "am:bromelia", "am:cristal_serra", "am:maniva"]) {
+    const c = dim().getBlock(na(x, -1, 2));
+    dar(0, id, 4);
+    j.selectedSlotIndex = 0;
+    j.useItemInSlotOnBlock(0, t.relativeBlockLocation(c.location), Direction.Up);
+    await system.waitTicks(5);
+    const b = c.above(), certo = id === "am:maniva" ? "am:roca_mandioca" : id;
+    exigir(b.typeId === certo && quantos(j, id) >= 3, `${id}: ficou ${b.typeId}, sobraram ${quantos(j, id)}`);
+    if (id === "am:pe_guarana") {
+      b.setPermutation(b.permutation.withState("am:maduro", 2));
+      j.interactWithBlock(t.relativeBlockLocation(b.location), Direction.Up);
+      await system.waitTicks(5);
+      exigir(b.permutation.getState("am:maduro") === 0, "o guaraná não foi colhido");
+    }
+    dim().runCommand(`setblock ${b.x} ${b.y} ${b.z} air destroy`);
+    await system.waitTicks(5);
+    const caiu = dim().getEntities({ type: "minecraft:item", location: b.center(), maxDistance: 3 }).map((e) => e.getComponent("minecraft:item").itemStack.typeId);
+    log(`${id} quebrado: ${caiu}`);
+    exigir(b.isAir && (caiu.includes(id) || quantos(j, id) >= 4), `${id} não voltou para a mochila`);
+    x++;
+  }
+  log("PASSOU plantas");
+});

@@ -96,7 +96,6 @@ def blocos():
         p1.bloco(nome, {"minecraft:geometry": "geometry.am.mascara", "minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-7, 0, 4], "size": [14, 16, 4]},
                         "minecraft:material_instances": p1.mat("am_mascara_madeira", "alpha_test", rosto={"texture": f"am_{nome}", "render_method": "alpha_test", "ambient_occlusion": 0.0, "face_dimming": False}),
                         "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.5}, "minecraft:light_dampening": 0, "minecraft:map_color": "#8a6238", "am:mascara": {},
-                        "minecraft:item_visual": {"geometry": "minecraft:geometry.cross", "material_instances": p1.mat(f"am_{nome}", "alpha_test")},
                         "minecraft:placement_filter": {"conditions": [{"allowed_faces": ["north", "south", "east", "west"]}]}}, perm=girar)
         q = os.path.join(p1.R, f"BP/blocks/{nome}.json")
         d = json.load(open(q, encoding="utf8"))
@@ -115,6 +114,7 @@ if __name__ == "__main__":
     texturas()
     p1.itens(ITENS)
     blocos()
+    p1.p3.icones(p1, {"bromelia": "bromelia_cheia", "cristal_serra": "cristal_serra", **{f"mascara_{n}": f"mascara_{n}" for n in CARAS}})
     receitas()
     chao = ["minecraft:grass_block", "minecraft:dirt", "minecraft:sandstone", "minecraft:stone"]
     p1.natureza([("bromelia", {"am:cheia": True}, 2, 2), ("cristal_serra", {}, 3, 2)], bioma="am_serra", chao=chao)

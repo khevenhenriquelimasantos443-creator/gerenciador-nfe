@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:pe_guarana",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_pe_guarana",
+      "minecraft:display_name": {
+        "value": "tile.am:pe_guarana.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:pe_guarana",
+        "replace_block_item": true
+      }
+    }
+  }
+}

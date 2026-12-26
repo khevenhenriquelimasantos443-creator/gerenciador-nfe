@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:mascara_curupira",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_mascara_curupira",
+      "minecraft:display_name": {
+        "value": "tile.am:mascara_curupira.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:mascara_curupira",
+        "replace_block_item": true
+      }
+    }
+  }
+}

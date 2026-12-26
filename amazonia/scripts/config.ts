@@ -1,5 +1,5 @@
 // Amazônia: números e listas num lugar só. Ver docs/PLANO.md.
-export const VERSAO = "1.5.0";
+export const VERSAO = "1.5.1";
 export const NS = "am";
 
 export const PROPS = {

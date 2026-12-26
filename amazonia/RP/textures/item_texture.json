@@ -235,6 +235,54 @@
     },
     "am_manto_gaviao": {
       "textures": "textures/items/am/manto_gaviao"
+    },
+    "am_bloco_muda_acai": {
+      "textures": "textures/blocks/am/muda_acai"
+    },
+    "am_bloco_muda_cupuacu": {
+      "textures": "textures/blocks/am/muda_cupuacu"
+    },
+    "am_bloco_muda_castanheira": {
+      "textures": "textures/blocks/am/muda_castanheira"
+    },
+    "am_bloco_pe_guarana": {
+      "textures": "textures/blocks/am/pe_guarana_2"
+    },
+    "am_bloco_bandeirinhas": {
+      "textures": "textures/blocks/am/bandeirinhas"
+    },
+    "am_bloco_pe_cafe": {
+      "textures": "textures/blocks/am/pe_cafe_2"
+    },
+    "am_bloco_bromelia": {
+      "textures": "textures/blocks/am/bromelia_cheia"
+    },
+    "am_bloco_cristal_serra": {
+      "textures": "textures/blocks/am/cristal_serra"
+    },
+    "am_bloco_mascara_curupira": {
+      "textures": "textures/blocks/am/mascara_curupira"
+    },
+    "am_bloco_mascara_iara": {
+      "textures": "textures/blocks/am/mascara_iara"
+    },
+    "am_bloco_mascara_cobra": {
+      "textures": "textures/blocks/am/mascara_cobra"
+    },
+    "am_bloco_mascara_matinta": {
+      "textures": "textures/blocks/am/mascara_matinta"
+    },
+    "am_bloco_mascara_boitata": {
+      "textures": "textures/blocks/am/mascara_boitata"
+    },
+    "am_bloco_mascara_anhanga": {
+      "textures": "textures/blocks/am/mascara_anhanga"
+    },
+    "am_bloco_mascara_mapinguari": {
+      "textures": "textures/blocks/am/mascara_mapinguari"
+    },
+    "am_bloco_mascara_capelobo": {
+      "textures": "textures/blocks/am/mascara_capelobo"
     }
   }
 }

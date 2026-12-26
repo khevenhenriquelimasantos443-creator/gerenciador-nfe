@@ -86,7 +86,8 @@
               "ambient_occlusion": 0.0,
               "face_dimming": false
             }
-          }
+          },
+          "minecraft:geometry": "geometry.am.roca_mandioca_1"
         }
       },
       {
@@ -99,7 +100,8 @@
               "ambient_occlusion": 0.0,
               "face_dimming": false
             }
-          }
+          },
+          "minecraft:geometry": "geometry.am.roca_mandioca_2"
         }
       },
       {
@@ -113,7 +115,8 @@
               "face_dimming": false
             }
           },
-          "minecraft:loot": "loot_tables/blocks/am_roca_madura.json"
+          "minecraft:loot": "loot_tables/blocks/am_roca_madura.json",
+          "minecraft:geometry": "geometry.am.roca_mandioca_3"
         }
       }
     ]

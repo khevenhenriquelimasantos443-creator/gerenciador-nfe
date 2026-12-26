@@ -9,6 +9,14 @@ Abra `dist/amazonia.mcaddon` no celular. O jogo importa os packs e cria o mundo 
 ## Build
 `npm install` (uma vez) e `npm run build`. Testes no servidor oficial: `python3 tools/teste/rodar.py <pasta do servidor>`.
 
+## Novidades da 1.5.1 (artes finais do pacote 4 e plantas com volume)
+- **Plantas consertadas**: mandioca, guaraná, café, açaí, cupuaçu e ouriço de castanha eram duas folhas cruzadas, com buracos e
+  aparência de papel de lado. Agora têm volume, com as mesmas artes (`tools/plantas3d.py`). Vale para as que já estão plantadas.
+- **Ícones planos** na mochila para mudas, pés, bromélia, cristal, bandeirinhas e máscaras.
+- **24 artes novas** feitas no Photoshop: 3 blocos (cupinzeiro e pote de vaga-lumes), 10 ícones e 11 texturas de bichos (tucano,
+  tamanduá, ariranha, jacaré-açu, os 3 sapos, vaga-lume, tambaqui e os 2 dardos). Vale também em mundo já criado. Só as artes do
+  pacote 5 ainda são provisórias.
+
 ## Novidades da 1.5.0 (pacote 5: a Serra)
 - **Sem monstros do Minecraft na superfície**: zumbi, esqueleto, creeper, aranha, bruxa, enderman, slime, afogado, phantom e
   patrulhas não nascem mais no mundo normal, nem de noite nem em caverna. Continuam: as lendas, os bichos da mata que atacam,

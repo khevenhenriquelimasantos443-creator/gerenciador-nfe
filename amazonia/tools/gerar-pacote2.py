@@ -137,6 +137,8 @@ if __name__ == "__main__":
     texturas()
     p1.itens(ITENS)
     blocos()
+    p1.p3.modelar(p1, "pe_cafe", "pe_cafe", {n: p1.p3.pe for n in range(3)})
+    p1.p3.icones(p1, {"pe_cafe": "pe_cafe_2"})
     receitas()
     p1.natureza([("pe_cafe", {"am:maduro": 2}, 9, 2)])
     print("pacote 2 gerado")

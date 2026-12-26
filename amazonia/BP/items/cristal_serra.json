@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "am:cristal_serra",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "am_bloco_cristal_serra",
+      "minecraft:display_name": {
+        "value": "tile.am:cristal_serra.name"
+      },
+      "minecraft:block_placer": {
+        "block": "am:cristal_serra",
+        "replace_block_item": true
+      }
+    }
+  }
+}
