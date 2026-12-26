@@ -155,6 +155,15 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.63.1 (correções vistas nos prints do celular)
+
+- **Diário de Bordo:** o botão "Opções" (e o terceiro botão das missões) não sai mais do painel; o vazio embaixo do título
+  sumiu; o resumo da Visão geral ("0 de 432 missões feitas...") voltou a aparecer; o título ficou no meio da barra.
+- **Céu da Lua:** sem emendas entre os pedaços da cúpula, sem o chiado nas estrelas (menores e em maior número), e com
+  estrelas até perto do chão no lugar da faixa preta.
+- **`/cl:vitrine 3`:** a fileira de máquinas fica toda ligada. O Compressor de Ar queima combustível e não usa cabo, por
+  isso ficava um buraco no meio; no lugar dele entrou a Câmara de Enriquecimento. Refaça a cena para ver.
+
 ## Novidades da 1.63.0 (cenas dos chefes e dos bichos)
 
 - **`/cl:vitrine 5` a `8`:** quatro cenas novas para prints, com os bichos parados e virados para a câmera: 5 o Faraó

@@ -25,7 +25,7 @@ const PLANETAS = [
   ["jupiter", 245, 33, 6, 6, [128, 0, 64, 64]],
   ["saturno", 315, 58, 9, 4.5, [0, 64, 128, 64]],
 ];
-const VAZIO = { uv: [200, 70], uv_size: [2, 2] }; // área transparente para as faces de lado
+// 1.63.1: cada plano só tem a face de dentro (sul). Com as duas, espelhadas no mesmo lugar, as estrelas chiavam.
 
 // ---------- Geometria ----------
 const bones = [{ name: "ceu", pivot: [0, 0, 0] }];
@@ -35,7 +35,7 @@ for (const [nome, az, el, w, h, [u, v, tw, th]] of PLANETAS) {
   bones.push({
     name: `el_${nome}`, parent: `az_${nome}`, pivot: [0, 0, 0], rotation: [-el, 0, 0],
     // Um plano no lado da frente do modelo (-Z), a D blocos, com o planeta dos dois lados.
-    cubes: [{ origin: [(-w * 16) / 2, (-h * 16) / 2, -D * 16], size: [w * 16, h * 16, 0], uv: { north: face, south: face, east: VAZIO, west: VAZIO, up: VAZIO, down: VAZIO } }],
+    cubes: [{ origin: [(-w * 16) / 2, (-h * 16) / 2, -D * 16], size: [w * 16, h * 16, 0], uv: { south: face } }],
   });
 }
 // ---------- Cúpula ----------
@@ -48,27 +48,40 @@ const ANEIS = [
   ["alto", 8, 60, 0.67 * R, 2 * T18 * R],
   ["topo", 1, 90, 0.66 * R, 0.66 * R],
 ];
-const CEU_UV = [0, 128, 128, 128]; // a área das estrelas na textura
+const CEU_UV = [0, 256, 256, 256]; // a área das estrelas na textura
 for (const [nome, n, el, w, h] of ANEIS) for (let i = 0; i < n; i++) {
   // Cada plano pega um pedaço diferente das estrelas, para o desenho não se repetir de lado a lado.
-  const u = CEU_UV[0] + ((i * 37) % 48), v = CEU_UV[1] + ((i * 23 + el) % 48);
-  const face = { uv: [u, v], uv_size: [80, Math.round((80 * h) / w)] };
+  const alto = Math.round((160 * h) / w);
+  const u = CEU_UV[0] + ((i * 37) % 96), v = CEU_UV[1] + ((i * 53 + el) % (256 - alto));
+  const face = { uv: [u, v], uv_size: [160, alto] };
   bones.push({ name: `caz_${nome}_${i}`, parent: "ceu", pivot: [0, 0, 0], rotation: [0, (360 / n) * i, 0] });
   bones.push({
     name: `cel_${nome}_${i}`, parent: `caz_${nome}_${i}`, pivot: [0, 0, 0], rotation: [-el, 0, 0],
-    cubes: [{ origin: [-w * 8, -h * 8, -R * 16], size: [w * 16, h * 16, 0], uv: { north: face, south: face, east: VAZIO, west: VAZIO, up: VAZIO, down: VAZIO } }],
+    cubes: [{ origin: [-w * 8, -h * 8, -R * 16], size: [w * 16, h * 16, 0], uv: { south: face } }],
+  });
+}
+
+// 1.63.1: do horizonte até a cúpula, um anel só de estrelas (o fundo é transparente), que rareiam até sumir perto do chão.
+// Fica a 100 blocos, para um morro perto tapar as estrelas, e não o contrário.
+const RH = 100;
+for (let i = 0; i < 8; i++) {
+  const w = 0.84 * RH, h = 2 * Math.tan(5 * grau) * RH;
+  bones.push({ name: `haz_${i}`, parent: "ceu", pivot: [0, 0, 0], rotation: [0, 45 * i, 0] });
+  bones.push({
+    name: `hel_${i}`, parent: `haz_${i}`, pivot: [0, 0, 0], rotation: [-6, 0, 0],
+    cubes: [{ origin: [-w * 8, -h * 8, -RH * 16], size: [w * 16, h * 16, 0], uv: { south: { uv: [256 + ((i * 37) % 96), 256], uv_size: [160, 34] } } }],
   });
 }
 
 gravar("RP/models/entity/ceu_lua.geo.json", {
   format_version: "1.12.0",
-  "minecraft:geometry": [{ description: { identifier: "geometry.cl_ceu_lua", texture_width: 256, texture_height: 256, visible_bounds_width: 2 * R + 40, visible_bounds_height: 2 * R + 40, visible_bounds_offset: [0, R / 2, 0] }, bones }],
+  "minecraft:geometry": [{ description: { identifier: "geometry.cl_ceu_lua", texture_width: 512, texture_height: 512, visible_bounds_width: 2 * RH + 40, visible_bounds_height: 2 * R + 40, visible_bounds_offset: [0, R / 2, 0] }, bones }],
 });
 
-// ---------- Textura (256×256) ----------
-const px = new Uint8Array(256 * 256 * 4);
+// ---------- Textura (512×512) ----------
+const px = new Uint8Array(512 * 512 * 4);
 const por = (x, y, [r, g, b], a = 255) => {
-  const i = (y * 256 + x) * 4;
+  const i = (y * 512 + x) * 4;
   px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = a;
 };
 // Ruído simples (valor com interpolação) para continentes, manchas e faixas.
@@ -124,16 +137,29 @@ for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (anel(x, y) && y <
 disco(0, 64, 128, 64, 22, (nx, ny) => (Math.sin(ny * 9) > 0.2 ? [226, 204, 150] : [200, 172, 120]));
 for (let y = 32; y < 64; y++) for (let x = 0; x < 128; x++) if (anel(x, y)) por(x, 64 + y, mistura([220, 200, 160], [160, 140, 110], (anel(x, y) - 0.52) * 2));
 
-// Estrelas: fundo quase preto (igual à névoa da Lua) e pontos de 1 pixel, poucos deles fortes.
-for (let y = 128; y < 256; y++) for (let x = 0; x < 128; x++) {
+// Estrelas: pontos de 1 pixel, poucos deles fortes e com um brilho fraco em volta. O fundo é preto puro: a luz do jogo pinta
+// cada plano num tom, e o quase preto de antes deixava ver as emendas da cúpula.
+const estrela = (x, y) => {
   const h = hash(x, y, 31);
-  const b = h > 0.9985 ? 255 : h > 0.996 ? 170 : h > 0.991 ? 95 : 0;
+  return h > 0.9993 ? 255 : h > 0.9978 ? 190 : h > 0.9938 ? 115 : 0;
+};
+const corEstrela = (x, y, b) => {
   const tom = hash(x, y, 57); // algumas azuladas, outras amareladas
-  por(x, y, b ? [Math.round(b * (tom < 0.3 ? 0.8 : 1)), Math.round(b * 0.92), Math.round(b * (tom > 0.7 ? 0.78 : 1))] : [2, 2, 4]);
+  return [Math.round(b * (tom < 0.3 ? 0.8 : 1)), Math.round(b * 0.92), Math.round(b * (tom > 0.7 ? 0.78 : 1))];
+};
+for (let y = 256; y < 512; y++) for (let x = 0; x < 256; x++) {
+  let b = estrela(x, y);
+  if (!b && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => estrela(x + a, y + c) === 255)) b = 60;
+  por(x, y, b ? corEstrela(x, y, b) : [0, 0, 0]);
+}
+// O anel do horizonte: 34 linhas, cada vez com menos estrelas para baixo; sem fundo.
+for (let y = 0; y < 34; y++) for (let x = 0; x < 256; x++) {
+  const b = estrela(x + 700, y + 700);
+  if (b && hash(x, y, 91) > y / 34) por(256 + x, 256 + y, corEstrela(x, y, b));
 }
 
-writeFileSync(join(RAIZ, "RP/textures/entity/cl/planetas.png"), gerarPng(256, 256, (x, y) => {
-  const i = (y * 256 + x) * 4;
+writeFileSync(join(RAIZ, "RP/textures/entity/cl/planetas.png"), gerarPng(512, 512, (x, y) => {
+  const i = (y * 512 + x) * 4;
   return [px[i], px[i + 1], px[i + 2], px[i + 3]];
 }));
 
@@ -157,7 +183,7 @@ gravar("RP/entity/ceu_lua.entity.json", {
   "minecraft:client_entity": {
     description: {
       identifier: "cl:ceu_lua",
-      // Brilha sozinho (a Lua é escura) e o fundo transparente da textura não aparece.
+      // O fundo transparente da textura não aparece. (Pixel opaco neste material recebe a luz do lugar, não brilha sozinho.)
       materials: { default: "entity_emissive_alpha" },
       textures: { default: "textures/entity/cl/planetas" },
       geometry: { default: "geometry.cl_ceu_lua" },

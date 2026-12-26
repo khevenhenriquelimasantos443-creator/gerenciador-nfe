@@ -191,7 +191,8 @@ async function painel(jogador: Player, e: Estado, tela: Tela, corpo: RawMessage,
   botoes.push({ marca: M.reparados, texto: { translate: "cl.painel.reparados", with: [String(n)] } });
 
   const form = new ActionFormData().title(marcado(M.painel, { translate: "cl.diario.titulo" }));
-  for (const b of botoes) form.button(marcado(b.marca, b.texto), b.icone);
+  // O "§r" a mais: um texto que começa com número ("0 de 432 missões") virava conta na tela e sumia.
+  for (const b of botoes) form.button(marcado(`${b.marca}§r`, b.texto), b.icone);
   const r = await form.show(jogador);
   if (r.selection === undefined) return null;
   const acao = botoes[r.selection]?.acao;
@@ -205,10 +206,9 @@ const pilhas = (lista: ReadonlyArray<{ item: string; quantidade: number }>): Bot
 
 async function telaInicio(jogador: Player, e: Estado): Promise<Proxima> {
   const feitas = e.f.length + e.pl.length;
-  const corpo: RawMessage = { rawtext: [{ translate: "cl.diario.resumo", with: [String(feitas), String(MISSOES.length), String(abertas(e).length)] }, { text: "\n§7" }, { translate: "cl.diario.resumo2" }] };
+  const corpo: RawMessage = { rawtext: [{ translate: "cl.diario.resumo", with: [String(feitas), String(MISSOES.length), String(abertas(e).length)] }] };
   const direita: Botao[] = [
     { marca: M.cabeca, texto: { translate: "cl.painel.visao" }, icone: iconeDe(IDS.painelNave) },
-    rotulo("cl.painel.progresso"),
     progresso(feitas, MISSOES.length),
   ];
   if (e.e.length) {
@@ -221,6 +221,7 @@ async function telaInicio(jogador: Player, e: Estado): Promise<Proxima> {
     const [texto, icone] = botaoMissao(jogador, e, m, c);
     direita.push({ marca: M.linha, texto, icone, acao: () => ({ tipo: "missao", id: m.id }) });
   }
+  direita.push({ marca: M.aviso, texto: { rawtext: [{ text: "§7" }, { translate: "cl.diario.resumo2" }] } });
   return painel(jogador, e, { tipo: "inicio" }, corpo, direita, [
     { marca: M.acao, texto: { translate: "cl.painel.ler" }, acao: () => ({ tipo: "historia", k: 0 }) },
     { marca: M.acaoSecundaria, texto: { translate: "cl.painel.catalogo" }, acao: async () => { await abrirCatalogo(jogador); return undefined; } },

@@ -852,29 +852,40 @@
               }
             },
             {
-              "titulo": {
-                "type": "label",
-                "text": "#texto",
-                "color": [
-                  0.12,
-                  0.14,
-                  0.16
-                ],
-                "font_scale_factor": 1.35,
+              "lugar_titulo": {
+                "type": "panel",
                 "size": [
-                  "default",
-                  "default"
+                  "100%cm",
+                  20
                 ],
-                "anchor_from": "left_middle",
-                "anchor_to": "left_middle",
-                "bindings": [
+                "controls": [
                   {
-                    "binding_name": "#title_text"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(#title_text - '§v§p§r')",
-                    "target_property_name": "#texto"
+                    "titulo": {
+                      "type": "label",
+                      "text": "#texto",
+                      "color": [
+                        0.12,
+                        0.14,
+                        0.16
+                      ],
+                      "font_scale_factor": 1.35,
+                      "size": [
+                        "default",
+                        "default"
+                      ],
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "bindings": [
+                        {
+                          "binding_name": "#title_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#title_text - '§v§p§r')",
+                          "target_property_name": "#texto"
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -889,25 +900,32 @@
               }
             },
             {
-              "barra": {
-                "type": "image",
-                "texture": "textures/ui/white",
+              "lugar_barra": {
+                "type": "panel",
                 "size": [
                   1,
-                  14
+                  20
                 ],
-                "anchor_from": "left_middle",
-                "anchor_to": "left_middle",
-                "offset": [
-                  0,
-                  3
-                ],
-                "color": [
-                  0.3,
-                  0.33,
-                  0.37
-                ],
-                "keep_ratio": false
+                "controls": [
+                  {
+                    "barra": {
+                      "type": "image",
+                      "texture": "textures/ui/white",
+                      "size": [
+                        1,
+                        14
+                      ],
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "color": [
+                        0.3,
+                        0.33,
+                        0.37
+                      ],
+                      "keep_ratio": false
+                    }
+                  }
+                ]
               }
             },
             {
@@ -1318,7 +1336,7 @@
           "type": "panel",
           "size": [
             "100%",
-            "100%c + 4px"
+            "100%cm + 4px"
           ],
           "controls": [
             {
@@ -2101,7 +2119,7 @@
         "principal": {
           "type": "panel",
           "size": [
-            142,
+            126,
             "100%"
           ],
           "bindings": [

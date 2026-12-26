@@ -130,7 +130,7 @@ function manterAceso(p: Vector3): void {
 /** Uma fileira de blocos de energia em x0, x0+1, ... ligados por cabos, de frente para o sul. */
 function fileira(dim: Dimension, x0: number, y: number, z: number, ids: string[]): void {
   const sul = { "minecraft:cardinal_direction": "south" };
-  const direcionais = new Set([IDS.gerador, "cl:fundidora_inducao", "cl:serraria", "cl:compressor_ar"]);
+  const direcionais = new Set([IDS.gerador, "cl:fundidora_inducao", "cl:serraria", "cl:camara_enriquecimento"]);
   ids.forEach((id, i) => {
     const p = { x: x0 + i, y, z };
     if (id === IDS.gerador) {
@@ -207,7 +207,7 @@ function cenaBase(j: Player): void {
       }
     // Linha de máquinas no meio, de frente para o sul.
     fileira(dim, a.x - 10, m, a.z, [IDS.gerador, IDS.cabo, IDS.bateria, IDS.cabo, "cl:pulverizador", IDS.cabo, "cl:fornalha_redstone", IDS.cabo,
-      "cl:fundidora_inducao", IDS.cabo, "cl:serraria", IDS.cabo, "cl:compressor_ar", IDS.cabo, "cl:celula_energia_basica", IDS.cabo,
+      "cl:fundidora_inducao", IDS.cabo, "cl:serraria", IDS.cabo, "cl:camara_enriquecimento", IDS.cabo, "cl:celula_energia_basica", IDS.cabo,
       "cl:celula_energia_reforcada", IDS.cabo, "cl:cubo_energia_basico", IDS.cabo, IDS.gerador]);
     bau(dim, { x: a.x - 6, y: m + 1, z: a.z }, [{ item: "minecraft:cobblestone", quantidade: 64 }]);
     bau(dim, { x: a.x - 4, y: m + 1, z: a.z }, [{ item: "minecraft:raw_iron", quantidade: 64 }]);

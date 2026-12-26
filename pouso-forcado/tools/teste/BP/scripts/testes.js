@@ -3569,3 +3569,30 @@ teste("vitrine", 4800, (t) => {
   };
   t.runAfterDelay(20, proximo);
 });
+
+// 1.63.1: na cena 3 do /cl:vitrine a fileira de máquinas fica toda ligada (sem buraco nos cabos).
+teste("vitrine3", 2400, (t) => {
+  const j = robo(t, { x: 3, y: 1, z: 3 });
+  const dim = world.getDimension("overworld");
+  const ax = Math.floor(j.location.x) + 40, az = Math.floor(j.location.z);
+  dim.runCommand(`tickingarea add ${ax - 16} 0 ${az - 16} ${ax + 16} 0 ${az + 16} vt3 true`);
+  t.runAfterDelay(20, () => j.runCommand("cl:vitrine 3"));
+  const fim = system.runInterval(() => {
+    // A cena põe os geradores nas duas pontas da fileira por último.
+    const ponta = dim.isChunkLoaded({ x: ax + 10, y: 0, z: az }) ? dim.getTopmostBlock({ x: ax + 10, z: az }) : undefined;
+    if (ponta?.typeId !== "cl:gerador") return;
+    const em = (x) => dim.getBlock({ x, y: ponta.y, z: az });
+    system.clearRun(fim);
+    t.runAfterDelay(20, () => {
+      const fila = [], soltos = [];
+      for (let x = ax - 10; x <= ax + 10; x++) {
+        const b = em(x), cabo = b.typeId === "cl:cabo";
+        fila.push(b.typeId.slice(3));
+        if (cabo && !(b.permutation.getState("cl:l") && b.permutation.getState("cl:o"))) soltos.push(x - ax);
+      }
+      log(`vitrine 3: ${fila.join(" ")}; soltos: ${soltos.join(",") || "nenhum"}`);
+      t.assert(fila.filter((b) => b === "cabo").length === 10 && !soltos.length, "cabo solto na fileira");
+      t.succeed();
+    });
+  }, 10);
+});
