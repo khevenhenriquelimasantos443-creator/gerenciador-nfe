@@ -61,7 +61,7 @@ for (const [nome, n, el, w, h] of ANEIS) for (let i = 0; i < n; i++) {
   });
 }
 
-// 1.63.1: do horizonte até a cúpula, um anel só de estrelas (o fundo é transparente), que rareiam até sumir perto do chão.
+// 1.63.1: do horizonte até a cúpula, um anel só de estrelas (de 6° para baixo o fundo é transparente), que rareiam até sumir perto do chão.
 // Fica a 100 blocos, para um morro perto tapar as estrelas, e não o contrário.
 const RH = 100;
 for (let i = 0; i < 8; i++) {
@@ -152,10 +152,13 @@ for (let y = 256; y < 512; y++) for (let x = 0; x < 256; x++) {
   if (!b && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => estrela(x + a, y + c) === 255)) b = 60;
   por(x, y, b ? corEstrela(x, y, b) : [0, 0, 0]);
 }
-// O anel do horizonte: 34 linhas, cada vez com menos estrelas para baixo; sem fundo.
+// O anel do horizonte: 34 linhas (de 11° a 1°), cada vez com menos estrelas para baixo.
+// 1.63.3: as de cima (até 6°) têm fundo preto. Logo abaixo da cúpula (9°) sobrava uma linha fina do céu azul do dia.
+const FUNDO_ANEL = 17;
 for (let y = 0; y < 34; y++) for (let x = 0; x < 256; x++) {
   const b = estrela(x + 700, y + 700);
   if (b && hash(x, y, 91) > y / 34) por(256 + x, 256 + y, corEstrela(x, y, b));
+  else if (y < FUNDO_ANEL) por(256 + x, 256 + y, [0, 0, 0]);
 }
 
 writeFileSync(join(RAIZ, "RP/textures/entity/cl/planetas.png"), gerarPng(512, 512, (x, y) => {

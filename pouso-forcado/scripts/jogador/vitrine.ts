@@ -268,6 +268,7 @@ function porAtores(dim: Dimension, x: number, y: number, z: number, lista: Reado
       const e = nascerDoAddon(dim, id, p, evento);
       e.addTag(DA_VITRINE);
       e.addEffect("fire_resistance", 20000000, { showParticles: false });
+      if (id.startsWith("cl:creeper")) e.triggerEvent("cl:parar"); // senão explode quando a câmera chega perto
       e.teleport(p, { rotation: { x: 0, y: 0 } });
       atores.push({ e, p });
     } catch (erro) {

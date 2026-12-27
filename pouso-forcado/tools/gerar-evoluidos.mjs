@@ -146,6 +146,11 @@ for (const m of MOBS) {
     c["minecraft:follow_range"] = { value: 32, max: 32 };
     c["minecraft:type_family"].family.push("chefe");
   }
+  // Parado (cenas do /cl:vitrine): com alguém do lado, o creeper não incha nem explode.
+  if (m.de === "creeper") {
+    e.component_groups["cl:parado"] = { "minecraft:target_nearby_sensor": {}, "minecraft:behavior.swell": { priority: 2, start_distance: 0.01, stop_distance: 0.02 } };
+    e.events["cl:parar"] = { add: { component_groups: ["cl:parado"] } };
+  }
   gravar(`BP/entities/${m.id}.json`, bp);
 
   const rp = ler(`${m.de}.entity.json`);

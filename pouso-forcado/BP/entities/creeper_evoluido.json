@@ -266,6 +266,14 @@
         },
         "minecraft:on_target_escape": {},
         "minecraft:target_nearby_sensor": {}
+      },
+      "cl:parado": {
+        "minecraft:target_nearby_sensor": {},
+        "minecraft:behavior.swell": {
+          "priority": 2,
+          "start_distance": 0.01,
+          "stop_distance": 0.02
+        }
       }
     },
     "events": {
@@ -341,6 +349,13 @@
             }
           }
         ]
+      },
+      "cl:parar": {
+        "add": {
+          "component_groups": [
+            "cl:parado"
+          ]
+        }
       }
     }
   }

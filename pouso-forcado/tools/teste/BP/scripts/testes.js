@@ -3592,6 +3592,32 @@ teste("vitrine", 4800, (t) => {
   t.runAfterDelay(20, proximo);
 });
 
+// 1.63.3: o creeper das cenas não explode com o jogador encostado nele (na 1.63.2 ele abria uma cratera e matava o vizinho).
+teste("vitrine_creeper", 1600, (t) => {
+  const j = robo(t, { x: 3, y: 1, z: 3 });
+  const dim = world.getDimension("overworld");
+  const ax = Math.floor(j.location.x) + 75, az = Math.floor(j.location.z);
+  dim.runCommand(`tickingarea add ${ax - 16} 0 ${az - 16} ${ax + 16} 0 ${az + 16} vtc true`);
+  t.runAfterDelay(20, () => j.runCommand("cl:vitrine 8"));
+  const bichos = () => dim.getEntities({ tags: ["cl:da_vitrine"] });
+  const fim = system.runInterval(() => {
+    const c = bichos().find((e) => e.typeId === "cl:creeper_bebe");
+    if (!c) return;
+    system.clearRun(fim);
+    j.setGameMode(GameMode.Survival);
+    // O jogador simulado não fica de pé onde o terreno não carregou para ele: volta para o lado do creeper a cada tick.
+    const p = { x: c.location.x, y: c.location.y, z: c.location.z + 1.5 };
+    const perto = system.runInterval(() => j.teleport(p, { dimension: dim, facingLocation: { x: p.x, y: p.y + 1, z: p.z - 1.5 } }), 1);
+    t.runAfterDelay(140, () => {
+      system.clearRun(perto);
+      const ids = bichos().map((e) => e.typeId.slice(3));
+      log(`vitrine_creeper: ${ids.length} bichos: ${ids.join(" ")}`);
+      t.assert(ids.length === 10, `sobraram ${ids.length} de 10 bichos`);
+      t.succeed();
+    });
+  }, 10);
+});
+
 // 1.63.1: na cena 3 do /cl:vitrine a fileira de máquinas fica toda ligada (sem buraco nos cabos).
 teste("vitrine3", 2400, (t) => {
   const j = robo(t, { x: 3, y: 1, z: 3 });

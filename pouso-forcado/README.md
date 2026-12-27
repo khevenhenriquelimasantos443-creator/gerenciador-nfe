@@ -155,6 +155,12 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
 
+## Novidades da 1.63.3 (correções vistas nos prints do celular)
+
+- **Céu da Lua:** saiu a linha fina azul que aparecia perto do horizonte.
+- **`/cl:vitrine 7` e `8`:** o Creeper Evoluído e o filhote de creeper não explodem mais quando você chega perto (antes
+  abriam uma cratera e matavam o vizinho). Refaça a cena para ver os bichos todos.
+
 ## Novidades da 1.63.2 (revisão do Catálogo e do conteúdo)
 
 - **Reatores e turbina do Mekanism dão para fazer na sobrevivência:** 28 receitas do mod tinham ficado de fora (revestimento,

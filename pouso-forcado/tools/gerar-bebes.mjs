@@ -33,6 +33,11 @@ for (const [de, id] of BEBES) {
   e.components["minecraft:scale"] = { value: 0.5 };
   const fam = e.components["minecraft:type_family"]?.family ?? [];
   e.components["minecraft:type_family"] = { family: [...new Set([...fam, "bebe_mekanism"])] };
+  // Parado (cenas do /cl:vitrine): com alguém do lado, o creeper não incha nem explode.
+  if (de === "creeper") {
+    e.component_groups["cl:parado"] = { "minecraft:target_nearby_sensor": {}, "minecraft:behavior.swell": { priority: 2, start_distance: 0.01, stop_distance: 0.02 } };
+    e.events["cl:parar"] = { add: { component_groups: ["cl:parado"] } };
+  }
   gravar(`BP/entities/${id}.json`, bp);
   const rp = ler(`${de}.entity.json`);
   rp["minecraft:client_entity"].description.identifier = `cl:${id}`;

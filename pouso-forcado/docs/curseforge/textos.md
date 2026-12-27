@@ -26,21 +26,25 @@ In-game text in English and Portuguese.
 
 | Arquivo | Title | Description |
 |---|---|---|
-| 01-nave-caida.jpg | The crashed ship | Where the adventure starts. Repair it to take off. |
-| 02-base-e-plantacao.jpg | Desert base and farm | Crops, machines and solar panels working together. |
-| 03-linha-de-maquinas.jpg | Machine line | Machines connected by cables and powered by solar panels. |
-| 04-maquinas-no-deserto.jpg | First machines | A small setup close to the crashed ship. |
-| 05-paineis-solares.jpg | Solar panels | A solar farm feeding the whole base. |
-| 06-vila-na-lua.jpg | Moon village | Glass domes and houses on the Moon. |
-| 07-aldeao-lunar.jpg | Moon Villager | The people who live on the Moon. |
-| 08-chefe-da-lua.jpg | Evolved Skeleton Boss | The boss that guards the Moon dungeon. |
-| 09-terra-vista-da-lua.jpg | Earth seen from the Moon | The Moon sky, with stars and planets. |
-| 10-tempestade-de-areia.jpg | Sandstorm | Sandstorms come out of nowhere. Find shelter. |
+| 01-crashed-ship.jpg | The crashed ship | Where the adventure starts. Repair it to take off. |
+| 02-base-and-farm.jpg | Desert base and farm | Crops, machines and solar panels working together. |
+| 03-machine-line.jpg | Machine line | Machines connected by cables and powered by solar panels. |
+| 04-machines.jpg | First machines | Generator, battery and machines sharing one cable line. |
+| 05-solar-panels.jpg | Solar panels | A solar farm feeding the whole base. |
+| 06-pharaoh.jpg | Cursed Pharaoh | The desert boss, with his Mummies and Sand Golems. |
+| 07-creatures.jpg | Creatures | Slimes, Moon Villagers, baby monsters and the Robit. |
+| 08-moon-village.jpg | Moon village | Glass domes and houses on the Moon. |
+| 09-moon-monsters.jpg | Evolved monsters | The monsters of the Moon wear space helmets. |
+| 10-moon-boss.jpg | Evolved Skeleton Boss | The boss that guards the Moon dungeon. |
+| 11-earth.jpg | Earth seen from the Moon | The Moon sky, full of stars. |
+| 12-jupiter-saturn.jpg | Jupiter and Saturn | Other planets seen from the Moon. |
+| 13-sandstorm.jpg | Sandstorm | Sandstorms come out of nowhere. Find shelter. |
 
-## 4. Changelog da 1.63.2
+## 4. Changelog da 1.63.3 (junta as novidades da 1.63.2)
 
 - Mekanism reactor and turbine parts can now be crafted in survival (28 missing recipes added)
 - More than 330 recipes added to the in-game Catalog
 - Fixed 40 wrong item ids that were breaking recipes
 - Item and chemical names fixed in the Catalog
+- Removed the thin blue line near the horizon in the Moon sky
 - New wiki: https://pouso-forcado.vercel.app
