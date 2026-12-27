@@ -23,7 +23,10 @@ function lang(rel) {
 }
 
 // ---------- receitas ----------
-const ingrediente = (v) => (typeof v === "string" ? v : v.item ?? (v.tag ? `#${v.tag}` : "?"));
+const semDado = (id) => (id === "minecraft:potion:0" ? "minecraft:potion" : id); // garrafa de água na fornalha
+const ingrediente = (v) => (typeof v === "string" ? semDado(v) : v.item ?? (v.tag ? `#${v.tag}` : "?"));
+// 1.63.2: a receita que devolve o balde vazio tem uma lista de resultados; o produto é o primeiro.
+const produto = (r) => (Array.isArray(r) ? r[0] : r);
 const receitas = [];
 for (const rel of arquivos("BP/recipes")) {
   const j = lerJson(rel);
@@ -33,12 +36,12 @@ for (const rel of arquivos("BP/recipes")) {
   const estacoes = r.tags ?? [];
   if (tipo === "minecraft:recipe_shaped") {
     const chaves = Object.fromEntries(Object.entries(r.key).map(([k, v]) => [k, ingrediente(v)]));
-    receitas.push({ tipo: "bancada", id, resultado: ingrediente(r.result), qtd: r.result.count ?? 1, grade: r.pattern, chaves, estacoes });
+    receitas.push({ tipo: "bancada", id, resultado: ingrediente(produto(r.result)), qtd: produto(r.result).count ?? 1, grade: r.pattern, chaves, estacoes });
   } else if (tipo === "minecraft:recipe_shapeless") {
     const soma = new Map();
     for (const v of r.ingredients) soma.set(ingrediente(v), (soma.get(ingrediente(v)) ?? 0) + (v.count ?? 1));
     const ingredientes = [...soma].map(([item, qtd]) => ({ item, qtd }));
-    receitas.push({ tipo: "sem_forma", id, resultado: ingrediente(r.result), qtd: r.result.count ?? 1, ingredientes, estacoes });
+    receitas.push({ tipo: "sem_forma", id, resultado: ingrediente(produto(r.result)), qtd: produto(r.result).count ?? 1, ingredientes, estacoes });
   } else if (tipo === "minecraft:recipe_furnace") {
     receitas.push({ tipo: "fornalha", id, resultado: ingrediente(r.output), qtd: 1, ingredientes: [{ item: ingrediente(r.input), qtd: 1 }], estacoes });
   }
@@ -92,6 +95,8 @@ const procurar = (texto) => {
 };
 for (const r of receitas) procurar(JSON.stringify(r));
 for (const d of drops) citados.add(d.item);
+// Os que só aparecem nas tabelas das máquinas (lista feita por: node tools/gerar-dados-wiki.mjs --citados).
+procurar(readFileSync(join(RAIZ, "tools/dados/catalogo_vanilla.json"), "utf8"));
 for (const rel of ["scripts/config.ts", "scripts/missoes/lista.ts"]) procurar(readFileSync(join(RAIZ, rel), "utf8"));
 for (const id of [...citados]) if (!id.startsWith("minecraft:") || /^minecraft:(air|water|flowing_water|lava|flowing_lava)$/.test(id)) citados.delete(id); // líquidos e ar não são itens
 
@@ -230,6 +235,31 @@ const APELIDOS = {
   totem_of_undying: { lang: "item.totem.name", icone: "textures/items/totem" },
   orange_wool: { lang: "tile.wool.orange.name", icone: "textures/blocks/wool_colored_orange" },
   red_wool: { lang: "tile.wool.red.name", icone: "textures/blocks/wool_colored_red" },
+  oak_boat: { icone: "textures/items/boat_oak" },
+  spruce_boat: { icone: "textures/items/boat_spruce" },
+  birch_boat: { icone: "textures/items/boat_birch" },
+  jungle_boat: { icone: "textures/items/boat_jungle" },
+  acacia_boat: { icone: "textures/items/boat_acacia" },
+  dark_oak_boat: { icone: "textures/items/boat_darkoak" },
+  black_dye: { icone: "textures/items/dye_powder_black_new" },
+  brown_dye: { icone: "textures/items/dye_powder_brown_new" },
+  white_dye: { icone: "textures/items/dye_powder_white_new" },
+  gray_dye: { icone: "textures/items/dye_powder_gray" },
+  light_gray_dye: { icone: "textures/items/dye_powder_silver" },
+  light_blue_dye: { icone: "textures/items/dye_powder_light_blue" },
+  magenta_dye: { icone: "textures/items/dye_powder_magenta" },
+  cod: { icone: "textures/items/fish_raw" },
+  glistering_melon_slice: { icone: "textures/items/melon_speckled" },
+  glow_ink_sac: { icone: "textures/items/dye_powder_glow" },
+  ink_sac: { icone: "textures/items/dye_powder_black" },
+  golden_horse_armor: { icone: "textures/items/gold_horse_armor" },
+  golden_sword: { icone: "textures/items/gold_sword" },
+  wooden_sword: { icone: "textures/items/wood_sword" },
+  iron_chain: { icone: "textures/items/chain" },
+  music_disc_5: { icone: "textures/items/record_5" },
+  popped_chorus_fruit: { icone: "textures/items/chorus_fruit_popped" },
+  bed: { icone: "textures/items/bed_red" },
+  grass_block: { icone: "textures/blocks/grass_side_carried" },
 };
 
 function vanilla() {
@@ -242,10 +272,12 @@ function vanilla() {
   const terTex = lerJson("referencias/vanilla/terrain_texture.json").texture_data;
   const blocos = lerJson("referencias/vanilla/blocks.json");
   const caminhos = new Set(Object.values(itTex).flatMap((t) => (Array.isArray(t.textures) ? t.textures.map(caminho) : [caminho(t.textures)])));
+  // A chave do nome de cada item, dita pelo próprio jogo (ItemStack.localizationKey no servidor oficial).
+  const oficial = lerJson("tools/dados/nomes_vanilla.json");
   const faltam = [];
   for (const id of [...citados].sort()) {
     const n = id.slice(10), ap = APELIDOS[n] ?? {};
-    const chave = ap.lang ?? [`item.${n}.name`, `tile.${n}.name`].find((k) => pt[k]);
+    const chave = (pt[oficial[id]] ? oficial[id] : undefined) ?? ap.lang ?? [`item.${n}.name`, `tile.${n}.name`].find((k) => pt[k]);
     if (!chave && pt[`entity.${n}.name`]) {
       citados.delete(id); // é um mob (listas de monstros do config), não um item
       continue;

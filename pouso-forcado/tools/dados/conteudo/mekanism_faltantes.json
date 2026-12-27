@@ -1,0 +1,414 @@
+[
+ {
+  "id": "mkf_module_color_modulation_unit",
+  "resultado": "cl:modulo_cor",
+  "tipo": "shaped",
+  "padrao": [
+   "M#M",
+   "OPO",
+   "HHH"
+  ],
+  "chave": {
+   "#": "cl:laser_mk",
+   "H": "cl:folha_pead",
+   "M": "cl:base_tinta",
+   "O": "cl:conta_gotas",
+   "P": "cl:base_modulo"
+  }
+ },
+ {
+  "id": "mkf_module_frost_walker_unit",
+  "resultado": "cl:modulo_gelo",
+  "tipo": "shaped",
+  "padrao": [
+   "A#A",
+   "APA",
+   "H#H"
+  ],
+  "chave": {
+   "#": "cl:cilindro_hidrogenio",
+   "A": "cl:liga_reforcada",
+   "H": "cl:pastilha_polonio",
+   "P": "cl:base_modulo"
+  }
+ },
+ {
+  "id": "mkf_module_soul_surfer_unit",
+  "resultado": "cl:modulo_almas",
+  "tipo": "shaped",
+  "padrao": [
+   "ABA",
+   "APA",
+   "H#H"
+  ],
+  "chave": {
+   "#": "cl:corredores_livres",
+   "A": "cl:liga_reforcada",
+   "B": "minecraft:soul_sand",
+   "H": "cl:pastilha_polonio",
+   "P": "cl:base_modulo"
+  }
+ },
+ {
+  "id": "mkf_processing_refined_glowstone_ingot_from_block",
+  "resultado": "cl:lingote_glowstone_refinado",
+  "qtd": 9,
+  "tipo": "shapeless",
+  "ingredientes": [
+   "cl:bloco_glowstone_refinado"
+  ]
+ },
+ {
+  "id": "mkf_processing_refined_glowstone_ingot_from_nuggets",
+  "resultado": "cl:lingote_glowstone_refinado",
+  "tipo": "shaped",
+  "padrao": [
+   "###",
+   "#P#",
+   "###"
+  ],
+  "chave": {
+   "#": "cl:pepita_glowstone_refinado",
+   "P": "cl:pepita_glowstone_refinado"
+  }
+ },
+ {
+  "id": "mkf_processing_refined_obsidian_ingot_from_block",
+  "resultado": "cl:lingote_obsidiana_refinada",
+  "qtd": 9,
+  "tipo": "shapeless",
+  "ingredientes": [
+   "cl:bloco_obsidiana_refinada"
+  ]
+ },
+ {
+  "id": "mkf_processing_refined_obsidian_ingot_from_nuggets",
+  "resultado": "cl:lingote_obsidiana_refinada",
+  "tipo": "shaped",
+  "padrao": [
+   "###",
+   "#P#",
+   "###"
+  ],
+  "chave": {
+   "#": "cl:pepita_obsidiana_refinada",
+   "P": "cl:pepita_obsidiana_refinada"
+  }
+ },
+ {
+  "id": "mkf_electromagnetic_coil",
+  "resultado": "cl:bobina_eletromagnetica",
+  "tipo": "shaped",
+  "padrao": [
+   "SIS",
+   "IEI",
+   "SIS"
+  ],
+  "chave": {
+   "E": "cl:tablet_energia",
+   "I": "minecraft:gold_ingot",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_fission_reactor_casing",
+  "resultado": "cl:revestimento_fissao",
+  "qtd": 4,
+  "tipo": "shaped",
+  "padrao": [
+   " I ",
+   "IXI",
+   " I "
+  ],
+  "chave": {
+   "I": "cl:lingote_chumbo",
+   "X": "cl:revestimento_aco"
+  }
+ },
+ {
+  "id": "mkf_fission_reactor_control_rod_assembly",
+  "resultado": "cl:conjunto_barras_controle",
+  "tipo": "shaped",
+  "padrao": [
+   "ICI",
+   "SIS",
+   "SIS"
+  ],
+  "chave": {
+   "C": "cl:circuito_controle_elite",
+   "I": "cl:lingote_chumbo",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_fission_reactor_fuel_assembly",
+  "resultado": "cl:conjunto_combustivel_fissao",
+  "tipo": "shaped",
+  "padrao": [
+   "ISI",
+   "ITI",
+   "ISI"
+  ],
+  "chave": {
+   "I": "cl:lingote_chumbo",
+   "S": "cl:lingote_aco",
+   "T": "cl:tanque_quimico_basico"
+  }
+ },
+ {
+  "id": "mkf_fission_reactor_logic_adapter",
+  "resultado": "cl:adaptador_logico_fissao",
+  "tipo": "shaped",
+  "padrao": [
+   " R ",
+   "RFR",
+   " R "
+  ],
+  "chave": {
+   "F": "cl:revestimento_fissao",
+   "R": "minecraft:redstone"
+  }
+ },
+ {
+  "id": "mkf_fission_reactor_port",
+  "resultado": "cl:porta_fissao",
+  "qtd": 2,
+  "tipo": "shaped",
+  "padrao": [
+   " F ",
+   "FCF",
+   " F "
+  ],
+  "chave": {
+   "C": "cl:circuito_controle_elite",
+   "F": "cl:revestimento_fissao"
+  }
+ },
+ {
+  "id": "mkf_laser_focus_matrix",
+  "resultado": "cl:matriz_foco_laser",
+  "qtd": 2,
+  "tipo": "shaped",
+  "padrao": [
+   " G ",
+   "GRG",
+   " G "
+  ],
+  "chave": {
+   "G": "cl:vidro_reator_mk",
+   "R": "minecraft:redstone_block"
+  }
+ },
+ {
+  "id": "mkf_module_geothermal_generator_unit",
+  "resultado": "cl:modulo_geotermico",
+  "tipo": "shaped",
+  "padrao": [
+   "A#A",
+   "APA",
+   "HHH"
+  ],
+  "chave": {
+   "#": "cl:gerador_calor",
+   "A": "cl:liga_reforcada",
+   "H": "cl:pastilha_polonio",
+   "P": "cl:base_modulo"
+  }
+ },
+ {
+  "id": "mkf_module_solar_recharging_unit",
+  "resultado": "cl:modulo_solar",
+  "tipo": "shaped",
+  "padrao": [
+   "A#A",
+   "APA",
+   "HHH"
+  ],
+  "chave": {
+   "#": "cl:gerador_solar_avancado",
+   "A": "cl:liga_reforcada",
+   "H": "cl:pastilha_polonio",
+   "P": "cl:base_modulo"
+  }
+ },
+ {
+  "id": "mkf_reactor_controller",
+  "resultado": "cl:controlador_fusao",
+  "tipo": "shaped",
+  "padrao": [
+   "CGC",
+   "FTF",
+   "FFF"
+  ],
+  "chave": {
+   "C": "cl:circuito_controle_supremo",
+   "F": "cl:moldura_fusao",
+   "G": "minecraft:glass_pane",
+   "T": "cl:tanque_quimico_basico"
+  }
+ },
+ {
+  "id": "mkf_reactor_frame",
+  "resultado": "cl:moldura_fusao",
+  "qtd": 4,
+  "tipo": "shaped",
+  "padrao": [
+   "A#A",
+   "#X#",
+   "A#A"
+  ],
+  "chave": {
+   "#": "cl:pastilha_polonio",
+   "A": "cl:liga_atomica",
+   "X": "cl:revestimento_aco"
+  }
+ },
+ {
+  "id": "mkf_reactor_glass",
+  "resultado": "cl:vidro_reator_mk",
+  "qtd": 4,
+  "tipo": "shaped",
+  "padrao": [
+   "SIS",
+   "IGI",
+   "SIS"
+  ],
+  "chave": {
+   "G": "minecraft:glass",
+   "I": "cl:lingote_chumbo",
+   "S": "cl:ferro_enriquecido"
+  }
+ },
+ {
+  "id": "mkf_reactor_logic_adapter",
+  "resultado": "cl:adaptador_logico_fusao",
+  "tipo": "shaped",
+  "padrao": [
+   " R ",
+   "RFR",
+   " R "
+  ],
+  "chave": {
+   "F": "cl:moldura_fusao",
+   "R": "minecraft:redstone"
+  }
+ },
+ {
+  "id": "mkf_reactor_port",
+  "resultado": "cl:porta_fusao",
+  "qtd": 2,
+  "tipo": "shaped",
+  "padrao": [
+   " F ",
+   "FCF",
+   " F "
+  ],
+  "chave": {
+   "C": "cl:circuito_controle_supremo",
+   "F": "cl:moldura_fusao"
+  }
+ },
+ {
+  "id": "mkf_rotational_complex",
+  "resultado": "cl:complexo_rotacional",
+  "tipo": "shaped",
+  "padrao": [
+   "SAS",
+   "CAC",
+   "SAS"
+  ],
+  "chave": {
+   "A": "cl:liga_enriquecida",
+   "C": "cl:circuito_controle_avancado",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_saturating_condenser",
+  "resultado": "cl:condensador_saturante",
+  "tipo": "shaped",
+  "padrao": [
+   "SIS",
+   "IBI",
+   "SIS"
+  ],
+  "chave": {
+   "B": "minecraft:bucket",
+   "I": "cl:lingote_estanho",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_turbine_blade",
+  "resultado": "cl:pa_turbina_mk",
+  "tipo": "shaped",
+  "padrao": [
+   " S ",
+   "SAS",
+   " S "
+  ],
+  "chave": {
+   "A": "cl:liga_enriquecida",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_turbine_casing",
+  "resultado": "cl:revestimento_turbina_mk",
+  "qtd": 4,
+  "tipo": "shaped",
+  "padrao": [
+   " S ",
+   "SOS",
+   " S "
+  ],
+  "chave": {
+   "O": "cl:lingote_osmio",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_turbine_rotor",
+  "resultado": "cl:rotor_turbina",
+  "tipo": "shaped",
+  "padrao": [
+   "SAS",
+   "SAS",
+   "SAS"
+  ],
+  "chave": {
+   "A": "cl:liga_enriquecida",
+   "S": "cl:lingote_aco"
+  }
+ },
+ {
+  "id": "mkf_turbine_valve",
+  "resultado": "cl:valvula_turbina_mk",
+  "qtd": 2,
+  "tipo": "shaped",
+  "padrao": [
+   " # ",
+   "#C#",
+   " # "
+  ],
+  "chave": {
+   "#": "cl:revestimento_turbina_mk",
+   "C": "cl:circuito_controle_avancado"
+  }
+ },
+ {
+  "id": "mkf_turbine_vent",
+  "resultado": "cl:ventilacao_turbina",
+  "qtd": 2,
+  "tipo": "shaped",
+  "padrao": [
+   " # ",
+   "#B#",
+   " # "
+  ],
+  "chave": {
+   "#": "cl:revestimento_turbina_mk",
+   "B": "minecraft:iron_bars"
+  }
+ }
+]

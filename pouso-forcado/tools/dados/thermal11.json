@@ -369,10 +369,10 @@
    "energia": 20000
   },
   {
-   "entrada": "minecraft:lily_pad",
+   "entrada": "minecraft:waterlily",
    "saidas": [
     [
-     "minecraft:lily_pad",
+     "minecraft:waterlily",
      2.0
     ]
    ],

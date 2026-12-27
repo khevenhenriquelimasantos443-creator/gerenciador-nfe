@@ -178,7 +178,7 @@ for nid in {v[0] for v in NOVOS.values()}:
 PLANTA = {"wild_cabbages": ("repolho_selvagem", "cl:semente_repolho", "cl:repolho"), "wild_tomatoes": ("tomateiro_selvagem", "cl:semente_tomate", "cl:tomate"),
           "wild_onions": ("cebola_selvagem", "cl:cebola", "cl:cebola"), "wild_carrots": ("cenoura_selvagem", "minecraft:carrot", "minecraft:carrot"),
           "wild_potatoes": ("batata_selvagem", "minecraft:potato", "minecraft:potato"), "wild_beetroots": ("beterraba_marinha", "minecraft:beetroot_seeds", "minecraft:beetroot"),
-          "wild_rice": ("arroz_selvagem", "cl:semente_arroz", "cl:arroz"), "sandy_shrub": ("arbusto_arenoso", "minecraft:stick", "minecraft:dead_bush"),
+          "wild_rice": ("arroz_selvagem", "cl:semente_arroz", "cl:arroz"), "sandy_shrub": ("arbusto_arenoso", "minecraft:stick", "minecraft:deadbush"),
           "brown_mushroom_colony": ("colonia_cogumelo_marrom", "minecraft:brown_mushroom", "minecraft:brown_mushroom"),
           "red_mushroom_colony": ("colonia_cogumelo_vermelho", "minecraft:red_mushroom", "minecraft:red_mushroom")}
 (RAIZ / "BP/loot_tables/cl/fd").mkdir(parents=True, exist_ok=True)

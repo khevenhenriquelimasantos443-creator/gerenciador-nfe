@@ -723,7 +723,7 @@ const forno = (id, de, resultado) => de.filter((d) => !d.startsWith("#")).forEac
 const PLANTA_GEO = "geometry.cl.planta";
 const mat = (tex) => ({ "*": { texture: tex, render_method: "alpha_test", ambient_occlusion: 0, face_dimming: false } });
 const CHAO_HORTA = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:sand", "minecraft:red_sand", "minecraft:farmland", "minecraft:mud", "minecraft:moss_block"];
-const CHAO_MUDA = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:farmland", "minecraft:rooted_dirt", "minecraft:moss_block"];
+const CHAO_MUDA = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:farmland", "minecraft:dirt_with_roots", "minecraft:moss_block"];
 
 // Hortas: moita com as cores das colheitas de cada uma.
 function hortaPng(h) {

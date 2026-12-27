@@ -93,6 +93,7 @@ for arq in sorted(os.listdir(os.path.join(RECEITAS, "crafting"))):
             pulou.append(arq)
             continue
         r.update(tipo="shapeless", ingredientes=ings)
+    if r["id"] == "pw_uraninite_raw_dense_to_poor": continue  # mesmos ingredientes de densa -> bruta: nunca sairia na bancada
     receitas.append(r)
 for arq in ("uraninite_crystal_furnace.json",):
     j = json.load(open(os.path.join(RECEITAS, "smelting", arq)))

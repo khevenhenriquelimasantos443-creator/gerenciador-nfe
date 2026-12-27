@@ -692,7 +692,7 @@
    },
    {
     "entra": [
-     "minecraft:terracotta"
+     "minecraft:hardened_clay"
     ],
     "sai": [
      [
@@ -1470,7 +1470,7 @@
    },
    {
     "entra": [
-     "minecraft:nether_quartz_ore"
+     "minecraft:quartz_ore"
     ],
     "sai": [
      [
@@ -1665,24 +1665,6 @@
    },
    {
     "entra": [
-     "cl:zinco_bruto"
-    ],
-    "sai": [
-     [
-      "cl:triturado_zinco",
-      1,
-      1
-     ],
-     [
-      "cl:pepita_experiencia",
-      1,
-      0.75
-     ]
-    ],
-    "calor": null
-   },
-   {
-    "entra": [
      "minecraft:redstone_ore"
     ],
     "sai": [
@@ -1787,7 +1769,7 @@
     ],
     "sai": [
      [
-      "minecraft:dirt_path",
+      "minecraft:grass_path",
       1,
       1
      ]
@@ -1800,7 +1782,7 @@
     ],
     "sai": [
      [
-      "minecraft:dirt_path",
+      "minecraft:grass_path",
       1,
       1
      ]
@@ -1916,7 +1898,7 @@
    },
    {
     "entra": [
-     "minecraft:magma_block"
+     "minecraft:magma"
     ],
     "sai": [
      [
@@ -2078,7 +2060,7 @@
     ],
     "sai": [
      [
-      "minecraft:nether_brick",
+      "minecraft:netherbrick",
       1,
       1
      ]

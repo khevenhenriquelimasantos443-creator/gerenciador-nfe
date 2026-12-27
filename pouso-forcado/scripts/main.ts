@@ -28,6 +28,7 @@ import { aquecedorComp, baciaComp, fundicaoComp, fusorComp, ligadorComp, mesaCom
 import { peneira } from "./blocos/peneira.js";
 import { terminal } from "./blocos/terminal.js";
 import { registrarCatalogo } from "./catalogo/catalogo.js";
+import { registrarFaltantes } from "./catalogo/faltantes.js";
 import { IDS, VERSAO } from "./config.js";
 import { registrarBoasVindas } from "./jogador/boas_vindas.js";
 import { registrarAguas } from "./jogador/aguas.js";
@@ -345,6 +346,7 @@ registrarMonstros();
 registrarVitrine();
 registrarFarao();
 registrarCatalogo();
+registrarFaltantes(); // 1.63.2: receitas das máquinas que o Catálogo ainda não mostrava
 registrarOrganizador();
 registrarNihilo();
 registrarPlantacao();

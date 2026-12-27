@@ -220,7 +220,7 @@ const MUDA: Readonly<Record<string, string>> = {
   "minecraft:jungle_log": "minecraft:jungle_sapling", "minecraft:acacia_log": "minecraft:acacia_sapling", "minecraft:dark_oak_log": "minecraft:dark_oak_sapling",
   "minecraft:cherry_log": "minecraft:cherry_sapling", "minecraft:mangrove_log": "minecraft:mangrove_propagule",
 };
-const TERRA = new Set(["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:mud"]);
+const TERRA = new Set(["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:dirt_with_roots", "minecraft:mud"]);
 const passavel = (b: Block) => b.isAir || b.typeId.endsWith("_sapling") || b.typeId === "minecraft:mangrove_propagule" || b.typeId === "minecraft:short_grass" || b.typeId === "minecraft:tall_grass";
 function tirarDoRobo(r: Entity, id: string): boolean {
   const c = container(r);

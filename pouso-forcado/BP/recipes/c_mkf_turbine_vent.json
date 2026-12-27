@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_mkf_turbine_vent"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " # ",
+      "#B#",
+      " # "
+    ],
+    "key": {
+      "#": {
+        "item": "cl:revestimento_turbina_mk"
+      },
+      "B": {
+        "item": "minecraft:iron_bars"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:ventilacao_turbina",
+      "count": 2
+    }
+  }
+}

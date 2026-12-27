@@ -530,7 +530,7 @@ teste("viagem", 2400, (t) => {
   for (let x = 2; x <= 4; x++) for (let z = 2; z <= 4; z++) t.setBlockType("cl:plataforma_lancamento", { x, y: 1, z });
   const j = robo(t, { x: 6, y: 2, z: 3 });
   j.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("cl:foguete_t1", 1));
-  try { world.getDimension("cl:lua").runCommand("tickingarea add 400 0 60 480 0 100 lua_viagem true"); } catch (e) { log(`tickingarea: ${e}`); }
+  try { const c = t.worldLocation({ x: 3, y: 0, z: 3 }); world.getDimension("cl:lua").runCommand(`tickingarea add ${c.x - 16} 0 ${c.z - 16} ${c.x + 16} 0 ${c.z + 16} lua_viagem true`); } catch (e) { log(`tickingarea: ${e}`); }
   t.runAfterDelay(20, () => j.useItemInSlotOnBlock(0, { x: 3, y: 1, z: 3 }, Direction.Up));
   t.runAfterDelay(40, () => {
     const n = j.dimension.getEntities({ type: "cl:foguete", location: j.location, maxDistance: 8 }).length;
@@ -1294,15 +1294,16 @@ teste("tinkers3_extras", 420, (t) => {
   t.runAfterDelay(380, () => {
     system.clearRun(ouvir);
     const soltou = dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 3.5, y: 2.5, z: 7.5 }), maxDistance: 3 }).map((e) => e.getComponent("item")?.itemStack.typeId);
+    const pegou = quantos(j, "cl:peca_cabo_ferro"); // o robô às vezes recolhe o que caiu do baú
     const lore = inv.getItem(4)?.getLore() ?? [];
-    log(`tinkers3_extras: drops minério=${JSON.stringify(lingote)} pedra que sobrou=${pedra}/9 vaca guardada=${!vaca.isValid} lore=${JSON.stringify(lore)} porco vida=${porcoVida} flechas=${flechas} pos=${JSON.stringify(pos)} peças no robô=${pecas} soltou=${JSON.stringify(soltou)} bau=${t.getBlock({ x: 3, y: 2, z: 7 }).typeId}`);
+    log(`tinkers3_extras: drops minério=${JSON.stringify(lingote)} pedra que sobrou=${pedra}/9 vaca guardada=${!vaca.isValid} lore=${JSON.stringify(lore)} porco vida=${porcoVida} flechas=${flechas} pos=${JSON.stringify(pos)} peças no robô=${pecas} recolheu=${pegou} soltou=${JSON.stringify(soltou)} bau=${t.getBlock({ x: 3, y: 2, z: 7 }).typeId}`);
     t.assert(lingote.includes("minecraft:iron_ingot"), "Autofundir não fundiu o minério");
     t.assert(pedra <= 1, "Expandido não abriu a área");
     t.assert(!vaca.isValid && lore.length > 0, "a Mochila de Porco não guardou a vaca");
     t.assert(porcoVida < 10, "as Estacas Punji não feriram");
     t.assert(flechas === 3, "a Picareta de Guerra não atirou");
     t.assert(pos && pos.z > 6, "o Cajado do Ender não teleportou");
-    t.assert(pecas === 0 && soltou.includes("cl:peca_cabo_ferro"), "o Baú de Peças não guardou/soltou");
+    t.assert(pecas === 0 && (soltou.includes("cl:peca_cabo_ferro") || pegou === 2), "o Baú de Peças não guardou/soltou");
     t.succeed();
   });
 });
@@ -2277,6 +2278,7 @@ teste("mochila", 300, (t) => {
   const achar = () => t.getDimension().getEntities({ type: "cl:mochila", location: j.location, maxDistance: 4 })[0];
   t.runAfterDelay(10, () => {
     j.setItem(new ItemStack("cl:mochila", 1), 0, true);
+    j.isSneaking = true; // agachado põe no chão; em pé abre a mochila
     j.useItemInSlot(0);
   });
   t.runAfterDelay(30, () => {
@@ -2596,6 +2598,9 @@ teste("nativo", 400, (t) => {
 // 1.15.0: no mundo normal, o script põe a pirâmide quando alguém chega perto.
 teste("piramide_normal", 1400, (t) => {
   const j = robo(t, { x: 2, y: 2, z: 2 });
+  j.setGameMode(GameMode.Creative); // senão morre da queda e renasce longe
+  // O robô não segura os chunks carregados: uma área fixa segura a pirâmide para a conferência.
+  t.runAfterDelay(900, () => t.getDimension().runCommand("tickingarea add 960 0 2400 1042 0 2482 piramide_teste true"));
   t.runAfterDelay(20, () => j.teleport({ x: 1001, y: 120, z: 2441 }));
   t.runAfterDelay(1300, () => {
     const dim = t.getDimension();
@@ -2609,6 +2614,7 @@ teste("piramide_normal", 1400, (t) => {
       }
     }
     const farao = dim.getEntities({ type: "cl:farao", location: { x: 1001, y: 60, z: 2441 }, maxDistance: 80 }).length;
+    dim.runCommand("tickingarea remove piramide_teste");
     log(`piramide_normal: ${JSON.stringify(c)} farao=${farao}`);
     t.assert((c.blue_terracotta ?? 0) > 50, "a pirâmide não foi posta");
     t.succeed();
@@ -2638,17 +2644,28 @@ teste("spawner", 700, (t) => {
   });
 });
 
+// 1.63.2: toda tabela de saque do add-on é sorteada pelo jogo (até 300 vezes cada, parando quando sai um item): um id errado ou uma
+// tabela quebrada aparece aqui. A lista é das tabelas com sorteio em BP/loot_tables.
+const TABELAS = ["cl/escorpiao", "cl/esqueleto_chefe", "cl/farao", "cl/golem_areia", "cl/minerio_cobalto", "cl/minerio_queijo", "cl/minerio_safira_lunar", "cl/mumia", "cl/hc/horta_arida", "cl/hc/horta_gelada", "cl/hc/horta_sombria", "cl/hc/horta_tropical", "cl/hc/horta_umida", "cl/hc/horta_ventosa", "cl/hc/planta_abacaxi", "cl/hc/planta_abobora_inverno", "cl/hc/planta_abobrinha", "cl/hc/planta_agave", "cl/hc/planta_alcachofra", "cl/hc/planta_alface", "cl/hc/planta_alfafa", "cl/hc/planta_algodao", "cl/hc/planta_alho", "cl/hc/planta_alho_poro", "cl/hc/planta_amaranto", "cl/hc/planta_amendoim", "cl/hc/planta_amora", "cl/hc/planta_amora_artica", "cl/hc/planta_amora_preta", "cl/hc/planta_araruta", "cl/hc/planta_arroz", "cl/hc/planta_aspargo", "cl/hc/planta_aveia", "cl/hc/planta_babosa", "cl/hc/planta_baga_cera", "cl/hc/planta_batata_doce", "cl/hc/planta_berinjela", "cl/hc/planta_brocolis", "cl/hc/planta_cabaca", "cl/hc/planta_cacto_barril", "cl/hc/planta_cafe", "cl/hc/planta_canhamo", "cl/hc/planta_canola", "cl/hc/planta_castanha_dagua", "cl/hc/planta_cebola", "cl/hc/planta_cebolinha", "cl/hc/planta_centeio", "cl/hc/planta_cevada", "cl/hc/planta_chia", "cl/hc/planta_cogumelo_branco", "cl/hc/planta_couve", "cl/hc/planta_couve_bruxelas", "cl/hc/planta_couve_chinesa", "cl/hc/planta_couve_flor", "cl/hc/planta_couve_rabano", "cl/hc/planta_ervilha", "cl/hc/planta_espinafre", "cl/hc/planta_feijao", "cl/hc/planta_folha_cha", "cl/hc/planta_folha_tempero", "cl/hc/planta_framboesa", "cl/hc/planta_fruta_cacto", "cl/hc/planta_gengibre", "cl/hc/planta_gergelim", "cl/hc/planta_goji", "cl/hc/planta_grao_de_bico", "cl/hc/planta_guarana", "cl/hc/planta_inhame", "cl/hc/planta_iuca", "cl/hc/planta_jicama", "cl/hc/planta_juta", "cl/hc/planta_kenaf", "cl/hc/planta_kiwi", "cl/hc/planta_lentilha", "cl/hc/planta_linho", "cl/hc/planta_lotus", "cl/hc/planta_mandioca", "cl/hc/planta_melao", "cl/hc/planta_milho", "cl/hc/planta_mirtilo", "cl/hc/planta_morango", "cl/hc/planta_mostarda", "cl/hc/planta_nabo", "cl/hc/planta_nabo_sueco", "cl/hc/planta_oxicoco", "cl/hc/planta_painco", "cl/hc/planta_palma", "cl/hc/planta_papiro", "cl/hc/planta_pastinaca", "cl/hc/planta_pepino", "cl/hc/planta_pimenta", "cl/hc/planta_pimentao", "cl/hc/planta_quiabo", "cl/hc/planta_quinoa", "cl/hc/planta_rabanete", "cl/hc/planta_repolho", "cl/hc/planta_ruibarbo", "cl/hc/planta_sabugueiro", "cl/hc/planta_salsao", "cl/hc/planta_sisal", "cl/hc/planta_soja", "cl/hc/planta_sorgo", "cl/hc/planta_taboa", "cl/hc/planta_tomate", "cl/hc/planta_tomatilho", "cl/hc/planta_trufa", "cl/hc/planta_tupinambo", "cl/hc/planta_urtiga", "cl/hc/planta_uva", "cl/hc/planta_uva_do_monte", "cl/hc/planta_uva_verde", "cl/hc/planta_zimbro", "cl/fd/arbusto_arenoso", "cl/fd/arroz_selvagem", "cl/fd/batata_selvagem", "cl/fd/beterraba_marinha", "cl/fd/cebola_selvagem", "cl/fd/cenoura_selvagem", "cl/fd/colonia_cogumelo_marrom", "cl/fd/colonia_cogumelo_vermelho", "cl/fd/repolho_selvagem", "cl/fd/tomateiro_selvagem", "cl/tc3/cacho_cristal_slime_ceu", "cl/tc3/cacho_cristal_slime_ender", "cl/tc3/cacho_cristal_slime_icor", "cl/tc3/cacho_cristal_slime_terra", "cl/tc3/capim_slime_ceu", "cl/tc3/capim_slime_ender", "cl/tc3/capim_slime_icor", "cl/tc3/capim_slime_sangue", "cl/tc3/capim_slime_terra", "cl/tc3/folhas_slime_ceu", "cl/tc3/folhas_slime_ender", "cl/tc3/folhas_slime_icor", "cl/tc3/folhas_slime_sangue", "cl/tc3/folhas_slime_terra", "cl/tc3/grama_slime_ceu", "cl/tc3/grama_slime_ender", "cl/tc3/grama_slime_icor", "cl/tc3/grama_slime_sangue", "cl/tc3/grama_slime_terra", "cl/tc3/slime_ceu", "cl/tc3/slime_ender", "cl/tc3/terracubo", "cl/mk/minerio_chumbo", "cl/mk/minerio_estanho", "cl/mk/minerio_fluorita", "cl/mk/minerio_osmio", "cl/mk/minerio_uranio", "cl/quark/caixa_monstros", "chests/cl_destrocos", "chests/cl_masmorra", "chests/cl_masmorra_funda", "chests/cl_piramide", "chests/cl_ruinas_lua", "chests/cl_templo"];
 teste("bau_saque", 200, (t) => {
-  const j = robo(t, { x: 2, y: 1, z: 2 });
-  t.runAfterDelay(5, () => world.structureManager.place("cl:teste_bau", t.getDimension(), t.worldLocation({ x: 4, y: 1, z: 2 })));
+  t.setBlockType("minecraft:barrel", { x: 4, y: 2, z: 2 });
   t.runAfterDelay(10, () => {
-    const c = t.getBlock({ x: 4, y: 1, z: 2 }).getComponent("inventory").container;
-    log(`bau_saque: antes de abrir vazios=${c.emptySlotsCount}`);
-    j.interactWithBlock({ x: 4, y: 1, z: 2 }, Direction.West);
-  });
-  t.runAfterDelay(30, () => {
-    const c = t.getBlock({ x: 4, y: 1, z: 2 }).getComponent("inventory").container;
-    log(`bau_saque: depois de abrir vazios=${c.emptySlotsCount}`);
+    const c = t.getBlock({ x: 4, y: 2, z: 2 }).getComponent("inventory").container;
+    const p = t.worldBlockLocation({ x: 4, y: 2, z: 2 }), dim = t.getDimension();
+    const ruins = [];
+    let itens = 0;
+    for (const tab of TABELAS) {
+      let n = 0, erro = "";
+      for (let k = 0; k < 300 && !n; k++) {
+        try { dim.runCommand(`loot insert ${p.x} ${p.y} ${p.z} loot "${tab}"`); } catch (e) { erro = String(e); }
+        n = c.size - c.emptySlotsCount;
+        c.clearAll();
+      }
+      itens += n;
+      if (!n) ruins.push(`${tab} ${erro}`);
+    }
+    log(`bau_saque: ${TABELAS.length} tabelas, ${itens} itens, vazias=${JSON.stringify(ruins).slice(0, 900)}`);
+    t.assert(ruins.length === 0, `tabelas sem item: ${ruins.length}`);
     t.succeed();
   });
 });
@@ -2915,6 +2932,8 @@ teste("mkl_transportador", 300, (t) => {
 // Bomba Elétrica: água (fonte infinita, não some) e lava (some); baldes vazios no baú de cima voltam cheios.
 teste("mkl_bomba", 300, (t) => {
   robo(t, { x: 7.5, y: 1, z: 7.5 });
+  // Caixa de pedra em volta da água e da lava: sem ela a água vaza por baixo do piso e a lava vira obsidiana.
+  for (const x of [1, 5]) for (const [a, b, c] of [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) t.setBlockType("minecraft:stone", { x: x + a, y: b, z: 1 + c });
   t.setBlockType("minecraft:water", { x: 1, y: 0, z: 1 });
   t.setBlockType("cl:bomba_eletrica", { x: 1, y: 1, z: 1 });
   t.setBlockType("minecraft:chest", { x: 1, y: 2, z: 1 });
@@ -3501,17 +3520,20 @@ teste("masmorra_yung", 300, (t) => {
 // processado e o pó vai para a saída (com bateria carregada ao lado).
 teste("maquina_espacos", 400, (t) => {
   const j = robo(t, { x: 3, y: 2, z: 1 });
-  t.setBlockType("cl:pulverizador", { x: 1, y: 2, z: 1 });
   t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": 10 }), { x: 2, y: 2, z: 1 });
   const dim = t.getDimension();
   let c;
   t.runAfterDelay(10, () => {
-    try { j.interactWithBlock({ x: 1, y: 2, z: 1 }); } catch (e) { log(`maquina_espacos: toque ${e}`); }
+    // O robô põe a máquina (o toque de mão vazia do robô não dispara evento no servidor de testes).
+    const pos = { x: 1, y: 1, z: 1 };
+    j.lookAtBlock(pos);
+    const pôs = j.useItemOnBlock(new ItemStack("cl:pulverizador", 1), pos, Direction.Up);
+    log(`maquina_espacos: pôs=${pôs} bloco=${t.getBlock({ x: 1, y: 2, z: 1 }).typeId}`);
   });
   t.runAfterDelay(30, () => {
     const p = t.worldBlockLocation({ x: 1, y: 2, z: 1 });
     const m = dim.getEntities({ type: "cl:maquina_tela", location: { x: p.x + 0.5, y: p.y, z: p.z + 0.5 }, maxDistance: 1 })[0];
-    t.assert(m, "a máquina não ganhou os espaços");
+    t.assert(!!m, "a máquina não ganhou os espaços");
     c = m.getComponent("inventory").container;
     c.setItem(0, new ItemStack("minecraft:raw_iron", 4));
   });

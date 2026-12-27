@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_mkf_fission_reactor_control_rod_assembly"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ICI",
+      "SIS",
+      "SIS"
+    ],
+    "key": {
+      "C": {
+        "item": "cl:circuito_controle_elite"
+      },
+      "I": {
+        "item": "cl:lingote_chumbo"
+      },
+      "S": {
+        "item": "cl:lingote_aco"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:conjunto_barras_controle"
+    }
+  }
+}

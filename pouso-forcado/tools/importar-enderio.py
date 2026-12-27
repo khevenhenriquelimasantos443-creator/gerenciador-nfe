@@ -11,6 +11,7 @@
 # jogo (bedrock-samples da Mojang) leva o fluido do mod por cima.
 # Uso: python3 tools/importar-enderio.py <pasta do Ender IO clonado> <balde vazio do jogo .png>
 import json, os, re, sys
+from ids_bedrock import para_bedrock
 from PIL import Image
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -436,7 +437,7 @@ numeros = {
 # Os fluidos que o Motor de Almas queima e o Crisol faz: 1 balde = 1.000 mB.
 saida = {"itens": itens, "blocos": blocos, "maquinas": maquinas, "renomear": renomear, "receitas": receitas, "ligas": ligas, "moagem": moagem,
          "fatiar": fatiar, "almas": almas, "cuba": cuba, "tanque": tanque, "fogo": fogo, "clima": clima, "numeros": numeros}
-json.dump(saida, open(os.path.join(R, "tools/dados/conteudo/enderio.json"), "w"), ensure_ascii=False, indent=1)
+open(os.path.join(R, "tools/dados/conteudo/enderio.json"), "w").write(para_bedrock(json.dumps(saida, ensure_ascii=False, indent=1)))
 
 # ---------- Arte ----------
 TEX = os.path.join(ASSETS, "textures")

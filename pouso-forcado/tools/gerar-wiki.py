@@ -1,4 +1,5 @@
-# Monta a wiki do modpack a partir de docs/wiki/wiki.fonte.html, em duas saídas:
+# ANTIGA (textos da 1.10.0). O site de hoje é feito por tools/gerar-pagina-nova.py.
+# Montava a wiki do modpack a partir de docs/wiki/wiki.fonte.html, em duas saídas (só a primeira continua):
 # - docs/wiki/wiki.html: a página publicada como Artifact (sem <html>/<head>, que o Artifact põe); os botões de
 #   download apontam para os arquivos no GitHub;
 # - docs/wiki/site/index.html: o site da Vercel (documento completo e leve): as imagens e os downloads vêm
@@ -98,25 +99,8 @@ def montar(base_download, embutir=True):
 def main():
     texto, n = montar(GITHUB)
     open(SAIDA, "w", encoding="utf-8").write(texto)
-    # O site: o mesmo conteúdo num documento completo (o cabeçalho é tudo até o fim do <style>).
-    texto, _ = montar(GITHUB, embutir=False)
-    corte = texto.index("</style>") + len("</style>")
-    favicon = RAW + "RP/textures/items/cl/arte/diario_bordo.png"
-    site = (
-        '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        '<meta name="description" content="Guia e download do Pouso Forçado, modpack de sobrevivência no deserto para Minecraft Bedrock.">\n'
-        f'<link rel="icon" href="{favicon}">\n'
-        "<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}"
-        "body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n"
-        + texto[:corte] + "\n</head>\n<body>\n" + texto[corte:] + "\n</body>\n</html>\n"
-    )
-    # Enxuto (sem comentários nem recuo): o arquivo vai inteiro no pedido de publicação da Vercel.
-    site = re.sub(r"<!--.*?-->", "", site, flags=re.S)
-    site = "\n".join(l.strip() for l in site.splitlines() if l.strip()) + "\n"
-    os.makedirs(os.path.dirname(SITE), exist_ok=True)
-    open(SITE, "w", encoding="utf-8").write(site)
-    print(f"wiki: {n} imagens; {os.path.getsize(SAIDA) // 1024} KB em docs/wiki/wiki.html e site em docs/wiki/site/index.html")
+    # 1.63.2: o site (docs/wiki/site/index.html) agora é a página nova, feita por tools/gerar-pagina-nova.py.
+    print(f"wiki: {n} imagens; {os.path.getsize(SAIDA) // 1024} KB em docs/wiki/wiki.html")
 
 
 if __name__ == "__main__":

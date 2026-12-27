@@ -3,6 +3,7 @@
 # combustíveis dos dínamos (ThermalCore: data/thermal/recipes/fuels).
 # Uso: python3 tools/importar-thermal11.py <clone do ThermalExpansion 1.20.x> <clone do ThermalCore 1.20.x>
 import json, subprocess, sys
+from ids_bedrock import para_bedrock
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -69,5 +70,5 @@ saida = {
     "potencia": 40,  # RF/t base dos dínamos (SingleItemFuelManager/SingleFluidFuelManager: basePower = 40)
     "gourmandPorFome": 1600, "desencantamentoBase": 16000,
 }
-(RAIZ / "tools/dados/thermal11.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
+(RAIZ / "tools/dados/thermal11.json").write_text(para_bedrock(json.dumps(saida, ensure_ascii=False, indent=1)), encoding="utf-8")
 print("thermal 11:", {k: len(v) if isinstance(v, (list, dict)) else v for k, v in saida.items()})

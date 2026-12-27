@@ -51,6 +51,12 @@ export default {
     "cl.mkq.q.water": ["Água", "Water"], "cl.mkq.q.lava": ["Lava", "Lava"], "cl.mkq.q.brine": ["Salmoura", "Brine"],
     "cl.mkq.q.oxygen": ["Oxigênio", "Oxygen"], "cl.mkq.q.hydrogen": ["Hidrogênio", "Hydrogen"], "cl.mkq.q.chlorine": ["Cloro", "Chlorine"],
     "cl.mkq.q.hydrogen_chloride": ["Cloreto de Hidrogênio", "Hydrogen Chloride"],
+    // Infusões do Infusor Metalúrgico (1.63.2: antes apareciam no Catálogo como "redstone", "carbon"...).
+    "cl.mkq.q.redstone": ["Infusão de Redstone", "Redstone Infusion"], "cl.mkq.q.carbon": ["Infusão de Carbono", "Carbon Infusion"],
+    "cl.mkq.q.diamond": ["Infusão de Diamante", "Diamond Infusion"], "cl.mkq.q.refined_obsidian": ["Infusão de Obsidiana Refinada", "Refined Obsidian Infusion"],
+    "cl.mkq.q.gold": ["Infusão de Ouro", "Gold Infusion"], "cl.mkq.q.tin": ["Infusão de Estanho", "Tin Infusion"],
+    "cl.mkq.q.fungi": ["Infusão de Fungo", "Fungi Infusion"], "cl.mkq.q.bio": ["Infusão Biológica", "Biological Infusion"],
+    "cl.mkq.q.osmium": ["Ósmio", "Osmium"],
     ...Object.fromEntries(D.cilindros.map((c) => [`cl.mkq.q.${c.q}`, [c.pt.replace(/^Cilindro de /, ""), c.en.replace(/ Tank$/, "")]])),
     ...missao("mkq_oxidador", "Oxidador Químico", "Chemical Oxidizer", "Coloque um Oxidador Químico (pó de enxofre vira dióxido de enxofre).", "Place a Chemical Oxidizer (sulfur dust becomes sulfur dioxide)."),
     ...missao("mkq_acido", "Ácido Sulfúrico", "Sulfuric Acid", "Tenha um Cilindro de Ácido Sulfúrico (trióxido de enxofre + vapor d'água no Infusor Químico).", "Have a Sulfuric Acid Tank (sulfur trioxide + water vapor in the Chemical Infuser)."),

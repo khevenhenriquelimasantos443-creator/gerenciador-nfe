@@ -974,7 +974,7 @@
   },
   {
    "entrada": [
-    "minecraft:oak_door"
+    "minecraft:wooden_door"
    ],
    "saida": "minecraft:oak_planks",
    "n": 1,
@@ -1273,9 +1273,9 @@
  "termo": {
   "minecraft:blue_ice": 200,
   "minecraft:ice": 260,
-  "minecraft:magma_block": 1300,
+  "minecraft:magma": 1300,
   "minecraft:packed_ice": 240,
-  "minecraft:snow": 273,
+  "minecraft:snow_layer": 273,
   "minecraft:water": 300,
   "minecraft:flowing_water": 300,
   "minecraft:lava": 1300,

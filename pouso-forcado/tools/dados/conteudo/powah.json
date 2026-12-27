@@ -2395,15 +2395,6 @@
    ]
   },
   {
-   "id": "pw_uraninite_raw_dense_to_poor",
-   "resultado": "cl:uraninita_bruta_pobre",
-   "qtd": 4,
-   "tipo": "shapeless",
-   "ingredientes": [
-    "cl:uraninita_bruta_densa"
-   ]
-  },
-  {
    "id": "pw_uraninite_raw_from_dense",
    "resultado": "cl:uraninita_bruta",
    "qtd": 2,

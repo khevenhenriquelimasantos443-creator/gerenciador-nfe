@@ -1,9 +1,11 @@
 # Monta a página nova do Pouso Forçado (landing + wiki) a partir de docs/wiki/nova/modelo.html.
 # Tudo fica dentro de um arquivo só (imagens em data: URI, dados dos capítulos em JSON), sem pedir nada à internet além das fontes.
 # Saídas:
-#   docs/wiki/nova/index.html          documento completo (para publicar no site)
+#   docs/wiki/site/index.html          o site (https://pouso-forcado.vercel.app busca este arquivo no GitHub)
+#   docs/wiki/site/img/                folha de ícones das receitas e prints
 #   --fragmento <arquivo>              só o conteúdo, sem <html>/<head>/<body> (para publicar como Artifact)
 # Os números (capítulos, missões, itens...), a versão, o tamanho do .mcaddon e os capítulos vêm dos arquivos do projeto.
+# Antes: npm run build && node tools/gerar-dados-wiki.mjs
 # Uso: python3 tools/gerar-pagina-nova.py [--fragmento caminho]   (precisa de Pillow)
 import base64, io, json, math, re, sys
 from pathlib import Path
@@ -41,8 +43,13 @@ def icone(nome: str) -> str:
 versao = re.search(r'VERSAO = "([\d.]+)"', (R / "scripts/config.ts").read_text(encoding="utf-8")).group(1)
 mcaddon = R / "dist/pouso-forcado.mcaddon"
 tamanho_mb = max(1, round(mcaddon.stat().st_size / 1e6)) if mcaddon.exists() else 32
-lista = (R / "scripts/missoes/lista.ts").read_text(encoding="utf-8")
-missoes = len(re.findall(r"objetivo:", lista))
+SITE = R / "docs/wiki/site"
+BASE = REPO.replace("github.com", "raw.githubusercontent.com") + f"/{RAMO}/pouso-forcado/docs/wiki/site/"
+dados_m = json.loads((SITE / "dados/missoes.json").read_text(encoding="utf-8"))  # tools/gerar-dados-wiki.mjs
+dados_i = json.loads((SITE / "dados/itens.json").read_text(encoding="utf-8"))
+assert dados_m["v"] == versao == dados_i["v"], "rode antes: npm run build && node tools/gerar-dados-wiki.mjs"
+por_cap = {c["id"]: len(c["m"]) for c in dados_m["caps"]}
+missoes = sum(por_cap.values())
 itens = len({m for p in list((R / "BP/items").glob("*.json")) + list((R / "BP/blocks").glob("*.json")) for m in re.findall(r'"identifier":\s*"(cl:[^"]+)"', p.read_text(encoding="utf-8"))[:1]})
 receitas = len(list((R / "BP/recipes").glob("*.json")))
 piso = lambda n, passo: f"{(n // passo) * passo:,}".replace(",", ".")
@@ -63,16 +70,30 @@ CATEGORIAS = {
     "espaco": ("Nave e espaço", "nave galacticraft final"),
 }
 cat_de = {c: k for k, (_, ids) in CATEGORIAS.items() for c in ids.split()}
-ids = sorted({k.split(".")[2] for k in lang if k.startswith("cl.capitulo.")})
+ids = sorted(por_cap)
 assert all(i in cat_de for i in ids), [i for i in ids if i not in cat_de]
 ordem = [c for _, (_, ids_) in CATEGORIAS.items() for c in ids_.split() if c in ids]
-capitulos = [{"id": c, "nome": limpa(lang[f"cl.capitulo.{c}.nome"]), "desc": limpa(lang[f"cl.capitulo.{c}.desc"]), "cat": cat_de[c]} for c in ordem]
+capitulos = [{"id": c, "nome": limpa(lang[f"cl.capitulo.{c}.nome"]), "desc": limpa(lang[f"cl.capitulo.{c}.desc"]), "cat": cat_de[c], "n": por_cap[c]} for c in ordem]
 
 # ---- novidades (títulos do README) ----
 novidades = []
 for m in re.finditer(r"^## Novidades da ([\d.]+) \((.+)\)\s*$", (R / "README.md").read_text(encoding="utf-8"), re.M):
     novidades.append({"v": m.group(1), "t": m.group(2)[0].upper() + m.group(2)[1:]})
 novidades = novidades[:9]
+
+# ---- folha de ícones (64 por linha, 32×32) e prints ----
+icones = (SITE / "dados/icones.txt").read_text(encoding="utf-8").split()
+folha = Image.new("RGBA", (64 * 32, 32 * math.ceil(len(icones) / 64)))
+for i, c in enumerate(icones):
+    im = Image.open(R / "RP" / c).convert("RGBA")
+    if im.height > im.width: im = im.crop((0, 0, im.width, im.width))  # textura animada: 1º quadro
+    im = im.resize((32, 32), Image.NEAREST if im.width <= 32 else Image.BOX)
+    folha.paste(im, (i % 64 * 32, i // 64 * 32))
+(SITE / "img").mkdir(exist_ok=True)
+folha.save(SITE / "img/icones.webp", "WEBP", quality=80, method=6)
+for i, p in enumerate(sorted((R / "docs/site/prints").glob("*.jpg")), 1):
+    im = Image.open(p).convert("RGB")
+    im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS).save(SITE / f"img/print{i}.webp", "WEBP", quality=74, method=6)
 
 # ---- imagens ----
 tiles = [Image.open(R / f"RP_menu/textures/ui/panorama_{i}.png").convert("RGB") for i in range(6)]
@@ -86,6 +107,7 @@ bb = logo.getbbox(); logo = logo.crop(bb)
 troca = {
     "{{VERSAO}}": versao, "{{TAMANHO_MB}}": str(tamanho_mb),
     "{{N_CAPITULOS}}": str(len(capitulos)), "{{N_MISSOES}}": piso(missoes, 50), "{{N_ITENS}}": piso(itens, 100), "{{N_RECEITAS}}": piso(receitas, 100),
+    "{{BASE}}": BASE, "{{N_ITENS_CAT}}": piso(len(dados_i["itens"]), 100), "{{N_RECEITAS_CAT}}": piso(len(dados_i["receitas"]), 100),
     "{{REPO}}": REPO, "{{RAMO}}": RAMO,
     "{{IMG_HERO}}": jpeg(faixa, 2200, 66), "{{IMG_RUINAS}}": jpeg(ruinas, 760, 72), "{{IMG_LOGO}}": webp(logo, 900),
     "{{ICO_CASCO}}": icone("placa_casco"), "{{ICO_COMPUTADOR}}": icone("computador_bordo"), "{{ICO_COMBUSTIVEL}}": icone("celula_combustivel"),
@@ -106,5 +128,5 @@ if "--fragmento" in sys.argv:
 cab, corpo = html.split("<!--FIM-CABECALHO-->", 1)
 completo = ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + cab + "\n</head>\n<body>\n" + corpo + "\n</body>\n</html>\n")
-(PAGINA / "index.html").write_text(completo, encoding="utf-8")
+(SITE / "index.html").write_text(completo, encoding="utf-8")
 print(f"página nova: {len(completo) // 1024} KB | v{versao} | {len(capitulos)} capítulos | {missoes} objetivos | {itens} itens/blocos | {receitas} receitas | {tamanho_mb} MB")

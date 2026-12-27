@@ -452,7 +452,7 @@ for a in HC2["arvores"]:
     escrever(f"BP/features/hc2_arvore_{a['id']}.json", {"format_version": "1.13.0", "minecraft:tree_feature": {
         "description": {"identifier": f"cl:hc2_arvore_{a['id']}"},
         "base_block": ["minecraft:dirt"],
-        "may_grow_on": ["minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:moss_block"],
+        "may_grow_on": ["minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:dirt_with_roots", "minecraft:moss_block"],
         "may_replace": ["minecraft:air", "minecraft:short_grass", "minecraft:vine", *FOLHAS],
         "may_grow_through": ["minecraft:dirt", "minecraft:grass_block", "minecraft:short_grass"],
         "trunk": {"trunk_height": {"range_min": base, "range_max": base + ra + rb + 1}, "trunk_block": a["tronco"]},

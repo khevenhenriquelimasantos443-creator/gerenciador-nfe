@@ -109,8 +109,8 @@ Outros comandos:
 - `npm run texturas`: cria só as texturas que estiverem faltando (não apaga as suas). Para regerar todas: `node tools/gerar-texturas.mjs --force`.
 - `npm run compilar`: só compila o TypeScript.
 - `node tools/gerar-nave.mjs --force` / `node tools/gerar-relevo.mjs --force`: regeram a nave / as dunas, morros e o templo a partir do modelo em código.
-- `python3 tools/gerar-wiki.py`: monta a wiki a partir de `docs/wiki/wiki.fonte.html`, com os ícones e as imagens embutidos: `docs/wiki/wiki.html` (página do Claude) e `docs/wiki/site/index.html` (o site).
-- **Página nova (landing + wiki, refeita do zero):** `python3 tools/gerar-pagina-nova.py` monta `docs/wiki/nova/index.html` (um arquivo só, com imagens do jogo e os 50 capítulos lidos do `.lang`) a partir de `docs/wiki/nova/modelo.html`. Ela ainda **não** está no site: para publicar, copie `docs/wiki/nova/index.html` por cima de `docs/wiki/site/index.html` (e ajuste o `gerar-wiki.py`, que reescreve esse arquivo).
+- `python3 tools/gerar-wiki.py`: a wiki antiga (textos da 1.10.0), só em `docs/wiki/wiki.html`. Não é mais o site.
+- **Site (página + wiki):** depois do build, `node tools/gerar-dados-wiki.mjs --citados` lê do jogo compilado as missões e as receitas (`docs/wiki/site/dados/`) e `python3 tools/gerar-pagina-nova.py` monta `docs/wiki/site/index.html` a partir de `docs/wiki/nova/modelo.html`, com a folha de ícones e os prints. Publicar é só fazer o push.
 - **Site da wiki:** https://pouso-forcado.vercel.app (projeto `pouso-forcado` na Vercel). Na Vercel ficam só `docs/wiki/vercel/index.html`, que busca a wiki mais nova no GitHub (`docs/wiki/site/index.html`), e o `vercel.json` com os atalhos de download `/baixar` (.mcaddon) e `/mundo` (.mcworld), que apontam para `dist/` deste repositório. Por isso, depois de um build novo, basta rodar `python3 tools/gerar-wiki.py`, fazer o commit e o push: o site e os downloads se atualizam sozinhos (em até ~5 min, o cache do GitHub).
 - `node tools/gerar-panorama.mjs <bedrock-samples>/resource_pack`: redesenha o panorama do menu e o fundo da troca de dimensão (o avião caído com as texturas do jogo; uns 2 minutos). Precisa da pasta `resource_pack` do [bedrock-samples](https://github.com/Mojang/bedrock-samples). As imagens já vêm no repositório.
 
@@ -154,6 +154,29 @@ Ele não mexe em nada dentro dos mundos (vale para todos, até os normais). Dent
 - **Atualizar um mundo no celular (Android, sem exportar)**: importe a versão nova; duplique o mundo; na cópia, Editar → Pacotes de Comportamento: desative o Pouso Forçado e ative o que começa com a versão nova ("Versão x.y.z · Minecraft 26.30+"); o mesmo em Pacotes de Recursos. Ao entrar, `/cl:diagnostico` mostra a versão; se aparecer o aviso vermelho de duas versões, apague a cópia (o mundo original não muda). Testado pelo jogador na 1.16.3.
 - **Atualizar um mundo exportado (PC/iPhone)**: no jogo, Editar o mundo → Exportar Mundo; no PC, `python3 tools/atualizar-mundo.py <mundo>.mcworld` troca só os packs do Pouso Forçado dentro dele pelos do build atual (o mapa, os baús e o progresso ficam). Importe o arquivo gerado: entra uma cópia chamada "Pouso Forçado (versão)" e o mundo antigo continua lá.
 - Confira a versão na linha cinza do chat ao entrar: `[Pouso Forçado 0.16.0] mundo: plano | ...`.
+
+## Novidades da 1.63.2 (revisão do Catálogo e do conteúdo)
+
+- **Reatores e turbina do Mekanism dão para fazer na sobrevivência:** 28 receitas do mod tinham ficado de fora (revestimento,
+  portas, controlador, rotor, pás, bobina, condensador, vidro de reator, unidades da MekaSuit...) e o Hohlraum (Infusor
+  Metalúrgico: 4 pós de ouro e 10 mB de carbono). Até aqui esses blocos só saíam no modo criativo. Três unidades têm
+  troca de ingrediente: Passos Gelados usa o Cilindro de Hidrogênio, Surfista da Alma usa areia das almas e Modulação de
+  Cor usa a Base de Tinta e o Conta-Gotas (o pack não tem as máquinas de pigmento).
+- **Mais de 330 receitas novas no Catálogo**, de coisas que já funcionavam e não apareciam: Panela de Cozinha, Tábua de
+  Corte e porções (Farmer's Delight); Forno de Coque, Alto-Forno, Prensa de Metal, Triturador, Serraria, Espremedor,
+  Fermentador e Refinaria (Immersive Engineering); Insolador e Pirolisador (Thermal); Grãos do Infinito (Ender IO) e os
+  desenhos do Cinzel (Chisel).
+- **Catálogo:** as receitas que aceitam "qualquer" item agora dizem isso pelo nome (antes aparecia `#cl:hc_vegetal`,
+  `#minecraft:logs`...); a Panela, o Triturador do Mekanism, as Tábuas Tratadas e outras 5 receitas que devolvem o balde
+  aparecem no "Como fazer" do item (antes o resultado era "?"); os minérios que soltam item têm nome; a carne podre diz que
+  tira água; uns 400 itens do Minecraft usados só nas máquinas ganharam nome e ícone.
+- **Nomes de item do Java:** 40 nomes que não existem no Bedrock (camas, corrente, porta de carvalho, molduras, teia,
+  tijolos do Nether...) foram trocados pelos certos, todos conferidos no servidor oficial. Com isso voltam a funcionar
+  receitas do Mekanism, do Ender IO, do Create e do Thermal, a Malha do Tinkers, o prêmio de correntes da missão da
+  Malha e as mudas do HarvestCraft em terra com raízes.
+- **Químicos do Mekanism:** o Catálogo mostra o nome em português (antes: "100 mB sulfuric_acid → 1000 mB dirty_gold").
+- **Uraninita:** saiu uma receita repetida, que tinha os mesmos ingredientes de outra e nunca dava resultado.
+- **Site:** página nova com guia, todas as missões de cada capítulo e busca de receitas.
 
 ## Novidades da 1.63.1 (correções vistas nos prints do celular)
 

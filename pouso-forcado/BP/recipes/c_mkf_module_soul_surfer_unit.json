@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_mkf_module_soul_surfer_unit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ABA",
+      "APA",
+      "H#H"
+    ],
+    "key": {
+      "#": {
+        "item": "cl:corredores_livres"
+      },
+      "A": {
+        "item": "cl:liga_reforcada"
+      },
+      "B": {
+        "item": "minecraft:soul_sand"
+      },
+      "H": {
+        "item": "cl:pastilha_polonio"
+      },
+      "P": {
+        "item": "cl:base_modulo"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:modulo_almas"
+    }
+  }
+}

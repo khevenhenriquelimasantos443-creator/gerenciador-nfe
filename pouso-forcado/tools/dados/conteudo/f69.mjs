@@ -10,6 +10,8 @@
 import { readFileSync } from "node:fs";
 
 const D = JSON.parse(readFileSync(new URL("mekanism_p4.json", import.meta.url), "utf8"));
+// 1.63.2: receitas que o importador tinha pulado (turbina, reatores e unidades): tools/importar-mekanism-faltantes.py.
+const FALTANTES = JSON.parse(readFileSync(new URL("mekanism_faltantes.json", import.meta.url), "utf8"));
 const MK = { mod: "Mekanism" };
 const mat = (tex) => ({ texture: tex, render_method: "alpha_test" });
 const modelo = (m) => ({
@@ -72,6 +74,7 @@ export default {
   ],
   receitas: [
     ...D.receitas,
+    ...FALTANTES,
     ...Object.entries(D.fornalha).map(([de, para], k) => ({ id: `mk_p4_forno_${k}`, tipo: "furnace", entrada: de, resultado: para })),
   ],
   textos: {

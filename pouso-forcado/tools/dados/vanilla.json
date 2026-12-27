@@ -1,4 +1,29 @@
 {
+ "minecraft:acacia_boat": {
+  "pt": "Barco de Acácia",
+  "en": "Acacia Boat",
+  "icone": "textures/items/boat_acacia"
+ },
+ "minecraft:acacia_chest_boat": {
+  "pt": "Barco de Acácia com Baú",
+  "en": "Acacia Boat with Chest",
+  "icone": "textures/items/acacia_chest_boat"
+ },
+ "minecraft:acacia_door": {
+  "pt": "Porta de Acácia",
+  "en": "Acacia Door",
+  "icone": "textures/items/door_acacia"
+ },
+ "minecraft:acacia_fence_gate": {
+  "pt": "Portão de Acácia",
+  "en": "Acacia Fence Gate",
+  "icone": "textures/blocks/planks_acacia"
+ },
+ "minecraft:acacia_hanging_sign": {
+  "pt": "Placa suspensa de acácia",
+  "en": "Acacia Hanging Sign",
+  "icone": "textures/items/acacia_hanging_sign"
+ },
  "minecraft:acacia_leaves": {
   "pt": "Folhas de Acácia",
   "en": "Acacia Leaves",
@@ -14,6 +39,11 @@
   "en": "Acacia Planks",
   "icone": "textures/blocks/planks_acacia"
  },
+ "minecraft:acacia_pressure_plate": {
+  "pt": "Placa de Pressão de Acácia",
+  "en": "Acacia Pressure Plate",
+  "icone": "textures/blocks/planks_acacia"
+ },
  "minecraft:acacia_sapling": {
   "pt": "Muda de Acácia",
   "en": "Acacia Sapling",
@@ -24,33 +54,63 @@
   "en": "Acacia Slab",
   "icone": "textures/blocks/planks_acacia"
  },
+ "minecraft:acacia_stairs": {
+  "pt": "Escada de Acácia",
+  "en": "Acacia Stairs",
+  "icone": "textures/blocks/planks_acacia"
+ },
  "minecraft:acacia_trapdoor": {
   "pt": "Alçapão de acácia",
   "en": "Acacia Trapdoor",
   "icone": "textures/blocks/acacia_trapdoor"
  },
  "minecraft:acacia_wood": {
-  "pt": "acacia_wood",
-  "en": "acacia_wood",
+  "pt": "Madeira de Acácia",
+  "en": "Acacia Wood",
   "icone": "textures/blocks/log_acacia"
  },
  "minecraft:air": {
   "pt": "Ar",
   "en": "Air"
  },
+ "minecraft:allium": {
+  "pt": "Allium",
+  "en": "Allium",
+  "icone": "textures/blocks/flower_allium"
+ },
  "minecraft:amethyst_block": {
   "pt": "Bloco de Ametista",
   "en": "Block of Amethyst",
   "icone": "textures/blocks/amethyst_block"
+ },
+ "minecraft:amethyst_cluster": {
+  "pt": "Agregado de Ametista",
+  "en": "Amethyst Cluster",
+  "icone": "textures/blocks/amethyst_cluster"
  },
  "minecraft:amethyst_shard": {
   "pt": "Fragmento de Ametista",
   "en": "Amethyst Shard",
   "icone": "textures/items/amethyst_shard"
  },
+ "minecraft:ancient_debris": {
+  "pt": "Detritos Ancestrais",
+  "en": "Ancient Debris",
+  "icone": "textures/blocks/ancient_debris_side"
+ },
  "minecraft:andesite": {
   "pt": "Andesito",
   "en": "Andesite",
+  "icone": "textures/blocks/stone_andesite"
+ },
+ "minecraft:andesite_slab": {
+  "pt": "Laje de Andesito",
+  "en": "Andesite Slab",
+  "icone": "textures/blocks/stone_andesite"
+ },
+ "minecraft:andesite_stairs": {
+  "pt": "Escada de Andesito",
+  "en": "Andesite Stairs",
   "icone": "textures/blocks/stone_andesite"
  },
  "minecraft:anvil": {
@@ -68,6 +128,16 @@
   "en": "Arrow",
   "icone": "textures/items/arrow"
  },
+ "minecraft:azalea": {
+  "pt": "Azaleia",
+  "en": "Azalea",
+  "icone": "textures/blocks/azalea_side"
+ },
+ "minecraft:azure_bluet": {
+  "pt": "Flor-silvestre-azul",
+  "en": "Azure Bluet",
+  "icone": "textures/blocks/flower_houstonia"
+ },
  "minecraft:baked_potato": {
   "pt": "Batata Assada",
   "en": "Baked Potato",
@@ -78,9 +148,54 @@
   "en": "Bamboo",
   "icone": "textures/blocks/bamboo_stem"
  },
+ "minecraft:bamboo_block": {
+  "pt": "Bloco de Bambu",
+  "en": "Block of Bamboo",
+  "icone": "textures/blocks/bamboo_block"
+ },
+ "minecraft:bamboo_chest_raft": {
+  "pt": "Jangada de Bambu com Baú",
+  "en": "Bamboo Raft with Chest",
+  "icone": "textures/items/bamboo_chest_raft"
+ },
+ "minecraft:bamboo_door": {
+  "pt": "Porta de Bambu",
+  "en": "Bamboo Door",
+  "icone": "textures/items/bamboo_door"
+ },
+ "minecraft:bamboo_fence_gate": {
+  "pt": "Portão de bambu",
+  "en": "Bamboo Fence Gate",
+  "icone": "textures/blocks/bamboo_fence_gate"
+ },
+ "minecraft:bamboo_hanging_sign": {
+  "pt": "Placa suspensa de bambu",
+  "en": "Bamboo Hanging Sign",
+  "icone": "textures/items/bamboo_hanging_sign"
+ },
+ "minecraft:bamboo_planks": {
+  "pt": "Tábuas de Bambu",
+  "en": "Bamboo Planks",
+  "icone": "textures/blocks/bamboo_planks"
+ },
+ "minecraft:bamboo_pressure_plate": {
+  "pt": "Placa de Pressão de Bambu",
+  "en": "Bamboo Pressure Plate",
+  "icone": "textures/blocks/bamboo_planks"
+ },
+ "minecraft:bamboo_raft": {
+  "pt": "Jangada de Bambu",
+  "en": "Bamboo Raft",
+  "icone": "textures/items/bamboo_raft"
+ },
  "minecraft:bamboo_slab": {
   "pt": "Laje de Bambu",
   "en": "Bamboo Slab",
+  "icone": "textures/blocks/bamboo_planks"
+ },
+ "minecraft:bamboo_stairs": {
+  "pt": "Escadas de Bambu",
+  "en": "Bamboo Stairs",
   "icone": "textures/blocks/bamboo_planks"
  },
  "minecraft:bamboo_trapdoor": {
@@ -97,6 +212,16 @@
   "pt": "Basalto",
   "en": "Basalt",
   "icone": "textures/blocks/basalt_side"
+ },
+ "minecraft:bed": {
+  "pt": "Cama Branca",
+  "en": "White Bed",
+  "icone": "textures/items/bed_red"
+ },
+ "minecraft:bedrock": {
+  "pt": "Rocha Matriz",
+  "en": "Bedrock",
+  "icone": "textures/blocks/bedrock"
  },
  "minecraft:beef": {
   "pt": "Bife Cru",
@@ -118,6 +243,36 @@
   "en": "Beetroot Soup",
   "icone": "textures/items/beetroot_soup"
  },
+ "minecraft:big_dripleaf": {
+  "pt": "Plantaforma Grande",
+  "en": "Big Dripleaf",
+  "icone": "textures/blocks/big_dripleaf_stem"
+ },
+ "minecraft:birch_boat": {
+  "pt": "Barco de Bétula",
+  "en": "Birch Boat",
+  "icone": "textures/items/boat_birch"
+ },
+ "minecraft:birch_chest_boat": {
+  "pt": "Barco de Bétula com Baú",
+  "en": "Birch Boat with Chest",
+  "icone": "textures/items/birch_chest_boat"
+ },
+ "minecraft:birch_door": {
+  "pt": "Porta de Bétula",
+  "en": "Birch Door",
+  "icone": "textures/items/door_birch"
+ },
+ "minecraft:birch_fence_gate": {
+  "pt": "Portão de Bétula",
+  "en": "Birch Fence Gate",
+  "icone": "textures/blocks/planks_birch"
+ },
+ "minecraft:birch_hanging_sign": {
+  "pt": "Placa suspensa de bétula",
+  "en": "Birch Hanging Sign",
+  "icone": "textures/items/birch_hanging_sign"
+ },
  "minecraft:birch_leaves": {
   "pt": "Folhas de Bétula",
   "en": "Birch Leaves",
@@ -133,6 +288,11 @@
   "en": "Birch Planks",
   "icone": "textures/blocks/planks_birch"
  },
+ "minecraft:birch_pressure_plate": {
+  "pt": "Placa de Pressão de Bétula",
+  "en": "Birch Pressure Plate",
+  "icone": "textures/blocks/planks_birch"
+ },
  "minecraft:birch_sapling": {
   "pt": "Muda de Bétula",
   "en": "Birch Sapling",
@@ -143,28 +303,59 @@
   "en": "Birch Slab",
   "icone": "textures/blocks/planks_birch"
  },
+ "minecraft:birch_stairs": {
+  "pt": "Escada de Bétula",
+  "en": "Birch Stairs",
+  "icone": "textures/blocks/planks_birch"
+ },
  "minecraft:birch_trapdoor": {
   "pt": "Alçapão de bétula",
   "en": "Birch Trapdoor",
   "icone": "textures/blocks/birch_trapdoor"
  },
  "minecraft:birch_wood": {
-  "pt": "birch_wood",
-  "en": "birch_wood",
+  "pt": "Madeira de Bétula",
+  "en": "Birch Wood",
   "icone": "textures/blocks/log_birch"
  },
+ "minecraft:black_concrete": {
+  "pt": "Concreto Preto",
+  "en": "Black Concrete",
+  "icone": "textures/blocks/concrete_black"
+ },
+ "minecraft:black_concrete_powder": {
+  "pt": "Cimento Preto",
+  "en": "Black Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_black"
+ },
  "minecraft:black_dye": {
-  "pt": "black_dye",
-  "en": "black_dye"
+  "pt": "Corante Preto",
+  "en": "Black Dye",
+  "icone": "textures/items/dye_powder_black_new"
  },
  "minecraft:black_wool": {
-  "pt": "black_wool",
-  "en": "black_wool",
+  "pt": "Lã Preta",
+  "en": "Black Wool",
   "icone": "textures/blocks/wool_colored_black"
  },
  "minecraft:blackstone": {
   "pt": "Pedra-Negra",
   "en": "Blackstone",
+  "icone": "textures/blocks/blackstone"
+ },
+ "minecraft:blackstone_slab": {
+  "pt": "Laje de Pedra-Negra",
+  "en": "Blackstone Slab",
+  "icone": "textures/blocks/blackstone"
+ },
+ "minecraft:blackstone_stairs": {
+  "pt": "Escadas de Pedra-Negra",
+  "en": "Blackstone Stairs",
+  "icone": "textures/blocks/blackstone"
+ },
+ "minecraft:blackstone_wall": {
+  "pt": "Parede de Pedra-Negra",
+  "en": "Blackstone Wall",
   "icone": "textures/blocks/blackstone"
  },
  "minecraft:blast_furnace": {
@@ -182,6 +373,16 @@
   "en": "Blaze Rod",
   "icone": "textures/items/blaze_rod"
  },
+ "minecraft:blue_concrete": {
+  "pt": "Concreto Azul",
+  "en": "Blue Concrete",
+  "icone": "textures/blocks/concrete_blue"
+ },
+ "minecraft:blue_concrete_powder": {
+  "pt": "Cimento Azul",
+  "en": "Blue Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_blue"
+ },
  "minecraft:blue_dye": {
   "pt": "Corante Azul",
   "en": "Blue Dye",
@@ -192,9 +393,14 @@
   "en": "Blue Ice",
   "icone": "textures/blocks/blue_ice"
  },
+ "minecraft:blue_orchid": {
+  "pt": "Orquídea Azul",
+  "en": "Blue Orchid",
+  "icone": "textures/blocks/flower_blue_orchid"
+ },
  "minecraft:blue_wool": {
-  "pt": "blue_wool",
-  "en": "blue_wool",
+  "pt": "Lã Azul",
+  "en": "Blue Wool",
   "icone": "textures/blocks/wool_colored_blue"
  },
  "minecraft:bone": {
@@ -217,10 +423,30 @@
   "en": "Book",
   "icone": "textures/items/book_normal"
  },
+ "minecraft:bookshelf": {
+  "pt": "Estante de Livros",
+  "en": "Bookshelf",
+  "icone": "textures/blocks/bookshelf"
+ },
  "minecraft:bowl": {
   "pt": "Tigela",
   "en": "Bowl",
   "icone": "textures/items/bowl"
+ },
+ "minecraft:brain_coral": {
+  "pt": "Coral-de-cérebro",
+  "en": "Brain Coral",
+  "icone": "textures/blocks/coral_plant_pink"
+ },
+ "minecraft:brain_coral_block": {
+  "pt": "Bloco de Coral-de-cérebro",
+  "en": "Brain Coral Block",
+  "icone": "textures/blocks/coral_pink"
+ },
+ "minecraft:brain_coral_fan": {
+  "pt": "Gorgônia-de-cérebro",
+  "en": "Brain Coral Fan",
+  "icone": "textures/blocks/coral_fan_pink"
  },
  "minecraft:bread": {
   "pt": "Pão",
@@ -242,9 +468,20 @@
   "en": "Brown Carpet",
   "icone": "textures/blocks/wool_colored_brown"
  },
+ "minecraft:brown_concrete": {
+  "pt": "Concreto Marrom",
+  "en": "Brown Concrete",
+  "icone": "textures/blocks/concrete_brown"
+ },
+ "minecraft:brown_concrete_powder": {
+  "pt": "Cimento Marrom",
+  "en": "Brown Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_brown"
+ },
  "minecraft:brown_dye": {
-  "pt": "brown_dye",
-  "en": "brown_dye"
+  "pt": "Corante Marrom",
+  "en": "Brown Dye",
+  "icone": "textures/items/dye_powder_brown_new"
  },
  "minecraft:brown_mushroom": {
   "pt": "Cogumelo Marrom",
@@ -252,9 +489,24 @@
   "icone": "textures/blocks/mushroom_brown"
  },
  "minecraft:brown_wool": {
-  "pt": "brown_wool",
-  "en": "brown_wool",
+  "pt": "Lã Marrom",
+  "en": "Brown Wool",
   "icone": "textures/blocks/wool_colored_brown"
+ },
+ "minecraft:bubble_coral": {
+  "pt": "Coral-de-bolha",
+  "en": "Bubble Coral",
+  "icone": "textures/blocks/coral_plant_purple"
+ },
+ "minecraft:bubble_coral_block": {
+  "pt": "Bloco de Coral-de-bolha",
+  "en": "Bubble Coral Block",
+  "icone": "textures/blocks/coral_purple"
+ },
+ "minecraft:bubble_coral_fan": {
+  "pt": "Gorgônia-de-bolha",
+  "en": "Bubble Coral Fan",
+  "icone": "textures/blocks/coral_fan_purple"
  },
  "minecraft:bucket": {
   "pt": "Balde",
@@ -265,6 +517,11 @@
   "pt": "Cacto",
   "en": "Cactus",
   "icone": "textures/blocks/cactus_side"
+ },
+ "minecraft:cake": {
+  "pt": "Bolo",
+  "en": "Cake",
+  "icone": "textures/items/cake"
  },
  "minecraft:calcite": {
   "pt": "Calcita",
@@ -286,20 +543,45 @@
   "en": "Carrots",
   "icone": "textures/blocks/carrots_stage_0"
  },
+ "minecraft:carved_pumpkin": {
+  "pt": "Abóbora entalhada",
+  "en": "Carved Pumpkin",
+  "icone": "textures/blocks/pumpkin_side"
+ },
  "minecraft:cauldron": {
   "pt": "Caldeirão",
   "en": "Cauldron",
   "icone": "textures/items/cauldron"
  },
- "minecraft:chain": {
-  "pt": "Corrente",
-  "en": "Chain",
-  "icone": "textures/items/chain"
- },
  "minecraft:charcoal": {
   "pt": "Carvão Vegetal",
   "en": "Charcoal",
   "icone": "textures/items/charcoal"
+ },
+ "minecraft:cherry_boat": {
+  "pt": "Barco de Cerejeira",
+  "en": "Cherry Boat",
+  "icone": "textures/items/cherry_boat"
+ },
+ "minecraft:cherry_chest_boat": {
+  "pt": "Barco de Cerejeira com Baú",
+  "en": "Cherry Boat with Chest",
+  "icone": "textures/items/cherry_chest_boat"
+ },
+ "minecraft:cherry_door": {
+  "pt": "Porta de Cerejeira",
+  "en": "Cherry Door",
+  "icone": "textures/items/cherry_door"
+ },
+ "minecraft:cherry_fence_gate": {
+  "pt": "Portão de Cerejeira",
+  "en": "Cherry Fence Gate",
+  "icone": "textures/blocks/cherry_planks"
+ },
+ "minecraft:cherry_hanging_sign": {
+  "pt": "Placa suspensa de cerejeira",
+  "en": "Cherry Hanging Sign",
+  "icone": "textures/items/cherry_hanging_sign"
  },
  "minecraft:cherry_log": {
   "pt": "Tora de Cerejeira",
@@ -311,15 +593,35 @@
   "en": "Cherry Planks",
   "icone": "textures/blocks/cherry_planks"
  },
+ "minecraft:cherry_pressure_plate": {
+  "pt": "Placa de Pressão de Cerejeira",
+  "en": "Cherry Pressure Plate",
+  "icone": "textures/blocks/cherry_planks"
+ },
+ "minecraft:cherry_sapling": {
+  "pt": "Muda de Cerejeira",
+  "en": "Cherry Sapling",
+  "icone": "textures/blocks/cherry_sapling"
+ },
  "minecraft:cherry_slab": {
   "pt": "Laje de Cerejeira",
   "en": "Cherry Slab",
+  "icone": "textures/blocks/cherry_planks"
+ },
+ "minecraft:cherry_stairs": {
+  "pt": "Escadas de Cerejeira",
+  "en": "Cherry Stairs",
   "icone": "textures/blocks/cherry_planks"
  },
  "minecraft:cherry_trapdoor": {
   "pt": "Alçapão de Cerejeira",
   "en": "Cherry Trapdoor",
   "icone": "textures/blocks/cherry_trapdoor"
+ },
+ "minecraft:cherry_wood": {
+  "pt": "Madeira de Cerejeira",
+  "en": "Cherry Wood",
+  "icone": "textures/blocks/cherry_log_side"
  },
  "minecraft:chest": {
   "pt": "Baú",
@@ -331,10 +633,55 @@
   "en": "Raw Chicken",
   "icone": "textures/items/chicken_raw"
  },
+ "minecraft:chiseled_bookshelf": {
+  "pt": "Estante Cinzelada",
+  "en": "Chiseled Bookshelf",
+  "icone": "textures/blocks/chiseled_bookshelf_empty"
+ },
+ "minecraft:chiseled_copper": {
+  "pt": "Cobre Cinzelado",
+  "en": "Chiseled Copper",
+  "icone": "textures/blocks/chiseled_copper"
+ },
+ "minecraft:chiseled_deepslate": {
+  "pt": "Ardosiabissal Cinzelada",
+  "en": "Chiseled Deepslate",
+  "icone": "textures/blocks/deepslate/chiseled_deepslate"
+ },
+ "minecraft:chiseled_nether_bricks": {
+  "pt": "Tijolos do Nether Cinzelados",
+  "en": "Chiseled Nether Bricks",
+  "icone": "textures/blocks/chiseled_nether_bricks"
+ },
+ "minecraft:chiseled_polished_blackstone": {
+  "pt": "Pedra-Negra Polida Cinzelada",
+  "en": "Chiseled Polished Blackstone",
+  "icone": "textures/blocks/chiseled_polished_blackstone"
+ },
+ "minecraft:chiseled_quartz_block": {
+  "pt": "Bloco de Quartzo Cinzelado",
+  "en": "Chiseled Quartz Block",
+  "icone": "textures/blocks/quartz_block_chiseled"
+ },
  "minecraft:chiseled_sandstone": {
   "pt": "Arenito Cinzelado",
   "en": "Chiseled Sandstone",
   "icone": "textures/blocks/sandstone_carved"
+ },
+ "minecraft:chiseled_stone_bricks": {
+  "pt": "Tijolos de Pedra Cinzelados",
+  "en": "Chiseled Stone Bricks",
+  "icone": "textures/blocks/stonebrick_carved"
+ },
+ "minecraft:chiseled_tuff": {
+  "pt": "Tufo Cinzelado",
+  "en": "Chiseled Tuff",
+  "icone": "textures/blocks/chiseled_tuff"
+ },
+ "minecraft:chorus_flower": {
+  "pt": "Flor de Coro",
+  "en": "Chorus Flower",
+  "icone": "textures/blocks/chorus_flower"
  },
  "minecraft:chorus_fruit": {
   "pt": "Fruta do Coro",
@@ -371,9 +718,29 @@
   "en": "Coal Ore",
   "icone": "textures/blocks/coal_ore"
  },
+ "minecraft:coarse_dirt": {
+  "pt": "Terra Infértil",
+  "en": "Coarse Dirt",
+  "icone": "textures/blocks/coarse_dirt"
+ },
  "minecraft:cobbled_deepslate": {
   "pt": "Pedregulho de Ardosiabissal",
   "en": "Cobbled Deepslate",
+  "icone": "textures/blocks/deepslate/cobbled_deepslate"
+ },
+ "minecraft:cobbled_deepslate_slab": {
+  "pt": "Laje de Pedregulho de Ardosiabissal",
+  "en": "Cobbled Deepslate Slab",
+  "icone": "textures/blocks/deepslate/cobbled_deepslate"
+ },
+ "minecraft:cobbled_deepslate_stairs": {
+  "pt": "Escadas de Pedregulho de Ardosiabissal",
+  "en": "Cobbled Deepslate Stairs",
+  "icone": "textures/blocks/deepslate/cobbled_deepslate"
+ },
+ "minecraft:cobbled_deepslate_wall": {
+  "pt": "Parede de Pedregulho de Ardosiabissal",
+  "en": "Cobbled Deepslate Wall",
   "icone": "textures/blocks/deepslate/cobbled_deepslate"
  },
  "minecraft:cobblestone": {
@@ -381,10 +748,25 @@
   "en": "Cobblestone",
   "icone": "textures/blocks/cobblestone"
  },
+ "minecraft:cobblestone_slab": {
+  "pt": "Laje de Pedregulho",
+  "en": "Cobblestone Slab",
+  "icone": "textures/blocks/cobblestone"
+ },
+ "minecraft:cobblestone_wall": {
+  "pt": "Parede de Pedregulho",
+  "en": "Cobblestone Wall",
+  "icone": "textures/blocks/cobblestone"
+ },
  "minecraft:cocoa_beans": {
   "pt": "Sementes de Cacau",
   "en": "Cocoa Beans",
   "icone": "textures/items/dye_powder_brown"
+ },
+ "minecraft:cod": {
+  "pt": "Bacalhau Cru",
+  "en": "Raw Cod",
+  "icone": "textures/items/fish_raw"
  },
  "minecraft:comparator": {
   "pt": "Comparador",
@@ -446,6 +828,21 @@
   "en": "Block of Copper",
   "icone": "textures/blocks/copper_block"
  },
+ "minecraft:copper_bulb": {
+  "pt": "Lâmpada de Cobre",
+  "en": "Copper Bulb",
+  "icone": "textures/blocks/copper_bulb"
+ },
+ "minecraft:copper_door": {
+  "pt": "Porta de Cobre",
+  "en": "Copper Door",
+  "icone": "textures/items/copper_door"
+ },
+ "minecraft:copper_grate": {
+  "pt": "Grade de Cobre",
+  "en": "Copper Grate",
+  "icone": "textures/blocks/copper_grate"
+ },
  "minecraft:copper_ingot": {
   "pt": "Barra de Cobre",
   "en": "Copper Ingot",
@@ -456,10 +853,35 @@
   "en": "Copper Ore",
   "icone": "textures/blocks/copper_ore"
  },
+ "minecraft:copper_trapdoor": {
+  "pt": "Alçapão de Cobre",
+  "en": "Copper Trapdoor",
+  "icone": "textures/blocks/copper_trapdoor"
+ },
  "minecraft:cornflower": {
-  "pt": "cornflower",
-  "en": "cornflower",
+  "pt": "Centáurea",
+  "en": "Cornflower",
   "icone": "textures/blocks/flower_cornflower"
+ },
+ "minecraft:cracked_deepslate_bricks": {
+  "pt": "Tijolos de Ardosiabissal Rachados",
+  "en": "Cracked Deepslate Bricks",
+  "icone": "textures/blocks/deepslate/cracked_deepslate_bricks"
+ },
+ "minecraft:cracked_deepslate_tiles": {
+  "pt": "Ladrilhos de Ardosiabissal Rachados",
+  "en": "Cracked Deepslate Tiles",
+  "icone": "textures/blocks/deepslate/cracked_deepslate_tiles"
+ },
+ "minecraft:cracked_nether_bricks": {
+  "pt": "Tijolos do Nether Rachados",
+  "en": "Cracked Nether Bricks",
+  "icone": "textures/blocks/cracked_nether_bricks"
+ },
+ "minecraft:cracked_polished_blackstone_bricks": {
+  "pt": "Tijolos de Pedra-Negra Polida Rachados",
+  "en": "Cracked Polished Blackstone Bricks",
+  "icone": "textures/blocks/cracked_polished_blackstone_bricks"
  },
  "minecraft:cracked_stone_bricks": {
   "pt": "Tijolos de Pedra Rachados",
@@ -471,24 +893,89 @@
   "en": "Crafting Table",
   "icone": "textures/blocks/crafting_table_front"
  },
+ "minecraft:crimson_door": {
+  "pt": "Porta Carmesim",
+  "en": "Crimson Door",
+  "icone": "textures/items/crimson_door"
+ },
+ "minecraft:crimson_fence_gate": {
+  "pt": "Portão Carmesim",
+  "en": "Crimson Fence Gate",
+  "icone": "textures/blocks/huge_fungus/crimson_planks"
+ },
  "minecraft:crimson_fungus": {
   "pt": "Fungo Carmesim",
   "en": "Crimson Fungus",
   "icone": "textures/blocks/crimson_fungus"
+ },
+ "minecraft:crimson_hanging_sign": {
+  "pt": "Placa suspensa carmesim",
+  "en": "Crimson Hanging Sign",
+  "icone": "textures/items/crimson_hanging_sign"
+ },
+ "minecraft:crimson_hyphae": {
+  "pt": "Hifas Carmesim",
+  "en": "Crimson Hyphae",
+  "icone": "textures/blocks/huge_fungus/crimson_log_side"
+ },
+ "minecraft:crimson_nylium": {
+  "pt": "Nicélio Carmesim",
+  "en": "Crimson Nylium",
+  "icone": "textures/blocks/crimson_nylium_side"
+ },
+ "minecraft:crimson_planks": {
+  "pt": "Tábuas Carmesim",
+  "en": "Crimson Planks",
+  "icone": "textures/blocks/huge_fungus/crimson_planks"
+ },
+ "minecraft:crimson_pressure_plate": {
+  "pt": "Placa de Pressão Carmesim",
+  "en": "Crimson Pressure Plate",
+  "icone": "textures/blocks/huge_fungus/crimson_planks"
+ },
+ "minecraft:crimson_roots": {
+  "pt": "Raízes Carmesim",
+  "en": "Crimson Roots",
+  "icone": "textures/blocks/crimson_roots"
  },
  "minecraft:crimson_slab": {
   "pt": "Laje Carmesim",
   "en": "Crimson Slab",
   "icone": "textures/blocks/huge_fungus/crimson_planks"
  },
+ "minecraft:crimson_stairs": {
+  "pt": "Escadas Carmesim",
+  "en": "Crimson Stairs",
+  "icone": "textures/blocks/huge_fungus/crimson_planks"
+ },
+ "minecraft:crimson_stem": {
+  "pt": "Caule Carmesim",
+  "en": "Crimson Stem",
+  "icone": "textures/blocks/huge_fungus/crimson_log_side"
+ },
  "minecraft:crimson_trapdoor": {
   "pt": "Alçapão Carmesim",
   "en": "Crimson Trapdoor",
   "icone": "textures/blocks/huge_fungus/crimson_trapdoor"
  },
+ "minecraft:cut_copper": {
+  "pt": "Cobre Lapidado",
+  "en": "Cut Copper",
+  "icone": "textures/blocks/cut_copper"
+ },
+ "minecraft:cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado",
+  "en": "Cut Copper Slab",
+  "icone": "textures/blocks/cut_copper"
+ },
+ "minecraft:cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado",
+  "en": "Cut Copper Stairs",
+  "icone": "textures/blocks/cut_copper"
+ },
  "minecraft:cut_red_sandstone": {
-  "pt": "cut_red_sandstone",
-  "en": "cut_red_sandstone",
+  "pt": "Arenito Vermelho Lapidado",
+  "en": "Cut Red Sandstone",
   "icone": "textures/blocks/red_sandstone_smooth"
  },
  "minecraft:cut_sandstone": {
@@ -496,15 +983,60 @@
   "en": "Cut Sandstone",
   "icone": "textures/blocks/sandstone_smooth"
  },
+ "minecraft:cyan_concrete": {
+  "pt": "Concreto Ciano",
+  "en": "Cyan Concrete",
+  "icone": "textures/blocks/concrete_cyan"
+ },
+ "minecraft:cyan_concrete_powder": {
+  "pt": "Cimento Ciano",
+  "en": "Cyan Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_cyan"
+ },
  "minecraft:cyan_dye": {
   "pt": "Corante Ciano",
   "en": "Cyan Dye",
   "icone": "textures/items/dye_powder_cyan"
  },
  "minecraft:cyan_wool": {
-  "pt": "cyan_wool",
-  "en": "cyan_wool",
+  "pt": "Lã Ciano",
+  "en": "Cyan Wool",
   "icone": "textures/blocks/wool_colored_cyan"
+ },
+ "minecraft:dandelion": {
+  "pt": "Dente-de-Leão",
+  "en": "Dandelion",
+  "icone": "textures/blocks/flower_dandelion"
+ },
+ "minecraft:dark_oak_boat": {
+  "pt": "Barco de Carvalho Escuro",
+  "en": "Dark Oak Boat",
+  "icone": "textures/items/boat_darkoak"
+ },
+ "minecraft:dark_oak_chest_boat": {
+  "pt": "Barco de Carvalho Escuro com Baú",
+  "en": "Dark Oak Boat with Chest",
+  "icone": "textures/items/dark_oak_chest_boat"
+ },
+ "minecraft:dark_oak_door": {
+  "pt": "Porta de Carvalho Escuro",
+  "en": "Dark Oak Door",
+  "icone": "textures/items/door_dark_oak"
+ },
+ "minecraft:dark_oak_fence_gate": {
+  "pt": "Portão de Carvalho Escuro",
+  "en": "Dark Oak Fence Gate",
+  "icone": "textures/blocks/planks_big_oak"
+ },
+ "minecraft:dark_oak_hanging_sign": {
+  "pt": "Placa suspensa de carvalho escuro",
+  "en": "Dark Oak Hanging Sign",
+  "icone": "textures/items/dark_oak_hanging_sign"
+ },
+ "minecraft:dark_oak_leaves": {
+  "pt": "Folhas de Carvalho Escuro",
+  "en": "Dark Oak Leaves",
+  "icone": "textures/blocks/leaves_big_oak"
  },
  "minecraft:dark_oak_log": {
   "pt": "Tora de Carvalho Escuro",
@@ -516,9 +1048,24 @@
   "en": "Dark Oak Planks",
   "icone": "textures/blocks/planks_big_oak"
  },
+ "minecraft:dark_oak_pressure_plate": {
+  "pt": "Placa de Pressão de Carvalho Escuro",
+  "en": "Dark Oak Pressure Plate",
+  "icone": "textures/blocks/planks_big_oak"
+ },
+ "minecraft:dark_oak_sapling": {
+  "pt": "Muda de Carvalho Escuro",
+  "en": "Dark Oak Sapling",
+  "icone": "textures/blocks/sapling_roofed_oak"
+ },
  "minecraft:dark_oak_slab": {
-  "pt": "dark_oak_slab",
-  "en": "dark_oak_slab",
+  "pt": "Laje de Carvalho Escuro",
+  "en": "Dark Oak Slab",
+  "icone": "textures/blocks/planks_big_oak"
+ },
+ "minecraft:dark_oak_stairs": {
+  "pt": "Escada de Carvalho Escuro",
+  "en": "Dark Oak Stairs",
   "icone": "textures/blocks/planks_big_oak"
  },
  "minecraft:dark_oak_trapdoor": {
@@ -527,14 +1074,94 @@
   "icone": "textures/blocks/dark_oak_trapdoor"
  },
  "minecraft:dark_oak_wood": {
-  "pt": "dark_oak_wood",
-  "en": "dark_oak_wood",
+  "pt": "Madeira de Carvalho Escuro",
+  "en": "Dark Oak Wood",
   "icone": "textures/blocks/log_big_oak"
+ },
+ "minecraft:dark_prismarine": {
+  "pt": "Prismarinho Escuro",
+  "en": "Dark Prismarine",
+  "icone": "textures/blocks/prismarine_dark"
  },
  "minecraft:daylight_detector": {
   "pt": "Detector de Luz Solar",
   "en": "Daylight Detector",
   "icone": "textures/blocks/daylight_detector_side"
+ },
+ "minecraft:dead_brain_coral": {
+  "pt": "Coral-de-cérebro Morto",
+  "en": "Dead Brain Coral",
+  "icone": "textures/blocks/coral_plant_pink_dead"
+ },
+ "minecraft:dead_brain_coral_block": {
+  "pt": "Bloco de Coral-de-cérebro Morto",
+  "en": "Dead Brain Coral Block",
+  "icone": "textures/blocks/coral_pink_dead"
+ },
+ "minecraft:dead_brain_coral_fan": {
+  "pt": "Gorgônia-de-cérebro Morta",
+  "en": "Dead Brain Coral Fan",
+  "icone": "textures/blocks/coral_fan_pink_dead"
+ },
+ "minecraft:dead_bubble_coral": {
+  "pt": "Coral-de-bolha Morto",
+  "en": "Dead Bubble Coral",
+  "icone": "textures/blocks/coral_plant_purple_dead"
+ },
+ "minecraft:dead_bubble_coral_block": {
+  "pt": "Bloco de coral-de-bolha Morto",
+  "en": "Dead Bubble Coral Block",
+  "icone": "textures/blocks/coral_purple_dead"
+ },
+ "minecraft:dead_bubble_coral_fan": {
+  "pt": "Gorgônia-de-bolha Morta",
+  "en": "Dead Bubble Coral Fan",
+  "icone": "textures/blocks/coral_fan_purple_dead"
+ },
+ "minecraft:dead_fire_coral": {
+  "pt": "Coral-de-fogo Morto",
+  "en": "Dead Fire Coral",
+  "icone": "textures/blocks/coral_plant_red_dead"
+ },
+ "minecraft:dead_fire_coral_block": {
+  "pt": "Bloco de Coral-de-fogo Morto",
+  "en": "Dead Fire Coral Block",
+  "icone": "textures/blocks/coral_red_dead"
+ },
+ "minecraft:dead_fire_coral_fan": {
+  "pt": "Gorgônia-de-fogo Morta",
+  "en": "Dead Fire Coral Fan",
+  "icone": "textures/blocks/coral_fan_red_dead"
+ },
+ "minecraft:dead_horn_coral": {
+  "pt": "Coral-de-chifre Morto",
+  "en": "Dead Horn Coral",
+  "icone": "textures/blocks/coral_plant_yellow_dead"
+ },
+ "minecraft:dead_horn_coral_block": {
+  "pt": "Bloco de Coral-de-chifre Morto",
+  "en": "Dead Horn Coral Block",
+  "icone": "textures/blocks/coral_yellow_dead"
+ },
+ "minecraft:dead_horn_coral_fan": {
+  "pt": "Gorgônia-de-chifre Morta",
+  "en": "Dead Horn Coral Fan",
+  "icone": "textures/blocks/coral_fan_yellow_dead"
+ },
+ "minecraft:dead_tube_coral": {
+  "pt": "Coral-de-tubo Morto",
+  "en": "Dead Tube Coral",
+  "icone": "textures/blocks/coral_plant_blue_dead"
+ },
+ "minecraft:dead_tube_coral_block": {
+  "pt": "Bloco de Coral-de-tubo Morto",
+  "en": "Dead Tube Coral Block",
+  "icone": "textures/blocks/coral_blue_dead"
+ },
+ "minecraft:dead_tube_coral_fan": {
+  "pt": "Gorgônia-de-tubo Morta",
+  "en": "Dead Tube Coral Fan",
+  "icone": "textures/blocks/coral_fan_blue_dead"
  },
  "minecraft:deadbush": {
   "pt": "Arbusto Morto",
@@ -545,6 +1172,21 @@
   "pt": "Ardosiabissal",
   "en": "Deepslate",
   "icone": "textures/blocks/deepslate/deepslate"
+ },
+ "minecraft:deepslate_brick_slab": {
+  "pt": "Laje de Tijolos de Ardosiabissal",
+  "en": "Deepslate Brick Slab",
+  "icone": "textures/blocks/deepslate/deepslate_bricks"
+ },
+ "minecraft:deepslate_brick_stairs": {
+  "pt": "Escadas de Tijolos de Ardosiabissal",
+  "en": "Deepslate Brick Stairs",
+  "icone": "textures/blocks/deepslate/deepslate_bricks"
+ },
+ "minecraft:deepslate_brick_wall": {
+  "pt": "Parede de Tijolos de Ardosiabissal",
+  "en": "Deepslate Brick Wall",
+  "icone": "textures/blocks/deepslate/deepslate_bricks"
  },
  "minecraft:deepslate_bricks": {
   "pt": "Tijolos de Ardosiabissal",
@@ -591,6 +1233,26 @@
   "en": "Deepslate Redstone Ore",
   "icone": "textures/blocks/deepslate/deepslate_redstone_ore"
  },
+ "minecraft:deepslate_tile_slab": {
+  "pt": "Laje de Ladrilhos de Ardosiabissal",
+  "en": "Deepslate Tile Slab",
+  "icone": "textures/blocks/deepslate/deepslate_tiles"
+ },
+ "minecraft:deepslate_tile_stairs": {
+  "pt": "Escadas de Ladrilhos de Ardosiabissal",
+  "en": "Deepslate Tile Stairs",
+  "icone": "textures/blocks/deepslate/deepslate_tiles"
+ },
+ "minecraft:deepslate_tile_wall": {
+  "pt": "Parede de Ladrilhos de Ardosiabissal",
+  "en": "Deepslate Tile Wall",
+  "icone": "textures/blocks/deepslate/deepslate_tiles"
+ },
+ "minecraft:deepslate_tiles": {
+  "pt": "Ladrilhos de Ardosiabissal",
+  "en": "Deepslate Tiles",
+  "icone": "textures/blocks/deepslate/deepslate_tiles"
+ },
  "minecraft:diamond": {
   "pt": "Diamante",
   "en": "Diamond",
@@ -605,6 +1267,11 @@
   "pt": "Bloco de Diamante",
   "en": "Block of Diamond",
   "icone": "textures/blocks/diamond_block"
+ },
+ "minecraft:diamond_horse_armor": {
+  "pt": "Armadura de Diamante para Cavalo",
+  "en": "Diamond Horse Armor",
+  "icone": "textures/items/diamond_horse_armor"
  },
  "minecraft:diamond_leggings": {
   "pt": "Calças de Diamante",
@@ -632,14 +1299,34 @@
   "icone": "textures/items/diamond_sword"
  },
  "minecraft:diorite": {
-  "pt": "diorite",
-  "en": "diorite",
+  "pt": "Diorito",
+  "en": "Diorite",
+  "icone": "textures/blocks/stone_diorite"
+ },
+ "minecraft:diorite_slab": {
+  "pt": "Laje de Diorito",
+  "en": "Diorite Slab",
+  "icone": "textures/blocks/stone_diorite"
+ },
+ "minecraft:diorite_stairs": {
+  "pt": "Escada de Diorito",
+  "en": "Diorite Stairs",
   "icone": "textures/blocks/stone_diorite"
  },
  "minecraft:dirt": {
   "pt": "Terra",
   "en": "Dirt",
   "icone": "textures/blocks/dirt"
+ },
+ "minecraft:dirt_with_roots": {
+  "pt": "Terra com Raiz",
+  "en": "Rooted Dirt",
+  "icone": "textures/blocks/dirt_with_roots"
+ },
+ "minecraft:disc_fragment_5": {
+  "pt": "Fragmento de Disco",
+  "en": "Disc Fragment",
+  "icone": "textures/items/disc_fragment_5"
  },
  "minecraft:dispenser": {
   "pt": "Ejetor",
@@ -660,6 +1347,11 @@
   "pt": "Bloco de Algas Secas",
   "en": "Dried Kelp Block",
   "icone": "textures/blocks/dried_kelp_side_a"
+ },
+ "minecraft:dripstone_block": {
+  "pt": "Bloco de Espeleotema",
+  "en": "Dripstone Block",
+  "icone": "textures/blocks/dripstone_block"
  },
  "minecraft:echo_shard": {
   "pt": "Fragmento de Eco",
@@ -721,6 +1413,11 @@
   "en": "End Stone",
   "icone": "textures/blocks/end_stone"
  },
+ "minecraft:ender_eye": {
+  "pt": "Olho de Ender",
+  "en": "Eye of Ender",
+  "icone": "textures/items/ender_eye"
+ },
  "minecraft:ender_pearl": {
   "pt": "Pérola de Ender",
   "en": "Ender Pearl",
@@ -731,20 +1428,90 @@
   "en": "Bottle o' Enchanting",
   "icone": "textures/items/experience_bottle"
  },
+ "minecraft:exposed_chiseled_copper": {
+  "pt": "Cobre Cinzelado Exposto",
+  "en": "Exposed Chiseled Copper",
+  "icone": "textures/blocks/exposed_chiseled_copper"
+ },
+ "minecraft:exposed_copper": {
+  "pt": "Cobre Exposto",
+  "en": "Exposed Copper",
+  "icone": "textures/blocks/exposed_copper"
+ },
+ "minecraft:exposed_copper_bulb": {
+  "pt": "Lâmpada de Cobre Exposto",
+  "en": "Exposed Copper Bulb",
+  "icone": "textures/blocks/exposed_copper_bulb"
+ },
+ "minecraft:exposed_copper_door": {
+  "pt": "Porta de Cobre Exposto",
+  "en": "Exposed Copper Door",
+  "icone": "textures/items/exposed_copper_door"
+ },
+ "minecraft:exposed_copper_grate": {
+  "pt": "Grade de Cobre Exposto",
+  "en": "Exposed Copper Grate",
+  "icone": "textures/blocks/exposed_copper_grate"
+ },
+ "minecraft:exposed_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Exposto",
+  "en": "Exposed Copper Trapdoor",
+  "icone": "textures/blocks/exposed_copper_trapdoor"
+ },
+ "minecraft:exposed_cut_copper": {
+  "pt": "Cobre Lapidado Exposto",
+  "en": "Exposed Cut Copper",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
+ "minecraft:exposed_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Exposto",
+  "en": "Exposed Cut Copper Slab",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
+ "minecraft:exposed_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Exposto",
+  "en": "Exposed Cut Copper Stairs",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
  "minecraft:feather": {
   "pt": "Pena",
   "en": "Feather",
   "icone": "textures/items/feather"
+ },
+ "minecraft:fence_gate": {
+  "pt": "Portão de Carvalho",
+  "en": "Oak Fence Gate",
+  "icone": "textures/blocks/planks_oak"
  },
  "minecraft:fermented_spider_eye": {
   "pt": "Olho de Aranha Fermentado",
   "en": "Fermented Spider Eye",
   "icone": "textures/items/spider_eye_fermented"
  },
+ "minecraft:fern": {
+  "pt": "Samambaia",
+  "en": "Fern",
+  "icone": "textures/blocks/fern"
+ },
  "minecraft:fire": {
   "pt": "Fogo",
   "en": "Fire",
   "icone": "textures/blocks/fire_0"
+ },
+ "minecraft:fire_coral": {
+  "pt": "Coral-de-fogo",
+  "en": "Fire Coral",
+  "icone": "textures/blocks/coral_plant_red"
+ },
+ "minecraft:fire_coral_block": {
+  "pt": "Bloco de Coral-de-fogo",
+  "en": "Fire Coral Block",
+  "icone": "textures/blocks/coral_red"
+ },
+ "minecraft:fire_coral_fan": {
+  "pt": "Gorgônia-de-fogo",
+  "en": "Fire Coral Fan",
+  "icone": "textures/blocks/coral_fan_red"
  },
  "minecraft:flint": {
   "pt": "Sílex",
@@ -761,6 +1528,11 @@
   "en": "Flower Pot",
   "icone": "textures/items/flower_pot"
  },
+ "minecraft:flowering_azalea": {
+  "pt": "Azaleia Florida",
+  "en": "Flowering Azalea",
+  "icone": "textures/blocks/flowering_azalea_side"
+ },
  "minecraft:flowing_lava": {
   "pt": "Lava",
   "en": "Lava",
@@ -771,10 +1543,20 @@
   "en": "Water",
   "icone": "textures/blocks/water_flow_grey"
  },
+ "minecraft:frame": {
+  "pt": "Moldura",
+  "en": "Item Frame",
+  "icone": "textures/blocks/itemframe_background"
+ },
  "minecraft:furnace": {
   "pt": "Fornalha",
   "en": "Furnace",
   "icone": "textures/blocks/furnace_front_off"
+ },
+ "minecraft:gilded_blackstone": {
+  "pt": "Pedra-Negra Dourada",
+  "en": "Gilded Blackstone",
+  "icone": "textures/blocks/gilded_blackstone"
  },
  "minecraft:glass": {
   "pt": "Vidro",
@@ -792,13 +1574,29 @@
   "icone": "textures/blocks/glass"
  },
  "minecraft:glistering_melon_slice": {
-  "pt": "glistering_melon_slice",
-  "en": "glistering_melon_slice"
+  "pt": "Fatia de Melancia Reluzente",
+  "en": "Glistering Melon Slice",
+  "icone": "textures/items/melon_speckled"
  },
  "minecraft:glow_berries": {
   "pt": "Bagas Brilhantes",
   "en": "Glow Berries",
   "icone": "textures/items/glow_berries"
+ },
+ "minecraft:glow_frame": {
+  "pt": "Moldura Brilhante",
+  "en": "Glow Item Frame",
+  "icone": "textures/blocks/glow_item_frame"
+ },
+ "minecraft:glow_ink_sac": {
+  "pt": "Bolsa de Tinta Brilhante",
+  "en": "Glow Ink Sac",
+  "icone": "textures/items/dye_powder_glow"
+ },
+ "minecraft:glow_lichen": {
+  "pt": "Líquen Brilhante",
+  "en": "Glow Lichen",
+  "icone": "textures/blocks/glow_lichen"
  },
  "minecraft:glowstone": {
   "pt": "Pedra Luminosa",
@@ -850,6 +1648,11 @@
   "en": "Golden Hoe",
   "icone": "textures/items/gold_hoe"
  },
+ "minecraft:golden_horse_armor": {
+  "pt": "Armadura para Cavalo Dourada",
+  "en": "Golden Horse Armor",
+  "icone": "textures/items/gold_horse_armor"
+ },
  "minecraft:golden_pickaxe": {
   "pt": "Picareta de Ouro",
   "en": "Golden Pickaxe",
@@ -862,12 +1665,33 @@
  },
  "minecraft:golden_sword": {
   "pt": "Espada de Ouro",
-  "en": "Golden Sword"
+  "en": "Golden Sword",
+  "icone": "textures/items/gold_sword"
  },
  "minecraft:granite": {
-  "pt": "granite",
-  "en": "granite",
+  "pt": "Granito",
+  "en": "Granite",
   "icone": "textures/blocks/stone_granite"
+ },
+ "minecraft:granite_slab": {
+  "pt": "Laje de Granito",
+  "en": "Granite Slab",
+  "icone": "textures/blocks/stone_granite"
+ },
+ "minecraft:granite_stairs": {
+  "pt": "Escada de Granito",
+  "en": "Granite Stairs",
+  "icone": "textures/blocks/stone_granite"
+ },
+ "minecraft:grass_block": {
+  "pt": "Bloco de Grama",
+  "en": "Grass Block",
+  "icone": "textures/blocks/grass_side_carried"
+ },
+ "minecraft:grass_path": {
+  "pt": "Caminho de Terra",
+  "en": "Dirt Path",
+  "icone": "textures/blocks/grass_path_side"
  },
  "minecraft:gravel": {
   "pt": "Cascalho",
@@ -879,14 +1703,35 @@
   "en": "Gray Carpet",
   "icone": "textures/blocks/wool_colored_gray"
  },
+ "minecraft:gray_concrete": {
+  "pt": "Concreto Cinza",
+  "en": "Gray Concrete",
+  "icone": "textures/blocks/concrete_gray"
+ },
+ "minecraft:gray_concrete_powder": {
+  "pt": "Cimento Cinza",
+  "en": "Gray Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_gray"
+ },
  "minecraft:gray_dye": {
-  "pt": "gray_dye",
-  "en": "gray_dye"
+  "pt": "Corante Cinza",
+  "en": "Gray Dye",
+  "icone": "textures/items/dye_powder_gray"
  },
  "minecraft:gray_wool": {
-  "pt": "gray_wool",
-  "en": "gray_wool",
+  "pt": "Lã Cinza",
+  "en": "Gray Wool",
   "icone": "textures/blocks/wool_colored_gray"
+ },
+ "minecraft:green_concrete": {
+  "pt": "Concreto Verde",
+  "en": "Green Concrete",
+  "icone": "textures/blocks/concrete_green"
+ },
+ "minecraft:green_concrete_powder": {
+  "pt": "Cimento Verde",
+  "en": "Green Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_green"
  },
  "minecraft:green_dye": {
   "pt": "Corante Verde",
@@ -894,14 +1739,19 @@
   "icone": "textures/items/dye_powder_green_new"
  },
  "minecraft:green_wool": {
-  "pt": "green_wool",
-  "en": "green_wool",
+  "pt": "Lã Verde",
+  "en": "Green Wool",
   "icone": "textures/blocks/wool_colored_green"
  },
  "minecraft:gunpowder": {
   "pt": "Pólvora",
   "en": "Gunpowder",
   "icone": "textures/items/gunpowder"
+ },
+ "minecraft:hanging_roots": {
+  "pt": "Raízes Suspensas",
+  "en": "Hanging Roots",
+  "icone": "textures/items/hanging_roots"
  },
  "minecraft:hardened_clay": {
   "pt": "Terracota",
@@ -918,19 +1768,80 @@
   "en": "Honey Bottle",
   "icone": "textures/items/honey_bottle"
  },
+ "minecraft:honeycomb": {
+  "pt": "Favo de mel",
+  "en": "Honeycomb",
+  "icone": "textures/items/honeycomb"
+ },
+ "minecraft:honeycomb_block": {
+  "pt": "Bloco de Favo de Mel",
+  "en": "Honeycomb Block",
+  "icone": "textures/blocks/honeycomb"
+ },
  "minecraft:hopper": {
   "pt": "Funil",
   "en": "Hopper",
   "icone": "textures/items/hopper"
+ },
+ "minecraft:horn_coral": {
+  "pt": "Coral-de-chifre",
+  "en": "Horn Coral",
+  "icone": "textures/blocks/coral_plant_yellow"
+ },
+ "minecraft:horn_coral_block": {
+  "pt": "Bloco de Coral-de-chifre",
+  "en": "Horn Coral Block",
+  "icone": "textures/blocks/coral_yellow"
+ },
+ "minecraft:horn_coral_fan": {
+  "pt": "Gorgônia-de-chifre",
+  "en": "Horn Coral Fan",
+  "icone": "textures/blocks/coral_fan_yellow"
  },
  "minecraft:ice": {
   "pt": "Gelo",
   "en": "Ice",
   "icone": "textures/blocks/ice"
  },
+ "minecraft:infested_chiseled_stone_bricks": {
+  "pt": "Tijolo de Pedra Cinzelado Infestação",
+  "en": "Infested Chiseled Stone Brick",
+  "icone": "textures/blocks/stonebrick_carved"
+ },
+ "minecraft:infested_cobblestone": {
+  "pt": "Pedregulho Infestação",
+  "en": "Infested Cobblestone",
+  "icone": "textures/blocks/cobblestone"
+ },
+ "minecraft:infested_cracked_stone_bricks": {
+  "pt": "Tijolo de Pedra Rachado Infestação",
+  "en": "Infested Cracked Stone Brick",
+  "icone": "textures/blocks/stonebrick_cracked"
+ },
+ "minecraft:infested_deepslate": {
+  "pt": "Ardosiabissal Infestação",
+  "en": "Infested Deepslate",
+  "icone": "textures/blocks/deepslate/deepslate"
+ },
+ "minecraft:infested_mossy_stone_bricks": {
+  "pt": "Tijolo de Pedra com Musgo Infestação",
+  "en": "Infested Mossy Stone Brick",
+  "icone": "textures/blocks/stonebrick_mossy"
+ },
+ "minecraft:infested_stone": {
+  "pt": "Pedra Infestada",
+  "en": "Infested Stone",
+  "icone": "textures/blocks/stone"
+ },
+ "minecraft:infested_stone_bricks": {
+  "pt": "Tijolos de Pedra Infestada",
+  "en": "Infested Stone Bricks",
+  "icone": "textures/blocks/stonebrick"
+ },
  "minecraft:ink_sac": {
-  "pt": "ink_sac",
-  "en": "ink_sac"
+  "pt": "Bolsa de Tinta",
+  "en": "Ink Sac",
+  "icone": "textures/items/dye_powder_black"
  },
  "minecraft:iron_axe": {
   "pt": "Machado de Ferro",
@@ -947,6 +1858,11 @@
   "en": "Block of Iron",
   "icone": "textures/blocks/iron_block"
  },
+ "minecraft:iron_chain": {
+  "pt": "Corrente de Ferro",
+  "en": "Iron Chain",
+  "icone": "textures/items/chain"
+ },
  "minecraft:iron_chestplate": {
   "pt": "Peitoral de Ferro",
   "en": "Iron Chestplate",
@@ -961,6 +1877,11 @@
   "pt": "Enxada de Ferro",
   "en": "Iron Hoe",
   "icone": "textures/items/iron_hoe"
+ },
+ "minecraft:iron_horse_armor": {
+  "pt": "Armadura de Ferro para Cavalo",
+  "en": "Iron Horse Armor",
+  "icone": "textures/items/iron_horse_armor"
  },
  "minecraft:iron_ingot": {
   "pt": "Barra de Ferro",
@@ -992,6 +1913,36 @@
   "en": "Iron Sword",
   "icone": "textures/items/iron_sword"
  },
+ "minecraft:jukebox": {
+  "pt": "Jukebox",
+  "en": "Jukebox",
+  "icone": "textures/blocks/jukebox_side"
+ },
+ "minecraft:jungle_boat": {
+  "pt": "Barco da Selva",
+  "en": "Jungle Boat",
+  "icone": "textures/items/boat_jungle"
+ },
+ "minecraft:jungle_chest_boat": {
+  "pt": "Barco da Selva com Baú",
+  "en": "Jungle Boat with Chest",
+  "icone": "textures/items/jungle_chest_boat"
+ },
+ "minecraft:jungle_door": {
+  "pt": "Porta da Selva",
+  "en": "Jungle Door",
+  "icone": "textures/items/door_jungle"
+ },
+ "minecraft:jungle_fence_gate": {
+  "pt": "Portão da Selva",
+  "en": "Jungle Fence Gate",
+  "icone": "textures/blocks/planks_jungle"
+ },
+ "minecraft:jungle_hanging_sign": {
+  "pt": "Placa suspensa de madeira da selva",
+  "en": "Jungle Hanging Sign",
+  "icone": "textures/items/jungle_hanging_sign"
+ },
  "minecraft:jungle_leaves": {
   "pt": "Folhas da Selva",
   "en": "Jungle Leaves",
@@ -1007,6 +1958,11 @@
   "en": "Jungle Planks",
   "icone": "textures/blocks/planks_jungle"
  },
+ "minecraft:jungle_pressure_plate": {
+  "pt": "Placa de Pressão da Selva",
+  "en": "Jungle Pressure Plate",
+  "icone": "textures/blocks/planks_jungle"
+ },
  "minecraft:jungle_sapling": {
   "pt": "Muda de Árvore da Selva",
   "en": "Jungle Sapling",
@@ -1017,20 +1973,35 @@
   "en": "Jungle Slab",
   "icone": "textures/blocks/planks_jungle"
  },
+ "minecraft:jungle_stairs": {
+  "pt": "Escada da Selva",
+  "en": "Jungle Stairs",
+  "icone": "textures/blocks/planks_jungle"
+ },
  "minecraft:jungle_trapdoor": {
   "pt": "Alçapão da selva",
   "en": "Jungle Trapdoor",
   "icone": "textures/blocks/jungle_trapdoor"
  },
  "minecraft:jungle_wood": {
-  "pt": "jungle_wood",
-  "en": "jungle_wood",
+  "pt": "Madeira da Selva",
+  "en": "Jungle Wood",
   "icone": "textures/blocks/log_jungle"
  },
  "minecraft:kelp": {
   "pt": "Alga",
   "en": "Kelp",
   "icone": "textures/items/kelp"
+ },
+ "minecraft:ladder": {
+  "pt": "Escada de mão",
+  "en": "Ladder",
+  "icone": "textures/blocks/ladder"
+ },
+ "minecraft:lantern": {
+  "pt": "Lampião",
+  "en": "Lantern",
+  "icone": "textures/blocks/lantern"
  },
  "minecraft:lapis_block": {
   "pt": "Bloco de Lápis-Lazúli",
@@ -1046,6 +2017,11 @@
   "pt": "Minério de Lápis-Lazúli",
   "en": "Lapis Lazuli Ore",
   "icone": "textures/blocks/lapis_ore"
+ },
+ "minecraft:large_fern": {
+  "pt": "Samambaia Grande",
+  "en": "Large Fern",
+  "icone": "textures/blocks/double_plant_sunflower_front"
  },
  "minecraft:lava": {
   "pt": "Lava",
@@ -1072,18 +2048,39 @@
   "en": "Leather Cap",
   "icone": "textures/items/leather_helmet"
  },
+ "minecraft:leather_horse_armor": {
+  "pt": "Armadura de Couro para Cavalo",
+  "en": "Leather Horse Armor",
+  "icone": "textures/items/leather_horse_armor"
+ },
+ "minecraft:lectern": {
+  "pt": "Atril",
+  "en": "Lectern",
+  "icone": "textures/blocks/lectern_front"
+ },
  "minecraft:lever": {
   "pt": "Alavanca",
   "en": "Lever",
   "icone": "textures/items/lever"
  },
+ "minecraft:light_blue_concrete": {
+  "pt": "Concreto Azul-claro",
+  "en": "Light Blue Concrete",
+  "icone": "textures/blocks/concrete_light_blue"
+ },
+ "minecraft:light_blue_concrete_powder": {
+  "pt": "Cimento Azul-claro",
+  "en": "Light Blue Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_light_blue"
+ },
  "minecraft:light_blue_dye": {
-  "pt": "light_blue_dye",
-  "en": "light_blue_dye"
+  "pt": "Corante Azul Claro",
+  "en": "Light Blue Dye",
+  "icone": "textures/items/dye_powder_light_blue"
  },
  "minecraft:light_blue_wool": {
-  "pt": "light_blue_wool",
-  "en": "light_blue_wool",
+  "pt": "Lã Azul-clara",
+  "en": "Light Blue Wool",
   "icone": "textures/blocks/wool_colored_light_blue"
  },
  "minecraft:light_gray_carpet": {
@@ -1091,19 +2088,50 @@
   "en": "Light Gray Carpet",
   "icone": "textures/blocks/wool_colored_silver"
  },
+ "minecraft:light_gray_concrete": {
+  "pt": "Concreto Cinza-claro",
+  "en": "Light Gray Concrete",
+  "icone": "textures/blocks/concrete_silver"
+ },
+ "minecraft:light_gray_concrete_powder": {
+  "pt": "Cimento Cinza-claro",
+  "en": "Light Gray Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_silver"
+ },
  "minecraft:light_gray_dye": {
-  "pt": "light_gray_dye",
-  "en": "light_gray_dye"
+  "pt": "Corante Cinza Claro",
+  "en": "Light Gray Dye",
+  "icone": "textures/items/dye_powder_silver"
  },
  "minecraft:light_gray_wool": {
-  "pt": "light_gray_wool",
-  "en": "light_gray_wool",
+  "pt": "Lã Cinza-clara",
+  "en": "Light Gray Wool",
   "icone": "textures/blocks/wool_colored_silver"
  },
  "minecraft:lightning_rod": {
   "pt": "Para-raios",
   "en": "Lightning Rod",
   "icone": "textures/blocks/lightning_rod"
+ },
+ "minecraft:lilac": {
+  "pt": "Lilás",
+  "en": "Lilac",
+  "icone": "textures/blocks/double_plant_sunflower_back"
+ },
+ "minecraft:lily_of_the_valley": {
+  "pt": "Lírio-do-vale",
+  "en": "Lily of the Valley",
+  "icone": "textures/blocks/flower_lily_of_the_valley"
+ },
+ "minecraft:lime_concrete": {
+  "pt": "Concreto Verde-limão",
+  "en": "Lime Concrete",
+  "icone": "textures/blocks/concrete_lime"
+ },
+ "minecraft:lime_concrete_powder": {
+  "pt": "Cimento Verde-limão",
+  "en": "Lime Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_lime"
  },
  "minecraft:lime_dye": {
   "pt": "Corante Verde Limão",
@@ -1125,6 +2153,11 @@
   "en": "Lit Furnace",
   "icone": "textures/blocks/furnace_side"
  },
+ "minecraft:lit_pumpkin": {
+  "pt": "Abóbora de Halloween",
+  "en": "Jack o'Lantern",
+  "icone": "textures/blocks/pumpkin_side"
+ },
  "minecraft:lit_redstone_ore": {
   "pt": "Minério de Redstone Aceso",
   "en": "Lit Redstone Ore",
@@ -1135,13 +2168,24 @@
   "en": "Lit Smoker",
   "icone": "textures/blocks/smoker_side"
  },
+ "minecraft:magenta_concrete": {
+  "pt": "Concreto Magenta",
+  "en": "Magenta Concrete",
+  "icone": "textures/blocks/concrete_magenta"
+ },
+ "minecraft:magenta_concrete_powder": {
+  "pt": "Cimento Magenta",
+  "en": "Magenta Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_magenta"
+ },
  "minecraft:magenta_dye": {
-  "pt": "magenta_dye",
-  "en": "magenta_dye"
+  "pt": "Corante Magenta",
+  "en": "Magenta Dye",
+  "icone": "textures/items/dye_powder_magenta"
  },
  "minecraft:magenta_wool": {
-  "pt": "magenta_wool",
-  "en": "magenta_wool",
+  "pt": "Lã Magenta",
+  "en": "Magenta Wool",
   "icone": "textures/blocks/wool_colored_magenta"
  },
  "minecraft:magma": {
@@ -1154,6 +2198,31 @@
   "en": "Magma Cream",
   "icone": "textures/items/magma_cream"
  },
+ "minecraft:mangrove_boat": {
+  "pt": "Barco de Mangue",
+  "en": "Mangrove Boat",
+  "icone": "textures/items/mangrove_boat"
+ },
+ "minecraft:mangrove_chest_boat": {
+  "pt": "Barco de Mangue com Baú",
+  "en": "Mangrove Boat with Chest",
+  "icone": "textures/items/mangrove_chest_boat"
+ },
+ "minecraft:mangrove_door": {
+  "pt": "Porta de Mangue",
+  "en": "Mangrove Door",
+  "icone": "textures/items/mangrove_door"
+ },
+ "minecraft:mangrove_fence_gate": {
+  "pt": "Portão de Mangue",
+  "en": "Mangrove Fence Gate",
+  "icone": "textures/blocks/mangrove_planks"
+ },
+ "minecraft:mangrove_hanging_sign": {
+  "pt": "Placa suspensa de mangue",
+  "en": "Mangrove Hanging Sign",
+  "icone": "textures/items/mangrove_hanging_sign"
+ },
  "minecraft:mangrove_log": {
   "pt": "Tora de Mangue",
   "en": "Mangrove Log",
@@ -1164,15 +2233,40 @@
   "en": "Mangrove Planks",
   "icone": "textures/blocks/mangrove_planks"
  },
+ "minecraft:mangrove_pressure_plate": {
+  "pt": "Placa de Pressão de Mangue",
+  "en": "Mangrove Pressure Plate",
+  "icone": "textures/blocks/mangrove_planks"
+ },
+ "minecraft:mangrove_propagule": {
+  "pt": "Propágulo de Mangue",
+  "en": "Mangrove Propagule",
+  "icone": "textures/blocks/mangrove_propagule"
+ },
+ "minecraft:mangrove_roots": {
+  "pt": "Raízes de Mangue",
+  "en": "Mangrove Roots",
+  "icone": "textures/blocks/mangrove_roots_side"
+ },
  "minecraft:mangrove_slab": {
   "pt": "Laje de Mangue",
   "en": "Mangrove Slab",
+  "icone": "textures/blocks/mangrove_planks"
+ },
+ "minecraft:mangrove_stairs": {
+  "pt": "Escadas de Mangue",
+  "en": "Mangrove Stairs",
   "icone": "textures/blocks/mangrove_planks"
  },
  "minecraft:mangrove_trapdoor": {
   "pt": "Alçapão de Mangue",
   "en": "Mangrove Trapdoor",
   "icone": "textures/blocks/mangrove_trapdoor"
+ },
+ "minecraft:mangrove_wood": {
+  "pt": "Madeira de Mangue",
+  "en": "Mangrove Wood",
+  "icone": "textures/blocks/mangrove_log_side"
  },
  "minecraft:melon_block": {
   "pt": "Melancia",
@@ -1199,30 +2293,90 @@
   "en": "Milk Bucket",
   "icone": "textures/items/bucket_milk"
  },
+ "minecraft:moss_block": {
+  "pt": "Bloco de Musgo",
+  "en": "Moss Block",
+  "icone": "textures/blocks/moss_block"
+ },
+ "minecraft:moss_carpet": {
+  "pt": "Carpete de Musgo",
+  "en": "Moss Carpet",
+  "icone": "textures/blocks/moss_block"
+ },
  "minecraft:mossy_cobblestone": {
   "pt": "Pedregulho com Musgo",
   "en": "Mossy Cobblestone",
   "icone": "textures/blocks/cobblestone_mossy"
+ },
+ "minecraft:mossy_cobblestone_slab": {
+  "pt": "Laje de Pedregulho com Musgo",
+  "en": "Mossy Cobblestone Slab",
+  "icone": "textures/blocks/cobblestone_mossy"
+ },
+ "minecraft:mossy_cobblestone_stairs": {
+  "pt": "Escada de Pedregulho com Musgo",
+  "en": "Mossy Cobblestone Stairs",
+  "icone": "textures/blocks/cobblestone_mossy"
+ },
+ "minecraft:mossy_cobblestone_wall": {
+  "pt": "Parede de Pedregulho com Musgo",
+  "en": "Mossy Cobblestone Wall",
+  "icone": "textures/blocks/cobblestone_mossy"
+ },
+ "minecraft:mossy_stone_brick_slab": {
+  "pt": "Laje de Tijolos de Pedra com Musgo",
+  "en": "Mossy Stone Brick Slab",
+  "icone": "textures/blocks/stonebrick_mossy"
+ },
+ "minecraft:mossy_stone_brick_stairs": {
+  "pt": "Escada de Tijolos de Pedra com Musgo",
+  "en": "Mossy Stone Brick Stairs",
+  "icone": "textures/blocks/stonebrick_mossy"
+ },
+ "minecraft:mossy_stone_brick_wall": {
+  "pt": "Parede de Tijolos de Pedra com Musgo",
+  "en": "Mossy Stone Brick Wall",
+  "icone": "textures/blocks/stonebrick_mossy"
  },
  "minecraft:mossy_stone_bricks": {
   "pt": "Tijolos de Pedra com Musgo",
   "en": "Mossy Stone Bricks",
   "icone": "textures/blocks/stonebrick_mossy"
  },
+ "minecraft:mud": {
+  "pt": "Lama",
+  "en": "Mud",
+  "icone": "textures/blocks/mud"
+ },
  "minecraft:mud_bricks": {
   "pt": "Tijolos de Barro",
   "en": "Mud Bricks",
   "icone": "textures/blocks/mud_bricks"
+ },
+ "minecraft:muddy_mangrove_roots": {
+  "pt": "Raízes Barrentas de Mangue",
+  "en": "Muddy Mangrove Roots",
+  "icone": "textures/blocks/muddy_mangrove_roots_side"
  },
  "minecraft:mushroom_stew": {
   "pt": "Ensopado de Cogumelos",
   "en": "Mushroom Stew",
   "icone": "textures/items/mushroom_stew"
  },
+ "minecraft:music_disc_5": {
+  "pt": "Disco de Música",
+  "en": "Music Disc",
+  "icone": "textures/items/record_5"
+ },
  "minecraft:mutton": {
   "pt": "Carneiro Cru",
   "en": "Raw Mutton",
   "icone": "textures/items/mutton_raw"
+ },
+ "minecraft:mycelium": {
+  "pt": "Micélio",
+  "en": "Mycelium",
+  "icone": "textures/blocks/mycelium_side"
  },
  "minecraft:name_tag": {
   "pt": "Etiqueta",
@@ -1234,15 +2388,30 @@
   "en": "Nether Bricks",
   "icone": "textures/blocks/nether_brick"
  },
+ "minecraft:nether_gold_ore": {
+  "pt": "Minério de Ouro do Nether",
+  "en": "Nether Gold Ore",
+  "icone": "textures/blocks/nether_gold_ore"
+ },
+ "minecraft:nether_sprouts": {
+  "pt": "Brotos do Nether",
+  "en": "Nether Sprouts",
+  "icone": "textures/items/nether_sprouts"
+ },
  "minecraft:nether_star": {
-  "pt": "nether_star",
-  "en": "nether_star",
+  "pt": "Estrela do Nether",
+  "en": "Nether Star",
   "icone": "textures/items/nether_star"
  },
  "minecraft:nether_wart": {
   "pt": "Fungo do Nether",
   "en": "Nether Wart",
   "icone": "textures/items/nether_wart"
+ },
+ "minecraft:nether_wart_block": {
+  "pt": "Bloco de Fungos do Nether",
+  "en": "Nether Wart Block",
+  "icone": "textures/blocks/nether_wart_block"
  },
  "minecraft:netherbrick": {
   "pt": "Tijolo do Nether",
@@ -1294,10 +2463,35 @@
   "en": "Netherrack",
   "icone": "textures/blocks/netherrack"
  },
+ "minecraft:normal_stone_slab": {
+  "pt": "Laje de Pedra",
+  "en": "Stone Slab",
+  "icone": "textures/blocks/stone"
+ },
+ "minecraft:normal_stone_stairs": {
+  "pt": "Escada de Pedra",
+  "en": "Stone Stairs",
+  "icone": "textures/blocks/stone"
+ },
  "minecraft:noteblock": {
   "pt": "Bloco Musical",
   "en": "Note Block",
   "icone": "textures/blocks/noteblock"
+ },
+ "minecraft:oak_boat": {
+  "pt": "Barco de Carvalho",
+  "en": "Oak Boat",
+  "icone": "textures/items/boat_oak"
+ },
+ "minecraft:oak_chest_boat": {
+  "pt": "Barco de Carvalho com Baú",
+  "en": "Oak Boat with Chest",
+  "icone": "textures/items/oak_chest_boat"
+ },
+ "minecraft:oak_hanging_sign": {
+  "pt": "Placa suspensa de carvalho",
+  "en": "Oak Hanging Sign",
+  "icone": "textures/items/oak_hanging_sign"
  },
  "minecraft:oak_leaves": {
   "pt": "Folhas de Carvalho",
@@ -1324,13 +2518,14 @@
   "en": "Oak Slab",
   "icone": "textures/blocks/planks_oak"
  },
- "minecraft:oak_trapdoor": {
-  "pt": "oak_trapdoor",
-  "en": "oak_trapdoor"
+ "minecraft:oak_stairs": {
+  "pt": "Escada de Carvalho",
+  "en": "Oak Stairs",
+  "icone": "textures/blocks/planks_oak"
  },
  "minecraft:oak_wood": {
-  "pt": "oak_wood",
-  "en": "oak_wood",
+  "pt": "Madeira de Carvalho",
+  "en": "Oak Wood",
   "icone": "textures/blocks/log_oak"
  },
  "minecraft:obsidian": {
@@ -1338,45 +2533,165 @@
   "en": "Obsidian",
   "icone": "textures/blocks/obsidian"
  },
+ "minecraft:orange_concrete": {
+  "pt": "Concreto Laranja",
+  "en": "Orange Concrete",
+  "icone": "textures/blocks/concrete_orange"
+ },
+ "minecraft:orange_concrete_powder": {
+  "pt": "Cimento Laranja",
+  "en": "Orange Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_orange"
+ },
  "minecraft:orange_dye": {
   "pt": "Corante Laranja",
   "en": "Orange Dye",
   "icone": "textures/items/dye_powder_orange"
+ },
+ "minecraft:orange_tulip": {
+  "pt": "Tulipa Laranja",
+  "en": "Orange Tulip",
+  "icone": "textures/blocks/flower_tulip_orange"
  },
  "minecraft:orange_wool": {
   "pt": "Lã Laranja",
   "en": "Orange Wool",
   "icone": "textures/blocks/wool_colored_orange"
  },
+ "minecraft:oxeye_daisy": {
+  "pt": "Margarida",
+  "en": "Oxeye Daisy",
+  "icone": "textures/blocks/flower_oxeye_daisy"
+ },
+ "minecraft:oxidized_chiseled_copper": {
+  "pt": "Cobre Cinzelado Oxidado",
+  "en": "Oxidized Chiseled Copper",
+  "icone": "textures/blocks/oxidized_chiseled_copper"
+ },
+ "minecraft:oxidized_copper": {
+  "pt": "Cobre Oxidado",
+  "en": "Oxidized Copper",
+  "icone": "textures/blocks/oxidized_copper"
+ },
+ "minecraft:oxidized_copper_bulb": {
+  "pt": "Lâmpada de Cobre Oxidado",
+  "en": "Oxidized Copper Bulb",
+  "icone": "textures/blocks/oxidized_copper_bulb"
+ },
+ "minecraft:oxidized_copper_door": {
+  "pt": "Porta de Cobre Oxidado",
+  "en": "Oxidized Copper Door",
+  "icone": "textures/items/oxidized_copper_door"
+ },
+ "minecraft:oxidized_copper_grate": {
+  "pt": "Grade de Cobre Oxidado",
+  "en": "Oxidized Copper Grate",
+  "icone": "textures/blocks/oxidized_copper_grate"
+ },
+ "minecraft:oxidized_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Oxidado",
+  "en": "Oxidized Copper Trapdoor",
+  "icone": "textures/blocks/oxidized_copper_trapdoor"
+ },
+ "minecraft:oxidized_cut_copper": {
+  "pt": "Cobre Lapidado Oxidado",
+  "en": "Oxidized Cut Copper",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
+ "minecraft:oxidized_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Oxidado",
+  "en": "Oxidized Cut Copper Slab",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
+ "minecraft:oxidized_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Oxidado",
+  "en": "Oxidized Cut Copper Stairs",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
  "minecraft:packed_ice": {
   "pt": "Gelo Compactado",
   "en": "Packed Ice",
   "icone": "textures/blocks/ice_packed"
+ },
+ "minecraft:packed_mud": {
+  "pt": "Lama Endurecida",
+  "en": "Packed Mud",
+  "icone": "textures/blocks/packed_mud"
+ },
+ "minecraft:pale_oak_log": {
+  "pt": "Tora de Carvalho Pálido",
+  "en": "Pale Oak Log",
+  "icone": "textures/blocks/pale_oak_log_side"
  },
  "minecraft:paper": {
   "pt": "Papel",
   "en": "Paper",
   "icone": "textures/items/paper"
  },
+ "minecraft:peony": {
+  "pt": "Peônia",
+  "en": "Peony",
+  "icone": "textures/blocks/double_plant_sunflower_front"
+ },
  "minecraft:phantom_membrane": {
   "pt": "Membrana de Fantasma",
   "en": "Phantom Membrane",
   "icone": "textures/items/phantom_membrane"
+ },
+ "minecraft:pink_concrete": {
+  "pt": "Concreto Rosa",
+  "en": "Pink Concrete",
+  "icone": "textures/blocks/concrete_pink"
+ },
+ "minecraft:pink_concrete_powder": {
+  "pt": "Cimento Rosa",
+  "en": "Pink Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_pink"
  },
  "minecraft:pink_dye": {
   "pt": "Corante Rosa",
   "en": "Pink Dye",
   "icone": "textures/items/dye_powder_pink"
  },
+ "minecraft:pink_petals": {
+  "pt": "Pétalas Rosas",
+  "en": "Pink Petals",
+  "icone": "textures/blocks/pink_petals"
+ },
+ "minecraft:pink_tulip": {
+  "pt": "Tulipa Rosa",
+  "en": "Pink Tulip",
+  "icone": "textures/blocks/flower_tulip_pink"
+ },
  "minecraft:pink_wool": {
-  "pt": "pink_wool",
-  "en": "pink_wool",
+  "pt": "Lã Rosa",
+  "en": "Pink Wool",
   "icone": "textures/blocks/wool_colored_pink"
  },
  "minecraft:piston": {
   "pt": "Pistão",
   "en": "Piston",
   "icone": "textures/blocks/piston_side"
+ },
+ "minecraft:pitcher_plant": {
+  "pt": "Planta Ancestral",
+  "en": "Pitcher Plant",
+  "icone": "textures/blocks/pitcher_crop_bottom_stage_4"
+ },
+ "minecraft:pitcher_pod": {
+  "pt": "Vagem de Planta Ancestral",
+  "en": "Pitcher Pod",
+  "icone": "textures/items/pitcher_pod"
+ },
+ "minecraft:podzol": {
+  "pt": "Podzol",
+  "en": "Podzol",
+  "icone": "textures/blocks/dirt_podzol_side"
+ },
+ "minecraft:pointed_dripstone": {
+  "pt": "Espeleotema Pontiagudo",
+  "en": "Pointed Dripstone",
+  "icone": "textures/blocks/pointed_dripstone_down_tip"
  },
  "minecraft:poisonous_potato": {
   "pt": "Batata Venenosa",
@@ -1388,6 +2703,21 @@
   "en": "Polished Andesite",
   "icone": "textures/blocks/stone_andesite_smooth"
  },
+ "minecraft:polished_andesite_slab": {
+  "pt": "Laje de Andesito Polido",
+  "en": "Polished Andesite Slab",
+  "icone": "textures/blocks/stone_andesite_smooth"
+ },
+ "minecraft:polished_andesite_stairs": {
+  "pt": "Escada de Andesito Polido",
+  "en": "Polished Andesite Stairs",
+  "icone": "textures/blocks/stone_andesite_smooth"
+ },
+ "minecraft:polished_blackstone": {
+  "pt": "Pedra-Negra Polida",
+  "en": "Polished Blackstone",
+  "icone": "textures/blocks/polished_blackstone"
+ },
  "minecraft:polished_blackstone_bricks": {
   "pt": "Tijolos de Pedra-Negra Polida",
   "en": "Polished Blackstone Bricks",
@@ -1398,9 +2728,100 @@
   "en": "Polished Blackstone Pressure Plate",
   "icone": "textures/blocks/polished_blackstone"
  },
+ "minecraft:polished_blackstone_slab": {
+  "pt": "Laje de Pedra-Negra Polida",
+  "en": "Polished Blackstone Slab",
+  "icone": "textures/blocks/polished_blackstone"
+ },
+ "minecraft:polished_blackstone_stairs": {
+  "pt": "Escadas de Pedra-Negra Polida",
+  "en": "Polished Blackstone Stairs",
+  "icone": "textures/blocks/polished_blackstone"
+ },
+ "minecraft:polished_blackstone_wall": {
+  "pt": "Parede de Pedra-Negra Polida",
+  "en": "Polished Blackstone Wall",
+  "icone": "textures/blocks/polished_blackstone"
+ },
+ "minecraft:polished_deepslate": {
+  "pt": "Ardosiabissal Polida",
+  "en": "Polished Deepslate",
+  "icone": "textures/blocks/deepslate/polished_deepslate"
+ },
+ "minecraft:polished_deepslate_slab": {
+  "pt": "Laje de Ardosiabissal Polida",
+  "en": "Polished Deepslate Slab",
+  "icone": "textures/blocks/deepslate/polished_deepslate"
+ },
+ "minecraft:polished_deepslate_stairs": {
+  "pt": "Escadas de Ardosiabissal Polida",
+  "en": "Polished Deepslate Stairs",
+  "icone": "textures/blocks/deepslate/polished_deepslate"
+ },
+ "minecraft:polished_deepslate_wall": {
+  "pt": "Parede de Ardosiabissal Polida",
+  "en": "Polished Deepslate Wall",
+  "icone": "textures/blocks/deepslate/polished_deepslate"
+ },
+ "minecraft:polished_diorite": {
+  "pt": "Diorito Polido",
+  "en": "Polished Diorite",
+  "icone": "textures/blocks/stone_diorite_smooth"
+ },
+ "minecraft:polished_diorite_slab": {
+  "pt": "Laje de Diorito Polido",
+  "en": "Polished Diorite Slab",
+  "icone": "textures/blocks/stone_diorite_smooth"
+ },
+ "minecraft:polished_diorite_stairs": {
+  "pt": "Escada de Diorito Polido",
+  "en": "Polished Diorite Stairs",
+  "icone": "textures/blocks/stone_diorite_smooth"
+ },
+ "minecraft:polished_granite": {
+  "pt": "Granito Polido",
+  "en": "Polished Granite",
+  "icone": "textures/blocks/stone_granite_smooth"
+ },
+ "minecraft:polished_granite_slab": {
+  "pt": "Laje de Granito Polido",
+  "en": "Polished Granite Slab",
+  "icone": "textures/blocks/stone_granite_smooth"
+ },
+ "minecraft:polished_granite_stairs": {
+  "pt": "Escada de Granito Polido",
+  "en": "Polished Granite Stairs",
+  "icone": "textures/blocks/stone_granite_smooth"
+ },
+ "minecraft:polished_tuff": {
+  "pt": "Tufo Polido",
+  "en": "Polished Tuff",
+  "icone": "textures/blocks/polished_tuff"
+ },
+ "minecraft:polished_tuff_slab": {
+  "pt": "Laje de Tufo Polido",
+  "en": "Polished Tuff Slab",
+  "icone": "textures/blocks/polished_tuff"
+ },
+ "minecraft:polished_tuff_stairs": {
+  "pt": "Escada de Tufo Polida",
+  "en": "Polished Tuff Stairs",
+  "icone": "textures/blocks/polished_tuff"
+ },
+ "minecraft:polished_tuff_wall": {
+  "pt": "Parede de Tufo Polida",
+  "en": "Polished Tuff Wall",
+  "icone": "textures/blocks/polished_tuff"
+ },
  "minecraft:popped_chorus_fruit": {
-  "pt": "popped_chorus_fruit",
-  "en": "popped_chorus_fruit"
+  "pt": "Fruta do Coro Estourada",
+  "en": "Popped Chorus Fruit",
+  "icone": "textures/items/chorus_fruit_popped"
+ },
+ "minecraft:poppy": {
+  "pt": "Papoula",
+  "en": "Poppy",
+  "icone": "textures/blocks/flower_rose"
  },
  "minecraft:porkchop": {
   "pt": "Carne de Porco Crua",
@@ -1423,19 +2844,49 @@
   "icone": "textures/items/potion_bottle_drinkable"
  },
  "minecraft:prismarine": {
-  "pt": "prismarine",
-  "en": "prismarine",
+  "pt": "Prismarinho",
+  "en": "Prismarine",
   "icone": "textures/blocks/prismarine_rough"
  },
+ "minecraft:prismarine_brick_slab": {
+  "pt": "Laje de Tijolos de Prismarinho",
+  "en": "Prismarine Brick Slab",
+  "icone": "textures/blocks/prismarine_bricks"
+ },
  "minecraft:prismarine_bricks": {
-  "pt": "prismarine_bricks",
-  "en": "prismarine_bricks",
+  "pt": "Tijolos de Prismarinho",
+  "en": "Prismarine Bricks",
+  "icone": "textures/blocks/prismarine_bricks"
+ },
+ "minecraft:prismarine_bricks_stairs": {
+  "pt": "Escada de Tijolos de Prismarinho",
+  "en": "Prismarine Brick Stairs",
   "icone": "textures/blocks/prismarine_bricks"
  },
  "minecraft:prismarine_crystals": {
   "pt": "Cristais de Prismarinho",
   "en": "Prismarine Crystals",
   "icone": "textures/items/prismarine_crystals"
+ },
+ "minecraft:prismarine_shard": {
+  "pt": "Fragmento de Prismarinho",
+  "en": "Prismarine Shard",
+  "icone": "textures/items/prismarine_shard"
+ },
+ "minecraft:prismarine_slab": {
+  "pt": "Laje de Prismarinho",
+  "en": "Prismarine Slab",
+  "icone": "textures/blocks/prismarine_rough"
+ },
+ "minecraft:prismarine_stairs": {
+  "pt": "Escadas de Prismarinho",
+  "en": "Prismarine Stairs",
+  "icone": "textures/blocks/prismarine_rough"
+ },
+ "minecraft:prismarine_wall": {
+  "pt": "Parede de Prismarinho",
+  "en": "Prismarine Wall",
+  "icone": "textures/blocks/prismarine_rough"
  },
  "minecraft:pufferfish": {
   "pt": "Baiacu",
@@ -1462,20 +2913,35 @@
   "en": "Pumpkin Stem",
   "icone": "textures/blocks/pumpkin_stem_disconnected"
  },
+ "minecraft:purple_concrete": {
+  "pt": "Concreto Roxo",
+  "en": "Purple Concrete",
+  "icone": "textures/blocks/concrete_purple"
+ },
+ "minecraft:purple_concrete_powder": {
+  "pt": "Cimento Roxo",
+  "en": "Purple Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_purple"
+ },
  "minecraft:purple_dye": {
   "pt": "Corante Roxo",
   "en": "Purple Dye",
   "icone": "textures/items/dye_powder_purple"
  },
  "minecraft:purple_wool": {
-  "pt": "purple_wool",
-  "en": "purple_wool",
+  "pt": "Lã Roxa",
+  "en": "Purple Wool",
   "icone": "textures/blocks/wool_colored_purple"
  },
  "minecraft:purpur_block": {
-  "pt": "purpur_block",
-  "en": "purpur_block",
+  "pt": "Bloco púrpura",
+  "en": "Purpur Block",
   "icone": "textures/blocks/purpur_block"
+ },
+ "minecraft:purpur_pillar": {
+  "pt": "Pilar púrpura",
+  "en": "Purpur Pillar",
+  "icone": "textures/blocks/purpur_pillar"
  },
  "minecraft:quartz": {
   "pt": "Quartzo do Nether",
@@ -1485,6 +2951,31 @@
  "minecraft:quartz_block": {
   "pt": "Bloco de Quartzo",
   "en": "Block of Quartz",
+  "icone": "textures/blocks/quartz_block_side"
+ },
+ "minecraft:quartz_bricks": {
+  "pt": "Tijolos de Quartzo",
+  "en": "Quartz Bricks",
+  "icone": "textures/blocks/quartz_bricks"
+ },
+ "minecraft:quartz_ore": {
+  "pt": "Minério de Quartzo do Nether",
+  "en": "Nether Quartz Ore",
+  "icone": "textures/blocks/quartz_ore"
+ },
+ "minecraft:quartz_pillar": {
+  "pt": "Pilar de Quartzo",
+  "en": "Quartz Pillar",
+  "icone": "textures/blocks/quartz_block_lines"
+ },
+ "minecraft:quartz_slab": {
+  "pt": "Laje de Quartzo",
+  "en": "Quartz Slab",
+  "icone": "textures/blocks/quartz_block_side"
+ },
+ "minecraft:quartz_stairs": {
+  "pt": "Escada de Quartzo",
+  "en": "Quartz Stairs",
   "icone": "textures/blocks/quartz_block_side"
  },
  "minecraft:rabbit": {
@@ -1542,6 +3033,16 @@
   "en": "Red Carpet",
   "icone": "textures/blocks/wool_colored_red"
  },
+ "minecraft:red_concrete": {
+  "pt": "Concreto Vermelho",
+  "en": "Red Concrete",
+  "icone": "textures/blocks/concrete_red"
+ },
+ "minecraft:red_concrete_powder": {
+  "pt": "Cimento Vermelho",
+  "en": "Red Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_red"
+ },
  "minecraft:red_dye": {
   "pt": "Corante Vermelho",
   "en": "Red Dye",
@@ -1561,6 +3062,16 @@
   "pt": "Areia Vermelha",
   "en": "Red Sand",
   "icone": "textures/blocks/red_sand"
+ },
+ "minecraft:red_sandstone": {
+  "pt": "Arenito Vermelho",
+  "en": "Red Sandstone",
+  "icone": "textures/blocks/red_sandstone_normal"
+ },
+ "minecraft:red_tulip": {
+  "pt": "Tulipa Vermelha",
+  "en": "Red Tulip",
+  "icone": "textures/blocks/flower_tulip_red"
  },
  "minecraft:red_wool": {
   "pt": "Lã Vermelha",
@@ -1597,6 +3108,16 @@
   "en": "Reinforced Deepslate",
   "icone": "textures/blocks/reinforced_deepslate_side"
  },
+ "minecraft:repeater": {
+  "pt": "Repetidor",
+  "en": "Repeater",
+  "icone": "textures/items/repeater"
+ },
+ "minecraft:rose_bush": {
+  "pt": "Roseira",
+  "en": "Rose Bush",
+  "icone": "textures/blocks/double_plant_sunflower_front"
+ },
  "minecraft:rotten_flesh": {
   "pt": "Carne Podre",
   "en": "Rotten Flesh",
@@ -1622,6 +3143,16 @@
   "en": "Sandstone",
   "icone": "textures/blocks/sandstone_normal"
  },
+ "minecraft:sea_pickle": {
+  "pt": "Pepino-do-mar",
+  "en": "Sea Pickle",
+  "icone": "textures/blocks/sea_pickle"
+ },
+ "minecraft:seagrass": {
+  "pt": "Erva Marinha",
+  "en": "Seagrass",
+  "icone": "textures/blocks/seagrass_doubletall_top_a"
+ },
  "minecraft:shears": {
   "pt": "Tesoura",
   "en": "Shears",
@@ -1643,8 +3174,8 @@
   "icone": "textures/items/shulker_shell"
  },
  "minecraft:skeleton_skull": {
-  "pt": "skeleton_skull",
-  "en": "skeleton_skull",
+  "pt": "Crânio de Esqueleto",
+  "en": "Skeleton Skull",
   "icone": "textures/blocks/soul_sand"
  },
  "minecraft:slime": {
@@ -1657,10 +3188,30 @@
   "en": "Slimeball",
   "icone": "textures/items/slimeball"
  },
+ "minecraft:small_dripleaf_block": {
+  "pt": "Plantaforma Pequena",
+  "en": "Small Dripleaf",
+  "icone": "textures/blocks/small_dripleaf_stem_top"
+ },
  "minecraft:smoker": {
   "pt": "Defumador",
   "en": "Smoker",
   "icone": "textures/blocks/smoker_side"
+ },
+ "minecraft:smooth_quartz": {
+  "pt": "Bloco de Quartzo Liso",
+  "en": "Smooth Quartz Block",
+  "icone": "textures/blocks/quartz_block_bottom"
+ },
+ "minecraft:smooth_quartz_slab": {
+  "pt": "Laje de Quartzo Liso",
+  "en": "Smooth Quartz Slab",
+  "icone": "textures/blocks/quartz_block_bottom"
+ },
+ "minecraft:smooth_quartz_stairs": {
+  "pt": "Escada de Quartzo Liso",
+  "en": "Smooth Quartz Stairs",
+  "icone": "textures/blocks/quartz_block_bottom"
  },
  "minecraft:smooth_sandstone": {
   "pt": "Arenito Liso",
@@ -1682,6 +3233,11 @@
   "en": "Snow Block",
   "icone": "textures/blocks/snow"
  },
+ "minecraft:snow_layer": {
+  "pt": "Neve",
+  "en": "Snow",
+  "icone": "textures/blocks/snow"
+ },
  "minecraft:snowball": {
   "pt": "Bola de Neve",
   "en": "Snowball",
@@ -1697,15 +3253,65 @@
   "en": "Soul Fire",
   "icone": "textures/blocks/soul_fire_0"
  },
+ "minecraft:soul_lantern": {
+  "pt": "Lampião das Almas",
+  "en": "Soul Lantern",
+  "icone": "textures/blocks/soul_lantern"
+ },
  "minecraft:soul_sand": {
   "pt": "Areia das Almas",
   "en": "Soul Sand",
   "icone": "textures/blocks/soul_sand"
  },
+ "minecraft:soul_soil": {
+  "pt": "Terra das Almas",
+  "en": "Soul Soil",
+  "icone": "textures/blocks/soul_soil"
+ },
+ "minecraft:soul_torch": {
+  "pt": "Tocha das Almas",
+  "en": "Soul Torch",
+  "icone": "textures/blocks/soul_torch"
+ },
  "minecraft:spider_eye": {
   "pt": "Olho de Aranha",
   "en": "Spider Eye",
   "icone": "textures/items/spider_eye"
+ },
+ "minecraft:sponge": {
+  "pt": "Esponja",
+  "en": "Sponge",
+  "icone": "textures/blocks/sponge"
+ },
+ "minecraft:spore_blossom": {
+  "pt": "Flor de Esporos",
+  "en": "Spore Blossom",
+  "icone": "textures/blocks/spore_blossom_base"
+ },
+ "minecraft:spruce_boat": {
+  "pt": "Barco de Pinheiro",
+  "en": "Spruce Boat",
+  "icone": "textures/items/boat_spruce"
+ },
+ "minecraft:spruce_chest_boat": {
+  "pt": "Barco de Pinheiro com Baú",
+  "en": "Spruce Boat with Chest",
+  "icone": "textures/items/spruce_chest_boat"
+ },
+ "minecraft:spruce_door": {
+  "pt": "Porta de Pinheiro",
+  "en": "Spruce Door",
+  "icone": "textures/items/door_spruce"
+ },
+ "minecraft:spruce_fence_gate": {
+  "pt": "Portão de Pinheiro",
+  "en": "Spruce Fence Gate",
+  "icone": "textures/blocks/planks_spruce"
+ },
+ "minecraft:spruce_hanging_sign": {
+  "pt": "Placa suspensa de pinheiro",
+  "en": "Spruce Hanging Sign",
+  "icone": "textures/items/spruce_hanging_sign"
  },
  "minecraft:spruce_leaves": {
   "pt": "Folhas de Pinheiro",
@@ -1722,6 +3328,11 @@
   "en": "Spruce Planks",
   "icone": "textures/blocks/planks_spruce"
  },
+ "minecraft:spruce_pressure_plate": {
+  "pt": "Placa de Pressão de Pinheiro",
+  "en": "Spruce Pressure Plate",
+  "icone": "textures/blocks/planks_spruce"
+ },
  "minecraft:spruce_sapling": {
   "pt": "Muda de Pinheiro",
   "en": "Spruce Sapling",
@@ -1732,14 +3343,19 @@
   "en": "Spruce Slab",
   "icone": "textures/blocks/planks_spruce"
  },
+ "minecraft:spruce_stairs": {
+  "pt": "Escada de Pinheiro",
+  "en": "Spruce Stairs",
+  "icone": "textures/blocks/planks_spruce"
+ },
  "minecraft:spruce_trapdoor": {
   "pt": "Alçapão de Pinheiro",
   "en": "Spruce Trapdoor",
   "icone": "textures/blocks/spruce_trapdoor"
  },
  "minecraft:spruce_wood": {
-  "pt": "spruce_wood",
-  "en": "spruce_wood",
+  "pt": "Madeira de Pinheiro",
+  "en": "Spruce Wood",
   "icone": "textures/blocks/log_spruce"
  },
  "minecraft:stick": {
@@ -1763,8 +3379,18 @@
   "icone": "textures/items/stone_axe"
  },
  "minecraft:stone_brick_slab": {
-  "pt": "Laje de Tijolos",
-  "en": "Brick Slab",
+  "pt": "Laje de Tijolos de Pedra",
+  "en": "Stone Brick Slab",
+  "icone": "textures/blocks/stonebrick"
+ },
+ "minecraft:stone_brick_stairs": {
+  "pt": "Escada de Tijolos de Pedra",
+  "en": "Stone Brick Stairs",
+  "icone": "textures/blocks/stonebrick"
+ },
+ "minecraft:stone_brick_wall": {
+  "pt": "Parede de Tijolos de Pedra",
+  "en": "Stone Brick Wall",
   "icone": "textures/blocks/stonebrick"
  },
  "minecraft:stone_bricks": {
@@ -1792,6 +3418,11 @@
   "en": "Stone Shovel",
   "icone": "textures/items/stone_shovel"
  },
+ "minecraft:stone_stairs": {
+  "pt": "Escada de Pedregulho",
+  "en": "Cobblestone Stairs",
+  "icone": "textures/blocks/cobblestone"
+ },
  "minecraft:stonecutter_block": {
   "pt": "Cortador de Pedras",
   "en": "Stonecutter",
@@ -1807,9 +3438,24 @@
   "en": "Stripped Acacia Log",
   "icone": "textures/blocks/stripped_acacia_log"
  },
+ "minecraft:stripped_acacia_wood": {
+  "pt": "Madeira de Acácia Descascada",
+  "en": "Stripped Acacia Wood",
+  "icone": "textures/blocks/stripped_acacia_log"
+ },
+ "minecraft:stripped_bamboo_block": {
+  "pt": "Bloco de Bambu Descascado",
+  "en": "Block of Stripped Bamboo",
+  "icone": "textures/blocks/stripped_bamboo_block"
+ },
  "minecraft:stripped_birch_log": {
   "pt": "Tronco de Bétula Descascado",
   "en": "Stripped Birch Log",
+  "icone": "textures/blocks/stripped_birch_log"
+ },
+ "minecraft:stripped_birch_wood": {
+  "pt": "Madeira de Bétula Descascada",
+  "en": "Stripped Birch Wood",
   "icone": "textures/blocks/stripped_birch_log"
  },
  "minecraft:stripped_cherry_log": {
@@ -1817,9 +3463,29 @@
   "en": "Stripped Cherry Log",
   "icone": "textures/blocks/stripped_cherry_log_side"
  },
+ "minecraft:stripped_cherry_wood": {
+  "pt": "Madeira de Cerejeira Descascada",
+  "en": "Stripped Cherry Wood",
+  "icone": "textures/blocks/stripped_cherry_log_side"
+ },
+ "minecraft:stripped_crimson_hyphae": {
+  "pt": "Hifas Carmesim Descascadas",
+  "en": "Stripped Crimson Hyphae",
+  "icone": "textures/blocks/huge_fungus/stripped_crimson_stem_side"
+ },
+ "minecraft:stripped_crimson_stem": {
+  "pt": "Caule Carmesim Descascado",
+  "en": "Stripped Crimson Stem",
+  "icone": "textures/blocks/huge_fungus/stripped_crimson_stem_side"
+ },
  "minecraft:stripped_dark_oak_log": {
   "pt": "Tora de Carvalho Escuro Descascada",
   "en": "Stripped Dark Oak Log",
+  "icone": "textures/blocks/stripped_dark_oak_log"
+ },
+ "minecraft:stripped_dark_oak_wood": {
+  "pt": "Madeira de Carvalho Escuro Descascada",
+  "en": "Stripped Dark Oak Wood",
   "icone": "textures/blocks/stripped_dark_oak_log"
  },
  "minecraft:stripped_jungle_log": {
@@ -1827,9 +3493,19 @@
   "en": "Stripped Jungle Log",
   "icone": "textures/blocks/stripped_jungle_log"
  },
+ "minecraft:stripped_jungle_wood": {
+  "pt": "Madeira da Selva Descascada",
+  "en": "Stripped Jungle Wood",
+  "icone": "textures/blocks/stripped_jungle_log"
+ },
  "minecraft:stripped_mangrove_log": {
   "pt": "Tora de Mangue Descascada",
   "en": "Stripped Mangrove Log",
+  "icone": "textures/blocks/stripped_mangrove_log_side"
+ },
+ "minecraft:stripped_mangrove_wood": {
+  "pt": "Madeira de Mangue Descascada",
+  "en": "Stripped Mangrove Wood",
   "icone": "textures/blocks/stripped_mangrove_log_side"
  },
  "minecraft:stripped_oak_log": {
@@ -1837,10 +3513,30 @@
   "en": "Stripped Oak Log",
   "icone": "textures/blocks/stripped_oak_log"
  },
+ "minecraft:stripped_oak_wood": {
+  "pt": "Madeira de Carvalho Descascada",
+  "en": "Stripped Oak Wood",
+  "icone": "textures/blocks/stripped_oak_log"
+ },
  "minecraft:stripped_spruce_log": {
   "pt": "Tora de Pinheiro Descascada",
   "en": "Stripped Spruce Log",
   "icone": "textures/blocks/stripped_spruce_log"
+ },
+ "minecraft:stripped_spruce_wood": {
+  "pt": "Madeira de Pinheiro Descascada",
+  "en": "Stripped Spruce Wood",
+  "icone": "textures/blocks/stripped_spruce_log"
+ },
+ "minecraft:stripped_warped_hyphae": {
+  "pt": "Hifas Distorcidas Descascadas",
+  "en": "Stripped Warped Hyphae",
+  "icone": "textures/blocks/huge_fungus/stripped_warped_stem_side"
+ },
+ "minecraft:stripped_warped_stem": {
+  "pt": "Caule Distorcido Descascado",
+  "en": "Stripped Warped Stem",
+  "icone": "textures/blocks/huge_fungus/stripped_warped_stem_side"
  },
  "minecraft:sugar": {
   "pt": "Açúcar",
@@ -1853,14 +3549,19 @@
   "icone": "textures/items/reeds"
  },
  "minecraft:sunflower": {
-  "pt": "sunflower",
-  "en": "sunflower",
+  "pt": "Girassol",
+  "en": "Sunflower",
   "icone": "textures/blocks/double_plant_sunflower_front"
  },
  "minecraft:sweet_berries": {
   "pt": "Bagas Doces",
   "en": "Sweet Berries",
   "icone": "textures/items/sweet_berries"
+ },
+ "minecraft:tall_grass": {
+  "pt": "Grama Alta",
+  "en": "Tall Grass",
+  "icone": "textures/blocks/double_plant_sunflower_front"
  },
  "minecraft:tinted_glass": {
   "pt": "Vidro Fumê",
@@ -1876,6 +3577,11 @@
   "pt": "Tocha",
   "en": "Torch",
   "icone": "textures/blocks/torch_on"
+ },
+ "minecraft:torchflower": {
+  "pt": "Plantocha",
+  "en": "Torchflower",
+  "icone": "textures/blocks/torchflower"
  },
  "minecraft:totem_of_undying": {
   "pt": "Totem da Imortalidade",
@@ -1897,6 +3603,61 @@
   "en": "Tripwire Hook",
   "icone": "textures/blocks/trip_wire_source"
  },
+ "minecraft:tube_coral": {
+  "pt": "Coral-de-tubo",
+  "en": "Tube Coral",
+  "icone": "textures/blocks/coral_plant_blue"
+ },
+ "minecraft:tube_coral_block": {
+  "pt": "Bloco de Coral-de-tubo",
+  "en": "Tube Coral Block",
+  "icone": "textures/blocks/coral_blue"
+ },
+ "minecraft:tube_coral_fan": {
+  "pt": "Gorgônia-de-tubo",
+  "en": "Tube Coral Fan",
+  "icone": "textures/blocks/coral_fan_blue"
+ },
+ "minecraft:tuff": {
+  "pt": "Tufo",
+  "en": "Tuff",
+  "icone": "textures/blocks/tuff"
+ },
+ "minecraft:tuff_brick_slab": {
+  "pt": "Laje de Tijolos de Tufo",
+  "en": "Tuff Brick Slab",
+  "icone": "textures/blocks/tuff_bricks"
+ },
+ "minecraft:tuff_brick_stairs": {
+  "pt": "Escada de Tijolos de Tufo",
+  "en": "Tuff Brick Stairs",
+  "icone": "textures/blocks/tuff_bricks"
+ },
+ "minecraft:tuff_brick_wall": {
+  "pt": "Parede de Tijolos de Tufo",
+  "en": "Tuff Brick Wall",
+  "icone": "textures/blocks/tuff_bricks"
+ },
+ "minecraft:tuff_bricks": {
+  "pt": "Tijolos de Tufo",
+  "en": "Tuff Bricks",
+  "icone": "textures/blocks/tuff_bricks"
+ },
+ "minecraft:tuff_slab": {
+  "pt": "Laje de Tufo",
+  "en": "Tuff Slab",
+  "icone": "textures/blocks/tuff"
+ },
+ "minecraft:tuff_stairs": {
+  "pt": "Escada de Tufo",
+  "en": "Tuff Stairs",
+  "icone": "textures/blocks/tuff"
+ },
+ "minecraft:tuff_wall": {
+  "pt": "Parede de Tufo",
+  "en": "Tuff Wall",
+  "icone": "textures/blocks/tuff"
+ },
  "minecraft:twisting_vines": {
   "pt": "Trepadeiras Retorcidas",
   "en": "Twisting Vines",
@@ -1907,20 +3668,75 @@
   "en": "Vines",
   "icone": "textures/blocks/vine"
  },
+ "minecraft:warped_door": {
+  "pt": "Porta Distorcida",
+  "en": "Warped Door",
+  "icone": "textures/items/warped_door"
+ },
+ "minecraft:warped_fence_gate": {
+  "pt": "Portão Distorcido",
+  "en": "Warped Fence Gate",
+  "icone": "textures/blocks/huge_fungus/warped_planks"
+ },
  "minecraft:warped_fungus": {
   "pt": "Fungo Distorcido",
   "en": "Warped Fungus",
   "icone": "textures/blocks/warped_fungus"
+ },
+ "minecraft:warped_hanging_sign": {
+  "pt": "Placa suspensa distorcida",
+  "en": "Warped Hanging Sign",
+  "icone": "textures/items/warped_hanging_sign"
+ },
+ "minecraft:warped_hyphae": {
+  "pt": "Hifas Distorcidas",
+  "en": "Warped Hyphae",
+  "icone": "textures/blocks/huge_fungus/warped_stem_side"
+ },
+ "minecraft:warped_nylium": {
+  "pt": "Nicélio Distorcido",
+  "en": "Warped Nylium",
+  "icone": "textures/blocks/warped_nylium_side"
+ },
+ "minecraft:warped_planks": {
+  "pt": "Tábuas Distorcidas",
+  "en": "Warped Planks",
+  "icone": "textures/blocks/huge_fungus/warped_planks"
+ },
+ "minecraft:warped_pressure_plate": {
+  "pt": "Placa de Pressão Distorcida",
+  "en": "Warped Pressure Plate",
+  "icone": "textures/blocks/huge_fungus/warped_planks"
+ },
+ "minecraft:warped_roots": {
+  "pt": "Raízes Distorcidas",
+  "en": "Warped Roots",
+  "icone": "textures/blocks/warped_roots"
  },
  "minecraft:warped_slab": {
   "pt": "Laje Distorcida",
   "en": "Warped Slab",
   "icone": "textures/blocks/huge_fungus/warped_planks"
  },
+ "minecraft:warped_stairs": {
+  "pt": "Escadas Distorcidas",
+  "en": "Warped Stairs",
+  "icone": "textures/blocks/huge_fungus/warped_planks"
+ },
+ "minecraft:warped_stem": {
+  "pt": "Caule Distorcido",
+  "en": "Warped Stem",
+  "icone": "textures/blocks/huge_fungus/warped_stem_side"
+ },
  "minecraft:warped_trapdoor": {
   "pt": "Alçapão Distorcido",
   "en": "Warped Trapdoor",
   "icone": "textures/blocks/huge_fungus/warped_trapdoor"
+ },
+ "minecraft:warped_wart_block": {
+  "pt": "Bloco de Fungos Distorcidos",
+  "en": "Warped Wart Block",
+  "icone": "textures/blocks/warped_wart_block"
  },
  "minecraft:water": {
   "pt": "Água",
@@ -1932,10 +3748,250 @@
   "en": "Water Bucket",
   "icone": "textures/items/bucket_water"
  },
+ "minecraft:waterlily": {
+  "pt": "Vitória-Régia",
+  "en": "Lily Pad",
+  "icone": "textures/blocks/waterlily"
+ },
+ "minecraft:waxed_chiseled_copper": {
+  "pt": "Cobre Cinzelado Encerado",
+  "en": "Waxed Chiseled Copper",
+  "icone": "textures/blocks/chiseled_copper"
+ },
+ "minecraft:waxed_copper": {
+  "pt": "Bloco de Cobre Encerado",
+  "en": "Waxed Block of Copper",
+  "icone": "textures/blocks/copper_block"
+ },
+ "minecraft:waxed_copper_bulb": {
+  "pt": "Lâmpada de Cobre Encerado",
+  "en": "Waxed Copper Bulb",
+  "icone": "textures/blocks/copper_bulb"
+ },
+ "minecraft:waxed_copper_door": {
+  "pt": "Porta de Cobre Encerado",
+  "en": "Waxed Copper Door",
+  "icone": "textures/blocks/copper_door_top"
+ },
+ "minecraft:waxed_copper_grate": {
+  "pt": "Grade de Cobre Encerado",
+  "en": "Waxed Copper Grate",
+  "icone": "textures/blocks/copper_grate"
+ },
+ "minecraft:waxed_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Encerado",
+  "en": "Waxed Copper Trapdoor",
+  "icone": "textures/blocks/copper_trapdoor"
+ },
+ "minecraft:waxed_cut_copper": {
+  "pt": "Cobre Lapidado Encerado",
+  "en": "Waxed Cut Copper",
+  "icone": "textures/blocks/cut_copper"
+ },
+ "minecraft:waxed_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Encerado",
+  "en": "Waxed Cut Copper Slab",
+  "icone": "textures/blocks/cut_copper"
+ },
+ "minecraft:waxed_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Encerado",
+  "en": "Waxed Cut Copper Stairs",
+  "icone": "textures/blocks/cut_copper"
+ },
+ "minecraft:waxed_exposed_chiseled_copper": {
+  "pt": "Cobre Cinzelado Exposto e Encerado",
+  "en": "Waxed Exposed Chiseled Copper",
+  "icone": "textures/blocks/exposed_chiseled_copper"
+ },
+ "minecraft:waxed_exposed_copper": {
+  "pt": "Cobre Exposto Encerado",
+  "en": "Waxed Exposed Copper",
+  "icone": "textures/blocks/exposed_copper"
+ },
+ "minecraft:waxed_exposed_copper_bulb": {
+  "pt": "Lâmpada de Cobre Exposto Encerado",
+  "en": "Waxed Exposed Copper Bulb",
+  "icone": "textures/blocks/exposed_copper_bulb"
+ },
+ "minecraft:waxed_exposed_copper_door": {
+  "pt": "Porta de Cobre Exposto Encerado",
+  "en": "Waxed Exposed Copper Door",
+  "icone": "textures/blocks/exposed_copper_door_top"
+ },
+ "minecraft:waxed_exposed_copper_grate": {
+  "pt": "Grade de Cobre Exposto Encerado",
+  "en": "Waxed Exposed Copper Grate",
+  "icone": "textures/blocks/exposed_copper_grate"
+ },
+ "minecraft:waxed_exposed_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Exposto Encerado",
+  "en": "Waxed Exposed Copper Trapdoor",
+  "icone": "textures/blocks/exposed_copper_trapdoor"
+ },
+ "minecraft:waxed_exposed_cut_copper": {
+  "pt": "Cobre Lapidado Exposto Encerado",
+  "en": "Waxed Exposed Cut Copper",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
+ "minecraft:waxed_exposed_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Exposto Encerado",
+  "en": "Waxed Exposed Cut Copper Slab",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
+ "minecraft:waxed_exposed_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Exposto Encerado",
+  "en": "Waxed Exposed Cut Copper Stairs",
+  "icone": "textures/blocks/exposed_cut_copper"
+ },
+ "minecraft:waxed_oxidized_chiseled_copper": {
+  "pt": "Cobre Cinzelado Oxidado e Encerado",
+  "en": "Waxed Oxidized Chiseled Copper",
+  "icone": "textures/blocks/oxidized_chiseled_copper"
+ },
+ "minecraft:waxed_oxidized_copper": {
+  "pt": "Cobre Oxidado Encerado",
+  "en": "Waxed Oxidized Copper",
+  "icone": "textures/blocks/oxidized_copper"
+ },
+ "minecraft:waxed_oxidized_copper_bulb": {
+  "pt": "Lâmpada de Cobre Oxidado Encerado",
+  "en": "Waxed Oxidized Copper Bulb",
+  "icone": "textures/blocks/oxidized_copper_bulb"
+ },
+ "minecraft:waxed_oxidized_copper_door": {
+  "pt": "Porta de Cobre Oxidado Encerado",
+  "en": "Waxed Oxidized Copper Door",
+  "icone": "textures/blocks/oxidized_copper_door_top"
+ },
+ "minecraft:waxed_oxidized_copper_grate": {
+  "pt": "Grade de Cobre Oxidado Encerado",
+  "en": "Waxed Oxidized Copper Grate",
+  "icone": "textures/blocks/oxidized_copper_grate"
+ },
+ "minecraft:waxed_oxidized_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Oxidado Encerado",
+  "en": "Waxed Oxidized Copper Trapdoor",
+  "icone": "textures/blocks/oxidized_copper_trapdoor"
+ },
+ "minecraft:waxed_oxidized_cut_copper": {
+  "pt": "Cobre Lapidado Oxidado Encerado",
+  "en": "Waxed Oxidized Cut Copper",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
+ "minecraft:waxed_oxidized_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Oxidado Encerado",
+  "en": "Waxed Oxidized Cut Copper Slab",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
+ "minecraft:waxed_oxidized_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Oxidado Encerado",
+  "en": "Waxed Oxidized Cut Copper Stairs",
+  "icone": "textures/blocks/oxidized_cut_copper"
+ },
+ "minecraft:waxed_weathered_chiseled_copper": {
+  "pt": "Cobre Cinzelado Desbotado e Encerado",
+  "en": "Waxed Weathered Chiseled Copper",
+  "icone": "textures/blocks/weathered_chiseled_copper"
+ },
+ "minecraft:waxed_weathered_copper": {
+  "pt": "Cobre Desbotado Encerado",
+  "en": "Waxed Weathered Copper",
+  "icone": "textures/blocks/weathered_copper"
+ },
+ "minecraft:waxed_weathered_copper_bulb": {
+  "pt": "Lâmpada de Cobre Desbotado Encerado",
+  "en": "Waxed Weathered Copper Bulb",
+  "icone": "textures/blocks/weathered_copper_bulb"
+ },
+ "minecraft:waxed_weathered_copper_door": {
+  "pt": "Porta de Cobre Desbotado Encerado",
+  "en": "Waxed Weathered Copper Door",
+  "icone": "textures/blocks/weathered_copper_door_top"
+ },
+ "minecraft:waxed_weathered_copper_grate": {
+  "pt": "Grade de Cobre Desbotado Encerado",
+  "en": "Waxed Weathered Copper Grate",
+  "icone": "textures/blocks/weathered_copper_grate"
+ },
+ "minecraft:waxed_weathered_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Desbotado Encerado",
+  "en": "Waxed Weathered Copper Trapdoor",
+  "icone": "textures/blocks/weathered_copper_trapdoor"
+ },
+ "minecraft:waxed_weathered_cut_copper": {
+  "pt": "Cobre Lapidado Desbotado Encerado",
+  "en": "Waxed Weathered Cut Copper",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:waxed_weathered_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Desbotado Encerado",
+  "en": "Waxed Weathered Cut Copper Slab",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:waxed_weathered_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Desbotado Encerado",
+  "en": "Waxed Weathered Cut Copper Stairs",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:weathered_chiseled_copper": {
+  "pt": "Cobre Cinzelado Desbotado",
+  "en": "Weathered Chiseled Copper",
+  "icone": "textures/blocks/weathered_chiseled_copper"
+ },
+ "minecraft:weathered_copper": {
+  "pt": "Cobre Desbotado",
+  "en": "Weathered Copper",
+  "icone": "textures/blocks/weathered_copper"
+ },
+ "minecraft:weathered_copper_bulb": {
+  "pt": "Lâmpada de Cobre Desbotado",
+  "en": "Weathered Copper Bulb",
+  "icone": "textures/blocks/weathered_copper_bulb"
+ },
+ "minecraft:weathered_copper_door": {
+  "pt": "Porta de Cobre Desbotado",
+  "en": "Weathered Copper Door",
+  "icone": "textures/items/weathered_copper_door"
+ },
+ "minecraft:weathered_copper_grate": {
+  "pt": "Grade de Cobre Desbotado",
+  "en": "Weathered Copper Grate",
+  "icone": "textures/blocks/weathered_copper_grate"
+ },
+ "minecraft:weathered_copper_trapdoor": {
+  "pt": "Alçapão de Cobre Desbotado",
+  "en": "Weathered Copper Trapdoor",
+  "icone": "textures/blocks/weathered_copper_trapdoor"
+ },
+ "minecraft:weathered_cut_copper": {
+  "pt": "Cobre Lapidado Desbotado",
+  "en": "Weathered Cut Copper",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:weathered_cut_copper_slab": {
+  "pt": "Laje de Cobre Lapidado Desbotado",
+  "en": "Weathered Cut Copper Slab",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:weathered_cut_copper_stairs": {
+  "pt": "Escada de Cobre Lapidado Desbotado",
+  "en": "Weathered Cut Copper Stairs",
+  "icone": "textures/blocks/weathered_cut_copper"
+ },
+ "minecraft:web": {
+  "pt": "Teia",
+  "en": "Cobweb",
+  "icone": "textures/blocks/web"
+ },
  "minecraft:weeping_vines": {
   "pt": "Trepadeiras Choronas",
   "en": "Weeping Vines",
   "icone": "textures/blocks/weeping_vines_base"
+ },
+ "minecraft:wet_sponge": {
+  "pt": "Esponja Úmida",
+  "en": "Wet Sponge",
+  "icone": "textures/blocks/sponge_wet"
  },
  "minecraft:wheat": {
   "pt": "Trigo",
@@ -1952,24 +4008,60 @@
   "en": "White Carpet",
   "icone": "textures/blocks/wool_colored_white"
  },
+ "minecraft:white_concrete": {
+  "pt": "Concreto Branco",
+  "en": "White Concrete",
+  "icone": "textures/blocks/concrete_white"
+ },
+ "minecraft:white_concrete_powder": {
+  "pt": "Cimento Branco",
+  "en": "White Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_white"
+ },
  "minecraft:white_dye": {
-  "pt": "white_dye",
-  "en": "white_dye"
+  "pt": "Corante Branco",
+  "en": "White Dye",
+  "icone": "textures/items/dye_powder_white_new"
+ },
+ "minecraft:white_tulip": {
+  "pt": "Tulipa Branca",
+  "en": "White Tulip",
+  "icone": "textures/blocks/flower_tulip_white"
  },
  "minecraft:white_wool": {
   "pt": "Lã Branca",
   "en": "White Wool",
   "icone": "textures/blocks/wool_colored_white"
  },
+ "minecraft:wind_charge": {
+  "pt": "Carga de Vento",
+  "en": "Wind Charge",
+  "icone": "textures/items/wind_charge"
+ },
+ "minecraft:wither_rose": {
+  "pt": "Rosa do Wither",
+  "en": "Wither Rose",
+  "icone": "textures/blocks/flower_wither_rose"
+ },
  "minecraft:wooden_axe": {
   "pt": "Machado de Madeira",
   "en": "Wooden Axe",
   "icone": "textures/items/wood_axe"
  },
+ "minecraft:wooden_door": {
+  "pt": "Porta de Carvalho",
+  "en": "Oak Door",
+  "icone": "textures/items/door_wood"
+ },
  "minecraft:wooden_pickaxe": {
   "pt": "Picareta de Madeira",
   "en": "Wooden Pickaxe",
   "icone": "textures/items/wood_pickaxe"
+ },
+ "minecraft:wooden_pressure_plate": {
+  "pt": "Placa de Pressão de Carvalho",
+  "en": "Oak Pressure Plate",
+  "icone": "textures/blocks/planks_oak"
  },
  "minecraft:wooden_shovel": {
   "pt": "Pá de Madeira",
@@ -1978,7 +4070,18 @@
  },
  "minecraft:wooden_sword": {
   "pt": "Espada de Madeira",
-  "en": "Wooden Sword"
+  "en": "Wooden Sword",
+  "icone": "textures/items/wood_sword"
+ },
+ "minecraft:yellow_concrete": {
+  "pt": "Concreto Amarelo",
+  "en": "Yellow Concrete",
+  "icone": "textures/blocks/concrete_yellow"
+ },
+ "minecraft:yellow_concrete_powder": {
+  "pt": "Cimento Amarelo",
+  "en": "Yellow Concrete Powder",
+  "icone": "textures/blocks/concrete_powder_yellow"
  },
  "minecraft:yellow_dye": {
   "pt": "Corante Amarelo",
@@ -1986,8 +4089,13 @@
   "icone": "textures/items/dye_powder_yellow"
  },
  "minecraft:yellow_wool": {
-  "pt": "yellow_wool",
-  "en": "yellow_wool",
+  "pt": "Lã Amarela",
+  "en": "Yellow Wool",
   "icone": "textures/blocks/wool_colored_yellow"
+ },
+ "minecraft:zombie_head": {
+  "pt": "Cabeça de Zumbi",
+  "en": "Zombie Head",
+  "icone": "textures/blocks/soul_sand"
  }
 }

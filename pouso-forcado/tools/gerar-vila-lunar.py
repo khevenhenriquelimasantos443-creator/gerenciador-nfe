@@ -86,13 +86,13 @@ def converter(nome, props):
         return ("minecraft:glowstone", {})
     if nome == "minecraft:prismarine":
         return ("minecraft:prismarine", {})
-    if nome == "minecraft:cobweb":
+    if nome == "minecraft:web":
         return ("minecraft:web", {})
     if nome == "minecraft:gray_carpet":
         return ("minecraft:gray_carpet", {})
     if nome.endswith("_sapling"):
         return (nome, {"age_bit": False})
-    if nome == "minecraft:dead_bush":
+    if nome == "minecraft:deadbush":
         return ("minecraft:deadbush", {})
     if nome == "minecraft:dirt":
         return ("minecraft:dirt", {})

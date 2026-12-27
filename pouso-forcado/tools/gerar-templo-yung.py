@@ -376,7 +376,7 @@ def bedrock(nome, p):
             d = f
         return "minecraft:lever", {"lever_direction": d, "open_bit": B(p.get("powered"))}
     if n == "chain":
-        return "minecraft:chain", {"pillar_axis": p.get("axis", "y")}
+        return "minecraft:iron_chain", {"pillar_axis": p.get("axis", "y")}
     if n == "campfire":
         return "minecraft:campfire", {"minecraft:cardinal_direction": p.get("facing", "north"), "extinguished": not B(p.get("lit", "true"))}
     if n == "composter":

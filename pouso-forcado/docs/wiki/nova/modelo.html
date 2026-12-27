@@ -234,6 +234,42 @@ code { font: 500 0.88em var(--f-mono); background: var(--painel-2); border: 1px 
 .ferr p { color: var(--texto-2); font-size: 0.96rem; }
 .ferr h3 code { font-size: 0.95rem; }
 
+.cap { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cap:hover { border-color: var(--acento); }
+.cap p { margin: 0; }
+.prints { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.guia .tab-rolagem { margin: 12px 0; }
+.guia table { min-width: 0; }
+.guia ul, .guia ol { padding-left: 20px; display: grid; gap: 6px; }
+
+/* receitas */
+.lista-itens { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-bottom: 16px; }
+.item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 8px; background: var(--painel); color: var(--texto); font: inherit; font-size: 0.95rem; line-height: 1.3; text-align: left; }
+button.item { cursor: pointer; width: 100%; }
+button.item:hover { border-color: var(--acento); }
+.item small { display: block; color: var(--texto-2); font-size: 0.8rem; }
+.ico { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background-repeat: no-repeat; }
+.ico.letra { display: grid; place-items: center; border-radius: 6px; background: var(--painel-2); border: 1px solid var(--linha); color: var(--texto-2); font: 700 0.9rem var(--f-mono); }
+.janela { width: min(760px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0 auto; padding: 0; border: 0; border-inline: 1px solid var(--linha); background: var(--fundo); color: var(--texto); }
+.janela[open] { display: grid; grid-template-rows: auto 1fr; }
+.janela::backdrop { background: rgba(0, 0, 0, 0.6); }
+.jan-topo { display: flex; align-items: center; gap: 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; border-bottom: 1px solid var(--linha); background: var(--painel); }
+.jan-topo h2 { font-size: 1.15rem; margin: 0; outline: none; overflow-wrap: anywhere; }
+.jan-corpo { overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; align-content: start; }
+.jan-corpo > h3 { margin-top: 10px; font-size: 1.05rem; }
+.jan-corpo p { margin: 0; }
+.missao, .receita { border: 1px solid var(--linha); border-radius: 10px; background: var(--painel); padding: 14px; display: grid; gap: 8px; }
+.missao h3 { font-size: 1rem; }
+.missao p, .receita p { color: var(--texto-2); font-size: 0.93rem; }
+.missao b { color: var(--texto); font-weight: 600; }
+.receita .maq { font: 600 0.85rem var(--f-mono); color: var(--acento-texto); background: none; border: 0; padding: 0; text-align: left; }
+button.maq { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+.receita .rot { font: 600 0.78rem var(--f-mono); color: var(--texto-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.receita .itens { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.mesa { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+.mesa > * { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--linha); border-radius: 4px; background: var(--painel-2); color: inherit; }
+.mesa button { cursor: pointer; }
+
 /* novidades e créditos */
 .novas { list-style: none; margin: 0; padding: 0; display: grid; max-width: 820px; border-top: 1px solid var(--linha); }
 .novas li { display: grid; grid-template-columns: 78px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
@@ -289,8 +325,8 @@ tr:last-child td { border-bottom: 0; }
       <div><dt>{{N_RECEITAS}}+</dt><dd>receitas</dd></div>
     </dl>
     <nav class="sumario" aria-label="Seções da página">
-      <a href="#queda">A queda</a><a href="#deserto">Como é viver aqui</a><a href="#comecar">Primeiros passos</a><a href="#instalar">Instalar</a>
-      <a href="#caminho">O caminho</a><a href="#mods">Os 50 capítulos</a><a href="#ferramentas">Ferramentas do jogo</a><a href="#comandos">Comandos</a><a href="#perguntas">Perguntas</a>
+      <a href="#receitas">Receitas</a><a href="#mods">Missões</a><a href="#guia">Guia</a><a href="#instalar">Instalar</a><a href="#comecar">Primeiros passos</a>
+      <a href="#queda">A queda</a><a href="#deserto">Como é viver aqui</a><a href="#prints">Imagens</a><a href="#caminho">O caminho</a><a href="#ferramentas">Ferramentas do jogo</a><a href="#comandos">Comandos</a><a href="#perguntas">Perguntas</a>
       <a href="#novidades">Novidades</a><a href="#creditos">Créditos</a>
     </nav>
   </div>
@@ -353,7 +389,7 @@ tr:last-child td { border-bottom: 0; }
       </article>
       <article class="regra">
         <h3><img class="pix" src="{{ICO_CACTO}}" alt="">Os animais vêm do céu</h3>
-        <p>Animais não vivem aqui. Eles chegam nas cápsulas de carga que caem do céu.</p>
+        <p>Animais não vivem aqui. Eles chegam em casais, nas cápsulas de carga: cai uma a cada 10 dias, com aviso e coordenadas.</p>
       </article>
     </div>
   </div>
@@ -379,14 +415,26 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </section>
 
+<section id="prints">
+  <div class="cx">
+    <div class="cab"><h2>Imagens do jogo</h2><p>Capturas do jogo rodando num celular.</p></div>
+    <div class="prints">
+      <figure class="foto"><img loading="lazy" width="1200" height="675" src="{{BASE}}img/print1.webp" alt="O avião caído na areia, com um buraco no casco."><figcaption>O avião caído: o seu abrigo.</figcaption></figure>
+      <figure class="foto"><img loading="lazy" width="1200" height="675" src="{{BASE}}img/print2.webp" alt="Uma base com máquinas ao lado de uma plantação."><figcaption>Base com plantação.</figcaption></figure>
+      <figure class="foto"><img loading="lazy" width="1200" height="675" src="{{BASE}}img/print3.webp" alt="Uma fileira de máquinas ligadas por cabos."><figcaption>Máquinas ligadas por cabos.</figcaption></figure>
+      <figure class="foto"><img loading="lazy" width="1200" height="675" src="{{BASE}}img/print4.webp" alt="O Esqueleto Evoluído Gigante na superfície da Lua."><figcaption>O chefe da Lua.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <section id="comecar" class="faixa">
   <div class="cx">
     <div class="cab"><h2>Primeiros passos</h2><p>Do download à primeira água, em cinco passos.</p></div>
     <ol class="passos">
       <li><div><b>Baixe o add-on</b><span>O arquivo é o <code>pouso-forcado.mcaddon</code>, com cerca de {{TAMANHO_MB}} MB.</span></div></li>
-      <li><div><b>Abra no Minecraft</b><span>O jogo importa os dois packs e cria o mundo Pouso Forçado. As instruções por aparelho estão logo abaixo.</span></div></li>
+      <li><div><b>Abra no Minecraft</b><span>O jogo importa os três pacotes e cria o mundo Pouso Forçado. As instruções por aparelho estão logo abaixo.</span></div></li>
       <li><div><b>Entre no mundo</b><span>Jogar, aba Mundos, Pouso Forçado. Os packs já vêm ativados: não precisa ligar experimentos.</span></div></li>
-      <li><div><b>Pegue o Condensador de Água</b><span>Ele está no baú do avião. Ponha no chão: ele tira água do ar. Plante as mudas e faça as primeiras ferramentas.</span></div></li>
+      <li><div><b>Pegue o que sobrou no baú do avião</b><span>Há 6 potes de água boa, pão, tochas, terra e 2 mudas de carvalho. Plante uma muda e faça a Peneira: a areia dá o ferro do Condensador de Água.</span></div></li>
       <li><div><b>Siga o Diário de Bordo</b><span>Cada missão ensina o próximo passo e dá recompensa.</span></div></li>
     </ol>
   </div>
@@ -403,7 +451,7 @@ tr:last-child td { border-bottom: 0; }
       <ol>
         <li><strong>Baixe</strong> o <code>pouso-forcado.mcaddon</code>, pelo navegador ou pelo app do GitHub.</li>
         <li>Abra a pasta <strong>Downloads</strong> no gerenciador de arquivos e toque no arquivo.</li>
-        <li>Escolha <strong>Minecraft</strong> em "Abrir com". O jogo importa os dois packs e o mundo.</li>
+        <li>Escolha <strong>Minecraft</strong> em "Abrir com". O jogo importa os três pacotes e o mundo.</li>
       </ol>
       <details>
         <summary>Apareceu "nenhum app pode abrir"</summary>
@@ -414,7 +462,7 @@ tr:last-child td { border-bottom: 0; }
       <ol>
         <li><strong>Baixe</strong> o <code>pouso-forcado.mcaddon</code> pelo Safari. Ele vai para o app <strong>Arquivos</strong>, na pasta Downloads.</li>
         <li>No app Arquivos, toque e segure o arquivo, depois <strong>Compartilhar</strong> e <strong>Minecraft</strong>.</li>
-        <li>O jogo importa os dois packs e o mundo.</li>
+        <li>O jogo importa os três pacotes e o mundo.</li>
       </ol>
     </div>
     <div class="cta" style="margin-top:20px">
@@ -442,6 +490,24 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </section>
 
+<section id="guia">
+  <div class="cx">
+    <div class="cab"><h2>Guia rápido</h2><p>As regras e os números desta versão ({{VERSAO}}). Toque num assunto.</p></div>
+    <div class="dicas guia">
+      <details><summary>Água e sede</summary><div><p>A água do corpo vai de 0 a 100 e cai o tempo todo, mais rápido suando e correndo. Abaixo de 10 vêm fraqueza e lentidão; em 0, dano.</p><div class="tab-rolagem"><table><thead><tr><th>Água</th><th>Hidrata</th><th>Efeito</th></tr></thead><tbody><tr><td>Excelente</td><td>+25</td><td>esfria 1 °C e regenera um pouco</td></tr><tr><td>Boa</td><td>+25</td><td>esfria 0,5 °C</td></tr><tr><td>Suja</td><td>+25</td><td>25% de chance de Fome e 25% de Veneno</td></tr><tr><td>Muito suja</td><td>+15</td><td>náusea, veneno e fome</td></tr><tr><td>Imprópria (salgada)</td><td>+10</td><td>depois desidrata: tira uns 20</td></tr></tbody></table></div><ul><li>A garrafa de água do jogo e qualquer poça são salgadas.</li><li>Água ruim fervida na fornalha ou na fogueira vira Água Boa.</li><li>O <strong>Condensador de Água</strong> enche 1 balde a cada 30 s. O <strong>Avançado</strong>, 1 a cada 10 s, e guarda 4.</li><li>O <strong>Camel Pack</strong> guarda 4 garrafas e dá água sozinho.</li></ul></div></details>
+      <details><summary>Calor, frio e ar</summary><div><p>O corpo normal fica em 37 °C. De dia o ar ao sol faz 50 °C; a sombra tira 14.</p><ul><li><strong>Insolação</strong> a partir de 39, 41 e 43 °C: lentidão, depois fraqueza, depois dano.</li><li><strong>Hipotermia</strong> em 35, 32 e 30 °C.</li><li>Couro esquenta, ferro esquenta ao sol e diamante refresca.</li><li>O <strong>ar</strong> cai no subsolo perto de fogo, tochas e lava, e ao ar livre na tempestade. A Máscara de Gás segura; cada filtro recarrega 500.</li></ul></div></details>
+      <details><summary>Comida</summary><div><ul><li>Comida crua rende 1 de fome, cozida 2 e pão 3. Os pratos do HarvestCraft e do Farmer's Delight rendem mais.</li><li>A vida só volta com fome 7 ou mais.</li><li>Repetir a mesma comida rende 75%, 50% e depois 25%.</li><li>As plantações crescem devagar. Terra molhada e a Estufa (área de 9×9) ajudam.</li><li>No <strong>Varal</strong>, carne podre vira couro e carne crua vira charque em 5 minutos.</li></ul></div></details>
+      <details><summary>Noite, horda e tempestade</summary><div><ul><li>De dia, os monstros da superfície se enterram na areia.</li><li><strong>Horda</strong> a cada 10 noites: 3 ondas, com 8 monstros mais 1 por dia de mundo, até 30.</li><li><strong>Tempestade de areia</strong>: em média uma a cada 45 minutos de jogo, por 15 minutos. Dá mais sede e traz o Golem de Areia.</li><li>O <strong>Saco de Dormir</strong> pula a noite, menos na da horda ou com monstro perto.</li></ul></div></details>
+      <details><summary>Tudo sai da areia</summary><div><ul><li><strong>Martelo</strong>: pedregulho vira cascalho, depois areia, depois poeira.</li><li><strong>Peneira</strong>: terra, areia, cascalho e poeira soltam pedaços de minério, sementes e pedras. 4 pedaços = 1 minério bruto.</li><li><strong>Barril</strong>: folhas, mudas e restos viram terra.</li><li><strong>Cadinho</strong>: pedra vira lava com fogo embaixo.</li></ul><p>Na busca de receitas, procure "Peneira" para ver o que cada bloco solta e a chance.</p></div></details>
+      <details><summary>Energia</summary><div><p>Tudo usa RF. Geradores mandam para a bateria ligada a eles e as máquinas puxam dela, encostadas ou por até 64 cabos.</p><div class="tab-rolagem"><table><thead><tr><th>Gerador</th><th>Rende</th><th>Precisa</th></tr></thead><tbody><tr><td>Painel Solar</td><td>40 RF/t</td><td>dia e céu aberto</td></tr><tr><td>Moinho de Vento</td><td>40, 80 ou 120 RF/t</td><td>altura 50, 60 ou 75, com os 4 lados livres</td></tr><tr><td>Gerador a Carvão</td><td>80 RF/t</td><td>carvão, madeira ou gravetos</td></tr></tbody></table></div><p>A Bateria guarda 60.000 RF. Depois vêm os geradores do Powah!, do Mekanism, do Ender IO e do Immersive Engineering, e os reatores.</p></div></details>
+      <details><summary>Ferramentas do Tinkers e Fundição</summary><div><ol><li>Faça Padrões em Branco e uma Mesa de Moldes.</li><li>No Construtor de Peças, faça as peças: madeira, pedra, sílex, cacto, osso ou obsidiana.</li><li>Na Estação de Ferramentas, monte, conserte e modifique.</li><li>Peça de metal sai da <strong>Fundição</strong>: piso de 3×3 de Tijolos Refratários, interior vazio de 3×3 e parede em volta com o controlador, de 1 a 4 camadas.</li></ol><p>Um lingote são 144 mB, e minério bruto rende o dobro. Cobre + estanho (3 para 1) viram bronze; ferro derretido + carvão vira aço.</p></div></details>
+      <details><summary>Monstros e chefes</summary><div><div class="tab-rolagem"><table><thead><tr><th>Monstro</th><th>Vida</th><th>Onde</th></tr></thead><tbody><tr><td>Escorpião do Deserto</td><td>16</td><td>deserto e servo do Faraó</td></tr><tr><td>Múmia</td><td>30</td><td>noite, masmorras e hordas</td></tr><tr><td>Golem de Areia</td><td>60</td><td>só na tempestade de areia</td></tr><tr><td>Faraó Amaldiçoado</td><td>300</td><td>Ídolo Amaldiçoado, à noite</td></tr><tr><td>Esqueleto Evoluído Gigante</td><td>150</td><td>masmorra da Base de Pesquisa Lunar</td></tr></tbody></table></div><p>O Faraó chama 3 servos a cada 12 segundos e solta uma rajada de areia a cada 7, que pega até 7 blocos. Com metade da vida, chama uma tempestade. Lute de longe, com arco. Ele deixa o Coração do Faraó, que vai no motor da nave.</p></div></details>
+      <details><summary>Peças da nave</summary><div><p>A <strong>Montadora</strong> faz tudo: ingredientes no baú de cima, peça pronta no de baixo.</p><div class="tab-rolagem"><table><thead><tr><th>Peça</th><th>Ingredientes</th></tr></thead><tbody><tr><td>Placa de Casco (12)</td><td>3 ferro + 2 cobre</td></tr><tr><td>Circuito</td><td>2 redstone + 1 ouro + 1 cobre</td></tr><tr><td>Célula de Combustível (8)</td><td>4 carvão + 1 Água Boa + 1 ferro</td></tr><tr><td>Computador de Bordo (1)</td><td>6 circuitos + 1 diamante + 4 vidros + 4 ouro</td></tr><tr><td>Motor da Nave (1)</td><td>Coração do Faraó + 4 blocos de ferro + 4 circuitos + 1 Bateria</td></tr></tbody></table></div></div></details>
+      <details><summary>Ir para a Lua e voltar</summary><div><ol><li>Faça a Máscara, o Equipamento de Oxigênio e tanques cheios. O tanque leve dura 6 min 45 s, o médio 13 min 30 s e o pesado 20 min 15 s.</li><li>Monte o Foguete Tier 1 na Bancada da NASA e ponha no meio de 9 plataformas (3×3).</li><li>Encha com 1.000 mB de combustível, que vem do petróleo.</li><li>Para voltar, leve 9 plataformas, um Carregador, energia e mais 700 mB.</li></ol><p>A Bússola do Avião aponta para a Base de Pesquisa Lunar. A chave do chefe abre o baú com o Núcleo de Salto. Sem oxigênio você perde vida a cada 5 segundos; o Distribuidor de Bolha deixa respirar em volta dele.</p></div></details>
+    </div>
+  </div>
+</section>
+
 <section id="caminho" class="faixa">
   <div class="cx">
     <div class="cab"><h2>O caminho até a decolagem</h2><p>As etapas do caminho principal, na ordem em que o Diário as abre.</p></div>
@@ -463,7 +529,7 @@ tr:last-child td { border-bottom: 0; }
   <div class="cx">
     <div class="cab">
       <h2>{{N_CAPITULOS}} capítulos do Diário</h2>
-      <p>Cada mod recriado tem o seu capítulo no Diário de Bordo, com missões e recompensas. As mecânicas e os números seguem os do mod original e o código é próprio. A arte é a do mod quando a licença permite; nos outros casos, foi desenhada para o projeto (veja os créditos).</p>
+      <p>Toque num capítulo para ver todas as missões, o que cada uma pede e a recompensa. Cada mod recriado tem o seu. As mecânicas e os números seguem os do mod original e o código é próprio. A arte é a do mod quando a licença permite; nos outros casos, foi desenhada para o projeto (veja os créditos).</p>
     </div>
     <div class="filtros">
       <div class="busca"><label for="busca">Buscar capítulo ou mod</label><input id="busca" type="search" placeholder="Ex.: Mekanism, fundição, jetpack" autocomplete="off"></div>
@@ -475,7 +541,19 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </section>
 
-<section id="ferramentas" class="faixa">
+<section id="receitas" class="faixa">
+  <div class="cx">
+    <div class="cab"><h2>Receitas</h2><p>O mesmo Catálogo do jogo: como fazer cada item, onde ele é usado, em que máquina, e de onde ele cai. São {{N_ITENS_CAT}} itens e {{N_RECEITAS_CAT}} receitas.</p></div>
+    <div class="filtros">
+      <div class="busca"><label for="q-item">Buscar item</label><input id="q-item" type="search" placeholder="Ex.: peneira, bronze, tanque" autocomplete="off"></div>
+      <p class="contagem" id="n-item" aria-live="polite">Digite pelo menos 2 letras.</p>
+    </div>
+    <div class="lista-itens" id="lista-itens"></div>
+    <p><button class="btn btn-s" id="mais-itens" type="button" hidden>Mostrar mais</button></p>
+  </div>
+</section>
+
+<section id="ferramentas">
   <div class="cx">
     <div class="cab"><h2>Ferramentas do jogo</h2><p>Além dos mods, o add-on traz ferramentas para você não precisar de wiki aberta ao lado.</p></div>
     <div class="ferr">
@@ -489,7 +567,7 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </section>
 
-<section id="comandos">
+<section id="comandos" class="faixa">
   <div class="cx">
     <div class="cab"><h2>Comandos úteis</h2><p>Funcionam no chat, sem precisar ligar trapaças. Cada um responde com as coordenadas, a distância e a direção do lugar mais perto.</p></div>
     <div class="ferr">
@@ -555,6 +633,11 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </section>
 
+<dialog class="janela" id="janela" aria-labelledby="jan-t">
+  <div class="jan-topo"><button class="btn btn-s" id="jan-volta" type="button">Voltar</button><h2 id="jan-t" tabindex="-1"></h2></div>
+  <div class="jan-corpo" id="jan-corpo"></div>
+</dialog>
+
 <footer class="rodape">
   <div class="cx">
     <span class="mono">Pouso Forçado {{VERSAO}} · Minecraft Bedrock 26.30+</span>
@@ -616,10 +699,10 @@ tr:last-child td { border-bottom: 0; }
   Object.keys(CATS).forEach(function (k) { botaoCat(k, CATS[k]); });
   var normal = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
   CAPS.forEach(function (c) {
-    var a = document.createElement("article"); a.className = "cap"; a.dataset.cat = c.cat; a.dataset.busca = normal(c.nome + " " + c.desc);
+    var a = document.createElement("button"); a.type = "button"; a.className = "cap"; a.addEventListener("click", function () { abre({ cap: c.id }); }); a.dataset.cat = c.cat; a.dataset.busca = normal(c.nome + " " + c.desc);
     var h = document.createElement("h3"); h.textContent = c.nome;
     var p = document.createElement("p"); p.textContent = c.desc;
-    var t = document.createElement("span"); t.className = "etiqueta"; t.textContent = CATS[c.cat];
+    var t = document.createElement("span"); t.className = "etiqueta"; t.textContent = CATS[c.cat] + " · " + c.n + (c.n === 1 ? " missão" : " missões");
     a.appendChild(h); a.appendChild(p); a.appendChild(t); grade.appendChild(a);
   });
   function desenha() {
@@ -633,6 +716,118 @@ tr:last-child td { border-bottom: 0; }
   }
   $("busca").addEventListener("input", function (e) { estado.q = e.target.value; desenha(); });
   desenha();
+
+  // Janela (missões de um capítulo ou um item). Cada abertura entra no histórico: o "voltar" do celular volta uma tela.
+  var BASE = "{{BASE}}", jan = $("janela"), corpo = $("jan-corpo"), pilha = [], cache = {};
+  function busca(nome) {
+    if (!cache[nome]) cache[nome] = fetch(BASE + "dados/" + nome + ".json?v={{VERSAO}}").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function (e) { delete cache[nome]; throw e; });
+    return cache[nome];
+  }
+  function el(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; }
+  function abre(tela) { pilha.push(tela); try { history.pushState({ pf: pilha.length }, ""); } catch (e) {} mostraTela(); }
+  function volta() { if (history.state && history.state.pf) history.back(); else { pilha.pop(); mostraTela(); } }
+  window.addEventListener("popstate", function (e) { pilha.length = Math.min(pilha.length, (e.state && e.state.pf) || 0); mostraTela(); });
+  $("jan-volta").addEventListener("click", volta);
+  jan.addEventListener("cancel", function (e) { e.preventDefault(); volta(); });
+  function mostraTela() {
+    var t = pilha[pilha.length - 1];
+    if (!t) { if (jan.open) jan.close(); document.documentElement.style.overflow = ""; return; }
+    if (!jan.open) jan.showModal();
+    document.documentElement.style.overflow = "hidden";
+    corpo.replaceChildren(el("p", "", "Carregando…"));
+    (t.cap ? telaCapitulo(t.cap) : telaItem(t.item)).then(function () { if (pilha[pilha.length - 1] !== t) return; corpo.scrollTop = 0; $("jan-t").focus({ preventScroll: true }); })
+      .catch(function () { corpo.replaceChildren(el("p", "", "Não deu para carregar. Confira a internet e tente de novo.")); });
+  }
+  function pilhas(l) { return l.map(function (p) { return p[0] + "x " + p[1]; }).join(", "); }
+  function telaCapitulo(id) {
+    var c = CAPS.filter(function (x) { return x.id === id; })[0];
+    $("jan-t").textContent = c.nome;
+    return busca("missoes").then(function (d) {
+      var cap = d.caps.filter(function (x) { return x.id === id; })[0];
+      corpo.replaceChildren(el("p", "", c.desc));
+      cap.m.forEach(function (m, i) {
+        var a = el("article", "missao"); a.appendChild(el("h3", "", (i + 1) + ". " + m.t)); a.appendChild(el("p", "", m.d));
+        [["Objetivo: ", m.o], ["Recompensa: ", pilhas(m.r)], ["Escolha 1: ", m.e ? pilhas(m.e) : ""]].forEach(function (x) { if (!x[1]) return; var p = el("p"); p.appendChild(el("b", "", x[0])); p.appendChild(document.createTextNode(x[1])); a.appendChild(p); });
+        corpo.appendChild(a);
+      });
+    });
+  }
+
+  // Receitas.
+  function icone(d, i) {
+    var it = d.itens[i], e;
+    if (it[2] < 0) { e = el("span", "ico letra", it[0].charAt(0).toUpperCase()); }
+    else { e = el("span", "ico"); e.style.backgroundImage = "url(" + BASE + "img/icones.webp?v={{VERSAO}})"; e.style.backgroundPosition = "-" + (it[2] % 64) * 32 + "px -" + Math.floor(it[2] / 64) * 32 + "px"; }
+    e.setAttribute("aria-hidden", "true"); return e;
+  }
+  function botaoItem(d, i, antes, depois) {
+    var b = el("button", "item"); b.type = "button"; b.appendChild(icone(d, i));
+    var t = el("span", "", (antes || "") + d.itens[i][0]); t.appendChild(el("small", "", depois || d.mods[d.itens[i][1]])); b.appendChild(t);
+    b.addEventListener("click", function () { abre({ item: i }); }); return b;
+  }
+  function linha(d, l) {
+    var q = l[2] ? l[1] + " a " + l[2] : l[1];
+    return botaoItem(d, l[0], q + "x ", l[3] !== undefined ? String(l[3]).replace(".", ",") + "% de chance" : "");
+  }
+  function receita(d, r) {
+    var a = el("article", "receita"), m;
+    if (r.b !== undefined) { m = el("button", "maq", d.maq[r.m]); m.type = "button"; m.addEventListener("click", function () { abre({ item: r.b }); }); } else m = el("p", "maq", d.maq[r.m]);
+    a.appendChild(m);
+    if (r.g) {
+      var g = el("div", "mesa");
+      for (var y = 0; y < 3; y++) for (var x = 0; x < 3; x++) {
+        var ch = (r.g[0][y] || "").charAt(x), id = r.g[1][ch];
+        if (id === undefined) { g.appendChild(el("span")); continue; }
+        var b = el("button"); b.type = "button"; b.title = d.itens[id][0]; b.setAttribute("aria-label", d.itens[id][0]); b.appendChild(icone(d, id));
+        (function (i) { b.addEventListener("click", function () { abre({ item: i }); }); })(id); g.appendChild(b);
+      }
+      a.appendChild(g);
+    }
+    [["Entra", r.e], ["Sai", r.s]].forEach(function (p) { if (!p[1].length) return; a.appendChild(el("p", "rot", p[0])); var k = el("div", "itens"); p[1].forEach(function (l) { k.appendChild(linha(d, l)); }); a.appendChild(k); });
+    if (r.n !== undefined) a.appendChild(el("p", "", d.notas[r.n]));
+    return a;
+  }
+  function bloco(d, titulo, lista) {
+    if (!lista.length) return;
+    corpo.appendChild(el("h3", "", titulo + " (" + lista.length + ")"));
+    var caixa = el("div"); caixa.style.display = "grid"; caixa.style.gap = "12px"; corpo.appendChild(caixa);
+    var n = 0, mais = el("button", "btn btn-s", "Mostrar mais"); mais.type = "button";
+    function soma() { lista.slice(n, n + 12).forEach(function (r) { caixa.appendChild(receita(d, r)); }); n += 12; mais.hidden = n >= lista.length; }
+    mais.addEventListener("click", soma); corpo.appendChild(mais); soma();
+  }
+  function telaItem(i) {
+    return busca("itens").then(function (d) {
+      $("jan-t").textContent = d.itens[i][0];
+      var topo = el("div", "item"); topo.appendChild(icone(d, i)); topo.appendChild(el("span", "", d.mods[d.itens[i][1]])); corpo.replaceChildren(topo);
+      var tem = function (l) { return l.some(function (x) { return x[0] === i; }); };
+      var fazer = d.receitas.filter(function (r) { return tem(r.s); }), usar = d.receitas.filter(function (r) { return tem(r.e) || r.b === i; });
+      var MODO = { "Tinkers' Construct": "Montado nas mesas do Tinkers: as peças saem do Construtor de Peças ou da Fundição e a ferramenta é montada na Estação. Blocos de slime aparecem no mundo.", "Pam's HarvestCraft": "Colhido no mundo: das plantações, das hortas ou das árvores do HarvestCraft.", "Artifacts": "Saque de baús e estruturas do mapa.", "Galacticraft": "Encontrado na Lua.", "Chisel": "Encontrado no mundo." };
+      if (!fazer.length) { corpo.appendChild(el("h3", "", "Como conseguir")); corpo.appendChild(el("p", "", MODO[d.mods[d.itens[i][1]]] || "Sem receita no Catálogo: vem do mundo, de um baú, de um monstro ou de uma missão.")); }
+      bloco(d, "Como conseguir", fazer); bloco(d, "Onde usar", usar);
+      if (!fazer.length && !usar.length) corpo.appendChild(el("p", "", "Nenhuma receita usa este item."));
+    });
+  }
+  var achados = [], vistosItens = 0;
+  function maisItens(d) {
+    achados.slice(vistosItens, vistosItens + 40).forEach(function (i) { $("lista-itens").appendChild(botaoItem(d, i)); });
+    vistosItens += 40; $("mais-itens").hidden = vistosItens >= achados.length;
+  }
+  function procuraItem() {
+    var q = normal($("q-item").value.trim());
+    if (q.length < 2) { achados = []; $("lista-itens").replaceChildren(); $("mais-itens").hidden = true; $("n-item").textContent = "Digite pelo menos 2 letras."; return; }
+    if (!cache.itens) $("n-item").textContent = "Carregando…";
+    busca("itens").then(function (d) {
+      if (q !== normal($("q-item").value.trim())) return;
+      if (!d.nomes) d.nomes = d.itens.map(function (x) { return normal(x[0]); });
+      achados = []; d.nomes.forEach(function (n, i) { if (n.indexOf(q) >= 0) achados.push(i); });
+      var peso = function (i) { var n = d.nomes[i]; return n === q ? 0 : n.indexOf(q) === 0 ? 1 : 2; };
+      achados.sort(function (a, b) { return peso(a) - peso(b) || d.nomes[a].localeCompare(d.nomes[b]); });
+      $("lista-itens").replaceChildren(); vistosItens = 0; maisItens(d);
+      $("n-item").textContent = achados.length ? achados.length + (achados.length === 1 ? " item" : " itens") : "Nenhum item com esse nome.";
+    }).catch(function () { $("n-item").textContent = "Não deu para carregar as receitas. Confira a internet e tente de novo."; });
+  }
+  $("q-item").addEventListener("input", procuraItem);
+  $("mais-itens").addEventListener("click", function () { busca("itens").then(maisItens); });
 
   // Novidades.
   NOVAS.forEach(function (n) {

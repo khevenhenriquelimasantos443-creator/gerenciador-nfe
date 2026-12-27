@@ -70,7 +70,7 @@ export default {
   mod: "Tinkers' Construct",
   itens,
   receitas: [
-    { id: "malha", tipo: "shaped", padrao: [" C ", "C C", " C "], chave: { C: "minecraft:chain" }, resultado: "cl:malha" },
+    { id: "malha", tipo: "shaped", padrao: [" C ", "C C", " C "], chave: { C: "minecraft:iron_chain" }, resultado: "cl:malha" },
     ...Object.entries(D.placa).flatMap(([m, d]) => [
       ...PECAS.map(([p, , , , , padrao]) => ({ id: `${p}_placa_${m}`, tipo: "shaped", padrao, chave: { M: d.item, L: "cl:malha" }, resultado: `cl:${p}_placa_${m}` })),
       { id: `escudo_placa_${m}`, tipo: "shaped", padrao: ["MPM", "MPM", " M "], chave: { M: d.item, P: "#minecraft:planks" }, resultado: `cl:escudo_placa_${m}` },

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_mkf_module_color_modulation_unit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "M#M",
+      "OPO",
+      "HHH"
+    ],
+    "key": {
+      "#": {
+        "item": "cl:laser_mk"
+      },
+      "H": {
+        "item": "cl:folha_pead"
+      },
+      "M": {
+        "item": "cl:base_tinta"
+      },
+      "O": {
+        "item": "cl:conta_gotas"
+      },
+      "P": {
+        "item": "cl:base_modulo"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:modulo_cor"
+    }
+  }
+}

@@ -1163,7 +1163,7 @@
    },
    {
     "entra": [
-     "minecraft:cobweb"
+     "minecraft:web"
     ],
     "qtd": 1,
     "sai": [
@@ -1237,7 +1237,7 @@
     ],
     "qtd": 1,
     "sai": [
-     "minecraft:nether_bricks",
+     "minecraft:nether_brick",
      1
     ]
    },
@@ -1263,7 +1263,7 @@
    },
    {
     "entra": [
-     "minecraft:nether_bricks"
+     "minecraft:nether_brick"
     ],
     "qtd": 1,
     "sai": [
@@ -1447,7 +1447,7 @@
     ],
     "qtd": 1,
     "sai": [
-     "minecraft:cobblestone_stairs",
+     "minecraft:stone_stairs",
      1
     ]
    },
@@ -2559,7 +2559,7 @@
     ],
     "qtd": 1,
     "sai": [
-     "minecraft:nether_bricks",
+     "minecraft:nether_brick",
      1
     ]
    },
@@ -2615,7 +2615,7 @@
    },
    {
     "entra": [
-     "minecraft:nether_bricks"
+     "minecraft:nether_brick"
     ],
     "qtd": 1,
     "sai": [
@@ -2805,7 +2805,7 @@
    },
    {
     "entra": [
-     "minecraft:waxed_copper_block"
+     "minecraft:waxed_copper"
     ],
     "qtd": 1,
     "sai": [
@@ -3185,7 +3185,7 @@
    },
    {
     "entra": [
-     "minecraft:stone_slab"
+     "minecraft:normal_stone_slab"
     ],
     "qtd": 1,
     "sai": [
@@ -3195,11 +3195,11 @@
    },
    {
     "entra": [
-     "minecraft:stone_stairs"
+     "minecraft:normal_stone_stairs"
     ],
     "qtd": 1,
     "sai": [
-     "minecraft:cobblestone_stairs",
+     "minecraft:stone_stairs",
      1
     ]
    },
@@ -3475,7 +3475,7 @@
    },
    {
     "entra": [
-     "minecraft:prismarine_brick_stairs"
+     "minecraft:prismarine_bricks_stairs"
     ],
     "qtd": 1,
     "sai": [
@@ -3705,7 +3705,7 @@
    },
    {
     "entra": [
-     "minecraft:lily_pad"
+     "minecraft:waterlily"
     ],
     "qtd": 1,
     "sai": [
@@ -3855,7 +3855,7 @@
    },
    {
     "entra": [
-     "minecraft:small_dripleaf"
+     "minecraft:small_dripleaf_block"
     ],
     "qtd": 1,
     "sai": [
@@ -4339,7 +4339,7 @@
     ],
     "qtdExtra": 1,
     "sai": [
-     "minecraft:nether_quartz_ore",
+     "minecraft:quartz_ore",
      1
     ]
    },
@@ -4493,7 +4493,7 @@
     ],
     "qtdExtra": 1,
     "sai": [
-     "minecraft:rooted_dirt",
+     "minecraft:dirt_with_roots",
      1
     ]
    },
@@ -4521,7 +4521,7 @@
     ],
     "qtdExtra": 1,
     "sai": [
-     "minecraft:waxed_copper_block",
+     "minecraft:waxed_copper",
      1
     ]
    },
@@ -5073,7 +5073,7 @@
    },
    {
     "entra": [
-     "minecraft:item_frame"
+     "minecraft:frame"
     ],
     "qtd": 1,
     "extra": [
@@ -5081,7 +5081,7 @@
     ],
     "qtdExtra": 1,
     "sai": [
-     "minecraft:glow_item_frame",
+     "minecraft:glow_frame",
      1
     ]
    }
@@ -5159,7 +5159,7 @@
    },
    {
     "entra": [
-     "minecraft:item_frame"
+     "minecraft:frame"
     ],
     "qtd": 1,
     "sai": [
@@ -5215,7 +5215,7 @@
    },
    {
     "entra": [
-     "minecraft:melon"
+     "minecraft:melon_block"
     ],
     "qtd": 1,
     "sai": [
@@ -5226,7 +5226,7 @@
    },
    {
     "entra": [
-     "minecraft:note_block"
+     "minecraft:noteblock"
     ],
     "qtd": 1,
     "sai": [
@@ -5430,7 +5430,7 @@
    },
    {
     "entra": [
-     "minecraft:oak_door"
+     "minecraft:wooden_door"
     ],
     "qtd": 1,
     "sai": [
@@ -5763,7 +5763,7 @@
    },
    {
     "entra": [
-     "minecraft:oak_fence_gate"
+     "minecraft:fence_gate"
     ],
     "qtd": 1,
     "sai": [
@@ -6162,7 +6162,7 @@
    },
    {
     "entra": [
-     "minecraft:oak_pressure_plate"
+     "minecraft:wooden_pressure_plate"
     ],
     "qtd": 1,
     "sai": [
@@ -6372,217 +6372,7 @@
    },
    {
     "entra": [
-     "minecraft:black_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:black_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:blue_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:blue_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:brown_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:brown_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:cyan_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:cyan_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:gray_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:gray_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:green_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:green_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:light_blue_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:light_blue_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:light_gray_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:light_gray_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:lime_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:lime_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:magenta_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:magenta_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:orange_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:orange_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:pink_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:pink_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:purple_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:purple_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:red_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:red_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:white_bed"
+     "minecraft:bed"
     ],
     "qtd": 1,
     "sai": [
@@ -6591,21 +6381,6 @@
     ],
     "extra": [
      "minecraft:white_wool",
-     3,
-     1.0
-    ]
-   },
-   {
-    "entra": [
-     "minecraft:yellow_bed"
-    ],
-    "qtd": 1,
-    "sai": [
-     "minecraft:oak_planks",
-     3
-    ],
-    "extra": [
-     "minecraft:yellow_wool",
      3,
      1.0
     ]
@@ -6700,7 +6475,7 @@
    },
    {
     "entra": [
-     "minecraft:oak_trapdoor"
+     "minecraft:trapdoor"
     ],
     "qtd": 1,
     "sai": [
@@ -7136,7 +6911,7 @@
    },
    {
     "entra": [
-     "minecraft:terracotta"
+     "minecraft:hardened_clay"
     ],
     "qtd": 1,
     "quimico": "water_vapor",
@@ -8501,7 +8276,7 @@
    },
    {
     "entra": [
-     "minecraft:cobblestone_stairs"
+     "minecraft:stone_stairs"
     ],
     "qtd": 1,
     "quimico": "bio",

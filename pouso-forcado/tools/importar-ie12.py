@@ -5,6 +5,7 @@
 # receita cujo item não existe aqui fica de fora.
 # Uso: python3 tools/importar-ie12.py <clone do IE (branch 1.21.1)>
 import json, sys
+from ids_bedrock import para_bedrock
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -124,5 +125,5 @@ saida = {
     "combustivel": {"cl:balde_biodiesel": combustivel["biodiesel"], "cl:balde_creosoto": combustivel["creosote"]},
     "termo": termo, "campanula": campanula,
 }
-(RAIZ / "tools/dados/ie12.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
+(RAIZ / "tools/dados/ie12.json").write_text(para_bedrock(json.dumps(saida, ensure_ascii=False, indent=1)), encoding="utf-8")
 print("ie 12.4:", {k: len(v) if isinstance(v, (list, dict)) else v for k, v in saida.items()})

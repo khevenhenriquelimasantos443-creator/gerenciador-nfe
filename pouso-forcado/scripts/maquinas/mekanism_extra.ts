@@ -162,7 +162,7 @@ function desgastar(j: Player, pontos: number): void {
   dur.damage += gasto;
   eq.setEquipment(EquipmentSlot.Mainhand, mao);
 }
-const TERRA = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:dirt_path", "minecraft:coarse_dirt"]);
+const TERRA = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass_path", "minecraft:coarse_dirt"]);
 
 export function registrarMekanismExtra(): void {
   world.afterEvents.playerBreakBlock.subscribe(({ player, itemStackBeforeBreak }) => {

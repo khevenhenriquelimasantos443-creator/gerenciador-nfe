@@ -50,7 +50,7 @@
               "minecraft:coarse_dirt",
               "minecraft:podzol",
               "minecraft:farmland",
-              "minecraft:rooted_dirt",
+              "minecraft:dirt_with_roots",
               "minecraft:moss_block"
             ]
           }

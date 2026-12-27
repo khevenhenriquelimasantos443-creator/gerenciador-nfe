@@ -61,7 +61,7 @@
     },
     {
      "type": "item",
-     "name": "minecraft:cobweb",
+     "name": "minecraft:web",
      "weight": 30,
      "functions": [
       {

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_mkf_fission_reactor_fuel_assembly"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "ITI",
+      "ISI"
+    ],
+    "key": {
+      "I": {
+        "item": "cl:lingote_chumbo"
+      },
+      "S": {
+        "item": "cl:lingote_aco"
+      },
+      "T": {
+        "item": "cl:tanque_quimico_basico"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:conjunto_combustivel_fissao"
+    }
+  }
+}

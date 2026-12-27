@@ -164,7 +164,7 @@ function escombros(dim: Dimension, x0: number, z0: number, sorte: () => number):
 /** Uma mesa (cerca + placa de pressão) com cadeiras (escadas viradas para ela). */
 function mesaComCadeiras(dim: Dimension, x: number, y: number, z: number, sorte: () => number): void {
   por(dim, x, y, z, "minecraft:oak_fence");
-  por(dim, x, y + 1, z, "minecraft:oak_pressure_plate");
+  por(dim, x, y + 1, z, "minecraft:wooden_pressure_plate");
   // Cadeira a oeste olhando para leste e a leste olhando para oeste (weirdo_direction: 0 leste, 1 oeste).
   if (sorte() < 0.8) porCom(dim, x - 1, y, z, "minecraft:oak_stairs", { weirdo_direction: 1, upside_down_bit: false });
   if (sorte() < 0.6) porCom(dim, x + 1, y, z, "minecraft:oak_stairs", { weirdo_direction: 0, upside_down_bit: false });

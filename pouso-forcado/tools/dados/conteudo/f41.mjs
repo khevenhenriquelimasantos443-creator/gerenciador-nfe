@@ -30,7 +30,8 @@ export default {
   blocos: D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: LUZ[m.id] ?? "azul", glifo: "engrenagem", comp: `cl:mk10_${m.id}`, tick: 100, ...MK })),
   receitas: D.receitas,
   dados: {
-    processos: D.processos,
+    // 1.63.2: o Hohlraum do Mekanism Generators (4 pós de ouro + 10 mB de carbono), que tinha ficado sem receita.
+    processos: { ...D.processos, metallurgic_infusing: [...D.processos.metallurgic_infusing, { entra: ["cl:po_ouro"], qtd: 4, quimico: "carbon", quantidade: 10, porTick: false, sai: ["cl:hohlraum", 1] }] },
     infusao: D.infusao,
     ce: D.ce,
   },

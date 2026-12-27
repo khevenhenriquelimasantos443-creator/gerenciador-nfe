@@ -480,7 +480,7 @@ function soltarSlime(j: Player, b: Block, face: Direction): void {
 }
 
 // ---------- Ajustes ----------
-const CAPIM = new Set(["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:deadbush", "minecraft:dead_bush",
+const CAPIM = new Set(["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:deadbush",
   "minecraft:dandelion", "minecraft:poppy", "minecraft:blue_orchid", "minecraft:allium", "minecraft:azure_bluet", "minecraft:red_tulip", "minecraft:orange_tulip",
   "minecraft:white_tulip", "minecraft:pink_tulip", "minecraft:oxeye_daisy", "minecraft:cornflower", "minecraft:lily_of_the_valley", "minecraft:short_dry_grass",
   "minecraft:tall_dry_grass", "minecraft:bush", "minecraft:seagrass"]);
@@ -607,7 +607,7 @@ export function registrarQuark4(): void {
   });
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
     try {
-      if (e.typeId === "minecraft:evoker") for (const v of e.dimension.getEntities({ type: "minecraft:vex", location: e.location, maxDistance: 32 })) v.kill();
+      if (e.typeId === "minecraft:evocation_illager") for (const v of e.dimension.getEntities({ type: "minecraft:vex", location: e.location, maxDistance: 32 })) v.kill();
       else if (e.hasTag("cl:caixa_monstros") && damageSource.damagingEntity instanceof Player) {
         const p = e.location;
         e.dimension.runCommand(`loot spawn ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)} loot "cl/quark/caixa_monstros"`);

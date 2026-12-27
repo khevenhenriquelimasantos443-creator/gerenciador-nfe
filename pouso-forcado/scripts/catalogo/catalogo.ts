@@ -35,12 +35,32 @@ export type Receita = {
 const GRUPOS: Readonly<Record<string, { exemplo: string; nome: string }>> = {
   "#minecraft:planks": { exemplo: "minecraft:oak_planks", nome: "cl.catalogo.qualquer_tabua" },
   "#minecraft:stone_crafting_materials": { exemplo: "minecraft:cobblestone", nome: "cl.catalogo.qualquer_pedra" },
+  // 1.63.2: os outros grupos das receitas (antes apareciam como "#cl:hc_vegetal").
+  "#minecraft:logs": { exemplo: "minecraft:oak_log", nome: "cl.catalogo.qualquer_tronco" },
+  "#minecraft:wooden_slabs": { exemplo: "minecraft:oak_slab", nome: "cl.catalogo.qualquer_laje_madeira" },
+  "#minecraft:coals": { exemplo: "minecraft:coal", nome: "cl.catalogo.qualquer_carvao" },
+  "#cl:hc_vegetal": { exemplo: "cl:cebolinha", nome: "cl.catalogo.qualquer_vegetal" },
+  "#cl:hc_fruta": { exemplo: "cl:banana", nome: "cl.catalogo.qualquer_fruta" },
+  "#cl:hc_grao": { exemplo: "cl:aveia", nome: "cl.catalogo.qualquer_grao" },
+  "#cl:hc_semente": { exemplo: "cl:semente_algodao", nome: "cl.catalogo.qualquer_semente" },
+  "#cl:hc_moido": { exemplo: "cl:moido_carne", nome: "cl.catalogo.qualquer_moido" },
+  "#cl:hc_noz": { exemplo: "cl:amendoim", nome: "cl.catalogo.qualquer_noz" },
+  "#cl:hc_papel": { exemplo: "cl:papiro", nome: "cl.catalogo.qualquer_papel" },
+  "#cl:hc_cacto": { exemplo: "cl:palma", nome: "cl.catalogo.qualquer_cacto" },
+  "#cl:hc_farinha": { exemplo: "cl:grao_de_bico", nome: "cl.catalogo.qualquer_farinha" },
+  "#cl:hc_fibra": { exemplo: "cl:algodao", nome: "cl.catalogo.qualquer_fibra" },
+  "#cl:jetpack_t0": { exemplo: "cl:jetpack_madeira", nome: "cl.catalogo.qualquer_jetpack_t0" },
+  "#cl:jetpack_t1": { exemplo: "cl:jetpack_pedra", nome: "cl.catalogo.qualquer_jetpack_t1" },
+  "#cl:jetpack_t2": { exemplo: "cl:jetpack_ferro", nome: "cl.catalogo.qualquer_jetpack_t2" },
+  "#cl:jetpack_t3": { exemplo: "cl:jetpack_ouro", nome: "cl.catalogo.qualquer_jetpack_t3" },
+  "#cl:jetpack_t4": { exemplo: "cl:jetpack_diamante", nome: "cl.catalogo.qualquer_jetpack_t4" },
 };
 const real = (id: string): string => GRUPOS[id]?.exemplo ?? id;
 
 export function nomeDe(id: string): RawMessage {
   const g = GRUPOS[id];
   if (g) return { translate: g.nome };
+  if (id === "minecraft:lava" || id === "minecraft:water") return { translate: `tile.${id.slice(10)}.name` }; // líquido solto (Create)
   try {
     return { translate: new ItemStack(id).localizationKey };
   } catch {
@@ -135,6 +155,8 @@ function montar(): Receita[] {
     const ja = r.find((x) => x.maquinaId === d.fonte);
     const linha = { item: d.item, qtd: d.min, max: d.max, chance: d.chance };
     if (ja) ja.saidas.push(linha);
+    // Tabela de minério (bloco) ou de monstro.
+    else if (ITENS[d.fonte]) r.push({ maquina: nomeDe(d.fonte), maquinaId: d.fonte, entradas: [{ item: d.fonte, qtd: 1 }], saidas: [linha], nota: { translate: "cl.catalogo.drop_bloco" } });
     else r.push({ maquina: { translate: `entity.${d.fonte}.name` }, maquinaId: d.fonte, entradas: [], saidas: [linha], nota: { translate: "cl.catalogo.drop" } });
   }
   SACOLAS.forEach((sacola, tipo) => r.push(receitaSacola(sacola, tipo)));
@@ -188,7 +210,7 @@ function montar(): Receita[] {
     r.push({ maquina: { translate: "cl.catalogo.comer" }, entradas: [{ item, qtd: 1 }], saidas: [], nota: { translate: "cl.catalogo.fome", with: [String(fome), String(Math.round(fome * mod * 20) / 10).replace(".", ",")] } });
   }
   for (const [item, agua] of Object.entries(bebidas)) {
-    r.push({ maquina: { translate: "cl.catalogo.beber" }, entradas: [{ item, qtd: 1 }], saidas: [], nota: { translate: "cl.catalogo.agua", with: [String(agua)] } });
+    r.push({ maquina: { translate: "cl.catalogo.beber" }, entradas: [{ item, qtd: 1 }], saidas: [], nota: { translate: agua < 0 ? "cl.catalogo.agua_tira" : "cl.catalogo.agua", with: [String(Math.abs(agua))] } });
   }
   return r;
 }

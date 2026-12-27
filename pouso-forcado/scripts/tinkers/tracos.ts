@@ -277,8 +277,8 @@ export function morder(j: Player, i: ItemStack): boolean {
 }
 
 // ---------- Ações no bloco ----------
-const ARAR = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass", "minecraft:grass_path", "minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:rooted_dirt"]);
-const CAMINHO = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mycelium", "minecraft:rooted_dirt"]);
+const ARAR = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass", "minecraft:grass_path", "minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:dirt_with_roots"]);
+const CAMINHO = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mycelium", "minecraft:dirt_with_roots"]);
 function trocar(b: Block, id: string): boolean {
   try {
     b.setType(id);

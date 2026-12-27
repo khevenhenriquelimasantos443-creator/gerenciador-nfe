@@ -2505,7 +2505,7 @@
     ]
    ],
    "sai": [
-    "minecraft:dead_bush",
+    "minecraft:deadbush",
     1
    ],
    "rf": 500,
@@ -3292,7 +3292,7 @@
   },
   {
    "entra": [
-    "minecraft:cobweb"
+    "minecraft:web"
    ],
    "sai": [
     [
@@ -3796,7 +3796,7 @@
   },
   {
    "entra": [
-    "minecraft:lily_pad"
+    "minecraft:waterlily"
    ],
    "sai": [
     [
@@ -4347,7 +4347,7 @@
   },
   {
    "entra": [
-    "minecraft:dead_bush"
+    "minecraft:deadbush"
    ],
    "sai": [
     [
@@ -4910,8 +4910,8 @@
    },
    "r2": {
     "ids": [
+     "minecraft:snow_layer",
      "minecraft:snow",
-     "minecraft:snow_block",
      "minecraft:snowball",
      "minecraft:ice",
      "minecraft:packed_ice",
@@ -4920,7 +4920,7 @@
     "mult": {
      "minecraft:blue_ice": 81.0,
      "minecraft:packed_ice": 9.0,
-     "minecraft:snow": 0.12,
+     "minecraft:snow_layer": 0.12,
      "minecraft:snowball": 0.11
     }
    },
@@ -5407,7 +5407,7 @@
     "minecraft:ender_dragon": 1000000,
     "minecraft:enderman": 60000,
     "minecraft:endermite": 32000,
-    "minecraft:evoker": 100000,
+    "minecraft:evocation_illager": 100000,
     "minecraft:fox": 10000,
     "minecraft:frog": 10000,
     "minecraft:ghast": 32000,

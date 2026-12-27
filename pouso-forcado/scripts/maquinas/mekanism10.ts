@@ -213,7 +213,7 @@ export function registrarMekanism10(): void {
     for (const x of P.combining) r.push({ ...m("cl:combinador"), entradas: [{ item: x.entra[0], qtd: x.qtd }, { item: x.extra[0], qtd: x.qtdExtra }], saidas: [{ item: x.sai[0], qtd: x.sai[1] }], nota: { text: nota(D.ce.combiner) } });
     const quimCat = (id: string, lista: Quimico[], ce: number) => {
       for (const x of lista)
-        r.push({ ...m(id), entradas: [{ item: x.entra[0], qtd: x.qtd }], saidas: [{ item: x.sai[0], qtd: x.sai[1] }], nota: { text: `${nota(ce)}, ${x.quantidade * (x.porTick ? 200 : 1)} mB ${x.quimico}` } });
+        r.push({ ...m(id), entradas: [{ item: x.entra[0], qtd: x.qtd }], saidas: [{ item: x.sai[0], qtd: x.sai[1] }], nota: { rawtext: [{ text: `${nota(ce)}, ${x.quantidade * (x.porTick ? 200 : 1)} mB ` }, { translate: `cl.mkq.q.${x.quimico}` }] } });
     };
     quimCat("cl:camara_purificacao", P.purifying, D.ce.purificationChamber);
     quimCat("cl:camara_injecao", P.injecting, D.ce.chemicalInjectionChamber);

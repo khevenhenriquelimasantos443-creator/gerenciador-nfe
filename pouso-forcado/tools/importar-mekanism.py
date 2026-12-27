@@ -9,6 +9,7 @@
 # E copia a arte original (MIT) dos itens e das faces das máquinas para RP/textures/{items,blocks}/cl/arte.
 # Uso: python3 tools/importar-mekanism.py <pasta do Mekanism clonado>
 import json, os, re, sys
+from ids_bedrock import para_bedrock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 
@@ -135,7 +136,7 @@ tier = open(os.path.join(SRC, "src/main/java/mekanism/common/tier/EnergyCubeTier
 cubos = {m.group(1).lower(): int(m.group(2).replace("_", "")) for m in re.finditer(r"(BASIC|ADVANCED|ELITE|ULTIMATE)\(BaseTier\.\w+, ([\d_]+)L", tier)}
 saida = {"itens": itens, "maquinas": novas, "renomear": renomear, "receitas": receitas, "processos": maquinas, "infusao": infusao, "ce": CE,
          "cubosJ": cubos}
-json.dump(saida, open(os.path.join(R, "tools/dados/conteudo/mekanism.json"), "w"), ensure_ascii=False, indent=1)
+open(os.path.join(R, "tools/dados/conteudo/mekanism.json"), "w").write(para_bedrock(json.dumps(saida, ensure_ascii=False, indent=1)))
 
 # ---------- Arte ----------
 TEX = os.path.join(ASSETS, "textures")

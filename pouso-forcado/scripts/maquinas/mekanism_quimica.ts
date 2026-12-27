@@ -412,12 +412,17 @@ export function registrarMekanismQuimica(): void {
     const r: Receita[] = [];
     const m = (id: string) => ({ maquina: { translate: `tile.${id}.name` }, maquinaId: id });
     const cil = (q: string) => RECIPIENTE.get(q) ?? VAZIO;
-    const mbs = (x: R) => [...(x.entra_q ?? []).map(([q, mb]) => `${mb} mB ${q}`), ...(x.agua ? [`${x.agua} mB water`] : []), ...(x.sai_q ? [`→ ${x.sai_q[1]} mB ${x.sai_q[0]}`] : [])].join(", ");
+    // Cada químico pelo nome (antes saía o nome técnico: "100 mB sulfuric_acid").
+    const quim = (mb: number, q: string): RawMessage => ({ rawtext: [{ text: `${mb} mB ` }, { translate: `cl.mkq.q.${q}` }] });
+    const mbs = (x: R): RawMessage => {
+      const entra = [...(x.entra_q ?? []).map(([q, mb]) => quim(mb, q)), ...(x.agua ? [quim(x.agua, "water")] : [])];
+      return { rawtext: [...entra.flatMap((e, k) => (k ? [{ text: " + " }, e] : [e])), ...(x.sai_q ? [{ text: " → " }, quim(x.sai_q[1], x.sai_q[0])] : [])] };
+    };
     const add = (id: string, x: R) => r.push({
       ...m(id),
       entradas: [...(x.entra ?? []).slice(0, 1).map((i) => ({ item: i, qtd: x.qtd ?? 1 })), ...(x.entra_q ?? []).map(([q]) => ({ item: cil(q), qtd: 1 })), ...(x.agua ? [{ item: LIQUIDOS.water, qtd: 1 }] : [])],
       saidas: [...(x.sai ? [{ item: x.sai[0], qtd: x.sai[1] }] : []), ...(x.sai_q ? [{ item: cil(x.sai_q[0]), qtd: 1 }] : [])],
-      nota: { text: mbs(x) },
+      nota: mbs(x),
     });
     for (const x of PROC.oxidizing) add("cl:oxidador_quimico", x);
     for (const x of PROC.dissolution) add("cl:camara_dissolucao", x);

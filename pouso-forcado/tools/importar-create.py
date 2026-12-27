@@ -4,6 +4,7 @@
 # de bancada das peças que o pack tem) e grava tools/dados/conteudo/create.json com os ids do pack. Saídas que o pack não
 # tem saem da receita (a principal fica). Uso: python3 tools/importar-create.py <pasta do Create clonado>
 import json, os, re, sys
+from ids_bedrock import para_bedrock
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else sys.exit("uso: python3 tools/importar-create.py <pasta do Create>")
@@ -31,7 +32,7 @@ TAGS = {
     "c:plates/gold": "cl:chapa_ouro", "minecraft:logs": "minecraft:oak_log", "minecraft:planks": "#minecraft:planks", "minecraft:wooden_slabs": "minecraft:oak_slab",
     "minecraft:wool": "minecraft:white_wool", "c:dusts/redstone": "minecraft:redstone", "c:obsidians": "minecraft:obsidian", "c:stones": "minecraft:stone",
     "c:cobblestones": "minecraft:cobblestone", "c:gravels": "minecraft:gravel", "c:sands": "minecraft:sand", "c:raw_materials/iron": "minecraft:raw_iron",
-    "c:raw_materials/gold": "minecraft:raw_gold", "c:raw_materials/copper": "minecraft:raw_copper", "c:raw_materials/zinc": "cl:zinco_bruto",
+    "c:raw_materials/gold": "minecraft:raw_gold", "c:raw_materials/copper": "minecraft:raw_copper", "c:raw_materials/zinc": None,
     "c:ores/iron": "minecraft:iron_ore", "c:ores/gold": "minecraft:gold_ore", "c:ores/copper": "minecraft:copper_ore", "c:crops/wheat": "minecraft:wheat",
     "c:rods/wooden": "minecraft:stick", "c:seeds/wheat": "minecraft:wheat_seeds", "c:gems/quartz": "minecraft:quartz",
     "c:storage_blocks/raw_iron": "minecraft:raw_iron_block", "c:storage_blocks/raw_gold": "minecraft:raw_gold_block",
@@ -119,6 +120,6 @@ itens = []
 for c, pid in NOVOS.items():
     k = f"item.create.{c}"
     itens.append({"id": pid, "pt": PT.get(k, EN.get(k, c)), "en": EN.get(k, c)})
-json.dump({"processos": proc, "receitas": unicas, "itens": itens}, open(os.path.join(R, "tools/dados/conteudo/create.json"), "w"), ensure_ascii=False, indent=1)
+open(os.path.join(R, "tools/dados/conteudo/create.json"), "w").write(para_bedrock(json.dumps({"processos": proc, "receitas": unicas, "itens": itens}, ensure_ascii=False, indent=1)))
 print("create 6: " + ", ".join(f"{k} {len(v)}" for k, v in proc.items()) + f", {len(unicas)} receitas de bancada; puladas {len(pulou)}")
 print("  bancada puladas:", [p for p in pulou if p.startswith("bancada/")][:30])
