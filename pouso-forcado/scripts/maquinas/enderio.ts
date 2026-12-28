@@ -24,7 +24,7 @@ import { quebrado } from "../util/explosao.js";
  */
 type Ing = string | readonly string[];
 type Liga = { entra: ReadonlyArray<readonly [Ing, number]>; sai: readonly [string, number]; ce: number };
-type Moagem = { entra: readonly string[]; sai: ReadonlyArray<readonly [string, number, number]>; ce: number; bonus: boolean };
+type Moagem = { entra: readonly string[]; sai: ReadonlyArray<readonly [string, number, number]>; ce: number; bonus: "none" | "chance_only" | "multiply_output" };
 type Esfera = { BonusMultiplier: number; Durability: number; OutputMultiplier: number; PowerUse: number };
 const D40 = DADOS_F40 as unknown as { ligas: Liga[]; moagem: Moagem[]; esferas: Record<string, Esfera>; stirling: { porTick: number; fator: number } };
 const opcoes = (i: Ing): readonly string[] => (typeof i === "string" ? [i] : i);
@@ -61,13 +61,15 @@ export const moinhoSag = maquina((b) => {
   if (!ent || !p || !cabe(b)) return "parada";
   const m = MOAGEM.get(p.typeId)!;
   const bola = primeiro(ent, (id) => ESFERAS[id] !== undefined);
-  const e = bola && m.bonus ? ESFERAS[bola.typeId] : undefined;
+  // 1.64.0: em "chance_only" (pedra luminosa, quartzo, arenito...) a esfera só melhora a chance dos extras, como no mod.
+  // Antes ela multiplicava a saída toda: 1 Pedra Luminosa (4 pós) rendia até 6 pós, sem fim.
+  const e = bola && m.bonus !== "none" ? ESFERAS[bola.typeId] : undefined;
   if (!gastarCE(b, Math.round(m.ce * (e?.PowerUse ?? 1)))) return "sem_energia";
   tirar(ent, p.typeId);
   const saidas: ItemStack[] = [];
   for (const [id, n, chance] of m.sai) {
     if (chance >= 1) {
-      const q = n * (e?.OutputMultiplier ?? 1);
+      const q = n * (m.bonus === "multiply_output" ? (e?.OutputMultiplier ?? 1) : 1);
       const total = Math.floor(q) + (Math.random() < q - Math.floor(q) ? 1 : 0);
       if (total > 0) saidas.push(new ItemStack(id, total));
     } else if (Math.random() < Math.min(1, chance * (e?.BonusMultiplier ?? 1))) saidas.push(new ItemStack(id, n));

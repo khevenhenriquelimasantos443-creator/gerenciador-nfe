@@ -27603,6 +27603,81 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
  },
  {
   "tipo": "sem_forma",
+  "id": "cl:c_bolas_slime_congelado_ceu",
+  "resultado": "cl:bola_slime_ceu",
+  "qtd": 4,
+  "ingredientes": [
+   {
+    "item": "cl:slime_congelado_ceu",
+    "qtd": 1
+   }
+  ],
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "sem_forma",
+  "id": "cl:c_bolas_slime_congelado_ender",
+  "resultado": "cl:bola_slime_ender",
+  "qtd": 4,
+  "ingredientes": [
+   {
+    "item": "cl:slime_congelado_ender",
+    "qtd": 1
+   }
+  ],
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "sem_forma",
+  "id": "cl:c_bolas_slime_congelado_icor",
+  "resultado": "cl:bola_slime_icor",
+  "qtd": 4,
+  "ingredientes": [
+   {
+    "item": "cl:slime_congelado_icor",
+    "qtd": 1
+   }
+  ],
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "sem_forma",
+  "id": "cl:c_bolas_slime_congelado_sangue",
+  "resultado": "cl:bola_slime_sangue",
+  "qtd": 4,
+  "ingredientes": [
+   {
+    "item": "cl:slime_congelado_sangue",
+    "qtd": 1
+   }
+  ],
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "sem_forma",
+  "id": "cl:c_bolas_slime_congelado_terra",
+  "resultado": "minecraft:slime_ball",
+  "qtd": 4,
+  "ingredientes": [
+   {
+    "item": "cl:slime_congelado_terra",
+    "qtd": 1
+   }
+  ],
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "sem_forma",
   "id": "cl:c_bolas_slime_ender",
   "resultado": "cl:bola_slime_ender",
   "qtd": 9,
@@ -32805,6 +32880,27 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   "chaves": {
    "X": "cl:aco_negro",
    "T": "minecraft:stick"
+  },
+  "estacoes": [
+   "crafting_table"
+  ]
+ },
+ {
+  "tipo": "bancada",
+  "id": "cl:c_eio_powered_spawner",
+  "resultado": "cl:gerador_energizado",
+  "qtd": 1,
+  "grade": [
+   "IBI",
+   "ICI",
+   "VZV"
+  ],
+  "chaves": {
+   "B": "cl:gerador_quebrado",
+   "C": "cl:chassi_almas",
+   "I": "cl:almario",
+   "V": "cl:cristal_vibrante",
+   "Z": "cl:controlador_logico_z"
   },
   "estacoes": [
    "crafting_table"

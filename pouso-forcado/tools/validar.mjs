@@ -2,7 +2,7 @@
 //   node tools/validar.mjs            erros e o resumo dos avisos (roda também no fim do `npm run build`)
 //   node tools/validar.mjs --tudo     mostra a lista completa dos avisos (arquivos órfãos, textos sem uso...)
 // Erro = o jogo descarta, troca por textura rosa ou mostra chave crua. Aviso = sobra que não atrapalha.
-// As listas do jogo (itens, blocos, sons...) são as da versão mínima: tools/dados/vanilla_minima.json.
+// As listas do jogo (itens, blocos, sons, receitas...) são as da versão mínima: tools/dados/{vanilla_minima,receitas_vanilla}.json.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,7 @@ import { validarScripts } from "./validar-scripts.mjs";
 import { lerEstrutura } from "./nbt-ler.mjs";
 import { conferirNomes, conferirPublicado } from "./nomes-salvos.mjs";
 import { lerPng } from "./png.mjs";
+import { curta, receitasIguais } from "./receitas-iguais.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TUDO = process.argv.includes("--tudo");
@@ -499,6 +500,13 @@ for (const [r, d] of dosJson("BP/recipes")) {
   } else for (const k of ["input", "base", "addition", "template", "reagent"]) if (x[k]) entradaDe(x[k], r);
   if (["minecraft:recipe_shaped", "minecraft:recipe_shapeless"].includes(tipo) && !x.unlock) erro("receita sem unlock (o jogo recusa)", r);
   for (const u of Array.isArray(x.unlock) ? x.unlock : []) entradaDe(u, `${r}, unlock`);
+}
+{
+  // 1.64.0: duas receitas que pedem a mesma coisa na mesma mesa. O jogo só entrega uma, e a outra some sem aviso.
+  const nossas = dosJson("BP/recipes").map(([r, d]) => curta(d, r)).filter(Boolean), doJogo = JSON.parse(readFileSync(join(RAIZ, "tools/dados/receitas_vanilla.json"), "utf8"));
+  const { conflitos, repetidas } = receitasIguais(nossas, doJogo, (t) => tagsItem.get(t) ?? []);
+  for (const [a, b] of conflitos) erro("duas receitas com a mesma entrada e resultados diferentes (uma some)", `${a.nome} (${a.sai}) e ${b.nome} (${b.sai})`);
+  for (const [a, b] of repetidas) aviso("receita repetida (mesma entrada e mesmo resultado)", `${a.nome} e ${b.nome}`);
 }
 const saquesUsados = new Set();
 function saque(d, r) {

@@ -248,7 +248,9 @@ for arq in sorted(os.listdir(REC)):
         if e == "cl:composto_aglutinante" and s:
             receitas.append({"id": "eio_aglutinante", "tipo": "furnace", "entrada": e, "resultado": s})
         continue
-    if t not in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless") or not isinstance(res, dict):
+    # 1.64.0: shaped_entity_storage é uma receita de bancada comum que guarda a alma (só o Gerador de Monstros
+    # Energizado usa). Ela era pulada, e o bloco ficou sem receita da 1.20.0 à 1.63.3.
+    if t not in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless", "enderio:shaped_entity_storage") or not isinstance(res, dict):
         continue
     rid = res.get("id", "")
     if rid == "enderio:conduit":

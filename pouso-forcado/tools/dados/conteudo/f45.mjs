@@ -91,6 +91,11 @@ export default {
     ],
     // Bacia: tábua + 250 mB de obsidiana = Nahuatl (casting/obsidian/nahuatl).
     bacia: [{ base: "planks", liquido: "obsidiana", mb: 250, vira: "cl:nahuatl" }],
+    // 1.64.0: Mesa de Fundição (casting/slime/venom/bone e casting/blaze/bone): o osso mergulhado no líquido vira o material.
+    mesa: [
+      { item: "minecraft:bone", liquido: "veneno", mb: 250, vira: "cl:osso_venenoso" },
+      { item: "cl:osso_necrotico", liquido: "sangue_blaze", mb: 200, vira: "cl:osso_blaze" },
+    ],
     // Esqueleto Wither: os ossos viram Osso Necrótico (loot_modifiers/wither_bone).
     ossoWither: "cl:osso_necrotico",
   },
@@ -115,6 +120,7 @@ export default {
     ...Object.fromEntries(METAIS.map(([id, pt, en]) => [`cl.fun.metal.${id}`, [pt, en]])),
     "cl.fun.metal.osmio": ["Ósmio", "Osmium"], "cl.fun.metal.aluminio": ["Alumínio", "Aluminum"], "cl.fun.metal.zinco": ["Zinco", "Zinc"], "cl.fun.metal.latao": ["Latão", "Brass"],
     "cl.fun.cat_liga": ["Liga do Tinkers 3 (os líquidos se juntam sozinhos na Fundição)", "Tinkers 3 alloy (the fluids combine by themselves in the Smeltery)"],
+    "cl.fun.cat_mesa_n": ["Na Mesa de Fundição + %s mB de %s", "On the Casting Table + %s mB of %s"],
     "cl.fun.cat_composto_n": ["Material composto: peça na Mesa de Fundição + %s mB de %s", "Composite material: part on the Casting Table + %s mB of %s"],
     "cl.fun.cat_liga_sopa": ["Liga do Tinkers 3. Sopa de carne: 500 mB, de animais de fazenda dentro da Fundição (50 mB por golpe)", "Tinkers 3 alloy. Meat soup: 500 mB, from farm animals inside the Smeltery (50 mB per hit)"],
     "cl.fun.cat_composto": ["Material composto: peça na Mesa de Fundição + o líquido (por unidade de material da peça)", "Composite material: part on the Casting Table + the fluid (per material unit of the part)"],

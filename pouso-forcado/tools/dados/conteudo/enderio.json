@@ -1488,6 +1488,23 @@
    }
   },
   {
+   "id": "eio_powered_spawner",
+   "resultado": "cl:gerador_energizado",
+   "tipo": "shaped",
+   "padrao": [
+    "IBI",
+    "ICI",
+    "VZV"
+   ],
+   "chave": {
+    "B": "cl:gerador_quebrado",
+    "C": "cl:chassi_almas",
+    "I": "cl:almario",
+    "V": "cl:cristal_vibrante",
+    "Z": "cl:controlador_logico_z"
+   }
+  },
+  {
    "id": "eio_pulsating_alloy_nugget_to_ingot",
    "resultado": "cl:ferro_pulsante",
    "tipo": "shaped",

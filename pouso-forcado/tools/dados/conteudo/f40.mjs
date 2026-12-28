@@ -102,7 +102,12 @@ export default {
   receitas: D.receitas,
   dados: {
     ligas: D.ligas.map((l) => ({ entra: l.entra, sai: l.sai, ce: Math.round(l.rf / 40) })),
-    moagem: D.moagem.map((m) => ({ entra: m.entra, sai: m.sai, ce: Math.round(m.rf / 40), bonus: m.bonus !== "none" })),
+    // 1.64.0: carvão, quartzo e vara de blaze não ganham sobra nem bônus de esfera. O pó deles volta ao original em outra
+    // máquina do pack (Câmara de Enriquecimento, Prensa de Metal): com o bônus, cada volta multiplicava o item sem fim.
+    moagem: D.moagem.map((m) => {
+      const volta = m.entra.some((i) => ["minecraft:coal", "minecraft:quartz", "minecraft:blaze_rod"].includes(i));
+      return { entra: m.entra, sai: volta ? m.sai.filter(([, , chance]) => chance >= 1) : m.sai, ce: Math.round(m.rf / 40), bonus: volta ? "none" : m.bonus };
+    }),
     fatiar: D.fatiar.map((f) => ({ entra: f.entra, sai: f.sai, ce: Math.round(f.rf / 40) })),
     almas: D.almas.map((a) => ({ entra: a.entra, alma: a.alma, sai: a.sai, ce: Math.round(a.rf / 40), xp: a.xp })),
     cuba: D.cuba,

@@ -1,11 +1,12 @@
-// Listas do Minecraft na versão mínima do add-on (só nomes e números; nada de arte, texto ou código do jogo), usadas pelo
-// tools/validar.mjs. Roda à mão quando a versão mínima mudar. Precisa de duas coisas, fora do repositório:
+// Listas do Minecraft na versão mínima do add-on (nomes, números e o que cada receita pede; nada de arte, texto ou código do
+// jogo), usadas pelo tools/validar.mjs. Grava tools/dados/vanilla_minima.json e tools/dados/receitas_vanilla.json. Roda à mão quando a versão mínima mudar. Precisa de duas coisas, fora do repositório:
 // 1. os exemplos oficiais na mesma versão:  git clone --depth 1 --branch v1.26.30.5 https://github.com/Mojang/bedrock-samples
 // 2. a saída do servidor Bedrock da mesma versão com o pacote tools/teste/despejo num mundo vazio (linhas com "@@").
 //   node tools/gerar-ids-vanilla.mjs <pasta bedrock-samples> <saída do servidor>
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { curta } from "./receitas-iguais.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [, , OFICIAL, SAIDA] = process.argv;
@@ -70,3 +71,9 @@ const saida = {
 const destino = join(RAIZ, "tools/dados/vanilla_minima.json");
 writeFileSync(destino, `{\n${Object.entries(saida).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
 console.log(`listas do jogo ${saida.versao}: ${Object.entries(saida).map(([k, v]) => `${k} ${typeof v === "string" ? v : Object.keys(v).length}`).join(", ")} (${(statSync(destino).size / 1024).toFixed(0)} KB)`);
+
+// As receitas do jogo no formato curto (quem perde para quem: tools/receitas-iguais.mjs).
+const receitas = listar(join(BP, "recipes")).filter((a) => a.endsWith(".json")).sort().map((a) => curta(ler(a), a.split(/[\\/]/).pop())).filter((r) => r && !r[1].includes("deprecated"));
+const destinoReceitas = join(RAIZ, "tools/dados/receitas_vanilla.json");
+writeFileSync(destinoReceitas, `[\n${receitas.map((r) => JSON.stringify(r)).join(",\n")}\n]\n`);
+console.log(`receitas do jogo: ${receitas.length} (${(statSync(destinoReceitas).size / 1024).toFixed(0)} KB)`);

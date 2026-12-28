@@ -120,6 +120,8 @@ export const RODAS: Readonly<Record<string, Saida>> = {
   "minecraft:cobblestone": [["minecraft:gravel", 1, 1]],
   "minecraft:gravel": [["minecraft:sand", 1, 1], ["minecraft:flint", 1, 0.1]],
   "minecraft:white_wool": [["minecraft:string", 2, 1], ["minecraft:string", 1, 0.5]],
+  // 1.64.0: o pack não tem zinco bruto; 4 pedaços valem 1 bruto (o Zinco Bruto Triturado não saía de lugar nenhum).
+  "cl:zinco_quebrado": [["cl:triturado_zinco", 1, 0.25]],
   ...tabela(P6.crushing),
 };
 export const PRENSA: Readonly<Record<string, string>> = {

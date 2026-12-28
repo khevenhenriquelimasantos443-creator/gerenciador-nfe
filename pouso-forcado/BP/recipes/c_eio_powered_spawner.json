@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cl:c_eio_powered_spawner"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IBI",
+      "ICI",
+      "VZV"
+    ],
+    "key": {
+      "B": {
+        "item": "cl:gerador_quebrado"
+      },
+      "C": {
+        "item": "cl:chassi_almas"
+      },
+      "I": {
+        "item": "cl:almario"
+      },
+      "V": {
+        "item": "cl:cristal_vibrante"
+      },
+      "Z": {
+        "item": "cl:controlador_logico_z"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "cl:gerador_energizado"
+    }
+  }
+}

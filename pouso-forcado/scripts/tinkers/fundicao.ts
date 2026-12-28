@@ -49,6 +49,7 @@ type Composto = { de: string; liquido: string; mb: number; vira: string };
 const D45 = DADOS_F45 as unknown as {
   ligas: readonly Liga[]; derrete: Readonly<Record<string, readonly [string, number]>>; bichos: Readonly<Record<string, string>>; sopaPorGolpe: number;
   compostos: readonly Composto[]; bacia: readonly { base: string; liquido: string; mb: number; vira: string }[]; ossoWither: string;
+  mesa: readonly { item: string; liquido: string; mb: number; vira: string }[];
 };
 // Lingotes e blocos dos metais novos (o resto vem de FUNDICAO.lingote/bloco).
 const NOVOS = new Set(["cobalto", "ferro_porco", "hepatizon", "manyullyn", "slime_rainha", "aco_slime", "slime_brasa", "slime_cavaleiro"]);
@@ -368,6 +369,10 @@ export const tanqueComp: BlockCustomComponent = {
 };
 
 // ---------- mesa, bacia e torneira ----------
+/** Molde, peça, lingote, pepita, osso ou areia: o que tem uso na Mesa de Fundição. */
+const serveNaMesa = (id: string): boolean =>
+  id.startsWith("cl:molde_") || pecaDe(id) !== undefined || /_ingot$|^cl:lingote_|_nugget$/.test(id) || id === "minecraft:sand" || id === "minecraft:red_sand" || D45.mesa.some((x) => x.item === id);
+
 function tocarMesa(j: Player, b: Block, bacia: boolean): void {
   const tipo = bacia ? "bacia" : "mesa";
   const m = ler<Mesa>(tipo, b, {});
@@ -390,7 +395,9 @@ function tocarMesa(j: Player, b: Block, bacia: boolean): void {
     gravar(tipo, b, undefined);
     return;
   }
-  if (!bacia && !m.item && mao) {
+  // 1.64.0: só entra o que a mesa usa. Antes entrava qualquer item e só o ID ficava guardado: uma ferramenta gasta
+  // voltava nova, e uma encantada voltava sem os encantos.
+  if (!bacia && !m.item && mao && serveNaMesa(mao.typeId)) {
     gastarDaMao(j);
     gravar(tipo, b, { item: mao.typeId });
     j.playSound("random.click");
@@ -431,6 +438,9 @@ function fundir(metal: string, item: string | undefined, bacia: boolean): [strin
   const pm = pecaDe(item);
   const comp = pm && D45.compostos.find((x) => x.de === pm[1] && x.liquido === metal);
   if (pm && comp && PECAS[pm[0]]) return [`cl:peca_${pm[0]}_${comp.vira}`, comp.mb * PECAS[pm[0]].custo, true];
+  // 1.64.0: osso mergulhado (TC3): osso + veneno, osso necrótico + sangue de blaze.
+  const osso = D45.mesa.find((x) => x.item === item && x.liquido === metal);
+  if (osso) return [osso.vira, osso.mb, true];
   if (item === "cl:molde_lingote") return lingoteDe(metal) ? [lingoteDe(metal)!, 144, false] : "nao_serve";
   // 1.29.0: molde de areia (TC3): serve uma vez só.
   if (item === "cl:molde_areia_lingote") return lingoteDe(metal) ? [lingoteDe(metal)!, 144, true] : "nao_serve";
@@ -731,6 +741,8 @@ export function registrarFundicao(): void {
         if ((pecaMats[p] ?? []).includes(c.de) && (pecaMats[p] ?? []).includes(c.vira))
           r.push({ maquina: mesa, maquinaId: "cl:mesa_fundicao", entradas: [{ item: `cl:peca_${p}_${c.de}`, qtd: 1 }], saidas: [{ item: `cl:peca_${p}_${c.vira}`, qtd: 1 }], nota: { translate: "cl.fun.cat_composto_n", with: { rawtext: [{ text: String(c.mb * PECAS[p].custo) }, { translate: `cl.fun.metal.${c.liquido}` }] } } });
     }
+    for (const x of D45.mesa)
+      r.push({ maquina: mesa, maquinaId: "cl:mesa_fundicao", entradas: [{ item: x.item, qtd: 1 }], saidas: [{ item: x.vira, qtd: 1 }], nota: { translate: "cl.fun.cat_mesa_n", with: { rawtext: [{ text: String(x.mb) }, nomeMetal(x.liquido)] } } });
     return r;
   });
   registrarDetalhe(["cl:controlador_fundicao", "cl:controlador_fundicao_fantastica"], (b) => {

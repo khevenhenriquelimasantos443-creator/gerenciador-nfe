@@ -74,6 +74,8 @@ export default {
       { id: `bolas_slime_${t}`, tipo: "shapeless", ingredientes: [`cl:bloco_slime_${t}`], resultado: `cl:bola_slime_${t}`, qtd: 9 },
       { id: `slime_congelado_${t}`, tipo: "shaped", padrao: ["SS", "SS"], chave: { S: `cl:bola_slime_${t}` }, resultado: `cl:slime_congelado_${t}` },
     ]),
+    // 1.64.0: slimeball_from_congealed do TC3 (é assim que se tira a bola de icor das ilhas de sangue).
+    ...TIPOS.map(([t]) => ({ id: `bolas_slime_congelado_${t}`, tipo: "shapeless", ingredientes: [`cl:slime_congelado_${t}`], resultado: t === "terra" ? "minecraft:slime_ball" : `cl:bola_slime_${t}`, qtd: 4 })),
     { id: "slime_congelado_terra", tipo: "shaped", padrao: ["SS", "SS"], chave: { S: "minecraft:slime_ball" }, resultado: "cl:slime_congelado_terra" },
     ...TIPOS.filter(([t]) => t !== "sangue").map(([t]) => ({ id: `bloco_cristal_slime_${t}`, tipo: "shaped", padrao: ["CC", "CC"], chave: { C: `cl:cristal_slime_${t}` }, resultado: `cl:bloco_cristal_slime_${t}` })),
   ],

@@ -430,6 +430,11 @@ export function registrarMekanismQuimica(): void {
     for (const x of PROC.crystallizing) add("cl:cristalizador_quimico", x);
     for (const x of PROC.chemical_infusing) add("cl:infusor_quimico", x);
     for (const x of PROC.reaction) add("cl:camara_reacao_pressurizada", x);
+    // 1.64.0: as máquinas da parte 4 (1.52.0) funcionavam e não apareciam no Catálogo.
+    for (const x of PROC4.centrifuging ?? []) add("cl:centrifuga_isotopica", x);
+    for (const x of PROC4.activating ?? []) add("cl:ativador_neutrons_solar", x);
+    for (const x of PROC4.nucleosynthesizing ?? []) add("cl:nucleossintetizador", x);
+    r.push({ ...m("cl:liquidificador_nutricional"), entradas: [{ item: "minecraft:bread", qtd: 1 }], saidas: [{ item: cil("nutritional_paste"), qtd: 1 }], nota: quim(NUTRICAO["minecraft:bread"] * 50, "nutritional_paste") });
     for (const x of PROC.rotary) r.push({ ...m("cl:condensentrador_rotativo"), entradas: [{ item: cil(x.liquido!), qtd: 1 }], saidas: [{ item: cil(x.gas!), qtd: 1 }], nota: { text: "⇄" } });
     return r;
   });

@@ -19,6 +19,9 @@ const MALHAS = [
 // contra 72 de 1 bruto).
 for (const [malha, c] of Object.entries({ flint: 0.0125, iron: 0.01875, diamond: 0.025 }))
   D.peneira["minecraft:gravel"][malha].push(["cl:osmio_bruto", 1, c], ["cl:estanho_bruto", 1, c], ["cl:fluorita", 1, Number((c * 2.7).toFixed(4))]);
+// 1.64.0: o cobalto (Tinkers 3) só existe no Nether, que o mapa pronto não tem. No Ex Nihilo: Creatio ele sai do netherrack triturado
+// em pedaços (10%, 20% e 30% nas malhas de sílex, ferro e diamante; 4 pedaços = 1 bruto): aqui sai o bruto, com 1/4 disso.
+for (const [malha, c] of Object.entries({ flint: 0.025, iron: 0.05, diamond: 0.075 })) D.peneira["cl:cascalho_nether"][malha].push(["cl:cobalto_bruto", 1, c]);
 const MATERIAL = { silex: "minecraft:flint", ferro: "minecraft:iron_ingot", diamante: "minecraft:diamond", esmeralda: "minecraft:emerald" };
 
 export default {
