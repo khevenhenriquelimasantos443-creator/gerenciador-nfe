@@ -3726,3 +3726,42 @@ teste("filhotes", 900, (t) => {
     });
   });
 });
+
+// 1.64.0: os capítulos dos mods abrem (até a 1.63.3, 37 dos 49 citavam um capítulo em "requer" e nunca abriam). A faca na mão só
+// vale depois da Bancada, que abre o capítulo do Farmer's Delight.
+teste("missoes", 900, (t) => {
+  const j = robo(t, { x: 1.5, y: 1, z: 1.5 });
+  const inv = j.getComponent("minecraft:inventory").container;
+  for (let x = 0; x < 8; x++) for (let z = 0; z < 8; z++) t.setBlockType("minecraft:dirt", { x, y: 1, z });
+  const por = (id, pos) => {
+    const it = new ItemStack(id, 1);
+    j.giveItem(it, true);
+    return j.useItemOnBlock(it, pos, Direction.Up, { x: 0.5, y: 1, z: 0.5 });
+  };
+  const sementes = () => quantos(j, "cl:semente_repolho");
+  t.runAfterDelay(20, () => inv.setItem(8, new ItemStack("cl:faca_silex", 1)));
+  t.runAfterDelay(120, () => {
+    log(`missoes: antes da Bancada, sementes=${sementes()}`);
+    t.assert(sementes() === 0, "o capítulo abriu antes da hora");
+    log(`missoes: muda plantada ${por("minecraft:oak_sapling", { x: 4, y: 1, z: 4 })} ${t.getBlock({ x: 4, y: 2, z: 4 }).typeId}`);
+    j.setGameMode(GameMode.Creative);
+  });
+  for (let k = 0; k < 4; k++) {
+    t.runAfterDelay(140 + k * 20, () => t.setBlockType("minecraft:oak_log", { x: 3, y: 2, z: 1 }));
+    t.runAfterDelay(145 + k * 20, () => j.breakBlock({ x: 3, y: 2, z: 1 }, Direction.West));
+  }
+  t.runAfterDelay(240, () => {
+    log(`missoes: sementes de trigo da Lenha=${quantos(j, "minecraft:wheat_seeds")}`);
+    j.setGameMode(GameMode.Survival);
+    log(`missoes: bancada ${por("minecraft:crafting_table", { x: 6, y: 1, z: 2 })} ${t.getBlock({ x: 6, y: 2, z: 2 }).typeId}`);
+  });
+  t.runAfterDelay(340, () => {
+    log(`missoes: depois da Bancada, sementes=${sementes()}`);
+    t.assert(sementes() === 4, "o capítulo do Farmer's Delight não abriu (ou deu a recompensa mais de uma vez)");
+  });
+  t.runAfterDelay(500, () => {
+    log(`missoes: mais 8 s com a faca, sementes=${sementes()}`);
+    t.assert(sementes() === 4, "a recompensa veio de novo");
+    t.succeed();
+  });
+});

@@ -46,13 +46,6 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
-      "minecraft:tick": {
-        "interval_range": [
-          20,
-          20
-        ],
-        "looping": true
-      },
       "cl:mk_equip": {},
       "minecraft:collision_box": {
         "origin": [

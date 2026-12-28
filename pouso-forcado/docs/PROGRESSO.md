@@ -13,8 +13,8 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 |---|---|
 | 0. Mapeamento, build e testes de base | **pronta** |
 | 1. Estrutura | **pronta** |
-| 2. Referências cruzadas (validador em `tools/`) | em andamento |
-| 3. Receitas e progressão | falta |
+| 2. Referências cruzadas (validador em `tools/`) | **pronta** |
+| 3. Receitas e progressão | em andamento |
 | 4. Sobrevivência e missões | falta |
 | 5. Máquinas, energia e armazenamento | falta |
 | 6. Veículos, Lua, mobs e mundo | falta |
@@ -67,6 +67,21 @@ O servidor traz os pacotes vanilla (receitas, entidades, saque) em `behavior_pac
 - **Filhotes (PF-001):** formato 1.26.10 (Enderman) e 1.26.30 (Esqueleto Errante), os mesmos do jogo na 26.30. Ataque à distância com os campos que a 26.30 entende e os mesmos números
   (15 blocos, 3 s; 2 s no difícil). A imunidade ao frio, que nas versões novas virou um componente, ficou num sensor de dano que existe em todas. Teste novo `filhotes`, aprovado na 26.30.5 e na 26.71.1.
 
+## Fase 2: referências cruzadas
+
+- **Validador novo:** `node tools/validar.mjs` (`--tudo` lista tudo). Roda em 7 s, faz parte do `npm run build` e para o build se achar um erro. Confere os 18.481 arquivos: itens, blocos e suas permutações,
+  entidades (BP × RP, modelo, textura, animação, controlador), receitas, saque, trocas, spawn, features, as 101 estruturas bloco a bloco, missões, Catálogo, sons, partículas, névoas, textos nos dois idiomas
+  e 108 mil textos do código. As listas do jogo (26.30) vêm de `tools/dados/vanilla_minima.json`, tirada do próprio servidor.
+- **Guarda dos dados salvos:** `tools/nomes-salvos.mjs`, chamado pelo validador. Falha se sumir ou mudar um nome salvo (138 propriedades, 111 chaves por bloco, 5 marcas), se um nome novo não estiver na seção 9
+  da passagem, ou se faltar algum item, bloco, state, espaço de entidade ou UUID da 1.60.5 (`tools/dados/publicado.json`). Nada sumiu entre a 1.60.5 e hoje.
+- **De 2.544 erros para zero.** A maioria era regra errada do próprio validador; os reais estão na lista (PF-011 a PF-020).
+- **O achado mais grave da auditoria até aqui, PF-011:** 37 dos 49 capítulos do Diário nunca abriam. Só 111 das 432 missões podiam ser feitas. É assim desde a 0.22.0, também na 1.60.5 publicada.
+  Agora as 432 abrem (provado por script) e o teste `missoes` prova no servidor que um capítulo de mod abre e dá a recompensa uma vez só, na 26.30.5 e na 26.71.1. Quem já tem mundo não perde nada:
+  os capítulos abrem sozinhos, e as missões "ter no inventário" que o jogador já cumpre se completam na hora.
+- **As 101 estruturas** foram carregadas e lidas bloco a bloco nos dois servidores: nenhum bloco desconhecido.
+- **Sobras (só listadas; não atrapalham):** 4.244 imagens que nada usa (3 MB; fontes dos ícones por fórmula), 488 chaves do `terrain_texture.json`, 1.267 blocos fora do `blocks.json` (usam o som padrão, de pedra),
+  a estrutura `vila_lua_1_2_1` é toda de ar (fica: o código conta com ela pelo número). Lista completa: `node tools/validar.mjs --tudo`.
+
 ## Achados
 
 Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
@@ -76,10 +91,20 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 | PF-001 | alta | `enderman_bebe` e `esqueleto_errante_bebe` usam `format_version` 1.26.50: na 26.30.5 o motor recusa os dois ("no parser available for version 1.26.50") e 1 em 3 adultos sumia ao nascer | corrigido (fase 1) |
 | PF-002 | alta | Segunda cópia do pack no mundo avisa, mas os sistemas continuam rodando em dobro (`scripts/main.ts`) | aberto |
 | PF-003 | média | `/cl:diagnostico` não mede 28 tipos de bloco com tick | aberto |
-| PF-004 | baixa | 17 nomes de dados salvos fora da seção 9 da passagem | aberto |
+| PF-004 | baixa | 17 nomes de dados salvos fora da seção 9 da passagem; nenhum teste protegia os nomes | corrigido (fase 2): seção 9 completa e guarda automática `tools/nomes-salvos.mjs` |
 | PF-005 | baixa | Passagem diz sede mínima 0,03; o jogo usa 0,05 | aberto |
 | PF-006 | baixa | Passagem e CLAUDE.md não dizem que as 525 receitas `hc_*` são refeitas pelo build | aberto |
 | PF-007 | média | Filhotes derivados de arquivos da Mojang sem crédito no `CREDITOS.md` | aberto |
 | PF-008 | baixa | `README.md`, `docs/pendencias.md` e `package.json` com texto velho | aberto |
 | PF-009 | média | O filhote perdia a marca `cl:do_addon` do adulto: os que saíam do Gerador de Monstros sumiam de dia | corrigido (fase 1) |
 | PF-010 | baixa | Erros de script com entidade ou jogador que já saiu, vistos nos registros dos testes: `tinkers/armas.ts` (`isSneaking`), `utilidades/artefatos.ts` (`dimension`), `mundo/decolagem.ts` (`camera`) | aberto (fase 7) |
+| PF-011 | **crítica** | `scripts/missoes/lista.ts`: `requer` de 37 capítulos citava outro capítulo, mas `progresso.ts:55` só procura missões. Os capítulos nunca abriam (321 de 432 missões inalcançáveis) | corrigido (fase 2), teste `missoes` |
+| PF-012 | baixa | 3 sons que não existem: `bucket.fill` (`armazenamento/ae.ts`, 2×) e `item.armor.equip_leather` (`maquinas/immersive.ts`). Nada tocava | corrigido (fase 2) |
+| PF-013 | baixa | `maquinas/farmers_novo.ts`: o Creme de Baga Brilhante pedia o efeito `glowing`, que o Bedrock não tem (erro engolido) | corrigido (fase 2): linha tirada e limitação escrita |
+| PF-014 | baixa | Ícone do corante verde não existia no Catálogo (quadrado roxo e preto) | corrigido (fase 2) |
+| PF-015 | baixa | `cl:estacao_modificacao` rodava um tick que não faz nada, para sempre | corrigido (fase 2) |
+| PF-016 | baixa | 28 receitas de armadura (Mekanism e Aço Sombrio) com uma letra sem uso (`T`): aviso do motor a cada abertura do mundo | corrigido (fase 2) no gerador |
+| PF-017 | baixa | O Minerador Digital oferecia o bloco de luz invisível como minério (`mekanism_utilidades.ts`) | corrigido (fase 2) |
+| PF-018 | média | Ao montar numa aeronave ou no banquinho aparecia a chave crua `action.hint.exit.cl:biplano`; 9 entidades sem nome (a morte por elas mostrava o id) | corrigido (fase 2) |
+| PF-019 | baixa | 3 missões da Lua diziam "Derrotar monstros" quando só os evoluídos contam (`missoes/diario.ts`) | corrigido (fase 2) |
+| PF-020 | média | Nada no build conferia referências entre arquivos: foi o que deixou o PF-011 passar por 40 versões | corrigido (fase 2): `tools/validar.mjs` no build |

@@ -63,7 +63,7 @@ export default {
   })),
   blocos: D.blocos.map((b) => ({
     id: b.id, pt: b.pt, en: b.en, tipo: COMP_BLOCO[b.id] ? "maquina" : "cubo", cor: "#5a6470", dureza: 3, luz: "ciano", glifo: "engrenagem", ...MK,
-    ...(COMP_BLOCO[b.id] ? { comp: COMP_BLOCO[b.id], tick: b.id === "importador_qio" || b.id === "exportador_qio" ? 10 : 20 } : {}),
+    ...(COMP_BLOCO[b.id] ? { comp: COMP_BLOCO[b.id], tick: b.id === "estacao_modificacao" ? undefined : b.id === "importador_qio" || b.id === "exportador_qio" ? 10 : 20 } : {}),
     ...(b.id === "bau_pessoal" ? { comp: "cl:bau_grande" } : {}),
     ...(b.modelo ? { extra: modelo(b.modelo) } : {}),
   })),

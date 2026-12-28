@@ -20684,7 +20684,7 @@ export const ITENS: Readonly<Record<string, InfoItem>> = {
  "minecraft:green_dye": {
   "pt": "Corante Verde",
   "en": "Green Dye",
-  "icone": "textures/items/dye_powder_green_new"
+  "icone": "textures/items/dye_powder_green"
  },
  "minecraft:green_wool": {
   "pt": "Lã Verde",
@@ -31871,8 +31871,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:aco_negro",
-   "T": "minecraft:stick"
+   "X": "cl:aco_negro"
   },
   "estacoes": [
    "crafting_table"
@@ -31889,8 +31888,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:aco_negro",
-   "T": "minecraft:stick"
+   "X": "cl:aco_negro"
   },
   "estacoes": [
    "crafting_table"
@@ -31906,8 +31904,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:aco_negro",
-   "T": "minecraft:stick"
+   "X": "cl:aco_negro"
   },
   "estacoes": [
    "crafting_table"
@@ -32766,8 +32763,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:aco_negro",
-   "T": "minecraft:stick"
+   "X": "cl:aco_negro"
   },
   "estacoes": [
    "crafting_table"
@@ -38630,8 +38626,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_aco",
-   "T": "minecraft:iron_ingot"
+   "X": "cl:lingote_aco"
   },
   "estacoes": [
    "crafting_table"
@@ -38647,8 +38642,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_bronze",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_bronze"
   },
   "estacoes": [
    "crafting_table"
@@ -38664,8 +38658,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_glowstone_refinado",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_glowstone_refinado"
   },
   "estacoes": [
    "crafting_table"
@@ -38681,8 +38674,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "minecraft:lapis_lazuli",
-   "T": "minecraft:stick"
+   "X": "minecraft:lapis_lazuli"
   },
   "estacoes": [
    "crafting_table"
@@ -38698,8 +38690,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_obsidiana_refinada",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_obsidiana_refinada"
   },
   "estacoes": [
    "crafting_table"
@@ -38715,8 +38706,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_osmio",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_osmio"
   },
   "estacoes": [
    "crafting_table"
@@ -38733,8 +38723,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_aco",
-   "T": "minecraft:iron_ingot"
+   "X": "cl:lingote_aco"
   },
   "estacoes": [
    "crafting_table"
@@ -38751,8 +38740,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_bronze",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_bronze"
   },
   "estacoes": [
    "crafting_table"
@@ -38769,8 +38757,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_glowstone_refinado",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_glowstone_refinado"
   },
   "estacoes": [
    "crafting_table"
@@ -38787,8 +38774,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "minecraft:lapis_lazuli",
-   "T": "minecraft:stick"
+   "X": "minecraft:lapis_lazuli"
   },
   "estacoes": [
    "crafting_table"
@@ -38805,8 +38791,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_obsidiana_refinada",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_obsidiana_refinada"
   },
   "estacoes": [
    "crafting_table"
@@ -38823,8 +38808,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_osmio",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_osmio"
   },
   "estacoes": [
    "crafting_table"
@@ -38840,8 +38824,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_aco",
-   "T": "minecraft:iron_ingot"
+   "X": "cl:lingote_aco"
   },
   "estacoes": [
    "crafting_table"
@@ -38857,8 +38840,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_bronze",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_bronze"
   },
   "estacoes": [
    "crafting_table"
@@ -38874,8 +38856,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_glowstone_refinado",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_glowstone_refinado"
   },
   "estacoes": [
    "crafting_table"
@@ -38891,8 +38872,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "minecraft:lapis_lazuli",
-   "T": "minecraft:stick"
+   "X": "minecraft:lapis_lazuli"
   },
   "estacoes": [
    "crafting_table"
@@ -38908,8 +38888,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_obsidiana_refinada",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_obsidiana_refinada"
   },
   "estacoes": [
    "crafting_table"
@@ -38925,8 +38904,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "X X"
   ],
   "chaves": {
-   "X": "cl:lingote_osmio",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_osmio"
   },
   "estacoes": [
    "crafting_table"
@@ -39805,8 +39783,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:lingote_aco",
-   "T": "minecraft:iron_ingot"
+   "X": "cl:lingote_aco"
   },
   "estacoes": [
    "crafting_table"
@@ -39823,8 +39800,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:lingote_bronze",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_bronze"
   },
   "estacoes": [
    "crafting_table"
@@ -39841,8 +39817,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:lingote_glowstone_refinado",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_glowstone_refinado"
   },
   "estacoes": [
    "crafting_table"
@@ -39859,8 +39834,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "minecraft:lapis_lazuli",
-   "T": "minecraft:stick"
+   "X": "minecraft:lapis_lazuli"
   },
   "estacoes": [
    "crafting_table"
@@ -39877,8 +39851,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:lingote_obsidiana_refinada",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_obsidiana_refinada"
   },
   "estacoes": [
    "crafting_table"
@@ -39895,8 +39868,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "XXX"
   ],
   "chaves": {
-   "X": "cl:lingote_osmio",
-   "T": "minecraft:stick"
+   "X": "cl:lingote_osmio"
   },
   "estacoes": [
    "crafting_table"

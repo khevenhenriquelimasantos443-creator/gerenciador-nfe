@@ -387,7 +387,7 @@ Quase todo número fica em `scripts/config.ts`; os dos mods grandes ficam no pr�
 
 **Missões**
 - Arquivos: `scripts/missoes/lista.ts` (as 432 missões), `progresso.ts` (`conferir`, `concluir`, `contar`, `entregar`), `diario.ts` (telas), `entrega.ts` (Caixa de Entrega), `sacolas.ts` (recompensas).
-- Regra: a missão exige as de `requer`; sem `requer`, exige a anterior do capítulo; a primeira do capítulo exige o `requer` do capítulo.
+- Regra: a missão exige as de `requer`; sem `requer`, exige a anterior do capítulo; a primeira do capítulo exige o `requer` do capítulo. **`requer` é sempre id de missão, nunca de capítulo:** da 0.22.0 à 1.63.3, 37 dos 49 capítulos citavam outro capítulo e nunca abriam (só 111 das 432 missões eram alcançáveis). Corrigido na 1.64.0: cada um abre com uma missão do começo do capítulo que citava. `tools/validar.mjs` prova que as 432 abrem; teste no servidor: `missoes`.
 - Textos: `cl.missao.<id>.titulo` e `.desc`, `cl.capitulo.<id>.nome` e `.desc` nos dois `.lang`.
 - Dados: `missoes` (JSON versão 2: `f` feitas, `pl` puladas, `c` contadores, `d` dia de abertura, `e` recompensa por escolher), `historia_lida`.
 - Tela: `RP/ui/server_form.json` (frágil; leia a seção 13 antes de mexer).
@@ -567,6 +567,8 @@ Duração total de uma partida do zero até o fim: **[NÃO SEI]**; ninguém jogo
 
 **Regra de ouro:** nome de chave, ID de item/bloco/entidade e valores de state **nunca mudam nem somem**. Se o formato mudar, leia o antigo e migre (veja como `sede.ts` e `temperatura.ts` fazem).
 
+**Guarda automática (1.64.0):** `tools/nomes-salvos.mjs` lê todos os nomes salvos do código e compara com `tools/dados/nomes_salvos.json`, com esta seção e com o retrato da versão publicada (`tools/dados/publicado.json`: IDs, states, UUIDs, pilhas e inventários da 1.60.5). O build **falha** se um nome sumir, mudar ou não estiver escrito aqui. Nome novo: `node tools/nomes-salvos.mjs --gravar` (só acrescenta) e uma linha nesta seção.
+
 ### 9.1 Dynamic properties do jogador
 
 Todas levam o prefixo `cl:`. ⛔ = apagar ou renomear faz o jogador perder algo.
@@ -612,19 +614,22 @@ Todas levam o prefixo `cl:`. ⛔ = apagar ou renomear faz o jogador perder algo.
 | `corpos`, `corpo:<id>` ⛔, `corpos_n:<dono>`, `construtor:<pos>` | JSON | `maquinas/sync.ts` | inventários inteiros |
 | `guarda:<código>` ⛔ | JSON | `util/item_guarda.ts` | conteúdo de baú grande ou gaveta que está em forma de item |
 | `mk_qio:<freq>#i`, `#n`, `mk_qio_arr` ⛔ | JSON em pedaços | `maquinas/mekanism_qio.ts` | itens do QIO |
-| `fundicoes`, `reatores`, `camaras`, `tesseratos`, `pontos_acesso`, `ancoras`, `megatochas`, `bc_marcos`, `pw_ender`, `mk_qe`, `mk_tps`, `mk_mb`, `mk_rad` | JSON | o arquivo de cada mod | índices de blocos |
+| `fundicoes`, `reatores`, `camaras`, `tesseratos`, `pontos_acesso`, `ancoras`, `megatochas`, `xu2_tochas`, `bc_marcos`, `pw_ender`, `mk_qe`, `mk_tps`, `mk_mb`, `mk_rad` | JSON | o arquivo de cada mod | índices de blocos (`xu2_tochas`: Tocha Magnum e Candelabro, `utilidades/xu2.ts`) |
 | `pedras_caminho` ⛔, `pedras_partilha` ⛔ | JSON | `utilidades/waystones.ts` | |
-| `vitrine_ancora` | `x,z` | `jogador/vitrine.ts` | |
+| `vitrine_ancora`, `vitrine_y<n>` | `x,z` / número | `jogador/vitrine.ts` | onde fica a vitrine e a altura do chão de cada cena |
 
 ### 9.3 Dados por bloco ⛔
 
 Chave `cl:<tipo>:<dimensão>:x,y,z`, por `scripts/util/dados.ts`. Textos grandes vão em pedaços de 10.000 letras (`#0`, `#1`... e `#n` com a quantidade); também lê os pedaços antigos de 30.000.
 
+**Os dois mais delicados:** `drive` (Drive ME, até 10 células) e `baume` (Baú ME, 1 célula), em `armazenamento/ae.ts`. Cada um guarda a célula **com todos os itens dela** (`{id, itens}`): apagar ou renomear some com o armazenamento inteiro da rede.
+
 | Dono (`scripts/`) | Tipos |
 |---|---|
+| `armazenamento/ae.ts` | **`drive`**, **`baume`** |
 | `maquinas/immersive.ts` | `alto`, `coque`, `forno_centro`, `velas` |
 | `maquinas/immersive12.ts` | `ie_cresce`, `ie_etanol`, `ie_oleo`, `ie_queima`, `ie_refino`, `ie_termo` |
-| `tinkers/fundicao.ts` | `aquecedor`, `dreno`, `fundicao`, `fusor`, `ligador`, `tanque` |
+| `tinkers/fundicao.ts` | `aquecedor`, `bacia`, `dreno`, `fundicao`, `fusor`, `ligador`, `mesa`, `tanque` (`mesa` e `bacia`: o molde e a peça pronta em cima delas) |
 | `tinkers/extras_tc.ts` | `bau_tc` |
 | `tinkers/varal.ts` | `varal` |
 | `maquinas/buildcraft.ts` | `motor`, `pedreira` |
@@ -667,7 +672,7 @@ Chave `cl:<tipo>:<dimensão>:x,y,z`, por `scripts/util/dados.ts`. Textos grandes
 | `missoes/entrega.ts` | `dono` |
 | `jogador/openblocks.ts` | `tumulo` |
 
-`blocos/barril.ts` e `blocos/cadinho.ts` montam a chave por conta própria, no mesmo formato.
+`blocos/barril.ts` (`barril`) e `blocos/cadinho.ts` (`cadinho`) montam a chave por conta própria, no mesmo formato.
 
 ### 9.4 Dados no item ⛔
 
@@ -680,7 +685,23 @@ Chave `cl:<tipo>:<dimensão>:x,y,z`, por `scripts/util/dados.ts`. Textos grandes
 
 - **Tags de entidade:** `cl:do_addon` (isenta da regra do dia), `cl:da_vitrine`, `cl:caixa_monstros`, `cl_eio_gerado`. **Tag de item:** `cl:mk_ferramenta` e as `cl:*` usadas em receitas.
 - **Scoreboards:** nenhum.
+- **Texto na descrição do item:** `§8#<código>` (`MARCA` em `util/item_guarda.ts`) liga o baú grande ou a gaveta em forma de item ao `guarda:<código>` do mundo.
 - **States de bloco ⛔:** `cl:estagio` (149 blocos), `cl:carga`, `cl:cheio`, `cl:nivel`, `cl:pronto`, `cl:progresso`, `cl:combustivel`, `cl:aberto`, `cl:acesa`, `cl:aceso`, `cl:ligado`, `cl:girando`, `cl:extrai`, `cl:fluido`, `cl:conteudo`, `cl:infest`, `cl:insercao`, `cl:maduro`, `cl:parte`, `cl:pendurado`, `cl:solido` e as ligações dos cabos `cl:n`, `cl:s`, `cl:l`, `cl:o`, `cl:cima`, `cl:baixo`. Não tire valores nem mude a ordem; o limite é 16 valores por state.
+
+### 9.6 Dados nas entidades ⛔
+
+| Entidade | Chaves | Dono (`scripts/`) | O que é |
+|---|---|---|---|
+| Baú grande (o recipiente aberto) | `bau_tipo`, `pag`, `paginas` | `utilidades/baus_grandes.ts` | qual baú é, a página aberta e **os itens das outras páginas** |
+| Mochila no chão | `mochila_tipo`, `pag`, `paginas` | `utilidades/mochila.ts` | o mesmo, para a mochila |
+| Robô Minerador | `dono`, `prog`, `ferr`, `comb`, `av` | `utilidades/robo.ts` | dono, programa, ferramenta, combustível e se é o avançado |
+| Robit | `mk_dono`, `mk_casa`, `mk_segue`, `mk_pega`, `mk_e` | `maquinas/mekanism_robit.ts` | dono, onde nasceu, se segue, se pega itens e a energia |
+| Aeronaves | `caldeira` | `utilidades/aeronaves.ts` | combustível e o que está queimando |
+| Foguete | `comb` | `galacticraft/foguete.ts` | combustível em mB |
+| Animais | `cruzou`, `ordenha` | `jogador/fome.ts`, `maquinas/mfr.ts` | tick do último cruzamento e da última ordenha |
+| Faraó | `chamou_tempestade` | `mundo/farao.ts` | só chama a tempestade uma vez |
+| Projéteis | `dano_extra`, `item` | `tinkers/extras_tc.ts`, `tinkers/armas.ts` | dano a mais da flecha; qual shuriken ou bola foi jogada |
+| Mesas do Tinkers da 1.57.0 | `tc_prev` | `tinkers/telas_tc.ts` | só lida, para desmontar as antigas sem perder item |
 
 ---
 ## 10. Convenções
@@ -1140,49 +1161,49 @@ Ordem de `scripts/missoes/lista.ts`. "Abre com" é o `requer` do capítulo (id d
 | 3 | Do Nada (Ex Nihilo) | `nihilo` | 15 | `bancada` | Martelada, Poeira, Pedrinhas, Minério do nada, Barril, Terra no barril, Argila, Cadinho, Lava, Obsidiana, Cajado, Quartzo sem Nether, Cajado de osso, Bicho-da-seda, Fazenda de seda |
 | 4 | Clima e Fome (EnviroMine) | `enviromine` | 7 | `agua` | Água fervida, Paladar, Camel Pack, Cantil cheio, Bem alimentado, Filtros, Máscara de gás |
 | 5 | Ferramentas (Tinkers' Construct) | `tinkers` | 8 | `peneira` | Primeiro padrão, Peças, Picareta de Sílex, Caixa de ferramentas, Acostumando, Conserto, Varal, Picareta de Obsidiana |
-| 6 | Fundição (Tinkers' Construct) | `fundicao` | 7 | `tinkers` | Tijolos refratários, Fundição montada, Metal derretido, Molde de ouro, Bronze, Picareta de Bronze, Modificador |
-| 7 | Tinkers' Construct 3 | `tinkers3` | 22 | `fundicao` | Colheita, Material composto, Ferro-Porco, Cobalto, Manyullyn, Decapitação, Ilha de slime, Slime do céu, Aço de Slime, Geodo de slime, Árvore de slime, Armadura de Placa, Arco Longo, Quicar, Shuriken, Fusor, Fundição Fantástica, Molde de areia, Bigorna do Tinker, Habilidade, Enciclopédia, Ferramenta antiga |
-| 8 | Máquinas (Thermal Expansion) | `thermal` | 8 | `fundicao` | Estrutura de Máquina, Célula de Energia, Dobrando minério, Sem fio, Defesa da base, Dínamo de Redstone, Oficina elétrica, Célula Ressonante |
-| 9 | Mekanism | `mekanism` | 40 | `thermal` | Eletrólise, Salmoura, Cubo de Energia, Minério ×3, Minério ×4, Voando, Enriquecer, Aglomerados, Estilhaços, Circuito Elite, Serraria de Precisão, Oxidador Químico, Ácido Sulfúrico, Minério ×5, Plástico do Mekanism, Melhorias, Fábricas, Chumbo, Caixa do Mekanism, Cabo Universal, Canos e Tubos, Transportador Logístico, Minerador Digital, Teletransporte, Entrelaçamento Quântico, Urânio, Multibloco, Matriz de Indução, Combustível Físsil, Proteção, Reator de Fissão, Turbina Industrial, Antimatéria, Fusão, Robit, QIO, Meka-Tool, Módulos, MekaSuit, Leitura Sísmica |
-| 10 | Mekanism: Geradores e Ferramentas | `mekanism_extra` | 9 | `mekanism` | Ósmio, Circuito de controle, Calor, Bio, Vento, Sol forte, Paxel, Armadura de aço, Obsidiana refinada |
-| 11 | Ender IO | `enderio` | 20 | `thermal` | Capacitor, Fundição de Ligas, Liga Condutiva, Aço Sombrio, Liga Vibrante, Banco de Capacitores, Viajante, Sol vibrante, Grãos do Infinito, Almário, Alma no frasco, O Ender, Fatiar e Emendar, Vincular almas, Hootch, Motor de Almas, Criadouro, Guardar XP, Cajado de Viagem, Fazenda automática |
-| 12 | Create | `create` | 7 | `maquinas` | Liga de Andesita, Girando, Farinha, Chapas, Latão, Moinho de vento, Lavagem |
-| 13 | Mekanism Additions | `additions` | 8 | `mekanism` | Plástico, Luz de painel, Estrada, Balão, Explosão de obsidiana, Condutos, Painel da Máquina, Como no Java |
-| 14 | Farmer's Delight | `farmers` | 5 | `chegada` | Faca, Na tábua, Panela no fogo, Bem alimentado, Despensa |
-| 15 | Quark | `quark` | 5 | `chegada` | Jaspe, Colheita com toque, Picarango, Corda, Armazém |
-| 16 | Immersive Engineering | `ie` | 6 | `chegada` | Martelo na mão, Forno de Coque, Creosoto, Madeira tratada, Aço do jeito antigo, Força do vento |
-| 17 | Powah! | `powah` | 13 | `chegada` | Pasta Dielétrica, Fogo que vira energia, Guardar energia, Cabos, Energizar, Calor da terra, Sol do deserto, Cristal Ardente, Uraninita, Fissão, Energia sem fio, Bateria cheia, Raio na mão |
-| 18 | Immersive Aircraft | `aircraft` | 4 | `ie` | Motor a vapor, Na força das pernas, De novo no céu, Devagar e sempre |
-| 19 | Melhorias da Mochila | `mochilas` | 11 | `utilidades` | Base de melhoria, Atração, Lanche automático, Descarregar, Mochila de Cobre, Mochila de Ouro, Mochila de Netherita, Fornalha de bolso, Reposição, A grande pirâmide, Mochila na mão |
-| 20 | BuildCraft 8 | `bc8` | 4 | `buildcraft` | Motor Stirling, Poço de Mineração, Comporta, Enchedor |
-| 21 | Thermal 11 | `thermal11` | 4 | `thermal` | Dínamo, Gemas viram energia, Insolador, Pirolisador |
-| 22 | Extra Utilities 2 | `xu2` | 5 | `utilidades` | Fazenda de espinhos, No laço, Pérola que nasce, Orquídea Vermelha, Tocha Magnum |
-| 23 | CC: Tweaked | `cct` | 6 | `utilidades` | Robô lenhador, Robô agricultor, Robô guarda, Robô Avançado, Monitor, Impressora |
-| 24 | Immersive Engineering 12 | `ie12` | 6 | `ie` | Prensa de Metal, Salitre do deserto, Biodiesel, Gerador a Diesel, Quente e frio, Campânula de Jardim |
-| 25 | Quark 4.1 | `quark4` | 10 | `quark` | Cristal na caverna, Lâmpada de Cristal, Caixa de Monstros, Senta aí, Colher de Pedreiro, Bolsa de Sementes, Cocho, Barra de Ferro, Nuvem Engarrafada, Batatinha |
-| 26 | Extreme Reactors | `extreme` | 3 | `maquinas` | Turbina montada, Refrigeração ativa, Ludicrita |
-| 27 | Waystones 26 | `waystones2` | 3 | `utilidades` | Pedras de Partilha, Placa de Dobra, Pergaminho vinculado |
-| 28 | Farmer's Delight 1.3 | `farmers2` | 4 | `farmers` | Torta de Maçã, Banquete, Solo Rico, Planta selvagem |
-| 29 | Jetpacks, Tochas e Túmulo | `jetpacks` | 4 | `utilidades` | Primeiro voo, Jetpack de Diamante, Mega Tocha, Lanterna Sinalizadora |
-| 30 | Baús e Gavetas (Iron Chests, Storage Drawers) | `gavetas` | 7 | `utilidades` | Baú de Cobre, Melhorar sem esvaziar, Baú de Diamante, Gaveta, Gaveta melhorada, Compactadora, Controlador |
-| 31 | Artefatos (Artifacts) | `artefatos` | 4 | `utilidades` | Estojo de Artefatos, Primeiro artefato, Colecionador, Todos os espaços |
-| 32 | Utilidades | `utilidades` | 9 | `maquinas` | Pedra do Caminho, De pedra em pedra, Mochila, Robô Minerador, Programa terminado, Lixeira, Construtor, Compressão, Redemoinho |
-| 33 | BuildCraft | `buildcraft` | 4 | `thermal` | Ouro negro, Refino, Motor, Pedreira |
-| 34 | Galacticraft | `galacticraft` | 25 | `buildcraft` | Alumínio, Safira Lunar, Basalto Lunar, Compressor, Placa Reforçada, Wafers, Tanque cheio, Traje, Foguete, Rumo à Lua, A Lua é de queijo, De volta, Bolha de ar, Evoluídos, Enderman de traje, Bruxa lunar, O sinal, O guardião, Núcleo de Salto, Vila Lunar, Vizinhos de Outro Mundo, Ruínas Lunares, Decoração de Estanho, Caçador de Chefes, Bobina nova |
-| 35 | Armazenamento (JABBA e AE) | `armazenamento` | 12 | `thermal` | Barril, Upgrades, Mudança, Empacotador, Certus, Fábrica automática, Célula ME, Sem fio, Prensas do céu, Processador Lógico, Fluix na água, 256k |
-| 36 | Fazenda automática (MineFactory) | `mfr` | 7 | `thermal` | Resina, Plástico, Plantadeira, Colheitadeira, Triturador, Esgoto vira adubo, Mais longe |
-| 37 | Ar comprimido (PneumaticCraft) | `pneumatic` | 8 | `thermal` | Compressor, 10 bar, Compressor Líquido, Gelo azul, Câmara de pressão, Ferro comprimido, Eletrônica, Diamante de carvão |
-| 38 | Corpos reserva (Sync) | `sync` | 4 | `pneumatic` | Núcleo Sync, Clone, Troca de corpo, De volta |
-| 39 | Reator (Big Reactors) | `reator` | 5 | `thermal` | Yellorium, Peças da cidade, Reator montado, Fissão, Blutônio |
-| 40 | Decoração (Chisel e BiblioCraft) | `decoracao` | 9 | `tinkers` | Cinzel, Cinzel de Diamante, Cinzel Automático, Templo no deserto, Mármore, Biblioteca, Cabide, Cores, Sempre ligado |
+| 6 | Fundição (Tinkers' Construct) | `fundicao` | 7 | `tc_padrao` | Tijolos refratários, Fundição montada, Metal derretido, Molde de ouro, Bronze, Picareta de Bronze, Modificador |
+| 7 | Tinkers' Construct 3 | `tinkers3` | 22 | `fu_tijolos` | Colheita, Material composto, Ferro-Porco, Cobalto, Manyullyn, Decapitação, Ilha de slime, Slime do céu, Aço de Slime, Geodo de slime, Árvore de slime, Armadura de Placa, Arco Longo, Quicar, Shuriken, Fusor, Fundição Fantástica, Molde de areia, Bigorna do Tinker, Habilidade, Enciclopédia, Ferramenta antiga |
+| 8 | Máquinas (Thermal Expansion) | `thermal` | 8 | `fu_tijolos` | Estrutura de Máquina, Célula de Energia, Dobrando minério, Sem fio, Defesa da base, Dínamo de Redstone, Oficina elétrica, Célula Ressonante |
+| 9 | Mekanism | `mekanism` | 40 | `te_estrutura` | Eletrólise, Salmoura, Cubo de Energia, Minério ×3, Minério ×4, Voando, Enriquecer, Aglomerados, Estilhaços, Circuito Elite, Serraria de Precisão, Oxidador Químico, Ácido Sulfúrico, Minério ×5, Plástico do Mekanism, Melhorias, Fábricas, Chumbo, Caixa do Mekanism, Cabo Universal, Canos e Tubos, Transportador Logístico, Minerador Digital, Teletransporte, Entrelaçamento Quântico, Urânio, Multibloco, Matriz de Indução, Combustível Físsil, Proteção, Reator de Fissão, Turbina Industrial, Antimatéria, Fusão, Robit, QIO, Meka-Tool, Módulos, MekaSuit, Leitura Sísmica |
+| 10 | Mekanism: Geradores e Ferramentas | `mekanism_extra` | 9 | `me_separador` | Ósmio, Circuito de controle, Calor, Bio, Vento, Sol forte, Paxel, Armadura de aço, Obsidiana refinada |
+| 11 | Ender IO | `enderio` | 20 | `te_estrutura` | Capacitor, Fundição de Ligas, Liga Condutiva, Aço Sombrio, Liga Vibrante, Banco de Capacitores, Viajante, Sol vibrante, Grãos do Infinito, Almário, Alma no frasco, O Ender, Fatiar e Emendar, Vincular almas, Hootch, Motor de Almas, Criadouro, Guardar XP, Cajado de Viagem, Fazenda automática |
+| 12 | Create | `create` | 7 | `peneira` | Liga de Andesita, Girando, Farinha, Chapas, Latão, Moinho de vento, Lavagem |
+| 13 | Mekanism Additions | `additions` | 8 | `me_separador` | Plástico, Luz de painel, Estrada, Balão, Explosão de obsidiana, Condutos, Painel da Máquina, Como no Java |
+| 14 | Farmer's Delight | `farmers` | 5 | `bancada` | Faca, Na tábua, Panela no fogo, Bem alimentado, Despensa |
+| 15 | Quark | `quark` | 5 | `bancada` | Jaspe, Colheita com toque, Picarango, Corda, Armazém |
+| 16 | Immersive Engineering | `ie` | 6 | `bancada` | Martelo na mão, Forno de Coque, Creosoto, Madeira tratada, Aço do jeito antigo, Força do vento |
+| 17 | Powah! | `powah` | 13 | `bancada` | Pasta Dielétrica, Fogo que vira energia, Guardar energia, Cabos, Energizar, Calor da terra, Sol do deserto, Cristal Ardente, Uraninita, Fissão, Energia sem fio, Bateria cheia, Raio na mão |
+| 18 | Immersive Aircraft | `aircraft` | 4 | `ie_martelo` | Motor a vapor, Na força das pernas, De novo no céu, Devagar e sempre |
+| 19 | Melhorias da Mochila | `mochilas` | 11 | `ut_pedra` | Base de melhoria, Atração, Lanche automático, Descarregar, Mochila de Cobre, Mochila de Ouro, Mochila de Netherita, Fornalha de bolso, Reposição, A grande pirâmide, Mochila na mão |
+| 20 | BuildCraft 8 | `bc8` | 4 | `bc_petroleo` | Motor Stirling, Poço de Mineração, Comporta, Enchedor |
+| 21 | Thermal 11 | `thermal11` | 4 | `te_estrutura` | Dínamo, Gemas viram energia, Insolador, Pirolisador |
+| 22 | Extra Utilities 2 | `xu2` | 5 | `ut_pedra` | Fazenda de espinhos, No laço, Pérola que nasce, Orquídea Vermelha, Tocha Magnum |
+| 23 | CC: Tweaked | `cct` | 6 | `ut_pedra` | Robô lenhador, Robô agricultor, Robô guarda, Robô Avançado, Monitor, Impressora |
+| 24 | Immersive Engineering 12 | `ie12` | 6 | `ie_martelo` | Prensa de Metal, Salitre do deserto, Biodiesel, Gerador a Diesel, Quente e frio, Campânula de Jardim |
+| 25 | Quark 4.1 | `quark4` | 10 | `qk_jaspe` | Cristal na caverna, Lâmpada de Cristal, Caixa de Monstros, Senta aí, Colher de Pedreiro, Bolsa de Sementes, Cocho, Barra de Ferro, Nuvem Engarrafada, Batatinha |
+| 26 | Extreme Reactors | `extreme` | 3 | `peneira` | Turbina montada, Refrigeração ativa, Ludicrita |
+| 27 | Waystones 26 | `waystones2` | 3 | `ut_pedra` | Pedras de Partilha, Placa de Dobra, Pergaminho vinculado |
+| 28 | Farmer's Delight 1.3 | `farmers2` | 4 | `fd_faca` | Torta de Maçã, Banquete, Solo Rico, Planta selvagem |
+| 29 | Jetpacks, Tochas e Túmulo | `jetpacks` | 4 | `ut_pedra` | Primeiro voo, Jetpack de Diamante, Mega Tocha, Lanterna Sinalizadora |
+| 30 | Baús e Gavetas (Iron Chests, Storage Drawers) | `gavetas` | 7 | `ut_pedra` | Baú de Cobre, Melhorar sem esvaziar, Baú de Diamante, Gaveta, Gaveta melhorada, Compactadora, Controlador |
+| 31 | Artefatos (Artifacts) | `artefatos` | 4 | `ut_pedra` | Estojo de Artefatos, Primeiro artefato, Colecionador, Todos os espaços |
+| 32 | Utilidades | `utilidades` | 9 | `peneira` | Pedra do Caminho, De pedra em pedra, Mochila, Robô Minerador, Programa terminado, Lixeira, Construtor, Compressão, Redemoinho |
+| 33 | BuildCraft | `buildcraft` | 4 | `te_estrutura` | Ouro negro, Refino, Motor, Pedreira |
+| 34 | Galacticraft | `galacticraft` | 25 | `bc_petroleo` | Alumínio, Safira Lunar, Basalto Lunar, Compressor, Placa Reforçada, Wafers, Tanque cheio, Traje, Foguete, Rumo à Lua, A Lua é de queijo, De volta, Bolha de ar, Evoluídos, Enderman de traje, Bruxa lunar, O sinal, O guardião, Núcleo de Salto, Vila Lunar, Vizinhos de Outro Mundo, Ruínas Lunares, Decoração de Estanho, Caçador de Chefes, Bobina nova |
+| 35 | Armazenamento (JABBA e AE) | `armazenamento` | 12 | `te_estrutura` | Barril, Upgrades, Mudança, Empacotador, Certus, Fábrica automática, Célula ME, Sem fio, Prensas do céu, Processador Lógico, Fluix na água, 256k |
+| 36 | Fazenda automática (MineFactory) | `mfr` | 7 | `te_estrutura` | Resina, Plástico, Plantadeira, Colheitadeira, Triturador, Esgoto vira adubo, Mais longe |
+| 37 | Ar comprimido (PneumaticCraft) | `pneumatic` | 8 | `te_estrutura` | Compressor, 10 bar, Compressor Líquido, Gelo azul, Câmara de pressão, Ferro comprimido, Eletrônica, Diamante de carvão |
+| 38 | Corpos reserva (Sync) | `sync` | 4 | `pn_compressor` | Núcleo Sync, Clone, Troca de corpo, De volta |
+| 39 | Reator (Big Reactors) | `reator` | 5 | `te_estrutura` | Yellorium, Peças da cidade, Reator montado, Fissão, Blutônio |
+| 40 | Decoração (Chisel e BiblioCraft) | `decoracao` | 9 | `tc_padrao` | Cinzel, Cinzel de Diamante, Cinzel Automático, Templo no deserto, Mármore, Biblioteca, Cabide, Cores, Sempre ligado |
 | 41 | Cozinha do Deserto (HarvestCraft) | `harvestcraft` | 16 | `peneira` | Oásis, Primeira colheita, Horta, Panela, Sal, Caldo, Fubá, Tortilhas, Suco gelado, Horta silvestre, Rolo de Massa, Macarrão, Pomar, Fruta do pé, Sopa quente, Burrito |
 | 42 | Comida e Vida | `comida` | 9 | `noite` | Carga perdida, Cantil, Fruta do deserto, Rebanho, Couro, Despensa cheia, Criador, Sinais da nave, Bem hidratado |
 | 43 | Energia | `energia` | 8 | `ferro` | Luz do sol, Guardar energia, Fiação, Energia à noite, Vento do deserto, Garimpo automático, Linha de produção, Turbo |
 | 44 | Exploração | `exploracao` | 8 | `noite` | Sinal de rádio, Desligar a fonte, Debaixo da terra, Ossos no Escuro, Não estamos sozinhos, Aguentar o vento, Exterminador, Profundezas |
 | 45 | Perigos do Deserto | `deserto` | 6 | `cacador` | Os mortos andam, Cascas secas, Feito de areia, Faixas antigas, O ídolo, O Faraó Amaldiçoado |
 | 46 | Consertar a Nave | `nave` | 8 | `painel` | Linha de montagem, Tudo num lugar só, Chapas de metal, Tapar os buracos, Eletrônica, Cérebro da nave, Tanque cheio, Coração de fogo |
-| 47 | Final: a decolagem | `final` | 5 | `nave` | Decolagem, Colono, Usina, Arquivo completo, Tripulação |
-| 48 | Sobrevivente | `extras` | 8 | `nave` | Rumo de casa, Acampamento, Estrela cadente, Fogo no deserto, Entregas, Voo livre, Sobe e desce, De volta |
+| 47 | Final: a decolagem | `final` | 5 | `motor` | Decolagem, Colono, Usina, Arquivo completo, Tripulação |
+| 48 | Sobrevivente | `extras` | 8 | `montadora` | Rumo de casa, Acampamento, Estrela cadente, Fogo no deserto, Entregas, Voo livre, Sobe e desce, De volta |
 | 49 | Equipamento | `equipamento` | 4 | livre | O Catálogo, Tudo no lugar, Surpresa!, Sucata útil |
 
 ---

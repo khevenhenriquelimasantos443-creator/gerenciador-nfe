@@ -101,6 +101,7 @@ export default {
     { id: "carregador_combustivel", tipo: "shaped", padrao: ["XXX", "XZX", "WYW"], chave: { W: "cl:placa_aluminio", X: "cl:placa_aco", Y: "cl:wafer_basico", Z: "cl:lata_estanho" }, resultado: "cl:carregador_combustivel" },
   ],
   textos: {
+    "entity.cl:foguete.name": ["Foguete Tier 1", "Tier 1 Rocket"],
     "cl.gc.compressor": ["Compressor: carvão (ou carvão vegetal) e 2 lingotes iguais no baú de cima = 1 placa comprimida embaixo. 3 placas de aço + 3 de alumínio + 3 de bronze = 2 Placas Reforçadas. 1 carvão = 8 placas.", "Compressor: coal (or charcoal) and 2 matching ingots in the chest above = 1 compressed plate below. 3 steel + 3 aluminum + 3 bronze plates = 2 Heavy Duty Plates. 1 coal = 8 plates."],
     "cl.gc.compressor_eletrico": ["Compressor Elétrico: como o Compressor, mas com energia da rede no lugar do carvão. 1,5 E por placa.", "Electric Compressor: like the Compressor, but powered by the network instead of coal. 1.5 E per plate."],
     "cl.gc.fabricador": ["Fabricador de Circuitos: 1 diamante + 2 silício + 1 redstone + 1 tocha de redstone = 3 Wafers Básicos; com um repetidor no lugar da tocha = 1 Wafer Avançado. 2 E.", "Circuit Fabricator: 1 diamond + 2 silicon + 1 redstone + 1 redstone torch = 3 Basic Wafers; with a repeater instead of the torch = 1 Advanced Wafer. 2 E."],

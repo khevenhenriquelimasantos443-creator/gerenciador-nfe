@@ -1736,7 +1736,7 @@
  "minecraft:green_dye": {
   "pt": "Corante Verde",
   "en": "Green Dye",
-  "icone": "textures/items/dye_powder_green_new"
+  "icone": "textures/items/dye_powder_green"
  },
  "minecraft:green_wool": {
   "pt": "Lã Verde",

@@ -75,6 +75,8 @@ export default {
     combustivelAlto: { "cl:coque": 1200, "cl:bloco_coque": 12000, "minecraft:charcoal": 300, "cl:bloco_carvao_vegetal": 3000 },
   },
   textos: {
+    "entity.cl:pas_moinho.name": ["Pás do Moinho de Vento", "Windmill Blades"],
+    "entity.cl:roda_agua_giro.name": ["Roda d'Água", "Water Wheel"],
     "cl.ie.formado": ["§a%s montado!", "§a%s formed!"],
     "cl.ie.estrutura": ["Bata com o Martelo no tijolo do meio de um lado de um cubo 3×3×3 de %s.", "Hit the middle brick of one side of a 3×3×3 cube of %s with the Hammer."],
     "cl.ie.coque": ["Forno de Coque: %s → %s (%s%%). Creosoto: %s mB. Toque com carvão ou toras para pôr; com balde para tirar creosoto; de mão vazia para pegar.", "Coke Oven: %s → %s (%s%%). Creosote: %s mB. Tap with coal or logs to load, with a bucket to drain creosote, empty-handed to collect."],

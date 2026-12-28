@@ -13,6 +13,7 @@
 //   3×3), Ábaco (mede a distância), Nuvem Engarrafada (bloco no ar por 10 s; garrafa vazia na altura das nuvens),
 //   Slime no Balde e Cacos de Vidro.
 // - Batatinha (Tiny Potato).
+import { dicaDeSair } from "./dica_sair.mjs";
 import { readFileSync } from "node:fs";
 
 const QK = { mod: "Quark" };
@@ -135,6 +136,8 @@ export default {
     { id: "vidro_cacos", tipo: "shaped", padrao: ["##", "##"], chave: { "#": "cl:caco_vidro" }, resultado: "minecraft:glass" },
   ],
   textos: {
+    "entity.cl:assento.name": ["Banquinho", "Stool"],
+    ...Object.fromEntries(dicaDeSair("cl:assento")),
     "cl.qk4.bolsa": ["§7Bolsa: %s × %s (de 640)", "§7Pouch: %s × %s (of 640)"],
     "cl.qk4.bolsa_vazia": ["§7Bolsa vazia: use no ar para guardar as sementes do inventário.", "§7Empty pouch: use it in the air to store the seeds in your inventory."],
     "cl.qk4.bolsa_cheia": ["Bolsa de Sementes: %s guardadas.", "Seed Pouch: %s stored."],

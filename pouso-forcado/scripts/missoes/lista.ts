@@ -6,6 +6,8 @@ import { Pilha } from "../util/inventario.js";
  * Textos: cl.missao.<id>.titulo/.desc e cl.capitulo.<id>.nome/.desc em RP/texts/*.lang.
  * - Cada missão exige as de "requer"; sem "requer", exige a anterior do mesmo capítulo, e a
  *   primeira do capítulo exige as "requer" do capítulo. Várias missões ficam abertas ao mesmo tempo.
+ * - "requer" é sempre id de MISSÃO, nunca de capítulo: até a 1.63.3, 37 capítulos citavam outro capítulo e nunca abriam
+ *   (tools/validar.mjs confere isso e prova que toda missão pode abrir).
  * - "recompensa" é entregue ao concluir; "escolha" é uma lista da qual o jogador escolhe UM item.
  * - O progresso é salvo pelo id da missão: nunca mude um id (ver progresso.ts).
  */
@@ -405,7 +407,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "fundicao", // Fase 16: fundição do Tinkers' Construct
     icone: "cl:controlador_fundicao",
-    requer: ["tinkers"],
+    requer: ["tc_padrao"],
     missoes: [
       { id: "fu_tijolos", objetivo: { tipo: "ter", item: "cl:tijolo_refratario", qtd: 32 }, recompensa: [{ item: "minecraft:lava_bucket", quantidade: 1 }] },
       { id: "fu_controlador", requer: ["fu_tijolos"], objetivo: { tipo: "acao", acao: "fundicao", qtd: 1 }, recompensa: [{ item: IDS.sacolaBoa, quantidade: 1 }] },
@@ -425,7 +427,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "tinkers3", // 1.26.0: Tinkers' Construct 3 completo, parte 1
     icone: "cl:martelo_veio_cobalto",
-    requer: ["fundicao"],
+    requer: ["fu_tijolos"],
     missoes: [
       { id: "tc3_colher", objetivo: { tipo: "acao", acao: "tc_colher", qtd: 8 }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 16 }] },
       { id: "tc3_composto", objetivo: { tipo: "acao", acao: "tc_composto", qtd: 1 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 16 }] },
@@ -458,7 +460,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "thermal", // Fase 17: Thermal Expansion
     icone: "cl:pulverizador",
-    requer: ["fundicao"],
+    requer: ["fu_tijolos"],
     missoes: [
       { id: "te_estrutura", objetivo: { tipo: "ter", item: "cl:estrutura_maquina", qtd: 1 }, recompensa: [{ item: "minecraft:redstone", quantidade: 8 }] },
       { id: "te_celula", requer: ["te_estrutura"], objetivo: { tipo: "colocar", bloco: "cl:celula_energia_basica", qtd: 1 }, recompensa: [{ item: "minecraft:copper_ingot", quantidade: 8 }] },
@@ -479,7 +481,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "mekanism", // 1.3.0: Mekanism leve
     icone: "cl:camara_purificacao",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "me_separador", objetivo: { tipo: "acao", acao: "eletrolise", qtd: 4 }, recompensa: [{ item: "cl:cilindro_vazio", quantidade: 8 }] },
       { id: "me_salmoura", objetivo: { tipo: "ter", item: "cl:balde_salmoura", qtd: 1 }, recompensa: [{ item: "minecraft:bucket", quantidade: 2 }] },
@@ -532,7 +534,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "mekanism_extra", // 1.7.0: Mekanism Generators e Mekanism Tools
     icone: "cl:gerador_eolico",
-    requer: ["mekanism"],
+    requer: ["me_separador"],
     missoes: [
       { id: "mx_osmio", objetivo: { tipo: "ter", item: "cl:lingote_osmio", qtd: 8 }, recompensa: [{ item: "minecraft:redstone", quantidade: 12 }] },
       { id: "mx_circuito", requer: ["mx_osmio"], objetivo: { tipo: "ter", item: "cl:circuito_controle_basico", qtd: 1 }, recompensa: [{ item: "cl:liga_enriquecida", quantidade: 4 }] },
@@ -548,7 +550,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "enderio", // 1.8.0: Ender IO
     icone: "cl:fundidora_ligas",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "eio_capacitor", objetivo: { tipo: "ter", item: "cl:capacitor_basico", qtd: 1 }, recompensa: [{ item: "minecraft:redstone", quantidade: 8 }] },
       { id: "eio_fundidora", objetivo: { tipo: "colocar", bloco: "cl:fundidora_ligas", qtd: 1 }, recompensa: [{ item: "cl:silicio", quantidade: 4 }] },
@@ -576,7 +578,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "create", // 1.9.0: Create
     icone: "cl:engrenagem",
-    requer: ["maquinas"],
+    requer: ["peneira"],
     missoes: [
       { id: "cr_andesita", objetivo: { tipo: "ter", item: "cl:liga_andesita", qtd: 8 }, recompensa: [{ item: "minecraft:iron_nugget", quantidade: 16 }] },
       { id: "cr_manivela", requer: ["cr_andesita"], objetivo: { tipo: "acao", acao: "manivela", qtd: 1 }, recompensa: [{ item: "cl:eixo", quantidade: 8 }] },
@@ -590,7 +592,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "additions", // 1.11.0: Mekanism Additions e os condutos do Ender IO
     icone: "cl:plastico_vermelho",
-    requer: ["mekanism"],
+    requer: ["me_separador"],
     missoes: [
       { id: "ad_plastico", objetivo: { tipo: "ter", item: "cl:plastico_branco", qtd: 16 }, recompensa: [{ item: "cl:folha_plastico", quantidade: 8 }] },
       { id: "ad_painel", requer: ["ad_plastico"], objetivo: { tipo: "colocar", bloco: "cl:painel_brilhante_branco", qtd: 1 }, recompensa: [{ item: "minecraft:glowstone_dust", quantidade: 8 }] },
@@ -606,7 +608,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "farmers", // 1.12.0: Farmer's Delight
     icone: "cl:panela_cozinha",
-    requer: ["chegada"],
+    requer: ["bancada"],
     missoes: [
       { id: "fd_faca", objetivo: { tipo: "ter", item: "cl:faca_silex", qtd: 1 }, recompensa: [{ item: "cl:semente_repolho", quantidade: 4 }] },
       { id: "fd_cortar", requer: ["fd_faca"], objetivo: { tipo: "acao", acao: "cortar", qtd: 8 }, recompensa: [{ item: "minecraft:bowl", quantidade: 8 }] },
@@ -618,7 +620,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "quark", // 1.12.0: Quark
     icone: "cl:jaspe_tijolos",
-    requer: ["chegada"],
+    requer: ["bancada"],
     missoes: [
       { id: "qk_jaspe", objetivo: { tipo: "ter", item: "cl:jaspe", qtd: 16 }, recompensa: [{ item: "minecraft:red_dye", quantidade: 4 }] },
       { id: "qk_colher", objetivo: { tipo: "acao", acao: "qk_colher", qtd: 16 }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 16 }] },
@@ -630,7 +632,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "ie", // 1.13.0: Immersive Engineering
     icone: "cl:forno_coque",
-    requer: ["chegada"],
+    requer: ["bancada"],
     missoes: [
       { id: "ie_martelo", objetivo: { tipo: "ter", item: "cl:martelo_engenheiro", qtd: 1 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 16 }] },
       { id: "ie_coque", requer: ["ie_martelo"], objetivo: { tipo: "acao", acao: "ie_coque", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 16 }] },
@@ -643,7 +645,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "powah", // 1.18.0: Powah! (geradores, células e cabos em 7 níveis; Orbe Energizador)
     icone: "cl:furnator_inicial",
-    requer: ["chegada"],
+    requer: ["bancada"],
     missoes: [
       { id: "pw_pasta", objetivo: { tipo: "ter", item: "cl:pasta_dieletrica", qtd: 16 }, recompensa: [{ item: "minecraft:clay_ball", quantidade: 8 }] },
       { id: "pw_furnator", requer: ["pw_pasta"], objetivo: { tipo: "colocar", bloco: "cl:furnator_inicial", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 16 }] },
@@ -664,7 +666,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "aircraft", // 1.13.0: Immersive Aircraft
     icone: "cl:biplano",
-    requer: ["ie"],
+    requer: ["ie_martelo"],
     missoes: [
       { id: "ia_motor", objetivo: { tipo: "ter", item: "cl:motor_aeronave", qtd: 1 }, recompensa: [{ item: "minecraft:copper_ingot", quantidade: 8 }] },
       { id: "ia_giro", objetivo: { tipo: "acao", acao: "girocoptero", qtd: 1 }, recompensa: [{ item: "minecraft:string", quantidade: 8 }] },
@@ -675,7 +677,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "mochilas", // 1.14.0: Sophisticated Backpacks e o templo do YUNG's
     icone: "cl:mochila",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "sb_base", objetivo: { tipo: "ter", item: "cl:melhoria_base", qtd: 1 }, recompensa: [{ item: "minecraft:leather", quantidade: 8 }] },
       { id: "sb_ima", requer: ["sb_base"], objetivo: { tipo: "acao", acao: "ima_mochila", qtd: 1 }, recompensa: [{ item: "minecraft:ender_pearl", quantidade: 2 }] },
@@ -695,7 +697,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "bc8", // 1.43.0: BuildCraft 8
     icone: "cl:enchedor",
-    requer: ["buildcraft"],
+    requer: ["bc_petroleo"],
     missoes: [
       { id: "bc8_motor", objetivo: { tipo: "acao", acao: "bc8_motor", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 16 }] },
       { id: "bc8_poco", objetivo: { tipo: "acao", acao: "bc8_poco", qtd: 32 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 8 }] },
@@ -706,7 +708,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "thermal11", // 1.42.0: Thermal Expansion 11
     icone: "cl:dinamo_stirling",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "th11_dinamo", objetivo: { tipo: "acao", acao: "th11_dinamo", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 16 }] },
       { id: "th11_lapidario", requer: ["th11_dinamo"], objetivo: { tipo: "acao", acao: "th11_lapidario", qtd: 1 }, recompensa: [{ item: "minecraft:emerald", quantidade: 2 }] },
@@ -717,7 +719,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "xu2", // 1.40.0: Extra Utilities 2
     icone: "cl:tocha_magnum",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "xu2_espinho", objetivo: { tipo: "acao", acao: "xu2_espinho", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 8 }] },
       { id: "xu2_laco", objetivo: { tipo: "acao", acao: "xu2_laco", qtd: 1 }, recompensa: [{ item: "minecraft:lead", quantidade: 2 }] },
@@ -729,7 +731,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "cct", // 1.39.0: CC: Tweaked 1.121
     icone: "cl:monitor",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "cct_lenhador", objetivo: { tipo: "acao", acao: "cct_lenhador", qtd: 1 }, recompensa: [{ item: "minecraft:oak_sapling", quantidade: 16 }] },
       { id: "cct_agricultor", objetivo: { tipo: "acao", acao: "cct_agricultor", qtd: 8 }, recompensa: [{ item: "minecraft:bone_meal", quantidade: 32 }] },
@@ -742,7 +744,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "ie12", // 1.38.0: Immersive Engineering 12.4
     icone: "cl:gerador_diesel",
-    requer: ["ie"],
+    requer: ["ie_martelo"],
     missoes: [
       { id: "ie12_prensa", objetivo: { tipo: "acao", acao: "ie12_prensa", qtd: 1 }, recompensa: [{ item: "cl:placa_aco", quantidade: 4 }] },
       { id: "ie12_salitre", objetivo: { tipo: "acao", acao: "ie12_salitre", qtd: 1 }, recompensa: [{ item: "minecraft:sandstone", quantidade: 32 }] },
@@ -755,7 +757,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "quark4", // 1.37.0: Quark 4.1
     icone: "cl:corindo_violeta",
-    requer: ["quark"],
+    requer: ["qk_jaspe"],
     missoes: [
       { id: "qk4_corindo", objetivo: { tipo: "acao", acao: "qk4_corindo", qtd: 1 }, recompensa: [{ item: "minecraft:redstone", quantidade: 16 }] },
       { id: "qk4_lampada", requer: ["qk4_corindo"], objetivo: { tipo: "acao", acao: "qk4_lampada", qtd: 1 }, recompensa: [{ item: "minecraft:glowstone", quantidade: 4 }] },
@@ -772,7 +774,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "extreme", // 1.36.0: Extreme Reactors 2.4
     icone: "cl:controlador_turbina",
-    requer: ["maquinas"],
+    requer: ["peneira"],
     missoes: [
       { id: "er_turbina", objetivo: { tipo: "acao", acao: "er_turbina", qtd: 1 }, recompensa: [{ item: "minecraft:iron_block", quantidade: 4 }] },
       { id: "er_vapor", requer: ["er_turbina"], objetivo: { tipo: "acao", acao: "er_vapor", qtd: 1 }, recompensa: [{ item: IDS.sacolaEpica, quantidade: 1 }] },
@@ -782,7 +784,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "waystones2", // 1.35.0: Waystones 26
     icone: "cl:pedra_partilha_ametista",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "wy2_partilha", objetivo: { tipo: "acao", acao: "wy2_partilha", qtd: 1 }, recompensa: [{ item: "minecraft:amethyst_shard", quantidade: 8 }] },
       { id: "wy2_placa", objetivo: { tipo: "acao", acao: "wy2_placa", qtd: 1 }, recompensa: [{ item: "cl:fragmento_dormente", quantidade: 2 }] },
@@ -792,7 +794,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "farmers2", // 1.34.0: Farmer's Delight 1.3.0
     icone: "cl:torta_maca",
-    requer: ["farmers"],
+    requer: ["fd_faca"],
     missoes: [
       { id: "fd2_torta", objetivo: { tipo: "acao", acao: "fd2_torta", qtd: 1 }, recompensa: [{ item: "minecraft:apple", quantidade: 8 }] },
       { id: "fd2_banquete", objetivo: { tipo: "acao", acao: "fd2_banquete", qtd: 1 }, recompensa: [{ item: "minecraft:bowl", quantidade: 8 }] },
@@ -803,7 +805,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "jetpacks", // 1.33.0: Iron Jetpacks, TorchMaster e Túmulo
     icone: "cl:jetpack_ferro",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "ij_jetpack", objetivo: { tipo: "acao", acao: "ij_voar", qtd: 1 }, recompensa: [{ item: "minecraft:redstone", quantidade: 32 }] },
       { id: "ij_diamante", requer: ["ij_jetpack"], objetivo: { tipo: "ter", item: "cl:jetpack_diamante", qtd: 1 }, recompensa: [{ item: IDS.sacolaLendaria, quantidade: 1 }] },
@@ -814,7 +816,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "gavetas", // 1.32.0: Iron Chests e Storage Drawers (o id "armazenamento" é do JABBA e AE)
     icone: "cl:bau_ferro",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "ic_cobre", objetivo: { tipo: "acao", acao: "ic_cobre", qtd: 1 }, recompensa: [{ item: "minecraft:copper_ingot", quantidade: 8 }] },
       { id: "ic_melhoria", requer: ["ic_cobre"], objetivo: { tipo: "acao", acao: "ic_melhoria", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 8 }] },
@@ -828,7 +830,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "artefatos", // 1.31.0: Artifacts
     icone: "cl:nuvem_garrafa",
-    requer: ["utilidades"],
+    requer: ["ut_pedra"],
     missoes: [
       { id: "art_estojo", objetivo: { tipo: "ter", item: "cl:estojo_artefatos", qtd: 1 }, recompensa: [{ item: "minecraft:gold_ingot", quantidade: 4 }] },
       { id: "art_primeiro", objetivo: { tipo: "acao", acao: "art_equipar", qtd: 1 }, recompensa: [{ item: IDS.sacolaBoa, quantidade: 1 }] },
@@ -839,7 +841,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "utilidades", // 1.10.0: Waystones, Backpacks, ComputerCraft, Extra Utilities e Weather2
     icone: "cl:pedra_caminho",
-    requer: ["maquinas"],
+    requer: ["peneira"],
     missoes: [
       { id: "ut_pedra", objetivo: { tipo: "colocar", bloco: "cl:pedra_caminho", qtd: 1 }, recompensa: [{ item: "minecraft:ender_pearl", quantidade: 2 }] },
       { id: "ut_viajar", requer: ["ut_pedra"], objetivo: { tipo: "acao", acao: "waystone", qtd: 1 }, recompensa: [{ item: "cl:pergaminho_retorno", quantidade: 2 }] },
@@ -855,7 +857,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "buildcraft", // 1.3.0: BuildCraft (petróleo, refinaria, motor e pedreira)
     icone: "cl:pedreira",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "bc_petroleo", objetivo: { tipo: "ter", item: "cl:balde_petroleo", qtd: 1 }, recompensa: [{ item: "minecraft:bucket", quantidade: 3 }] },
       { id: "bc_combustivel", requer: ["bc_petroleo"], objetivo: { tipo: "ter", item: "cl:balde_combustivel", qtd: 1 }, recompensa: [{ item: "cl:engrenagem_ferro", quantidade: 2 }] },
@@ -866,7 +868,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "galacticraft", // 1.6.0: Galacticraft (só até a Lua)
     icone: "cl:foguete_t1",
-    requer: ["buildcraft"],
+    requer: ["bc_petroleo"],
     missoes: [
       { id: "gc_aluminio", objetivo: { tipo: "ter", item: "cl:lingote_aluminio", qtd: 8 }, recompensa: [{ item: "minecraft:redstone", quantidade: 8 }] },
       // 1.41.0 (Galacticraft 5): a safira e o basalto da Lua.
@@ -914,7 +916,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "armazenamento", // Fase 18: JABBA, AutoPackager, Applied Energistics
     icone: "cl:barril_armazenamento",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "ar_barril", objetivo: { tipo: "acao", acao: "barril_mil", qtd: 1 }, recompensa: [{ item: "cl:upgrade_armazenamento", quantidade: 1 }] },
       { id: "ar_upgrade", requer: ["ar_barril"], objetivo: { tipo: "acao", acao: "barril_upgrade", qtd: 1 }, recompensa: [{ item: "minecraft:iron_ingot", quantidade: 8 }] },
@@ -940,7 +942,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "mfr", // Fase 19: MineFactory Reloaded
     icone: "cl:colheitadeira",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "mf_resina", objetivo: { tipo: "ter", item: "cl:resina", qtd: 8 }, recompensa: [{ item: "minecraft:coal", quantidade: 8 }] },
       { id: "mf_plastico", requer: ["mf_resina"], objetivo: { tipo: "ter", item: "cl:folha_plastico", qtd: 8 }, recompensa: [{ item: IDS.sacolaBoa, quantidade: 1 }] },
@@ -954,7 +956,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "pneumatic", // Fase 20: PneumaticCraft
     icone: "cl:compressor_ar",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "pn_compressor", objetivo: { tipo: "acao", acao: "pressao2", qtd: 1 }, recompensa: [{ item: "minecraft:coal_block", quantidade: 2 }] },
       // 1.44.0: PneumaticCraft: Repressurized 8.2.
@@ -976,7 +978,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "sync", // Fase 21: Sync
     icone: "cl:armazem_corpos",
-    requer: ["pneumatic"],
+    requer: ["pn_compressor"],
     missoes: [
       { id: "sy_nucleo", objetivo: { tipo: "ter", item: "cl:nucleo_sync", qtd: 1 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
       { id: "sy_corpo", requer: ["sy_nucleo"], objetivo: { tipo: "acao", acao: "corpo_criado", qtd: 1 }, recompensa: [{ item: IDS.sacolaOtima, quantidade: 1 }] },
@@ -987,7 +989,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "reator", // Fase 22: Big Reactors
     icone: "cl:controlador_reator",
-    requer: ["thermal"],
+    requer: ["te_estrutura"],
     missoes: [
       { id: "br_yellorium", objetivo: { tipo: "ter", item: "cl:lingote_yellorium", qtd: 16 }, recompensa: [{ item: "cl:barra_grafite", quantidade: 8 }] },
       { id: "br_controlador", objetivo: { tipo: "ter", item: "cl:controlador_reator", qtd: 1 }, recompensa: [{ item: IDS.sacolaBoa, quantidade: 1 }] },
@@ -1005,7 +1007,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "decoracao", // Fase 23: Chisel, BiblioCraft e ChickenChunks
     icone: "cl:cinzel",
-    requer: ["tinkers"],
+    requer: ["tc_padrao"],
     missoes: [
       { id: "dc_cinzel", objetivo: { tipo: "acao", acao: "cinzelar", qtd: 32 }, recompensa: [{ item: "cl:marmore_liso", quantidade: 16 }] },
       // 1.45.0: Chisel 1.18.
@@ -1157,7 +1159,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "final", // Fase 10: a decolagem e o modo infinito
     icone: IDS.painelNave,
-    requer: ["nave"],
+    requer: ["motor"],
     missoes: [
       {
         id: "fn_decolar",
@@ -1174,7 +1176,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
   {
     id: "extras", // 1.2.0: ideias do projeto (bússola do avião, saco de dormir, meteoritos) e a Caixa de Entrega
     icone: "cl:bussola_aviao",
-    requer: ["nave"],
+    requer: ["montadora"],
     missoes: [
       { id: "ex_bussola", objetivo: { tipo: "ter", item: "cl:bussola_aviao", qtd: 1 }, recompensa: [{ item: "minecraft:torch", quantidade: 8 }] },
       { id: "ex_saco", objetivo: { tipo: "acao", acao: "saco_dormir", qtd: 1 }, recompensa: [{ item: "minecraft:string", quantidade: 6 }] },

@@ -151,6 +151,7 @@ function tirarUmEfeito(j: Player, soRuim: boolean): void {
   const e = lista[Math.floor(Math.random() * lista.length)];
   if (e) j.removeEffect(e.typeId);
 }
+// O Creme de Baga Brilhante dá Brilho (glowing) no mod; o Bedrock não tem esse efeito, então aqui ele só alimenta.
 const COMER: Readonly<Record<string, (j: Player) => void>> = {
   "cl:sidra_maca": (j) => j.addEffect("absorption", 1200, { amplifier: 0 }),
   "cl:chocolate_quente": (j) => tirarUmEfeito(j, true),
@@ -160,7 +161,6 @@ const COMER: Readonly<Record<string, (j: Player) => void>> = {
     if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 2));
   },
   "cl:picole_melancia": (j) => j.extinguishFire(),
-  "cl:creme_baga_brilhante": (j) => j.addEffect("glowing" as never, 100, { amplifier: 0 }),
   "cl:fatia_bolo": (j) => j.addEffect("speed", 400, { amplifier: 0, showParticles: false }),
   "cl:fatia_torta_maca": (j) => j.addEffect("speed", 600, { amplifier: 0, showParticles: false }),
   "cl:fatia_cheesecake": (j) => j.addEffect("speed", 600, { amplifier: 0, showParticles: false }),

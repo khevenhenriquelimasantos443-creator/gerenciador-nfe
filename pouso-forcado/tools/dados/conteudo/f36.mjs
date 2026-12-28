@@ -1,6 +1,8 @@
 // Fase 36 (1.13.0): Immersive Aircraft (Luke100000, GPLv3): Biplano, Dirigível, Girocóptero e Quadricóptero com os
 // modelos, as texturas e os ícones originais (tools/gerar-aeronaves.py e tools/importar-originais.py) e a física de
 // voo do código do mod (stats de data/immersive_aircraft/aircraft/*.json). Script em scripts/utilidades/aeronaves.ts.
+import { dicaDeSair } from "./dica_sair.mjs";
+
 const IA = { mod: "Immersive Aircraft" };
 const veiculo = (id, pt, en) => ({ id, pt, en, icone: "carrinho:#c8a070", pilha: 1, ...IA });
 
@@ -46,6 +48,9 @@ export default {
     },
   },
   textos: {
+    // Ao montar, o jogo mostra action.hint.exit.<id>: sem o texto aparecia a chave crua (1.64.0).
+    ...Object.fromEntries([["biplano", "Biplano", "Biplane"], ["dirigivel", "Dirigível", "Airship"], ["girocoptero", "Girocóptero", "Gyrodyne"], ["quadricoptero", "Quadricóptero", "Quadrocopter"]]
+      .flatMap(([id, pt, en]) => [[`entity.cl:${id}.name`, [pt, en]], ...dicaDeSair(`cl:${id}`)])),
     "cl.ia.combustivel": ["%s: caldeira com %s× %s (%s s de voo no máximo). Toque com carvão, coque ou outro combustível para pôr.", "%s: boiler holds %s× %s (%s s at full throttle). Tap with coal, coke or another fuel to load."],
     "cl.ia.sem_combustivel": ["%s: caldeira vazia. Toque com carvão, coque ou outro combustível.", "%s: empty boiler. Tap with coal, coke or another fuel."],
     "cl.ia.acabou": ["§cO combustível acabou!", "§cOut of fuel!"],

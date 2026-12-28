@@ -61,6 +61,7 @@ export default {
     { id: "picarango", tipo: "shaped", padrao: [" DI", "D D", "ID "], chave: { D: "minecraft:diamond", I: "minecraft:iron_ingot" }, resultado: "cl:picarango" },
   ],
   textos: {
+    "entity.cl:picarango_voando.name": ["Picarango", "Pickarang"],
     "cl.capitulo.quark.nome": ["Quark", "Quark"],
     "cl.capitulo.quark.curto": ["Quark", "Quark"],
     "cl.capitulo.quark.desc": ["Blocos de construção e armazenamento, o Picarango e os ajustes do Quark (colher com toque, portas duplas, corda).", "Building and storage blocks, the Pickarang and Quark tweaks (tap to harvest, double doors, rope)."],

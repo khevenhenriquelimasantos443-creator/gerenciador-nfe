@@ -127,6 +127,9 @@ validarEstadosDeBlocos(join(RAIZ, "BP/blocks"));
 console.log("> testando o carregamento dos scripts");
 execFileSync(node, [join(RAIZ, "tools/testar-carga.mjs")], { stdio: "inherit" });
 
+console.log("> conferindo tudo com tudo (tools/validar.mjs)");
+execFileSync(node, [join(RAIZ, "tools/validar.mjs")], { stdio: "inherit" }); // sai com erro (e para o build) se achar um
+
 console.log("> empacotando");
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });

@@ -123,6 +123,7 @@ function nomeSeguro(id: string): RawMessage {
 
 const NOME_FAMILIA: Record<string, string> = {
   blaze: "entity.blaze.name", husk: "entity.husk.name", farao: "entity.cl:farao.name", mumia: "entity.cl:mumia.name", golem_areia: "entity.cl:golem_areia.name",
+  evoluido: "cl.obj.evoluidos", enderman_evoluido: "entity.cl:enderman_evoluido.name", bruxa_evoluida: "entity.cl:bruxa_evoluida.name",
 };
 
 /** O que a missão pede, numa linha (a caixinha do objetivo no painel). */

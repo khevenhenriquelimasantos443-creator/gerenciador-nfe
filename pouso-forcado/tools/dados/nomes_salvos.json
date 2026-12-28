@@ -1,0 +1,928 @@
+{
+ "aviso": "Nomes de dados salvos no mundo, no jogador, em entidades e itens. NUNCA tire nem mude um: quem já joga perde o que está nele. Gerado por tools/nomes-salvos.mjs --gravar (só acrescenta).",
+ "propriedades": {
+  "agua": [
+   "armazenamento/ae.ts"
+  ],
+  "alma": [
+   "maquinas/enderio9.ts"
+  ],
+  "alma_m": [
+   "maquinas/enderio9.ts"
+  ],
+  "carga": [
+   "armazenamento/jabba.ts"
+  ],
+  "cl:abaco": [
+   "utilidades/quark4.ts"
+  ],
+  "cl:agua": [
+   "jogador/ambiente.ts"
+  ],
+  "cl:alturas_cidades": [
+   "mundo/relevo.ts"
+  ],
+  "cl:ancoras": [
+   "maquinas/enderio.ts",
+   "util/dados.ts"
+  ],
+  "cl:ar": [
+   "jogador/ambiente.ts"
+  ],
+  "cl:artefatos": [
+   "utilidades/artefatos.ts"
+  ],
+  "cl:artefatos_vistos": [
+   "utilidades/artefatos.ts"
+  ],
+  "cl:av": [
+   "utilidades/robo.ts"
+  ],
+  "cl:base_lua": [
+   "galacticraft/base.ts",
+   "galacticraft/vila.ts"
+  ],
+  "cl:bau_tipo": [
+   "utilidades/baus_grandes.ts"
+  ],
+  "cl:bc_marcos": [
+   "maquinas/buildcraft8.ts",
+   "util/dados.ts"
+  ],
+  "cl:bem_alimentado": [
+   "jogador/fome.ts"
+  ],
+  "cl:bicho": [
+   "tinkers/extras_tc.ts"
+  ],
+  "cl:boas_vindas_vista": [
+   "jogador/boas_vindas.ts"
+  ],
+  "cl:bolsa": [
+   "utilidades/quark4.ts"
+  ],
+  "cl:caldeira": [
+   "utilidades/aeronaves.ts"
+  ],
+  "cl:camaras": [
+   "maquinas/pneumatic.ts"
+  ],
+  "cl:capsula_dia": [
+   "mundo/capsulas.ts"
+  ],
+  "cl:capsula_proxima": [
+   "mundo/capsulas.ts"
+  ],
+  "cl:capsulas": [
+   "mundo/capsulas.ts"
+  ],
+  "cl:carga": [
+   "jogador/ambiente.ts"
+  ],
+  "cl:chamou_tempestade": [
+   "mundo/farao.ts"
+  ],
+  "cl:comb": [
+   "galacticraft/foguete.ts",
+   "galacticraft/maquinas.ts",
+   "utilidades/robo.ts"
+  ],
+  "cl:conforto_ate": [
+   "maquinas/farmers.ts"
+  ],
+  "cl:congelamento": [
+   "jogador/ambiente.ts",
+   "jogador/temperatura.ts"
+  ],
+  "cl:conteudo": [
+   "utilidades/melhorias_mochila.ts",
+   "utilidades/mochila.ts"
+  ],
+  "cl:corpo": [
+   "jogador/temperatura.ts"
+  ],
+  "cl:corpo:*": [
+   "maquinas/sync.ts"
+  ],
+  "cl:corpos": [
+   "maquinas/sync.ts"
+  ],
+  "cl:corpos_n:*": [
+   "maquinas/sync.ts"
+  ],
+  "cl:cruzou": [
+   "jogador/fome.ts"
+  ],
+  "cl:dano_extra": [
+   "tinkers/extras_tc.ts"
+  ],
+  "cl:desidrata": [
+   "jogador/ambiente.ts",
+   "jogador/sede.ts"
+  ],
+  "cl:diario_recebido": [
+   "missoes/diario.ts"
+  ],
+  "cl:dono": [
+   "utilidades/baus_grandes.ts",
+   "utilidades/robo.ts"
+  ],
+  "cl:ferr": [
+   "utilidades/robo.ts"
+  ],
+  "cl:final": [
+   "mundo/decolagem.ts"
+  ],
+  "cl:fundicoes": [
+   "tinkers/fundicao.ts"
+  ],
+  "cl:guarda:*": [
+   "util/item_guarda.ts"
+  ],
+  "cl:h2": [
+   "maquinas/mekanism.ts"
+  ],
+  "cl:hidratacao": [
+   "jogador/hud.ts",
+   "jogador/sede.ts"
+  ],
+  "cl:historia_lida": [
+   "missoes/diario.ts"
+  ],
+  "cl:item": [
+   "tinkers/armas.ts"
+  ],
+  "cl:laco": [
+   "utilidades/xu2.ts"
+  ],
+  "cl:masmorra_lua:*": [
+   "galacticraft/base.ts"
+  ],
+  "cl:masmorra_yung:*": [
+   "mundo/masmorra_yung.ts"
+  ],
+  "cl:megatochas": [
+   "util/dados.ts",
+   "utilidades/tochas.ts"
+  ],
+  "cl:missoes": [
+   "missoes/progresso.ts"
+  ],
+  "cl:mk_dose": [
+   "maquinas/mekanism_radiacao.ts"
+  ],
+  "cl:mk_mb": [
+   "maquinas/mekanism_multiblocos.ts",
+   "util/dados.ts"
+  ],
+  "cl:mk_qe": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "cl:mk_qio:*": [
+   "maquinas/mekanism_qio.ts"
+  ],
+  "cl:mk_qio_arr": [
+   "maquinas/mekanism_qio.ts"
+  ],
+  "cl:mk_rad": [
+   "maquinas/mekanism_radiacao.ts",
+   "util/dados.ts"
+  ],
+  "cl:mk_tps": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "cl:mochila_tipo": [
+   "utilidades/mochila.ts"
+  ],
+  "cl:modo": [
+   "maquinas/decoracao.ts"
+  ],
+  "cl:moinho16": [
+   "maquinas/create.ts"
+  ],
+  "cl:musica_off": [
+   "jogador/musica.ts"
+  ],
+  "cl:nave_chunk": [
+   "mundo/nave.ts",
+   "util/aleatorio.ts"
+  ],
+  "cl:nave_colocada": [
+   "mundo/nave.ts"
+  ],
+  "cl:nave_local": [
+   "mundo/extras.ts",
+   "mundo/nave.ts"
+  ],
+  "cl:nucleo_salto": [
+   "mundo/reparo.ts"
+  ],
+  "cl:nutricao_ate": [
+   "maquinas/farmers.ts"
+  ],
+  "cl:o2": [
+   "galacticraft/oxigenio.ts"
+  ],
+  "cl:olhar_desligado": [
+   "jogador/opcoes.ts"
+  ],
+  "cl:onda_feita": [
+   "mundo/horda_noturna.ts"
+  ],
+  "cl:ordenha": [
+   "jogador/fome.ts",
+   "maquinas/mfr.ts"
+  ],
+  "cl:pag": [
+   "utilidades/baus_grandes.ts",
+   "utilidades/mochila.ts"
+  ],
+  "cl:paginas": [
+   "utilidades/baus_grandes.ts",
+   "utilidades/mochila.ts"
+  ],
+  "cl:pedras_ativas": [
+   "utilidades/waystones.ts"
+  ],
+  "cl:pedras_caminho": [
+   "util/dados.ts",
+   "utilidades/waystones.ts"
+  ],
+  "cl:pedras_partilha": [
+   "util/dados.ts",
+   "utilidades/waystones.ts"
+  ],
+  "cl:piramides_postas": [
+   "mundo/templo_yung.ts"
+  ],
+  "cl:pontos": [
+   "mundo/pontos.ts"
+  ],
+  "cl:pontos_acesso": [
+   "armazenamento/ae.ts"
+  ],
+  "cl:prog": [
+   "utilidades/robo.ts"
+  ],
+  "cl:provadas": [
+   "jogador/variedade.ts"
+  ],
+  "cl:pw_ender": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "cl:reabastecer_desligado": [
+   "jogador/opcoes.ts"
+  ],
+  "cl:reatores": [
+   "maquinas/reator.ts"
+  ],
+  "cl:refeicoes": [
+   "jogador/variedade.ts"
+  ],
+  "cl:regra_regen": [
+   "jogador/fome.ts"
+  ],
+  "cl:reparos": [
+   "mundo/reparo.ts"
+  ],
+  "cl:sb_comb": [
+   "utilidades/melhorias_mochila.ts"
+  ],
+  "cl:sede": [
+   "jogador/sede.ts"
+  ],
+  "cl:semente_relevo": [
+   "util/aleatorio.ts"
+  ],
+  "cl:sitio_lua:*": [
+   "galacticraft/vila.ts"
+  ],
+  "cl:tc_prev": [
+   "tinkers/telas_tc.ts"
+  ],
+  "cl:temperatura": [
+   "jogador/temperatura.ts"
+  ],
+  "cl:tempestade_ate": [
+   "mundo/tempestade.ts"
+  ],
+  "cl:tempestade_fim": [
+   "mundo/tempestade.ts"
+  ],
+  "cl:tesseratos": [
+   "maquinas/energia_extra.ts"
+  ],
+  "cl:tipo_mundo": [
+   "mundo/diagnostico.ts",
+   "mundo/relevo.ts",
+   "mundo/tipo.ts"
+  ],
+  "cl:ultima_pedra": [
+   "utilidades/waystones.ts"
+  ],
+  "cl:viagem": [
+   "galacticraft/foguete.ts"
+  ],
+  "cl:visitados": [
+   "mundo/pontos.ts"
+  ],
+  "cl:vitrine_ancora": [
+   "jogador/vitrine.ts"
+  ],
+  "cl:vitrine_cena": [
+   "jogador/vitrine.ts"
+  ],
+  "cl:vitrine_y*": [
+   "jogador/vitrine.ts"
+  ],
+  "cl:viu_*": [
+   "galacticraft/vila.ts"
+  ],
+  "cl:viu_base": [
+   "galacticraft/base.ts"
+  ],
+  "cl:viu_masmorra_yung:*": [
+   "mundo/masmorra_yung.ts"
+  ],
+  "cl:xu2_tochas": [
+   "util/dados.ts",
+   "utilidades/xu2.ts"
+  ],
+  "eio_on": [
+   "maquinas/enderio9.ts"
+  ],
+  "eio_rf": [
+   "maquinas/enderio9.ts"
+  ],
+  "me": [
+   "armazenamento/ae.ts"
+  ],
+  "mk_caixa": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_casa": [
+   "maquinas/mekanism_robit.ts"
+  ],
+  "mk_dono": [
+   "maquinas/mekanism_robit.ts"
+  ],
+  "mk_e": [
+   "maquinas/mekanism_robit.ts"
+  ],
+  "mk_h2": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_mod": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_modo": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_o2": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_pasta": [
+   "maquinas/mekanism_equipamentos.ts"
+  ],
+  "mk_pega": [
+   "maquinas/mekanism_robit.ts"
+  ],
+  "mk_segue": [
+   "maquinas/mekanism_robit.ts"
+  ],
+  "mkqf": [
+   "maquinas/mekanism_qio.ts"
+  ],
+  "pw_dono": [
+   "maquinas/powah.ts"
+  ],
+  "pw_e": [
+   "maquinas/powah.ts"
+  ],
+  "pw_nome": [
+   "maquinas/powah.ts"
+  ],
+  "tc:cabo": [
+   "tinkers/ferramenta.ts"
+  ],
+  "tc:dur": [
+   "tinkers/ferramenta.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:escudo": [
+   "tinkers/ferramenta.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:esp": [
+   "tinkers/ferramenta.ts",
+   "tinkers/mesas.ts"
+  ],
+  "tc:hab": [
+   "tinkers/ferramenta.ts",
+   "tinkers/mesas.ts"
+  ],
+  "tc:lig": [
+   "tinkers/ferramenta.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:max": [
+   "tinkers/ferramenta.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:mods": [
+   "tinkers/ferramenta.ts",
+   "tinkers/mesas.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:nivel": [
+   "tinkers/ferramenta.ts"
+  ],
+  "tc:slime": [
+   "tinkers/ferramenta.ts",
+   "tinkers/mesas.ts",
+   "tinkers/tracos.ts"
+  ],
+  "tc:xp": [
+   "tinkers/ferramenta.ts"
+  ],
+  "usos": [
+   "armazenamento/jabba.ts"
+  ]
+ },
+ "por_bloco": {
+  "alto": [
+   "maquinas/immersive.ts",
+   "util/dados.ts"
+  ],
+  "aquecedor": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "bacia": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "barril": [
+   "blocos/barril.ts"
+  ],
+  "bau_tc": [
+   "tinkers/extras_tc.ts",
+   "util/dados.ts"
+  ],
+  "baume": [
+   "armazenamento/ae.ts",
+   "util/dados.ts"
+  ],
+  "bc_cavados": [
+   "maquinas/buildcraft8.ts",
+   "util/dados.ts"
+  ],
+  "bc_obra": [
+   "maquinas/buildcraft8.ts",
+   "util/dados.ts"
+  ],
+  "bc_prof": [
+   "maquinas/buildcraft8.ts",
+   "util/dados.ts"
+  ],
+  "bc_queima": [
+   "maquinas/buildcraft8.ts",
+   "util/dados.ts"
+  ],
+  "cabide": [
+   "maquinas/decoracao.ts",
+   "util/dados.ts"
+  ],
+  "cadinho": [
+   "blocos/cadinho.ts"
+  ],
+  "camara": [
+   "maquinas/pneumatic.ts",
+   "util/dados.ts"
+  ],
+  "ce": [
+   "util/dados.ts",
+   "util/maquina.ts"
+  ],
+  "celula": [
+   "maquinas/energia_extra.ts",
+   "maquinas/mekanism_quimica.ts",
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts",
+   "util/rede.ts"
+  ],
+  "cesto": [
+   "maquinas/farmers_novo.ts",
+   "util/dados.ts"
+  ],
+  "ch_alvo": [
+   "maquinas/decoracao.ts",
+   "util/dados.ts"
+  ],
+  "cocho": [
+   "util/dados.ts",
+   "utilidades/quark4.ts"
+  ],
+  "comb": [
+   "galacticraft/maquinas.ts",
+   "util/dados.ts"
+  ],
+  "comp": [
+   "maquinas/pneumatic.ts",
+   "util/dados.ts"
+  ],
+  "composto": [
+   "maquinas/farmers_novo.ts",
+   "util/dados.ts"
+  ],
+  "construtor": [
+   "maquinas/sync.ts",
+   "util/dados.ts"
+  ],
+  "coque": [
+   "maquinas/immersive.ts",
+   "util/dados.ts"
+  ],
+  "dinamo": [
+   "maquinas/thermal.ts",
+   "util/dados.ts"
+  ],
+  "dono": [
+   "missoes/entrega.ts",
+   "util/dados.ts"
+  ],
+  "dreno": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "drive": [
+   "armazenamento/ae.ts",
+   "util/dados.ts"
+  ],
+  "eio_cuba": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_dreno": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_fazenda": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_gerador": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_motor": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_tanque": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "eio_xp": [
+   "maquinas/enderio9.ts",
+   "util/dados.ts"
+  ],
+  "esfera": [
+   "maquinas/enderio.ts",
+   "util/dados.ts"
+  ],
+  "fogao": [
+   "maquinas/farmers.ts",
+   "util/dados.ts"
+  ],
+  "forno_centro": [
+   "maquinas/immersive.ts",
+   "util/dados.ts"
+  ],
+  "fundicao": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "fusor": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "gas": [
+   "maquinas/mekanism.ts",
+   "util/dados.ts"
+  ],
+  "gaveta": [
+   "util/dados.ts",
+   "utilidades/gavetas.ts"
+  ],
+  "guarda": [
+   "maquinas/decoracao.ts",
+   "util/dados.ts"
+  ],
+  "ie_cresce": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "ie_etanol": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "ie_oleo": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "ie_queima": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "ie_refino": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "ie_termo": [
+   "maquinas/immersive12.ts",
+   "util/dados.ts"
+  ],
+  "jabba": [
+   "armazenamento/jabba.ts",
+   "util/dados.ts"
+  ],
+  "lanterna": [
+   "util/dados.ts",
+   "utilidades/tochas.ts"
+  ],
+  "ligador": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "malha": [
+   "blocos/peneira.ts",
+   "util/dados.ts"
+  ],
+  "mesa": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "mfr": [
+   "maquinas/mfr.ts",
+   "util/dados.ts"
+  ],
+  "mk10_q": [
+   "maquinas/mekanism10.ts",
+   "util/dados.ts"
+  ],
+  "mk_cred": [
+   "maquinas/mekanism_upgrades.ts",
+   "util/dados.ts"
+  ],
+  "mk_qe": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mk_tp": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mk_upg": [
+   "maquinas/mekanism_upgrades.ts",
+   "util/dados.ts"
+  ],
+  "mkah": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mkal": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mkb": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkbr": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mkes": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mkla": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mklq": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mklt": [
+   "maquinas/mekanism_nuclear.ts",
+   "util/dados.ts"
+  ],
+  "mkm": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkm_n": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkpl": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkq": [
+   "maquinas/mekanism_nuclear.ts",
+   "maquinas/mekanism_quimica.ts",
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkqf": [
+   "maquinas/mekanism_qio.ts",
+   "util/dados.ts"
+  ],
+  "mkqfil": [
+   "maquinas/mekanism_qio.ts",
+   "util/dados.ts"
+  ],
+  "mkr": [
+   "maquinas/mekanism_multiblocos.ts",
+   "util/dados.ts"
+  ],
+  "mks": [
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "mkt": [
+   "maquinas/mekanism_quimica.ts",
+   "maquinas/mekanism_utilidades.ts",
+   "util/dados.ts"
+  ],
+  "monitor": [
+   "util/dados.ts",
+   "utilidades/cctweaked.ts"
+  ],
+  "motor": [
+   "maquinas/buildcraft.ts",
+   "util/dados.ts"
+  ],
+  "o2": [
+   "galacticraft/maquinas.ts",
+   "util/dados.ts"
+  ],
+  "padroes": [
+   "armazenamento/autocraft.ts",
+   "util/dados.ts"
+  ],
+  "panela": [
+   "maquinas/farmers.ts",
+   "util/dados.ts"
+  ],
+  "pedreira": [
+   "maquinas/buildcraft.ts",
+   "util/dados.ts"
+  ],
+  "placa_dobra": [
+   "util/dados.ts",
+   "utilidades/waystones.ts"
+  ],
+  "porcoes": [
+   "maquinas/farmers_novo.ts",
+   "util/dados.ts"
+  ],
+  "pw_agua": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_comb": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_ender": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_nucleo": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_orbe": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_reator": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "pw_vinculo": [
+   "maquinas/powah.ts",
+   "util/dados.ts"
+  ],
+  "queima": [
+   "galacticraft/maquinas.ts",
+   "maquinas/enderio.ts",
+   "maquinas/mekanism_extra.ts",
+   "util/dados.ts"
+  ],
+  "queima_t": [
+   "maquinas/enderio.ts",
+   "util/dados.ts"
+  ],
+  "raio": [
+   "galacticraft/maquinas.ts",
+   "util/dados.ts"
+  ],
+  "reator": [
+   "maquinas/reator.ts",
+   "util/dados.ts"
+  ],
+  "resto": [
+   "maquinas/mekanism_extra.ts",
+   "util/dados.ts"
+  ],
+  "rpm": [
+   "maquinas/create.ts",
+   "util/dados.ts"
+  ],
+  "som": [
+   "util/dados.ts",
+   "utilidades/cctweaked.ts"
+  ],
+  "tabua": [
+   "maquinas/farmers.ts",
+   "util/dados.ts"
+  ],
+  "tanque": [
+   "tinkers/fundicao.ts",
+   "util/dados.ts"
+  ],
+  "tesseract": [
+   "maquinas/energia_extra.ts",
+   "util/dados.ts"
+  ],
+  "th_creosoto": [
+   "maquinas/thermal11.ts",
+   "util/dados.ts"
+  ],
+  "th_prog": [
+   "maquinas/thermal11.ts",
+   "util/dados.ts"
+  ],
+  "th_rf": [
+   "maquinas/thermal11.ts",
+   "util/dados.ts"
+  ],
+  "trabalho": [
+   "maquinas/create.ts",
+   "util/dados.ts"
+  ],
+  "tumulo": [
+   "jogador/openblocks.ts",
+   "util/dados.ts"
+  ],
+  "turbina": [
+   "maquinas/turbina.ts",
+   "util/dados.ts"
+  ],
+  "valv": [
+   "maquinas/pneumatic.ts",
+   "util/dados.ts"
+  ],
+  "vapor": [
+   "maquinas/turbina.ts",
+   "util/dados.ts"
+  ],
+  "varal": [
+   "tinkers/varal.ts",
+   "util/dados.ts"
+  ],
+  "velas": [
+   "maquinas/immersive.ts",
+   "util/dados.ts"
+  ]
+ },
+ "marcas": {
+  "cl:caixa_monstros": [
+   "utilidades/quark4.ts"
+  ],
+  "cl:da_vitrine": [
+   "jogador/vitrine.ts",
+   "mundo/monstros.ts"
+  ],
+  "cl:do_addon": [
+   "mundo/horda_noturna.ts",
+   "mundo/monstros.ts",
+   "util/nascer.ts",
+   "utilidades/quark4.ts"
+  ],
+  "cl:mk_ferramenta": [
+   "maquinas/mekanism_extra.ts"
+  ],
+  "cl_eio_gerado": [
+   "maquinas/enderio9.ts"
+  ]
+ }
+}

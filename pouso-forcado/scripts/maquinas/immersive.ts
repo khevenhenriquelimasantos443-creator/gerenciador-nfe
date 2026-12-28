@@ -308,7 +308,7 @@ export const moinhoVento: BlockCustomComponent = {
     if (mao(j)?.typeId === "cl:vela_lona" && velas(b) < 8) {
       gravar("velas", b, velas(b) + 1);
       if (!criativo(j)) gastarDaMao(j);
-      j.playSound("item.armor.equip_leather");
+      j.playSound("armor.equip_leather");
     }
     if (!ladoDoDinamo(b)) return aviso(j, "cl.ie.sem_dinamo");
     aviso(j, { translate: "cl.ie.moinho", with: { rawtext: [{ text: ((potencia.get(chave(b)) ?? 0) * 3).toFixed(1) }, { text: String(velas(b)) }] } }, 5);

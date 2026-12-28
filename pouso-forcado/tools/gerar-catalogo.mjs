@@ -134,7 +134,7 @@ const APELIDOS = {
   spruce_planks: { lang: "tile.planks.spruce.name", icone: "textures/blocks/planks_spruce" },
   jungle_planks: { lang: "tile.planks.jungle.name", icone: "textures/blocks/planks_jungle" },
   dark_oak_planks: { lang: "tile.planks.big_oak.name", icone: "textures/blocks/planks_big_oak" },
-  green_dye: { lang: "item.dye.green.name", icone: "textures/items/dye_powder_green_new" },
+  green_dye: { lang: "item.dye.green.name", icone: "textures/items/dye_powder_green" },
   red_dye: { lang: "item.dye.red.name", icone: "textures/items/dye_powder_red" },
   orange_dye: { lang: "item.dye.orange.name", icone: "textures/items/dye_powder_orange" },
   yellow_dye: { lang: "item.dye.yellow.name", icone: "textures/items/dye_powder_yellow" },

@@ -57,7 +57,7 @@ function receita(r) {
   let corpo;
   if (r.tipo === "shaped") {
     corpo = { "minecraft:recipe_shaped": { description: desc, tags: r.tags ?? ["crafting_table"], pattern: r.padrao,
-      key: Object.fromEntries(Object.entries(r.chave).map(([k, v]) => [k, ingrediente(v)])), unlock: SEMPRE, result: resultado(r) } };
+      key: Object.fromEntries(Object.entries(r.chave).filter(([k]) => r.padrao.join("").includes(k)).map(([k, v]) => [k, ingrediente(v)])), unlock: SEMPRE, result: resultado(r) } };
   } else if (r.tipo === "shapeless") {
     corpo = { "minecraft:recipe_shapeless": { description: desc, tags: r.tags ?? ["crafting_table"], ingredients: r.ingredientes.map(ingrediente),
       unlock: SEMPRE, result: resultado(r) } };

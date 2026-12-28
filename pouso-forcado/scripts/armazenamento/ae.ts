@@ -174,7 +174,7 @@ function usarCelulaAgua(j: Player): void {
     marcarAgua(cel, agua - 1);
     inv.setItem(j.selectedSlotIndex, cel);
     darAoJogador(j, "cl:agua_boa");
-    j.playSound("bucket.fill");
+    j.playSound("bucket.fill_water");
   } else if (agua > 0) aviso(j, "cl.ae.agua_sem_garrafa");
   aviso(j, { translate: "cl.ae.agua", with: [String((cel.getDynamicProperty("agua") as number | undefined) ?? 0), String(AE.aguaMax)] }, 5);
 }
@@ -206,7 +206,7 @@ function encherCelulaAgua(j: Player, b: Block): void {
   if (ganho > 0) {
     marcarAgua(cel, Math.min(AE.aguaMax, agua + ganho));
     inv.setItem(j.selectedSlotIndex, cel);
-    j.playSound("bucket.fill");
+    j.playSound("bucket.fill_water");
   }
   aviso(j, { translate: "cl.ae.agua", with: [String((cel.getDynamicProperty("agua") as number | undefined) ?? 0), String(AE.aguaMax)] }, 5);
 }
