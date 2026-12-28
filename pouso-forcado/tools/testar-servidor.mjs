@@ -23,13 +23,17 @@ for (const [i, p] of bps.entries()) cpSync(p, join(MUNDO, "behavior_packs", `bp$
 // testes o add-on passa a usar as mesmas versões beta do pacote de testes.
 const manifesto = join(MUNDO, "behavior_packs", "bp0", "manifest.json");
 const m = JSON.parse(readFileSync(manifesto, "utf8"));
+// Versões beta do servidor 26.70+. Para outro servidor: API=<server>,<server-ui> (26.30: API=2.9.0-beta,2.2.0-beta).
+const [API_SERVER, API_UI] = (process.env.API ?? "2.13.0-beta,2.5.0-beta").split(",");
 for (const d of m.dependencies) {
-  if (d.module_name === "@minecraft/server") d.version = "2.13.0-beta";
-  if (d.module_name === "@minecraft/server-ui") d.version = "2.5.0-beta";
+  if (d.module_name === "@minecraft/server") d.version = API_SERVER;
+  if (d.module_name === "@minecraft/server-ui") d.version = API_UI;
 }
 // E precisa depender do módulo do GameTest, senão o tipo do jogador simulado não existe para ele.
 m.dependencies.push({ module_name: "@minecraft/server-gametest", version: "1.0.0-beta" });
 writeFileSync(manifesto, JSON.stringify(m, null, 2));
+const manifestoTestes = join(MUNDO, "behavior_packs", "bp1", "manifest.json");
+writeFileSync(manifestoTestes, readFileSync(manifestoTestes, "utf8").replace(/("@minecraft\/server", "version": ")[^"]+/, `$1${API_SERVER}`));
 const main = join(MUNDO, "behavior_packs", "bp0", "scripts", "main.js");
 // O avião caído (95 x 59) é posto ao lado do primeiro jogador, que nos testes é o robô: às vezes cobria a área do teste e
 // o GameTest perdia o bloco de estrutura ("Could not find StructureBlockActor"). Sem o avião, a não ser com COM_AVIAO=1
