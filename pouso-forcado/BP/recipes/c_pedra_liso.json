@@ -22,6 +22,7 @@
     "result": {
       "item": "cl:pedra_liso",
       "count": 4
-    }
+    },
+    "priority": 1
   }
 }

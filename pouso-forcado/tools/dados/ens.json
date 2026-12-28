@@ -56,9 +56,44 @@
      0.05
     ],
     [
+     "minecraft:mangrove_propagule",
+     1,
+     0.03
+    ],
+    [
      "minecraft:oak_sapling",
      1,
      0.05
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     1.0
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     1.0
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     0.5
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     0.5
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     0.1
+    ],
+    [
+     "cl:pedrinha",
+     1,
+     0.1
     ],
     [
      "minecraft:potato",
@@ -140,9 +175,19 @@
      0.05
     ],
     [
+     "cl:chumbo_bruto",
+     1,
+     0.0125
+    ],
+    [
      "cl:estanho_quebrado",
      1,
      0.05
+    ],
+    [
+     "cl:uranio_bruto",
+     1,
+     0.0125
     ],
     [
      "cl:zinco_quebrado",
@@ -187,9 +232,19 @@
      0.15
     ],
     [
+     "cl:chumbo_bruto",
+     1,
+     0.01875
+    ],
+    [
      "cl:estanho_quebrado",
      1,
      0.075
+    ],
+    [
+     "cl:uranio_bruto",
+     1,
+     0.01875
     ],
     [
      "cl:zinco_quebrado",
@@ -234,9 +289,19 @@
      0.25
     ],
     [
+     "cl:chumbo_bruto",
+     1,
+     0.025
+    ],
+    [
      "cl:estanho_quebrado",
      1,
      0.1
+    ],
+    [
+     "cl:uranio_bruto",
+     1,
+     0.025
     ],
     [
      "cl:zinco_quebrado",
@@ -318,6 +383,118 @@
      "cl:ferro_triturado",
      1,
      0.5
+    ],
+    [
+     "minecraft:prismarine_crystals",
+     1,
+     0.01
+    ],
+    [
+     "minecraft:prismarine_shard",
+     1,
+     0.04
+    ]
+   ],
+   "iron": [
+    [
+     "minecraft:prismarine_shard",
+     1,
+     0.02
+    ]
+   ]
+  },
+  "minecraft:end_stone": {
+   "diamond": [
+    [
+     "minecraft:chorus_flower",
+     1,
+     0.01
+    ],
+    [
+     "minecraft:ender_pearl",
+     1,
+     0.01
+    ]
+   ],
+   "emerald": [
+    [
+     "minecraft:chorus_flower",
+     1,
+     0.02
+    ],
+    [
+     "minecraft:ender_pearl",
+     1,
+     0.015
+    ]
+   ],
+   "netherite": [
+    [
+     "minecraft:chorus_flower",
+     1,
+     0.05
+    ],
+    [
+     "minecraft:ender_pearl",
+     1,
+     0.02
+    ]
+   ],
+   "iron": [
+    [
+     "minecraft:ender_pearl",
+     1,
+     0.005
+    ]
+   ]
+  },
+  "cl:cascalho_nether": {
+   "string": [
+    [
+     "minecraft:crimson_nylium",
+     1,
+     0.05
+    ],
+    [
+     "minecraft:warped_nylium",
+     1,
+     0.05
+    ]
+   ],
+   "diamond": [
+    [
+     "minecraft:ghast_tear",
+     1,
+     0.02
+    ],
+    [
+     "cl:ouro_quebrado",
+     1,
+     0.4
+    ],
+    [
+     "minecraft:netherite_scrap",
+     1,
+     0.008
+    ]
+   ],
+   "flint": [
+    [
+     "cl:ouro_quebrado",
+     1,
+     0.25
+    ]
+   ],
+   "iron": [
+    [
+     "cl:ouro_quebrado",
+     1,
+     0.25
+    ],
+    [
+     "minecraft:netherite_scrap",
+     1,
+     0.004
     ]
    ]
   }

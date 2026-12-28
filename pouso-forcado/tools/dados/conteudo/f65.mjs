@@ -3,7 +3,8 @@
 // scripts/blocos/peneira.ts.
 // - Toque na peneira com uma malha para colocá-la (agachado de mão vazia tira). Com malha, a peneira usa a tabela do
 //   Sequentia: cada achado sai com a chance da melhor malha até a que está na peneira (ex.: diamante e esmeralda no
-//   cascalho só com malha de ferro, 0,8%, ou de diamante, 1,6%). Sem malha, a tabela de antes (a do Crash Landing).
+//   cascalho só com malha de ferro, 0,8%, ou de diamante, 1,6%); as linhas repetidas são sorteios à parte, como no mod
+//   (terra: 6 sorteios de pedrinha). Sem malha, a tabela de antes (a do Crash Landing).
 // - Peneiras em grupo (como no mod): tocar uma peneira também peneira as carregadas até 2 blocos dela.
 import { readFileSync } from "node:fs";
 
@@ -13,6 +14,11 @@ const MALHAS = [
   ["barbante", "Barbante", "String", "#e8e8e0"], ["silex", "Sílex", "Flint", "#5a5a5a"], ["ferro", "Ferro", "Iron", "#c8c8c8"],
   ["diamante", "Diamante", "Diamond", "#4ae0d8"], ["esmeralda", "Esmeralda", "Emerald", "#40c060"], ["netherita", "Netherita", "Netherite", "#4a3a3a"],
 ];
+// 1.64.0: o que o Sequentia não conhece e no Mekanism sai de minério no chão (aqui todo minério sai da peneira): ósmio e
+// estanho brutos, como o chumbo e o urânio, e a fluorita, 2,7 vezes o chumbo (64 blocos por chunk de 2 a 4 fluoritas
+// contra 72 de 1 bruto).
+for (const [malha, c] of Object.entries({ flint: 0.0125, iron: 0.01875, diamond: 0.025 }))
+  D.peneira["minecraft:gravel"][malha].push(["cl:osmio_bruto", 1, c], ["cl:estanho_bruto", 1, c], ["cl:fluorita", 1, Number((c * 2.7).toFixed(4))]);
 const MATERIAL = { silex: "minecraft:flint", ferro: "minecraft:iron_ingot", diamante: "minecraft:diamond", esmeralda: "minecraft:emerald" };
 
 export default {

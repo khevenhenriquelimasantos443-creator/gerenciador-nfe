@@ -1,7 +1,7 @@
 // Configuração central do add-on. Tudo que for "número de balanceamento" fica aqui.
 
 import { DADOS_F50, ORIGEM_CONTEUDO } from "./conteudo/gerado.js";
-import { BEBIDAS_HC, COMIDAS_HC, ITENS_HC, TEMPERATURA_HC } from "./harvest/gerado.js";
+import { ARVORES_HC, BEBIDAS_HC, COMIDAS_HC, HORTAS_HC, ITENS_HC, TEMPERATURA_HC } from "./harvest/gerado.js";
 
 export const NS = "cl";
 
@@ -231,6 +231,42 @@ export const RELEVO = {
   ],
 } as const;
 
+// 1.64.0: o que o mundo infinito ganha das features (tools/gerar-geracao.py) e o mapa pronto não tinha, porque o jogo não
+// roda features em mundo plano (scripts/mundo/natural.ts). chance = por chunk; os números são os das features, menos onde diz.
+export const NATURAL_PLANO = {
+  // Veios no arenito: o corindo do Quark (cada cor em 1 de cada 12 chunks) e as pedras jaspe e xisto. veios = quantos por
+  // chunk (a parte quebrada é a chance de mais um).
+  veios: [
+    ...["vermelho", "laranja", "amarelo", "verde", "azul", "anil", "violeta", "branco", "preto"].map((cor) => (
+      { bloco: `${NS}:corindo_${cor}`, veios: 1 / 12, tamanho: 48, yMin: -40, yMax: 30 })),
+    { bloco: `${NS}:jaspe`, veios: 1, tamanho: 48, yMin: 0, yMax: 38 },
+    { bloco: `${NS}:xisto`, veios: 1, tamanho: 48, yMin: 0, yMax: 38 },
+  ],
+  // Moitas na areia: a horta árida do HarvestCraft 2 e as plantas selvagens de praia e de deserto do Farmer's Delight.
+  plantas: [
+    { bloco: `${NS}:horta_arida`, chance: 1 / 20, tentativas: 32, espalha: 6 },
+    { bloco: `${NS}:repolho_selvagem`, chance: 1 / 30, tentativas: 6, espalha: 3 },
+    { bloco: `${NS}:beterraba_marinha`, chance: 1 / 30, tentativas: 6, espalha: 3 },
+    { bloco: `${NS}:arbusto_arenoso`, chance: 1 / 30, tentativas: 6, espalha: 3 },
+  ],
+  // Ilhas de slime (BP/structures/cl/ilha_slime_<tipo>_<0 a 4>). As de sangue (Nether) e de ender (End) ficam no céu daqui.
+  ilhas: [
+    { tipo: "ceu", chance: 0.0007, y: [100, 116] },
+    { tipo: "terra", chance: 0.0005, y: [76, 90] },
+    { tipo: "sangue", chance: 0.0005, y: [76, 90] },
+    { tipo: "ender", chance: 0.0005, y: [100, 116] },
+  ],
+  // Geodos de slime: metade para fora da areia (não há caverna para achar um enterrado); raio até 7, para caber no chunk.
+  geodos: [
+    { tipo: "terra", chance: 1 / 400, fora: "minecraft:clay", raio: 7 },
+    { tipo: "ceu", chance: 1 / 400, fora: "minecraft:mossy_cobblestone", raio: 6 },
+    { tipo: "icor", chance: 1 / 400, fora: "minecraft:netherrack", raio: 6 },
+    { tipo: "ender", chance: 1 / 400, fora: "minecraft:end_stone", raio: 7 },
+  ],
+  geodoBrotos: 0.083, // da camada de cristal, quantos são brotos (os que dão cachos)
+  geodoCachos: 0.35, // dos brotos, quantos já nascem com um cacho
+} as const;
+
 // Estruturas raras (scripts/mundo/raras.ts): o mapa é dividido em quadrados de "celula" chunks
 // e cada quadrado tem no máximo UMA, num chunk sorteado lá dentro (com "chance" de existir).
 // Assim ficam espalhadas ao acaso, sem amontoar. O chão em volta fica plano (sem dunas).
@@ -339,6 +375,12 @@ export const PENEIRA: Readonly<Record<string, ReadonlyArray<Achado>>> = {
     { item: "minecraft:nether_wart", chance: 1 / 50 },
     { item: "minecraft:netherite_scrap", chance: 1 / 500 }, // bem raro
   ],
+  // 1.64.0: sem o End, a flor do coro sai da pedra do End (barril com lava + pó de glowstone). As chances são as da
+  // menor malha que dá cada uma no Ex Nihilo: Sequentia.
+  "minecraft:end_stone": [
+    { item: "minecraft:chorus_flower", chance: 1 / 100 },
+    { item: "minecraft:ender_pearl", chance: 1 / 200 },
+  ],
   "minecraft:dirt": [
     { item: `${NS}:pedrinha`, chance: 1 },
     { item: `${NS}:pedrinha`, chance: 1 },
@@ -354,6 +396,7 @@ export const PENEIRA: Readonly<Record<string, ReadonlyArray<Achado>>> = {
     { item: `${NS}:semente_alho`, chance: 1 / 32 },
     { item: `${NS}:semente_canhamo`, chance: 1 / 32 }, // 1.13.0: cânhamo do Immersive Engineering
     { item: `${NS}:semente_feijao`, chance: 1 / 32 },
+    { item: `${NS}:semente_repolho`, chance: 1 / 32 }, // 1.64.0: não saía de lugar nenhum no mapa plano
     { item: "minecraft:sugar_cane", chance: 1 / 32 },
     { item: `${NS}:semente_pimenta`, chance: 1 / 64 },
     { item: `${NS}:semente_pimentao`, chance: 1 / 64 },
@@ -374,6 +417,11 @@ export const PENEIRA: Readonly<Record<string, ReadonlyArray<Achado>>> = {
     { item: `${NS}:uraninita_bruta_pobre`, chance: 1 / 30 },
     { item: `${NS}:uraninita_bruta`, chance: 1 / 60 },
     { item: `${NS}:uraninita_bruta_densa`, chance: 1 / 160 },
+    // 1.64.0 (Mekanism): chumbo, urânio e fluorita, que no mod nascem no chão e no mapa plano não existiam. Brutos com 1/4
+    // da chance do pedaço de ósmio (4 pedaços = 1 bruto); a fluorita, 2,7 vezes o chumbo (os números de geração do mod).
+    { item: `${NS}:chumbo_bruto`, chance: 1 / 96 },
+    { item: `${NS}:uranio_bruto`, chance: 1 / 96 },
+    { item: `${NS}:fluorita`, chance: 1 / 36 },
     { item: "minecraft:emerald", chance: 1 / 150 },
     ...pedacos("quebrado"),
   ],
@@ -394,6 +442,21 @@ export const PENEIRA: Readonly<Record<string, ReadonlyArray<Achado>>> = {
     { item: "minecraft:blaze_powder", chance: 1 / 20 },
     { item: `${NS}:po_yellorium`, chance: 1 / 40 }, // Fase 22 (Big Reactors: só pela peneira de poeira)
     ...pedacos("po"),
+  ],
+};
+// 1.64.0: o que no mod nasce noutros biomas (o mapa pronto é só deserto), com ou sem malha: por bloco peneirado, sai no
+// máximo um item de cada lista. As hortas e as mudas são do HarvestCraft 2; as plantas selvagens, do Farmer's Delight.
+export const PENEIRA_SORTEIO: Readonly<Record<string, ReadonlyArray<{ itens: readonly string[]; chance: number }>>> = {
+  "minecraft:dirt": [
+    {
+      itens: [
+        ...HORTAS_HC.filter((h) => h !== `${NS}:horta_arida`), // a árida nasce na areia (scripts/mundo/natural.ts)
+        ...["tomateiro_selvagem", "cebola_selvagem", "cenoura_selvagem", "batata_selvagem", "arroz_selvagem"].map((x) => `${NS}:${x}`),
+        "minecraft:sunflower",
+      ],
+      chance: 1 / 16,
+    },
+    { itens: Object.keys(ARVORES_HC), chance: 1 / 10 },
   ],
 };
 // Toques para peneirar um bloco: no Ex Nihilo cada clique soma 0,075 (14 cliques), no máximo
@@ -940,7 +1003,7 @@ export const CAPSULA = {
   distanciaMin: 20,
   distanciaMax: 48,
   achouRaio: 5, // chegar a tantos blocos dela conta como "encontrada"
-  animais: ["minecraft:cow", "minecraft:sheep", "minecraft:chicken", "minecraft:pig"],
+  animais: ["minecraft:cow", "minecraft:sheep", "minecraft:chicken", "minecraft:pig", "minecraft:rabbit"], // 1.64.0: o coelho
   saque: [
     { item: "minecraft:glass_bottle", min: 2, max: 4, chance: 0.9 },
     { item: "cl:agua_boa", min: 1, max: 3, chance: 0.6 },
@@ -1156,7 +1219,8 @@ export const MASMORRA_SAQUE: ReadonlyArray<LinhaSaque> = [
   { item: "cl:agua_boa", min: 1, max: 2, chance: 0.4 },
   { item: "minecraft:diamond", min: 1, max: 2, chance: 0.08 },
 ];
-// Sorteios a mais nos baús das estruturas (tools/gerar-geracao.py): um item da lista ou nada (peso "vazio").
+// Sorteios a mais nos baús das estruturas: um item da lista ou nada (peso "vazio"). No mundo infinito, pelas tabelas de
+// saque (tools/gerar-geracao.py); nos baús que o script põe, por sortearBau (util/aleatorio.ts).
 // 1.30.0: as ferramentas antigas do Tinkers 3 na pirâmide. 1.31.0: os artefatos do Artifacts (o mod põe nos baús
 // das masmorras, minas, templos e pirâmides).
 const ARTEFATOS_SAQUE = Object.keys(DADOS_F50.artefatos).map((id) => `${NS}:${id}`).concat([`${NS}:guarda_chuva`, `${NS}:almofada_pum`, `${NS}:bife_eterno`]);
@@ -1168,7 +1232,12 @@ export const SAQUE_SORTEIO: Readonly<Record<string, ReadonlyArray<{ itens: reado
   cl_templo: [{ itens: ARTEFATOS_SAQUE, vazio: ARTEFATOS_SAQUE.length * 3 }],
   // 1.40.0: as sementes de Lírio Ender do Extra Utilities 2 vêm das masmorras.
   cl_masmorra: [{ itens: ARTEFATOS_SAQUE, vazio: ARTEFATOS_SAQUE.length * 5 }, { itens: [`${NS}:semente_lirio_ender`], vazio: 3 }],
-  cl_masmorra_funda: [{ itens: ARTEFATOS_SAQUE, vazio: ARTEFATOS_SAQUE.length * 2 }, { itens: [`${NS}:semente_lirio_ender`], vazio: 2 }],
+  // 1.64.0: na funda, o que no jogo só há no Nether, no End e nas Câmaras de Julgamento.
+  cl_masmorra_funda: [
+    { itens: ARTEFATOS_SAQUE, vazio: ARTEFATOS_SAQUE.length * 2 },
+    { itens: [`${NS}:semente_lirio_ender`], vazio: 2 },
+    { itens: ["minecraft:netherite_upgrade_smithing_template", "minecraft:elytra", "minecraft:ancient_debris", "minecraft:breeze_rod"], vazio: 8 },
+  ],
   cl_destrocos: [{ itens: ARTEFATOS_SAQUE, vazio: ARTEFATOS_SAQUE.length * 9 }],
 };
 export const MASMORRA_FUNDA_SAQUE: ReadonlyArray<LinhaSaque> = [
@@ -1206,7 +1275,8 @@ export const GERADOR_MONSTROS = {
   limitePerto: 5, // não põe mais se já houver tantos monstros a até 10 blocos
   porVez: [1, 2],
   mobs: ["minecraft:husk", "cl:mumia", "cl:mumia", "minecraft:skeleton", "minecraft:spider"],
-  mobsFundo: ["minecraft:skeleton", "minecraft:stray", "minecraft:cave_spider", "minecraft:creeper", "cl:mumia"], // abaixo de y = 0
+  // abaixo de y = 0. 1.64.0: o Esqueleto Wither (sem Nether, a estrela do Nether e tudo que a usa não tinham de onde sair)
+  mobsFundo: ["minecraft:skeleton", "minecraft:stray", "minecraft:cave_spider", "minecraft:creeper", "cl:mumia", "minecraft:wither_skeleton"],
   blazes: ["minecraft:blaze"], // Gerador de Blazes (1.3.0)
   saque: [
     { item: "minecraft:iron_ingot", min: 1, max: 3, chance: 1 },

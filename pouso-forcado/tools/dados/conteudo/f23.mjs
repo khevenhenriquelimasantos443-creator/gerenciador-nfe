@@ -57,8 +57,11 @@ export default {
   receitas: [
     { id: "cinzel", tipo: "shaped", padrao: [" F", "S "], chave: { F: "minecraft:iron_ingot", S: "minecraft:stick" }, resultado: "cl:cinzel" },
     // A bancada só faz a primeira variante de cada família; as outras saem do cinzel.
-    ...FAMILIAS.map(([f, , , , base]) => ({ id: `${f}_liso`, tipo: "shaped", padrao: ["BB", "BB"], chave: { B: base }, resultado: `cl:${f}_liso`, qtd: 4 })),
-    { id: "estante", tipo: "shaped", padrao: ["PSP", "P P", "PSP"], chave: { P: "#minecraft:planks", S: "minecraft:oak_slab" }, resultado: "cl:estante" },
+    // 1.64.0: na bancada, 4 pedras são tijolos de pedra e 4 arenitos são arenito cortado, como no jogo (prioridade menor).
+    ...FAMILIAS.map(([f, , , , base]) => ({ id: `${f}_liso`, tipo: "shaped", padrao: ["BB", "BB"], chave: { B: base }, resultado: `cl:${f}_liso`, qtd: 4,
+      ...(["minecraft:stone", "minecraft:sandstone"].includes(base) ? { prioridade: 1 } : {}) })),
+    // 1.64.0: a do BiblioCraft (tábua, laje, tábua nas três linhas); com o meio vazio era a receita do barril do jogo.
+    { id: "estante", tipo: "shaped", padrao: ["PSP", "PSP", "PSP"], chave: { P: "#minecraft:planks", S: "minecraft:oak_slab" }, resultado: "cl:estante" },
     { id: "prateleira", tipo: "shaped", padrao: ["SSS", "P P", "SSS"], chave: { P: "#minecraft:planks", S: "minecraft:oak_slab" }, resultado: "cl:prateleira" },
     { id: "suporte_ferramentas", tipo: "shaped", padrao: ["SSS", "SFS", "SSS"], chave: { S: "minecraft:oak_slab", F: "minecraft:iron_ingot" }, resultado: "cl:suporte_ferramentas" },
     { id: "expositor", tipo: "shaped", padrao: ["VVV", "V V", "PPP"], chave: { V: "minecraft:glass", P: "#minecraft:planks" }, resultado: "cl:expositor" },

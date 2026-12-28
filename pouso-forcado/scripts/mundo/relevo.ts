@@ -1,11 +1,13 @@
 import { BlockVolume, Dimension, StructureRotation, Vector3, system, world } from "@minecraft/server";
 import { DESTROCOS_SAQUE, MUNDO_PLANO, NATIVO, PROPS, RELEVO, TEMPLO_SAQUE } from "../config.js";
-import { chunkDaNave, rng, sementeDe, sementeDoMundo, sortearSaque } from "../util/aleatorio.js";
+import { chunkDaNave, rng, sementeDe, sementeDoMundo, sortearBau } from "../util/aleatorio.js";
 import { criarBauCom } from "../util/inventario.js";
 import { alturaDaCidade, cidadeDoChunk, construirQuarteirao } from "./cidade.js";
 import { alturaDuna, porDunas } from "./dunas.js";
 import { talvezMasmorra } from "./masmorra.js";
+import { foraDaMasmorraYung } from "./masmorra_yung.js";
 import { porMinerios } from "./minerios.js";
+import { naturaisDoChunk, porNaturais, porVeiosNaturais } from "./natural.js";
 import { registrarPonto } from "./pontos.js";
 import { raraDoChunk } from "./raras.js";
 import { foraDoYung, pedacoDoChunk, porPedaco } from "./templo_yung.js";
@@ -15,7 +17,8 @@ import { intervalo, medir } from "../util/perfil.js";
  * Relevo do mundo plano: o mundo gera só camadas planas de areia, pedra e ardósia. Este módulo
  * decora cada chunk UMA vez: dunas por ruído contínuo (scripts/mundo/dunas.ts), veios de minério,
  * cactos, arbustos secos, masmorras no subsolo (masmorra.ts) e, nas planícies, às vezes um morro,
- * uma mesa, rochas, um templo soterrado ou destroços de nave (estruturas em BP/structures/cl/).
+ * uma mesa, rochas, um templo soterrado ou destroços de nave (estruturas em BP/structures/cl/). Depois, o que no mundo
+ * infinito vem das features do jogo (natural.ts): ilhas e geodos de slime, corindo, plantas selvagens.
  * Chunks de cidade (cidade.ts) viram quarteirões em vez disso.
  *
  * Para o relevo já estar pronto quando aparece no horizonte, os chunks até RELEVO.raioChunks
@@ -142,11 +145,14 @@ function decorarChunk(dimensao: Dimension, cx: number, cz: number, semente: numb
 
   const sorte = rng(sementeDe(semente, cx, cz));
   const nave = { x: naveChunk[0] * 16 + 8, z: naveChunk[1] * 16 + 8 };
+  const naturais = naturaisDoChunk(cx, cz, semente, naveChunk);
+  const naMasmorraYung = foraDaMasmorraYung(x0 + 8, z0 + 8) < 10; // 1.64.0: sem petróleo nem sala funda no lugar dela
 
   // Cidade: o chunk é um quarteirão (sem dunas nem peças), com minérios por baixo.
   const cidade = cidadeDoChunk(cx, cz, semente, naveChunk);
   if (cidade) {
-    porMinerios(dimensao, x0, z0, sorte);
+    porMinerios(dimensao, x0, z0, sorte, !naMasmorraYung);
+    porVeiosNaturais(dimensao, x0, z0, naturais.sorte);
     alturaDaCidade(MUNDO_PLANO.superficieY);
     construirQuarteirao(dimensao, cx, cz, cidade.dist, semente);
     desenterrarJogadores(dimensao, x0, z0);
@@ -169,11 +175,16 @@ function decorarChunk(dimensao: Dimension, cx: number, cz: number, semente: numb
   const colocaPeca = !rara && !naPiramide && !!peca && areaPlana(ox, oz, peca.tamanho, semente, nave);
   if (colocaPeca && !areaCarregada(dimensao, ox, oz, peca.tamanho)) return "esperar";
   if (rara && !areaCarregada(dimensao, x0, z0, rara.tamanho)) return "esperar";
+  const comNaturais = !pertoDaNave && !naPiramide && !rara;
+  if (comNaturais && naturais.ilha && !areaCarregada(dimensao, x0, z0, naturais.ilha.tamanho)) return "esperar";
 
   medir("relevo: dunas", () => porDunas(dimensao, x0, z0, semente, nave));
   desenterrarJogadores(dimensao, x0, z0);
-  medir("relevo: minérios", () => porMinerios(dimensao, x0, z0, sorte));
-  if (!pertoDaNave && !naPiramide) medir("relevo: masmorra", () => talvezMasmorra(dimensao, x0, z0, sorte));
+  medir("relevo: minérios", () => {
+    porMinerios(dimensao, x0, z0, sorte, !naMasmorraYung);
+    porVeiosNaturais(dimensao, x0, z0, naturais.sorte);
+  });
+  if (!pertoDaNave && !naPiramide && !naMasmorraYung) medir("relevo: masmorra", () => talvezMasmorra(dimensao, x0, z0, sorte));
 
   if (colocaPeca && peca) {
     const origem: Vector3 = { x: ox, y: MUNDO_PLANO.superficieY + peca.deslocY, z: oz };
@@ -185,7 +196,7 @@ function decorarChunk(dimensao: Dimension, cx: number, cz: number, semente: numb
     const origem: Vector3 = { x: x0, y: MUNDO_PLANO.superficieY + rara.deslocY, z: z0 };
     world.structureManager.place(rara.estrutura, dimensao, origem);
     const b = { x: x0 + rara.bau.x, y: origem.y + rara.bau.y, z: z0 + rara.bau.z };
-    criarBauCom(dimensao, b, sortearSaque(SAQUES[rara.saque], sorte));
+    criarBauCom(dimensao, b, sortearBau(`cl_${rara.saque}`, SAQUES[rara.saque], sorte));
     if ("ponto" in rara) registrarPonto(rara.ponto, b.x, b.y, b.z, 7);
   }
   if (!pertoDaNave) {
@@ -194,6 +205,7 @@ function decorarChunk(dimensao: Dimension, cx: number, cz: number, semente: numb
       porCactos(dimensao, x0, z0, sorte);
     });
   }
+  if (comNaturais) medir("relevo: naturais", () => porNaturais(dimensao, x0, z0, naturais));
 
   marca.setType(MUNDO_PLANO.marcador);
   return "decorado";

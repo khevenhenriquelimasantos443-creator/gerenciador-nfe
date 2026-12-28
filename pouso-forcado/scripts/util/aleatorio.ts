@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import { LinhaSaque, PROPS } from "../config.js";
+import { LinhaSaque, PROPS, SAQUE_SORTEIO } from "../config.js";
 import { Pilha } from "./inventario.js";
 
 // Gerador pseudoaleatório determinístico (mulberry32): mesma semente, mesma sequência.
@@ -41,6 +41,19 @@ export function sortearSaque(tabela: ReadonlyArray<LinhaSaque>, sorte: () => num
   return tabela
     .filter((l) => sorte() < l.chance)
     .map((l) => ({ item: l.item, quantidade: l.min + Math.floor(sorte() * (l.max - l.min + 1)) }));
+}
+
+/**
+ * O saque de um baú de estrutura posto por script: a tabela e os sorteios a mais dela (SAQUE_SORTEIO: artefatos, semente do
+ * Lírio Ender...). 1.64.0: no mapa pronto só a tabela valia. Os sorteios a mais não usam a sequência do chunk.
+ */
+export function sortearBau(nome: string, tabela: ReadonlyArray<LinhaSaque>, sorte: () => number = Math.random): Pilha[] {
+  const itens = sortearSaque(tabela, sorte);
+  for (const { itens: lista, vazio } of SAQUE_SORTEIO[nome] ?? []) {
+    const item = lista[Math.floor(Math.random() * (lista.length + vazio))];
+    if (item) itens.push({ item, quantidade: 1 });
+  }
+  return itens;
 }
 
 export const escolher = <T>(lista: ReadonlyArray<T>, sorte: () => number = Math.random): T =>

@@ -34431,10 +34431,6 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    {
     "item": "minecraft:crafting_table",
     "qtd": 1
-   },
-   {
-    "item": "cl:padrao_branco",
-    "qtd": 1
    }
   ],
   "estacoes": [
@@ -34542,7 +34538,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   "qtd": 1,
   "grade": [
    "PSP",
-   "P P",
+   "PSP",
    "PSP"
   ],
   "chaves": {
@@ -48815,7 +48811,7 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    " R "
   ],
   "chaves": {
-   "S": "minecraft:packed_ice",
+   "S": "minecraft:water_bucket",
    "C": "minecraft:copper_ingot",
    "E": "cl:estrutura_maquina",
    "R": "cl:circuito"

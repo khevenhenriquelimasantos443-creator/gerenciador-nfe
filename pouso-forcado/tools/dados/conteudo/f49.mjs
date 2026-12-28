@@ -67,7 +67,8 @@ export default {
     { id: "bigorna", tipo: "shaped", padrao: ["BBB", " T ", "TTT"], chave: { B: "minecraft:iron_block", T: "cl:tijolo_refratario" }, resultado: "cl:bigorna" }, // TC3: blocos de metal e tijolos refratários
     { id: "bigorna_chamuscada", tipo: "shaped", padrao: ["BBB", " T ", "TTT"], chave: { B: "minecraft:iron_block", T: "cl:tijolo_chamuscado" }, resultado: "cl:bigorna_chamuscada" },
     { id: "mesa_modificadores", tipo: "shaped", padrao: ["TTT", "B B", "B B"], chave: { T: "cl:tijolos_refratarios", B: "cl:tijolo_refratario" }, resultado: "cl:mesa_modificadores" },
-    { id: "estacao_criacao", tipo: "shapeless", ingredientes: ["minecraft:crafting_table", "cl:padrao_branco"], resultado: "cl:estacao_criacao" },
+    // Só a bancada, como no Tinkers. 1.64.0: com o padrão em branco junto era o mesmo desenho da Estação de Ferramentas.
+    { id: "estacao_criacao", tipo: "shapeless", ingredientes: ["minecraft:crafting_table"], resultado: "cl:estacao_criacao" },
     { id: "bau_pecas", tipo: "shaped", padrao: [" P ", "PCP", " P "], chave: { P: "cl:padrao_branco", C: "minecraft:chest" }, resultado: "cl:bau_pecas" },
     { id: "bau_moldes", tipo: "shaped", padrao: [" G ", "GCG", " G "], chave: { G: "minecraft:gold_ingot", C: "minecraft:chest" }, resultado: "cl:bau_moldes" },
     { id: "bau_tinker", tipo: "shaped", padrao: [" P ", "LCL", " P "], chave: { P: "cl:padrao_branco", L: "#minecraft:logs", C: "minecraft:chest" }, resultado: "cl:bau_tinker" },

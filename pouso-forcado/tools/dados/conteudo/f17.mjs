@@ -40,7 +40,7 @@ export default {
       ["fundidora_inducao", "minecraft:bucket"],
       ["serraria", "minecraft:iron_axe"],
       ["extrusora_ignea", "minecraft:cobblestone"],
-      ["precipitador_glacial", "minecraft:packed_ice"],
+      ["precipitador_glacial", "minecraft:water_bucket"], // 1.64.0: era gelo compacto (como no mod), que no deserto só esta máquina faz
       ["dinamo_redstone", "minecraft:redstone_block"],
     ].map(([id, s]) => ({ id, tipo: "shaped", padrao: [" S ", "CEC", " R "], chave: { S: s, C: "minecraft:copper_ingot", E: "cl:estrutura_maquina", R: "cl:circuito" }, resultado: `cl:${id}` })),
     { id: "celula_energia_basica", tipo: "shaped", padrao: ["RCR", "CEC", "RCR"], chave: { R: "minecraft:redstone", C: "minecraft:copper_ingot", E: "cl:estrutura_maquina" }, resultado: "cl:celula_energia_basica" },

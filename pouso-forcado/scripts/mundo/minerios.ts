@@ -16,12 +16,20 @@ const PASSOS = [
   [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
 ] as const;
 
-export function porMinerios(dimensao: Dimension, x0: number, z0: number, sorte: () => number): void {
+type Veio = { bloco: string; veios: number; tamanho: number; yMin: number; yMax: number };
+export function porMinerios(dimensao: Dimension, x0: number, z0: number, sorte: () => number, comPetroleo = true): void {
+  porVeios(dimensao, x0, z0, sorte, MINERIOS);
+  if (comPetroleo) porPetroleo(dimensao, x0, z0, sorte);
+}
+
+/** Os veios de uma lista num chunk (`veios` quebrado: a parte depois da vírgula é a chance de mais um). */
+export function porVeios(dimensao: Dimension, x0: number, z0: number, sorte: () => number, lista_: ReadonlyArray<Veio>): void {
   // 1.15.1: a caminhada do veio só calcula as posições; cada veio é um fillBlocks numa lista, que só troca a pedra
   // (ou o arenito) — antes eram ~250 getBlock + setType por chunk (~9 ms).
-  for (const { bloco, veios, tamanho, yMin, yMax } of MINERIOS) {
+  for (const { bloco, veios, tamanho, yMin, yMax } of lista_) {
     const lista: Vector3[] = [];
-    for (let v = 0; v < veios; v++) {
+    const quantos = Math.floor(veios) + (veios % 1 && sorte() < veios % 1 ? 1 : 0);
+    for (let v = 0; v < quantos; v++) {
       let x = Math.floor(sorte() * 16);
       let y = yMin + Math.floor(sorte() * (yMax - yMin + 1));
       let z = Math.floor(sorte() * 16);
@@ -35,9 +43,9 @@ export function porMinerios(dimensao: Dimension, x0: number, z0: number, sorte: 
       }
     }
     if (!lista.length) continue;
-    dimensao.fillBlocks(new ListBlockVolume(lista), bloco, { blockFilter: { includeTypes: [PEDRA, ARENITO] } });
+    // Abaixo de y = 0 os mundos de antes da 1.16.0 têm ardósia.
+    dimensao.fillBlocks(new ListBlockVolume(lista), bloco, { blockFilter: { includeTypes: yMin < 0 ? [PEDRA, ARENITO, ARDOSIA] : [PEDRA, ARENITO] } });
   }
-  porPetroleo(dimensao, x0, z0, sorte);
 }
 
 // Bolsão de petróleo (BuildCraft): redondo, bem abaixo da areia, sem nada que apareça na superfície.

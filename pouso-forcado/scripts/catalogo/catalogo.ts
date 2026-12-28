@@ -3,8 +3,9 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import {
   AGUAS, BARRIL, BARRIL_COMPOSTO, CADINHO, CAPSULA, CATALOGO, FOLHAS, FOME, MARTELO, MARTELOS, SEDA, CIDADE_SAQUE, COMPOSTOR_CHEIO, COMPOSTOR_PONTOS, CONDENSADOR_AVANCADO, CONDENSADOR_SEGUNDOS,
   DESTROCOS_SAQUE, ENERGIA, GERADOR_MONSTROS, IDS, JUNTA_MODS, LinhaSaque, MASMORRA_FUNDA_SAQUE, MASMORRA_SAQUE, MODS, MONTADORA, ORIGEM_MOD,
-  PENEIRA, SACOLAS, SEDE, SISTEMAS_NAVE, TEMPLO_SAQUE, TORRE_SAQUE,
+  PENEIRA, PENEIRA_SORTEIO, SACOLAS, SEDE, SISTEMAS_NAVE, TEMPLO_SAQUE, TORRE_SAQUE,
 } from "../config.js";
+import { linhasComMalha, malhasDe } from "../blocos/peneira.js";
 import { chancesDaSacola } from "../missoes/sacolas.js";
 import { rf } from "../util/energia.js";
 import { abrirUmMenu } from "../util/menus.js";
@@ -113,6 +114,21 @@ function montar(): Receita[] {
       saidas: tabela.map((a) => ({ item: a.item, qtd: 1, max: a.max, chance: a.chance })),
       nota: { translate: "cl.catalogo.peneira_nota", with: { rawtext: [nomeDe(IDS.peneiraAutomatica)] } },
     });
+    // 1.64.0: com malha a tabela é outra (e não aparecia aqui): uma receita por malha que muda alguma coisa no bloco.
+    for (const { nivel, malha } of malhasDe(bloco)) {
+      r.push({
+        maquina: nomeDe(IDS.peneira), maquinaId: IDS.peneira, entradas: [{ item: bloco, qtd: 1 }, { item: malha, qtd: 1 }],
+        saidas: linhasComMalha(bloco, nivel).map((l) => ({ item: l.item, qtd: l.n, chance: l.chance })), nota: { translate: "cl.catalogo.peneira_malha" },
+      });
+    }
+  }
+  for (const [bloco, listas] of Object.entries(PENEIRA_SORTEIO)) {
+    for (const { itens, chance } of listas) {
+      r.push({
+        maquina: nomeDe(IDS.peneira), maquinaId: IDS.peneira, entradas: [{ item: bloco, qtd: 1 }],
+        saidas: itens.map((item) => ({ item, qtd: 1, chance: chance / itens.length })), nota: { translate: "cl.catalogo.peneira_lista" },
+      });
+    }
   }
   for (const [item, pontos] of Object.entries(COMPOSTOR_PONTOS)) {
     r.push({
@@ -406,7 +422,7 @@ async function listar(jogador: Player, filtro: string, pagina: number, mod?: str
   if (r.selection === undefined || r.selection >= acoes.length) return;
   await acoes[r.selection]();
   // Páginas e buscas já abriram a tela seguinte; voltar de um item reabre esta página.
-  if (r.selection >= fixos) return listar(jogador, filtro, p);
+  if (r.selection >= fixos) return listar(jogador, filtro, p, mod);
 }
 
 // Tela inicial: procurar, o que está na barra e um botão por mod (com quantos itens ele tem).

@@ -1,8 +1,11 @@
-import { Dimension, Player, system, world } from "@minecraft/server";
+import { BlockVolume, Dimension, Player, system, world } from "@minecraft/server";
+import { MINERIOS, MUNDO_PLANO, NATURAL_PLANO } from "../config.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { chunkDaNave, rng, sementeDe, sementeDoMundo } from "../util/aleatorio.js";
 import { intervalo } from "../util/perfil.js";
 import { MASMORRA_YUNG } from "./masmorra_yung_dados.js";
+import { tipoDoMundo } from "./relevo.js";
+import { foraDoYung } from "./templo_yung.js";
 import { mundoPlano } from "./tipo.js";
 
 /*
@@ -12,7 +15,8 @@ import { mundoPlano } from "./tipo.js";
  * chunk sorteado pela semente do mundo, com a âncora entre y -50 e -30. Não fica perto da nave.
  * Quando: é posta de uma vez quando alguém chega a 100 blocos (uma área de carregamento segura os chunks). Se alguém
  * já estava cavando ali embaixo antes de ela existir, ela não é posta (para não apagar o túnel do jogador).
- * Só no mundo normal (o plano, de antes da 1.15.0, não tem rocha embaixo).
+ * 1.64.0: também no mapa plano (o subsolo é arenito maciço), depois de o relevo decorar os chunks dela e só se ali houver
+ * apenas pedra e veio: com qualquer túnel, base ou outra masmorra, a região fica sem. Antes a missão dela era impossível lá.
  * Custo: uma conta por segundo e a construção, uma vez por masmorra.
  */
 const REGIAO = 46, SEPARACAO = 23;
@@ -38,9 +42,22 @@ function daRegiao(rx: number, rz: number): Masmorra | undefined {
     y1: y - d.ancora[1], y2: y - d.ancora[1] + d.tam[1] - 1,
   };
   const nave = chunkDaNave();
-  const longe = !nave || Math.max(Math.abs(cx - nave[0]), Math.abs(cz - nave[1])) >= 6;
+  const longe = !nave || (Math.max(Math.abs(cx - nave[0]), Math.abs(cz - nave[1])) >= 6 &&
+    !(mundoPlano() && foraDoYung(x, z, sementeDoMundo(), nave) < 24)); // no plano, a pirâmide também é do script
   cache.set(k, longe ? m : null);
   return longe ? m : undefined;
+}
+
+/** Quantos blocos a coluna x, z está fora da masmorra mais perto (0 = em cima dela), para o relevo do mapa plano. */
+export function foraDaMasmorraYung(x: number, z: number): number {
+  const rx = Math.floor(Math.floor(x / 16) / REGIAO), rz = Math.floor(Math.floor(z / 16) / REGIAO);
+  let menor = Infinity;
+  // A da região seguinte pode passar um pouco da borda (31 blocos com o meio no chunk sorteado).
+  for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const m = daRegiao(rx + dx, rz + dz);
+    if (m) menor = Math.min(menor, Math.max(m.x1 - x, 0, x - m.x2, m.z1 - z, z - m.z2));
+  }
+  return menor;
 }
 const prop = (m: Masmorra) => `cl:masmorra_yung:${m.chave}`;
 function ler(m: Masmorra): Estado {
@@ -69,13 +86,26 @@ function soltarArea(): void {
 const DO_JOGADOR = new Set(["minecraft:torch", "minecraft:crafting_table", "minecraft:furnace", "minecraft:lit_furnace", "minecraft:ladder",
   "minecraft:glass", "minecraft:bed", "minecraft:barrel", "minecraft:smoker", "minecraft:blast_furnace"]);
 const NATURAL_CL = /minerio|marmore|calcario|petroleo|pedra|rocha|bolsao/;
+// No mapa plano o subsolo é maciço: só pode haver as camadas, os veios e o petróleo do add-on (e os minérios do jogo, nos
+// mundos de antes da 1.16.0). Ar é túnel de alguém.
+const MACICO = ["minecraft:sandstone", "minecraft:stone", "minecraft:deepslate", "minecraft:sand", "cl:petroleo", ...MINERIOS.map((v) => v.bloco),
+  ...NATURAL_PLANO.veios.map((v) => v.bloco),
+  ...["coal", "copper", "iron", "gold", "redstone", "lapis", "diamond"].flatMap((o) => [`minecraft:${o}_ore`, `minecraft:deepslate_${o}_ore`])];
 function subsoloLivre(dim: Dimension, m: Masmorra): boolean {
+  if (mundoPlano()) return !dim.containsBlock(new BlockVolume({ x: m.x1, y: m.y1, z: m.z1 }, { x: m.x2, y: m.y2, z: m.z2 }), { excludeTypes: MACICO });
   for (let x = m.x1; x <= m.x2; x += 2)
     for (let z = m.z1; z <= m.z2; z += 2)
       for (let y = m.y1; y <= m.y2; y += 2) {
         const id = dim.getBlock({ x, y, z })?.typeId ?? "";
         if (DO_JOGADOR.has(id) || (id.startsWith("cl:") && !NATURAL_CL.test(id))) return false;
       }
+  return true;
+}
+
+/** No mapa plano, o relevo de todos os chunks da masmorra já foi feito? (Antes disso ela atrapalharia o reconhecimento do chunk.) */
+function relevoPronto(dim: Dimension, m: Masmorra): boolean {
+  for (let x = m.x1 & ~15; x <= m.x2; x += 16)
+    for (let z = m.z1 & ~15; z <= m.z2; z += 16) if (dim.getBlock({ x, y: MUNDO_PLANO.marcadorY, z })?.typeId !== MUNDO_PLANO.marcador) return false;
   return true;
 }
 
@@ -98,6 +128,7 @@ function construir(m: Masmorra): boolean {
     }
     return false;
   }
+  if (m.chave !== "teste" && mundoPlano() && !relevoPronto(dim, m)) return false;
   if (m.chave !== "teste" && !subsoloLivre(dim, m)) {
     gravar(m, { ...ler(m), e: 2 });
     cancelada = true;
@@ -114,8 +145,7 @@ export function registrarMasmorraYung(): void {
   intervalo("masmorra dos esqueletos", () => {
     const jogadores = world.getPlayers().filter((j) => j.dimension.id === "minecraft:overworld");
     if (!jogadores.length) return soltarArea();
-    // Mundo plano (os de antes da 1.15.0) não tem rocha embaixo: a masmorra ficaria no ar (o teste usa o comando).
-    if (mundoPlano() && !teste) return;
+    if (!tipoDoMundo() && !teste) return; // ainda não se sabe se o mundo é o plano
     let alvo: Masmorra | undefined, dAlvo = Infinity;
     for (const j of jogadores) {
       const { x, y, z } = j.location;

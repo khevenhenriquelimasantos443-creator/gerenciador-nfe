@@ -8,6 +8,7 @@ import { gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { particula } from "../util/efeitos.js";
 import { rf, rfPorTick } from "../util/energia.js";
 import { cargaDe, consumir, gerar } from "../util/rede.js";
+import { peneirar } from "./peneira.js";
 
 /*
  * Blocos de energia (Fase 5). Todos têm minecraft:tick de 100 ticks (5 s) no JSON.
@@ -127,17 +128,19 @@ export const peneiraAutomatica: BlockCustomComponent = {
   onTick(e) {
     const temAlgo = e.block.above()?.getComponent("minecraft:inventory")?.container;
     if (!temAlgo || temAlgo.emptySlotsCount === temAlgo.size) return;
-    if (!consumir(e.block)) return;
+    // Só gasta energia se houver algo para peneirar (1.64.0: um baú só com outra coisa gastava 1 E por ciclo à toa).
+    let temPeneiravel = false;
+    for (let s = 0; s < temAlgo.size && !temPeneiravel; s++) temPeneiravel = PENEIRA[temAlgo.getItem(s)?.typeId ?? ""] !== undefined;
+    if (!temPeneiravel || !consumir(e.block)) return;
     const saida = e.block.below()?.getComponent("minecraft:inventory")?.container;
     for (let i = 0; i < ENERGIA.peneiraPorE; i++) {
       const id = tirarPeneiravel(e.block);
       if (!id) break;
-      for (const { item, chance, max = 1 } of PENEIRA[id]) {
-        if (Math.random() >= chance) continue;
-        const pilha = new ItemStack(item, 1 + Math.floor(Math.random() * max));
+      peneirar(id, (item, qtd) => {
+        const pilha = new ItemStack(item, qtd);
         const sobra = saida ? saida.addItem(pilha) : pilha;
         if (sobra) e.dimension.spawnItem(sobra, { x: e.block.x + 0.5, y: e.block.y + 0.5, z: e.block.z - 0.6 });
-      }
+      });
       creditar(e.block, "peneirar");
     }
     e.dimension.playSound("dig.sand", e.block.center());

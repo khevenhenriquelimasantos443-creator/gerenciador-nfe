@@ -25,7 +25,7 @@ import { cabide, carregador, cinzelAutomatico, estante, guardaItens, luminaria, 
 import { barraControle, controladorReator, portaAcesso, portaRefrigeracao, registrarReator, reprocessador, tomada } from "./maquinas/reator.js";
 import { colheitadeira, colocador, compostadora, esgoto, esteira, fertilizadora, plantadeira, quebrador, rancheiro, registrarMFR, triturador } from "./maquinas/mfr.js";
 import { aquecedorComp, baciaComp, fundicaoComp, fusorComp, ligadorComp, mesaComp, registrarFundicao, tanqueComp, torneiraComp } from "./tinkers/fundicao.js";
-import { peneira } from "./blocos/peneira.js";
+import { peneira, registrarPeneira } from "./blocos/peneira.js";
 import { terminal } from "./blocos/terminal.js";
 import { registrarCatalogo } from "./catalogo/catalogo.js";
 import { registrarFaltantes } from "./catalogo/faltantes.js";
@@ -349,6 +349,7 @@ registrarCatalogo();
 registrarFaltantes(); // 1.63.2: receitas das máquinas que o Catálogo ainda não mostrava
 registrarOrganizador();
 registrarNihilo();
+registrarPeneira();
 registrarPlantacao();
 registrarFerramentas();
 registrarVaral();

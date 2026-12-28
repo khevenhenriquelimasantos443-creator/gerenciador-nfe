@@ -10,9 +10,6 @@
     "ingredients": [
       {
         "item": "minecraft:crafting_table"
-      },
-      {
-        "item": "cl:padrao_branco"
       }
     ],
     "unlock": {

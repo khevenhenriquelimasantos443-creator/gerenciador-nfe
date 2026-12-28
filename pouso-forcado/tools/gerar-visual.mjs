@@ -350,6 +350,8 @@ const MODELOS = {
       { cond: "q.block_state('cl:carga') == 2", troca: { carga: "vx_cascalho" } },
       { cond: "q.block_state('cl:carga') == 3", troca: { carga: "vx_areia" } },
       { cond: "q.block_state('cl:carga') == 4", troca: { carga: "poeira" } },
+      { cond: "q.block_state('cl:carga') == 5", troca: { carga: "vx_netherrack" } },
+      { cond: "q.block_state('cl:carga') == 6", troca: { carga: "vx_end" } },
     ],
   },
   peneira_automatica: {

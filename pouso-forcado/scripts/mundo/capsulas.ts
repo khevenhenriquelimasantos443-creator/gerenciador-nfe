@@ -11,7 +11,7 @@ import { nascerDoAddon } from "../util/nascer.js";
  *   (pode ser de noite), cai perto de um jogador: aviso na tela, rastro de fogo descendo e impacto (explosão que não
  *   quebra blocos). A hora marcada fica em PROPS.capsulaProxima (dia × 24000 + hora); dormir ou /time não a perde.
  * - A cápsula é uma gaiola pequena de ardósia e barras de ferro com um barril de saque
- *   (CAPSULA.saque) e um casal de animais (vaca, ovelha, galinha ou porco) do lado.
+ *   (CAPSULA.saque) e um casal de animais (vaca, ovelha, galinha, porco ou coelho) do lado.
  *   Os animais não nascem sozinhos neste planeta: a cápsula é o jeito de começar um rebanho.
  * - Chegar perto conta como "encontrada" (missões); as não encontradas ficam em PROPS.capsulas.
  * - Para testar: /scriptevent cl:capsula (com trapaças) derruba uma perto de você.
