@@ -1293,7 +1293,8 @@ teste("tinkers3_extras", 420, (t) => {
   });
   t.runAfterDelay(380, () => {
     system.clearRun(ouvir);
-    const soltou = dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 3.5, y: 2.5, z: 7.5 }), maxDistance: 3 }).map((e) => e.getComponent("item")?.itemStack.typeId);
+    // O baú fica na beira da área: a peça às vezes pula para fora e cai no chão lá embaixo.
+    const soltou = dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 3.5, y: 2.5, z: 7.5 }), maxDistance: 32 }).map((e) => e.getComponent("item")?.itemStack.typeId);
     const pegou = quantos(j, "cl:peca_cabo_ferro"); // o robô às vezes recolhe o que caiu do baú
     const lore = inv.getItem(4)?.getLore() ?? [];
     log(`tinkers3_extras: drops minério=${JSON.stringify(lingote)} pedra que sobrou=${pedra}/9 vaca guardada=${!vaca.isValid} lore=${JSON.stringify(lore)} porco vida=${porcoVida} flechas=${flechas} pos=${JSON.stringify(pos)} peças no robô=${pecas} recolheu=${pegou} soltou=${JSON.stringify(soltou)} bau=${t.getBlock({ x: 3, y: 2, z: 7 }).typeId}`);
@@ -3643,4 +3644,85 @@ teste("vitrine3", 2400, (t) => {
       t.succeed();
     });
   }, 10);
+});
+
+// 1.64.0: os 4 filhotes nascem (na 26.30 dois não carregavam), o Esqueleto Errante bebê atira de longe, o Enderman bebê foge da
+// flecha, nenhum adulto some na troca e a marca cl:do_addon passa para o filhote.
+teste("filhotes", 900, (t) => {
+  const dim = world.getDimension("overworld");
+  world.setTimeOfDay(18000);
+  const j = robo(t, { x: 6, y: 1, z: 6 });
+  j.addEffect("resistance", 2000, { amplifier: 4 });
+  const em = (p) => t.worldLocation(p);
+  const flechas = {};
+  const ouvir = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (entity.typeId !== "minecraft:arrow") return;
+    system.run(() => {
+      const de = entity.isValid ? entity.getComponent("minecraft:projectile")?.owner?.typeId ?? "?" : "?";
+      flechas[de] = (flechas[de] ?? 0) + 1;
+    });
+  });
+  const nasceu = {};
+  for (const id of ["cl:creeper_bebe", "cl:esqueleto_bebe", "cl:enderman_bebe"]) {
+    const e = dim.spawnEntity(id, em({ x: 1.5, y: 2, z: 1.5 }));
+    nasceu[id] = e.isValid && e.getComponent("minecraft:scale")?.value;
+    e.remove();
+  }
+  const errante = dim.spawnEntity("cl:esqueleto_errante_bebe", em({ x: 1.5, y: 2, z: 1.5 }));
+  nasceu["cl:esqueleto_errante_bebe"] = errante.isValid && errante.getComponent("minecraft:scale")?.value;
+  log(`filhotes: escala ${JSON.stringify(nasceu)}`);
+  // Neve fofa: o filhote do Esqueleto Errante é imune ao frio, como o adulto; a Múmia, não (prova que o frio machuca).
+  const frio = {}, lugar = { "cl:esqueleto_errante_bebe": 1, "cl:mumia": 4 };
+  Object.entries(lugar).forEach(([id, x]) => {
+    for (const y of [1, 2]) t.setBlockType("minecraft:powder_snow", { x, y, z: 6 });
+    const e = dim.spawnEntity(id, em({ x: x + 0.5, y: 1, z: 6.5 }));
+    e.addTag("cl:do_addon");
+    frio[id] = { e, antes: e.getComponent("minecraft:health").currentValue };
+  });
+  const tremer = system.runInterval(() => {
+    for (const [id, f] of Object.entries(frio)) if (f.e.isValid) f.e.teleport(em({ x: lugar[id] + 0.5, y: 1.1, z: 6.5 }));
+  }, 5);
+  t.assert(Object.values(nasceu).every((v) => v === 0.5), `escala: ${JSON.stringify(nasceu)}`);
+  t.runAfterDelay(300, () => {
+    log(`filhotes: flechas ${JSON.stringify(flechas)}`);
+    system.clearRun(tremer);
+    const vidas = Object.fromEntries(Object.entries(frio).map(([id, f]) => [id, [f.antes, f.e.isValid ? f.e.getComponent("minecraft:health").currentValue : 0]]));
+    log(`filhotes: vida na neve fofa ${JSON.stringify(vidas)}`);
+    for (const f of Object.values(frio)) if (f.e.isValid) f.e.remove();
+    for (const x of Object.values(lugar)) for (const y of [1, 2]) t.setBlockType("minecraft:air", { x, y, z: 6 });
+    t.assert(vidas["cl:mumia"][0] > vidas["cl:mumia"][1], "o frio não machucou nem a Múmia: o teste não prova nada");
+    t.assert(vidas["cl:esqueleto_errante_bebe"][0] === vidas["cl:esqueleto_errante_bebe"][1], "o filhote sentiu o frio");
+    t.assert((flechas["cl:esqueleto_errante_bebe"] ?? 0) > 0, "o Esqueleto Errante bebê não atirou");
+    if (errante.isValid) errante.remove();
+    // A flecha no Enderman bebê: ele se teletransporta e não leva dano (como o adulto).
+    const e = dim.spawnEntity("cl:enderman_bebe", em({ x: 4, y: 2, z: 4 }));
+    const p0 = e.location, vida0 = e.getComponent("minecraft:health").currentValue;
+    const f = dim.spawnEntity("minecraft:arrow", { x: p0.x, y: p0.y + 0.7, z: p0.z - 2 });
+    f.getComponent("minecraft:projectile").shoot({ x: 0, y: 0, z: 1.5 });
+    t.runAfterDelay(20, () => {
+      const p1 = e.isValid ? e.location : p0, andou = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+      const vida1 = e.isValid ? e.getComponent("minecraft:health").currentValue : 0;
+      log(`filhotes: enderman andou ${andou.toFixed(1)} blocos, vida ${vida0} -> ${vida1}`);
+      t.assert(andou > 2 && vida1 === vida0, "o Enderman bebê não fugiu da flecha");
+      e.remove();
+      // 30 Creepers com a marca: todos continuam (adulto ou filhote) e todos com a marca.
+      const nascidos = [];
+      for (let i = 0; i < 30; i++) {
+        const c = dim.spawnEntity("minecraft:creeper", em({ x: 1.5 + (i % 5), y: 2, z: 1.5 }));
+        c.addTag("cl:do_addon");
+        c.addTag("cl:teste_filhote");
+        nascidos.push(c);
+      }
+      t.runAfterDelay(10, () => {
+        const todos = [...dim.getEntities({ tags: ["cl:teste_filhote"] })];
+        const bebes = todos.filter((c) => c.typeId === "cl:creeper_bebe").length, marca = todos.filter((c) => c.hasTag("cl:do_addon")).length;
+        log(`filhotes: ${todos.length} de 30 creepers, ${bebes} filhotes, ${marca} com a marca`);
+        for (const c of todos) c.remove();
+        world.afterEvents.entitySpawn.unsubscribe(ouvir);
+        t.assert(todos.length === 30 && marca === 30, "adulto sumiu ou filhote sem a marca");
+        t.assert(bebes > 0, "nenhum filhote em 30");
+        t.succeed();
+      });
+    });
+  });
 });

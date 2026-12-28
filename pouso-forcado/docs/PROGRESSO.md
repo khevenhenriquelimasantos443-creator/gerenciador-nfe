@@ -12,8 +12,8 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 | Fase | Situação |
 |---|---|
 | 0. Mapeamento, build e testes de base | **pronta** |
-| 1. Estrutura | em andamento (varredura feita, falta corrigir os filhotes) |
-| 2. Referências cruzadas (validador em `tools/`) | falta |
+| 1. Estrutura | **pronta** |
+| 2. Referências cruzadas (validador em `tools/`) | em andamento |
 | 3. Receitas e progressão | falta |
 | 4. Sobrevivência e missões | falta |
 | 5. Máquinas, energia e armazenamento | falta |
@@ -58,13 +58,22 @@ O servidor traz os pacotes vanilla (receitas, entidades, saque) em `behavior_pac
 - **Código incompleto:** nenhum TODO, FIXME ou função vazia de verdade. São 148 `catch` vazios, todos com o motivo escrito.
 - **Sistemas:** os da seção 7 da passagem (conferidos no código na leitura inicial).
 
+## Fase 1: estrutura
+
+- **Varredura por script** nos 18.481 arquivos dos três packs: nenhum JSON inválido, chave repetida, arquivo vazio, BOM, codificação errada, caminho longo, acento ou maiúscula fora do lugar.
+- **Manifestos:** UUIDs iguais aos publicados e sem repetição, BP e RP dependem um do outro, versões iguais, `entry` existe, `@minecraft/server` 2.8.0 e `@minecraft/server-ui` 2.1.0 (as estáveis da 26.30).
+- **Experimentos:** nenhum. O add-on não usa API beta (só o mundo de testes do servidor usa).
+- **Versão mínima testada pela primeira vez:** os 102 testes rodaram no servidor **1.26.30.5**: 101 passaram e 1 (`tinkers3_extras`) falhou por instabilidade do próprio teste (o item caía fora do raio procurado; repetido 7 vezes, passou nas 7).
+- **Filhotes (PF-001):** formato 1.26.10 (Enderman) e 1.26.30 (Esqueleto Errante), os mesmos do jogo na 26.30. Ataque à distância com os campos que a 26.30 entende e os mesmos números
+  (15 blocos, 3 s; 2 s no difícil). A imunidade ao frio, que nas versões novas virou um componente, ficou num sensor de dano que existe em todas. Teste novo `filhotes`, aprovado na 26.30.5 e na 26.71.1.
+
 ## Achados
 
 Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 
 | ID | Gravidade | O que é | Estado |
 |---|---|---|---|
-| PF-001 | alta | `enderman_bebe` e `esqueleto_errante_bebe` usam `format_version` 1.26.50: na 26.30.5 o motor recusa os dois ("no parser available for version 1.26.50") | aberto |
+| PF-001 | alta | `enderman_bebe` e `esqueleto_errante_bebe` usam `format_version` 1.26.50: na 26.30.5 o motor recusa os dois ("no parser available for version 1.26.50") e 1 em 3 adultos sumia ao nascer | corrigido (fase 1) |
 | PF-002 | alta | Segunda cópia do pack no mundo avisa, mas os sistemas continuam rodando em dobro (`scripts/main.ts`) | aberto |
 | PF-003 | média | `/cl:diagnostico` não mede 28 tipos de bloco com tick | aberto |
 | PF-004 | baixa | 17 nomes de dados salvos fora da seção 9 da passagem | aberto |
@@ -72,3 +81,5 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 | PF-006 | baixa | Passagem e CLAUDE.md não dizem que as 525 receitas `hc_*` são refeitas pelo build | aberto |
 | PF-007 | média | Filhotes derivados de arquivos da Mojang sem crédito no `CREDITOS.md` | aberto |
 | PF-008 | baixa | `README.md`, `docs/pendencias.md` e `package.json` com texto velho | aberto |
+| PF-009 | média | O filhote perdia a marca `cl:do_addon` do adulto: os que saíam do Gerador de Monstros sumiam de dia | corrigido (fase 1) |
+| PF-010 | baixa | Erros de script com entidade ou jogador que já saiu, vistos nos registros dos testes: `tinkers/armas.ts` (`isSneaking`), `utilidades/artefatos.ts` (`dimension`), `mundo/decolagem.ts` (`camera`) | aberto (fase 7) |

@@ -36,6 +36,8 @@ def um(pasta, n):
             linhas.append(l)
             # Antes de 6 s do "Server started" o gametest run falha à toa.
             if "Server started" in l: threading.Timer(6, mandar, [f"execute positioned 0 46 0 run gametest run pouso:{n}"]).start()
+            if "Exiting program" in l:
+                r[0] = "SERVIDOR NÃO ABRIU"; fim.set()
             m = re.search(r"onTest(Passed|Failed)", l)
             if m:
                 r[0] = "passou" if m[1] == "Passed" else "FALHOU " + l.strip()[:260]
@@ -58,7 +60,11 @@ def trabalhar(i):
     shutil.copytree(BDS, pasta, symlinks=True, ignore=shutil.ignore_patterns("worlds", "ContentLog*"), dirs_exist_ok=True)
     s = open(pasta + "/server.properties").read()
     for chave, valor in {"server-port": PORTA + i * 2, "server-portv6": PORTA + 1 + i * 2, "content-log-file-enabled": "true",
-                         "content-log-console-output-enabled": "true", "allow-cheats": "true"}.items():
+                         "content-log-console-output-enabled": "true", "allow-cheats": "true",
+                         # sem isto, cada servidor também tenta abrir as portas 19132 e 19133, e o segundo não sobe
+                         "enable-lan-visibility": "false",
+                         # na 26.30, o raknet exige IPv6 na máquina (sem ele, diz que a porta está em uso)
+                         "transport": "nethernet"}.items():
         s = re.sub(rf"(?m)^{chave}=.*", f"{chave}={valor}", s)
     open(pasta + "/server.properties", "w").write(s)
     while True:

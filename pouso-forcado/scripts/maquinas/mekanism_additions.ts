@@ -1,6 +1,7 @@
 import { BlockCustomComponent, Entity, GameMode, system, world } from "@minecraft/server";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { avisarErro } from "../util/erros.js";
 import { gastarDaMao } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 
@@ -107,8 +108,16 @@ export function registrarMekanismAdditions(): void {
     const { location: p, dimension: d } = entity;
     system.run(() => {
       if (!entity.isValid) return;
+      // Primeiro o filhote, depois tira o adulto: se o jogo recusar o filhote, o adulto não some.
+      try {
+        const b = d.spawnEntity(bebe, p);
+        // Leva as marcas do adulto: sem a cl:do_addon, a regra do dia tirava os filhotes do Gerador de Monstros.
+        for (const marca of entity.getTags()) b.addTag(marca);
+      } catch (erro) {
+        avisarErro(`filhote ${bebe}`, erro);
+        return;
+      }
       entity.remove();
-      d.spawnEntity(bebe, p);
     });
   });
 }
