@@ -1,4 +1,4 @@
-import { Dimension, EntityInitializationCause, GameMode, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockVolume, Dimension, EntityInitializationCause, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { CAPSULA, PROPS } from "../config.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { criarBauCom } from "../util/inventario.js";
@@ -13,11 +13,13 @@ import { nascerDoAddon } from "../util/nascer.js";
  * - A cápsula é uma gaiola pequena de ardósia e barras de ferro com um barril de saque
  *   (CAPSULA.saque) e um casal de animais (vaca, ovelha, galinha, porco ou coelho) do lado.
  *   Os animais não nascem sozinhos neste planeta: a cápsula é o jeito de começar um rebanho.
- * - Chegar perto conta como "encontrada" (missões); as não encontradas ficam em PROPS.capsulas.
+ * - Chegar perto conta como "encontrada" (missões), uma vez para cada jogador (1.64.0: antes só o primeiro a chegar
+ *   ganhava). As últimas 10 e quem já achou cada uma ficam em PROPS.capsulas.
+ * - Só cai onde a gaiola inteira cabe no ar (1.64.0): nunca em cima de baú, máquina ou parede de quem joga.
  * - Para testar: /scriptevent cl:capsula (com trapaças) derruba uma perto de você.
  * Custo: uma checagem a cada 10 s; a queda roda por ~3 s.
  */
-type Capsula = { x: number; y: number; z: number };
+type Capsula = { x: number; y: number; z: number; q?: string[] }; // q = jogadores que já acharam
 
 function lerCapsulas(): Capsula[] {
   const v = world.getDynamicProperty(PROPS.capsulas);
@@ -36,10 +38,20 @@ function sortear<T>(lista: ReadonlyArray<T>): T {
   return lista[Math.floor(Math.random() * lista.length)];
 }
 
+/** A gaiola 3 × 3 × 4 e os dois animais do lado sul cabem no ar, com chão firme embaixo de tudo? */
+function cabeCapsula(dimensao: Dimension, p: Vector3): boolean {
+  try {
+    if (dimensao.containsBlock(new BlockVolume({ x: p.x - 1, y: p.y, z: p.z - 1 }, { x: p.x + 1, y: p.y + 3, z: p.z + 2 }), { excludeTypes: ["minecraft:air"] })) return false;
+    return !dimensao.containsBlock(new BlockVolume({ x: p.x - 1, y: p.y - 1, z: p.z - 1 }, { x: p.x + 1, y: p.y - 1, z: p.z + 2 }), { includeTypes: ["minecraft:air", "minecraft:water", "minecraft:lava"] });
+  } catch {
+    return false; // uma ponta caiu num chunk ainda não carregado
+  }
+}
+
 /** Acha um ponto no chão, carregado, entre as distâncias da config. */
 function acharPouso(jogador: Player): Vector3 | undefined {
   const dimensao = jogador.dimension;
-  for (let tentativa = 0; tentativa < 12; tentativa++) {
+  for (let tentativa = 0; tentativa < 24; tentativa++) {
     const angulo = Math.random() * Math.PI * 2;
     const d = CAPSULA.distanciaMin + Math.random() * (CAPSULA.distanciaMax - CAPSULA.distanciaMin);
     const x = Math.floor(jogador.location.x + Math.cos(angulo) * d);
@@ -47,7 +59,8 @@ function acharPouso(jogador: Player): Vector3 | undefined {
     if (!dimensao.isChunkLoaded({ x, y: jogador.location.y, z })) continue;
     const topo = dimensao.getTopmostBlock({ x, z });
     if (!topo || topo.isLiquid) continue;
-    return { x, y: topo.y + 1, z };
+    const p = { x, y: topo.y + 1, z };
+    if (cabeCapsula(dimensao, p)) return p;
   }
   return undefined;
 }
@@ -84,7 +97,8 @@ function montar(dimensao: Dimension, p: Vector3): void {
   for (let i = 0; i < 2; i++) nascerDoAddon(dimensao, animal, { x: p.x + 0.5 + (i - 0.5), y: p.y + 1, z: p.z + 2.5 });
 }
 
-export function derrubarCapsula(jogador: Player): boolean {
+/** Derruba uma perto do jogador. `aoCair` só é chamado com a cápsula já montada no chão. */
+export function derrubarCapsula(jogador: Player, aoCair?: () => void): boolean {
   const pouso = acharPouso(jogador);
   if (!pouso) return false;
   const dimensao = jogador.dimension;
@@ -116,6 +130,7 @@ export function derrubarCapsula(jogador: Player): boolean {
       particula(dimensao, "minecraft:huge_explosion_emitter", pouso);
       montar(dimensao, pouso);
       salvarCapsulas([...lerCapsulas(), pouso]);
+      aoCair?.();
     } catch (erro) {
       console.warn(`[Pouso Forçado] cápsula: ${erro}`);
     }
@@ -126,16 +141,18 @@ export function derrubarCapsula(jogador: Player): boolean {
 function procurarEncontradas(): void {
   const lista = lerCapsulas();
   if (lista.length === 0) return;
-  const restantes = lista.filter((c) => {
-    const quem = world.getPlayers().find(
-      (j) => j.dimension.id === "minecraft:overworld" && Math.hypot(j.location.x - c.x, j.location.y - c.y, j.location.z - c.z) <= CAPSULA.achouRaio,
-    );
-    if (!quem) return true;
-    quem.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: "cl.capsula.encontrada" }] });
-    registrarAcao(quem, "capsula");
-    return false;
-  });
-  if (restantes.length !== lista.length) salvarCapsulas(restantes);
+  let mudou = false;
+  for (const j of world.getPlayers()) {
+    if (j.dimension.id !== "minecraft:overworld") continue;
+    for (const c of lista) {
+      if (c.q?.includes(j.id) || Math.hypot(j.location.x - c.x, j.location.y - c.y, j.location.z - c.z) > CAPSULA.achouRaio) continue;
+      (c.q ??= []).push(j.id);
+      mudou = true;
+      j.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: "cl.capsula.encontrada" }] });
+      registrarAcao(j, "capsula");
+    }
+  }
+  if (mudou) salvarCapsulas(lista);
 }
 
 export function registrarCapsulas(): void {
@@ -156,9 +173,11 @@ export function registrarCapsulas(): void {
       .getPlayers({ excludeGameModes: [GameMode.Spectator] })
       .filter((j) => j.dimension.id === "minecraft:overworld");
     if (jogadores.length === 0) return;
-    if (!derrubarCapsula(sortear(jogadores))) return;
-    world.setDynamicProperty(PROPS.capsulaDia, dia);
-    world.setDynamicProperty(PROPS.capsulaProxima, (dia + CAPSULA.intervaloDias) * 24000 + Math.floor(Math.random() * 24000));
+    // 1.64.0: a próxima só é marcada com esta no chão. Fechar o mundo durante a queda perdia a cápsula por 10 dias.
+    derrubarCapsula(sortear(jogadores), () => {
+      world.setDynamicProperty(PROPS.capsulaDia, dia);
+      world.setDynamicProperty(PROPS.capsulaProxima, (dia + CAPSULA.intervaloDias) * 24000 + Math.floor(Math.random() * 24000));
+    });
   }, 200);
 
   system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {

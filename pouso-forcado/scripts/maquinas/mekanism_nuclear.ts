@@ -150,7 +150,7 @@ function feixe(b: Block, joules: number, coleta?: Block): void {
       const it = alvo.getItemStack(1, false);
       alvo.setType("minecraft:air");
       if (it) {
-        const sobra = c?.addItem(it) ?? it;
+        const sobra = c ? c.addItem(it) : it; // addItem devolve undefined quando coube tudo (1.64.0: o item saía em dobro)
         if (sobra) dim.spawnItem(sobra, coleta.center());
       }
     } else dim.runCommand(`setblock ${p.x} ${p.y} ${p.z} air destroy`);

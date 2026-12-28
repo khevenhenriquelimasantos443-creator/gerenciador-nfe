@@ -3,7 +3,7 @@ import { Block, EasingType, InputPermissionCategory, Player, RawMessage, Vector3
 import { ActionFormData } from "@minecraft/server-ui";
 import { IDS, PROPS } from "../config.js";
 import { darAoJogador } from "../util/inventario.js";
-import { registrarAcao } from "../missoes/progresso.js";
+import { lerEstado, registrarAcao } from "../missoes/progresso.js";
 
 /*
  * Fase 10: a decolagem. Com os 4 sistemas consertados, o Painel da Nave ganha o botão "Decolar".
@@ -11,6 +11,7 @@ import { registrarAcao } from "../missoes/progresso.js";
  * pacote de recursos): contagem regressiva, a nave subindo num rastro de fogo e fumaça, tela preta
  * e os créditos. Depois a câmera volta, cada um ganha as recompensas e o mundo segue no "modo
  * infinito" (capítulo Final do Diário). Dá para rever a cena tocando no painel de novo.
+ * Para testar: /scriptevent cl:teste_decolar x y z (com trapaças).
  */
 const CONTAGEM = 5; // segundos
 const SUBIDA = 160; // ticks da nave subindo
@@ -44,33 +45,37 @@ function rastro(b: Vector3, dim: Block["dimension"], h: number): void {
   }
 }
 
-function terminar(js: Player[], primeira: boolean): void {
+/**
+ * O fim da cena. 1.64.0: missão e recompensa são por jogador, dadas a quem viu até o fim. Antes valiam só para a primeira
+ * decolagem do mundo, marcada no começo da cena: quem fechava o jogo nos créditos, estava na Lua ou entrou no mundo
+ * depois nunca mais conseguia a missão.
+ */
+function terminar(js: Player[]): void {
   emCena = false;
   for (const j of js) {
     if (!j.isValid) continue;
+    const primeira = !j.getDynamicProperty(PROPS.decolou) && !lerEstado(j).f.includes("fn_decolar");
+    j.setDynamicProperty(PROPS.decolou, true);
     j.camera.clear();
     j.camera.fade({ fadeTime: { fadeInTime: 0, holdTime: 0.5, fadeOutTime: 1.5 }, fadeColor: { red: 0, green: 0, blue: 0 } });
     travar(j, false);
     j.onScreenDisplay.setTitle({ translate: "cl.fim.infinito" }, { subtitle: duasLinhas("cl.fim.infinito_sub"), fadeInDuration: 20, stayDuration: 100, fadeOutDuration: 20 });
     j.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: primeira ? "cl.fim.mensagem" : "cl.fim.de_novo" }] });
-    if (primeira) {
-      registrarAcao(j, "decolar");
-      darAoJogador(j, IDS.sacolaLendaria, 1);
-    }
+    registrarAcao(j, "decolar"); // só conta com a missão aberta
+    if (primeira) darAoJogador(j, IDS.sacolaLendaria, 1);
   }
 }
 
-function creditos(js: Player[], primeira: boolean, n = 0): void {
-  if (n >= SLIDES) return terminar(js, primeira);
+function creditos(js: Player[], n = 0): void {
+  if (n >= SLIDES) return terminar(js);
   titulo(js, { translate: `cl.fim.c${n + 1}.t` }, { translate: `cl.fim.c${n + 1}.s` }, SLIDE - 20);
-  system.runTimeout(() => creditos(js, primeira, n + 1), SLIDE);
+  system.runTimeout(() => creditos(js, n + 1), SLIDE);
 }
 
 export function decolar(painel: Block): void {
   if (emCena) return;
   emCena = true;
-  const primeira = !jaDecolou();
-  if (primeira) world.setDynamicProperty(PROPS.final, world.getDay());
+  if (!jaDecolou()) world.setDynamicProperty(PROPS.final, world.getDay());
   const dim = painel.dimension;
   const base = painel.center();
   const js = world.getPlayers().filter((j) => j.dimension.id === dim.id);
@@ -109,7 +114,7 @@ export function decolar(painel: Block): void {
     }
     system.runTimeout(() => {
       for (const j of js) if (j.isValid) j.camera.setCamera("minecraft:free", { location: mais(base, 0, 140, 0), rotation: { x: 10, y: 0 } });
-      creditos(js, primeira);
+      creditos(js);
     }, 25);
   }, t0 + SUBIDA);
 }
@@ -126,10 +131,16 @@ export async function confirmarDecolagem(j: Player, painel: Block): Promise<void
 }
 
 export function registrarDecolagem(): void {
-  // Se o mundo fechou no meio da cena, a câmera e os controles voltam ao entrar.
+  // Quem saiu no meio da cena (ou fechou o mundo) volta com a câmera e os controles, mesmo com ela ainda rodando para os outros.
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-    if (!initialSpawn || emCena) return;
+    if (!initialSpawn || !player.isValid) return;
     player.camera.clear();
     travar(player, false);
+  });
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+    if (id !== "cl:teste_decolar") return;
+    const [x, y, z] = message.split(" ").map(Number);
+    const b = world.getDimension("overworld").getBlock({ x, y, z });
+    if (b) decolar(b);
   });
 }

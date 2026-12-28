@@ -15,8 +15,8 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 | 1. Estrutura | **pronta** |
 | 2. Referências cruzadas (validador em `tools/`) | **pronta** |
 | 3. Receitas e progressão | **pronta** |
-| 4. Sobrevivência e missões | em andamento |
-| 5. Máquinas, energia e armazenamento | falta |
+| 4. Sobrevivência e missões | **pronta** |
+| 5. Máquinas, energia e armazenamento | em andamento |
 | 6. Veículos, Lua, mobs e mundo | falta |
 | 7. Scripts | falta |
 | 8. Arte, interface, textos e licenças | falta |
@@ -95,6 +95,18 @@ O servidor traz os pacotes vanilla (receitas, entidades, saque) em `behavior_pac
 - **Missões sem relação com a anterior** (sem `requer`, a missão espera a de cima na lista): 36 pares, como Forno depois de Picareta. Não travam nada; ficam como estão.
 - **Testes novos (6):** `peneira_malhas`, `natural`, `relevo_plano`, `mesa_fundicao`, `moinho` e, da fase 2, `missoes`. Todos passam na 26.30.5 e na 26.71.1.
 
+## Fase 4: sobrevivência e missões
+
+Lido inteiro: `scripts/jogador/`, `scripts/blocos/`, `scripts/mundo/` (menos a Lua e as aeronaves, que são da fase 6) e `scripts/missoes/`.
+
+- **Itens guardados voltam iguais** (parte 1): Túmulo, mochilas, baús grandes, corpo reserva, Cesto e móveis devolvem bolsa, shulker, poção e item encantado como entraram (`util/cofre.ts`, `util/itens.ts`).
+- **Sobrevivência** (parte 2): água, sede, barril, condensadores, ovos, poções.
+- **Mundo** (parte 2): avião, decolagem, cápsula, meteoro, tempestade e a regra de "de dia não há monstros".
+- **Missões** (parte 2): as 230 ações pedidas são contadas em algum lugar do código, nenhum texto pede quantidade diferente do objetivo e o prêmio não se repete (conferência única por script).
+- **Conferido e certo:** o Saco de Dormir leva ao dia seguinte sem voltar o calendário (teste `saco_dormir`); hordas e tempestades continuam de onde pararam ao reabrir o mundo (leitura).
+- **O espião dos testes** (`tools/teste/espiao.js`): os testes agora leem os dados salvos e chamam as funções do add-on. Só existe no mundo de testes, não vai no `.mcaddon`.
+- Testes novos: `guardar_igual`, `guardar_grande`, `guardar_corpo`, `sobrevivencia`, `saco_dormir`, `slime_dia`, `capsula`, `decolagem`, `aviao_retomado`, `entrega_dupla` (118 ao todo). Todos passam na 26.30.5 e na 26.71.1.
+
 ## Achados
 
 Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
@@ -143,3 +155,18 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 | PF-040 | **crítica** | Quebrar o Cesto apagava tudo o que ele tinha juntado | corrigido (fase 4), teste `guardar_igual` |
 | PF-041 | **crítica** | Coleta, Ímã, Fundição Automática, Reposição e Reabastecer da mochila trocavam item encantado, gasto ou com coisa dentro por um novo e vazio | corrigido (fase 4): só item comum entra por elas |
 | PF-042 | alta | Ao acordar num corpo reserva com o inventário ocupado, os itens do corpo saíam em dobro | corrigido (fase 4) em `util/itens.ts` |
+| PF-043 | alta | Garrafas de vidro no Condensador sumiam ou viravam água salgada (a garrafa do jogo não empilha) | corrigido (fase 4): saem com a água do condensador, `blocos/condensador.ts`, teste `sobrevivencia` |
+| PF-044 | alta | Raio Trator a Laser e suprimentos de fornecimento entregavam o item em dobro | corrigido (fase 4) em `mekanism_nuclear.ts` e `mundo/nave.ts` |
+| PF-045 | alta | Fechar o mundo durante a decolagem perdia para sempre a missão e a Sacola Lendária, e deixava a tela travada na câmera | corrigido (fase 4) em `mundo/decolagem.ts`: conta por jogador, teste `decolagem` |
+| PF-046 | alta | Fechar o mundo nos primeiros segundos deixava o mapa sem o avião | corrigido (fase 4) em `mundo/nave.ts`, teste `aviao_retomado` |
+| PF-047 | alta | A cápsula caía em cima de baú, máquina ou parede e apagava o que estava lá; os meteoros também | corrigido (fase 4) em `mundo/capsulas.ts` e `mundo/extras.ts`, teste `capsula` |
+| PF-048 | média | Fechar o mundo durante a queda perdia a cápsula por 10 dias; e só o primeiro jogador a chegar ganhava a missão | corrigido (fase 4), teste `capsula` |
+| PF-049 | média | A névoa da tempestade ficava para sempre em quem saía no meio dela ou ia para a Lua | corrigido (fase 4) em `mundo/tempestade.ts` |
+| PF-050 | média | Barril de madeira parava em 100% sem virar terra (restos de 0,1) | corrigido (fase 4) em `blocos/barril.ts`, teste `sobrevivencia` |
+| PF-051 | média | Poção com efeito tirava sede como água salgada, e máquinas a gastavam como garrafa de água | corrigido (fase 4): `idParaReceita`, teste `sobrevivencia` |
+| PF-052 | média | Monstro solto por item ou máquina (frasco de alma, laço, balde, spawner elétrico) e os filhotes do slime sumiam de dia | corrigido (fase 4), teste `slime_dia` |
+| PF-053 | média | Parte dos ovos sumia quando a pilha era solta ou o mundo reabria | corrigido (fase 4) em `jogador/fome.ts`, teste `sobrevivencia` |
+| PF-054 | média | O Diário cobrava os itens de novo se a Caixa de Entrega já tivesse entregado com a tela aberta | corrigido (fase 4) em `missoes/progresso.ts`, teste `entrega_dupla` |
+| PF-055 | média | Prêmio que não empilha saía pela metade (missão do foguete: 2 baldes, vinha 1), e prêmio com a mochila cheia acima do teto do mundo dava erro e se repetia | corrigido (fase 4): `emPilhas` e salvar antes de dar, teste `entrega_dupla` |
+| PF-056 | baixa | Tigela do Camel Pack sumia com a mochila cheia; Condensador Avançado gastava energia sem ter onde pôr o 2º balde; o Organizador tirava itens da fornalha | corrigido (fase 4), teste `sobrevivencia` |
+| PF-057 | baixa | A história dizia que o Condensador vinha no baú do avião; o Catálogo em inglês mostrava "água"; comentários citavam o escorpião | corrigido (fase 4) |

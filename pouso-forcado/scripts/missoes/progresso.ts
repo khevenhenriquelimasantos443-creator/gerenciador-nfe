@@ -1,7 +1,7 @@
 import { ItemStack, Player, RawMessage, world } from "@minecraft/server";
 import { PROPS } from "../config.js";
 import { aviso } from "../jogador/hud.js";
-import { Pilha } from "../util/inventario.js";
+import { darAoJogador, Pilha } from "../util/inventario.js";
 import { Acao, MISSAO_POR_ID, MISSOES, Missao, ORDEM_V1, Objetivo } from "./lista.js";
 
 /*
@@ -105,11 +105,7 @@ export function feitoDe(jogador: Player, e: Estado, m: Missao, contas?: Map<stri
 }
 
 export function darItens(jogador: Player, pilhas: ReadonlyArray<Pilha>): void {
-  const inv = jogador.getComponent("minecraft:inventory")?.container;
-  for (const { item, quantidade } of pilhas) {
-    const sobra = inv ? inv.addItem(new ItemStack(item, quantidade)) : new ItemStack(item, quantidade);
-    if (sobra) jogador.dimension.spawnItem(sobra, jogador.location); // inventário cheio: cai no chão
-  }
+  for (const { item, quantidade } of pilhas) darAoJogador(jogador, item, quantidade); // inventário cheio: cai no chão
 }
 
 /** Tira `qtd` do item do inventário do jogador (já conferido que tem). */
@@ -147,11 +143,13 @@ export function concluir(jogador: Player, id: string, pulou = false): void {
   const m = MISSAO_POR_ID.get(id);
   if (!m || feita(e, id) || !desbloqueada(e, m)) return;
   const antes = new Set(abertas(e).map((x) => x.id));
-  if (pulou) e.pl.push(id);
-  else {
-    e.f.push(id);
+  (pulou ? e.pl : e.f).push(id);
+  if (!pulou && m.escolha?.length) e.e.push(id);
+  delete e.c[id];
+  delete e.d[id];
+  salvar(jogador, e); // 1.64.0: antes de dar o prêmio. Se algo falhar no meio, ele não se repete.
+  if (!pulou) {
     darItens(jogador, m.recompensa);
-    if (m.escolha?.length) e.e.push(id);
     jogador.playSound("random.levelup");
     aviso(jogador, { rawtext: [{ translate: "cl.diario.concluida_curta" }, { text: " " }, { translate: `cl.missao.${m.id}.titulo` }] }, 4);
     const msg: RawMessage[] = [{ text: PREFIXO }, { translate: "cl.diario.concluida" }, { text: " §a" }, { translate: `cl.missao.${m.id}.titulo` }, { text: "§r." }];
@@ -159,8 +157,6 @@ export function concluir(jogador: Player, id: string, pulou = false): void {
     if (m.escolha?.length) msg.push({ text: " §6" }, { translate: "cl.diario.escolha_pendente" });
     jogador.sendMessage({ rawtext: msg });
   }
-  delete e.c[id];
-  delete e.d[id];
   abrirNovas(jogador, e, antes, true);
   salvar(jogador, e);
   if (abertas(e).length === 0 && e.f.length + e.pl.length === MISSOES.length) {
@@ -184,6 +180,8 @@ export function escolher(jogador: Player, id: string, k: number): void {
 export function entregar(jogador: Player, id: string): boolean {
   const m = MISSAO_POR_ID.get(id);
   if (m?.objetivo.tipo !== "entregar") return false;
+  // 1.64.0: a Caixa de Entrega pode ter entregado com esta tela aberta; sem isto o jogador pagava duas vezes.
+  if (feita(lerEstado(jogador), id)) return true;
   const { item, qtd } = m.objetivo;
   if (contarNoInventario(jogador, item) < qtd) return false;
   tirarDoInventario(jogador, item, qtd);

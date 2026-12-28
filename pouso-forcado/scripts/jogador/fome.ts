@@ -1,4 +1,4 @@
-import { Difficulty, Entity, GameMode, Player, system, world } from "@minecraft/server";
+import { Difficulty, Entity, EntityInitializationCause, GameMode, Player, system, world } from "@minecraft/server";
 import { FOME, PROPS } from "../config.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { intervalo } from "../util/perfil.js";
@@ -173,11 +173,13 @@ export function registrarFome(): void {
     system.run(() => target.isValid && target.setDynamicProperty("cl:cruzou", system.currentTick));
   });
 
-  // Ovos 4× mais raros: ovo que aparece colado numa galinha some 3 vezes em 4.
-  world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if (entity.typeId !== "minecraft:item") return;
+  // Ovos 4× mais raros: ovo que aparece colado numa galinha some 3 vezes em 4. Só o que ela bota (1 por vez): a pilha que o
+  // jogador solta e os ovos que já estavam no chão quando o lugar carrega ficam (1.64.0).
+  world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+    if (cause === EntityInitializationCause.Loaded || entity.typeId !== "minecraft:item") return;
     try {
-      if (entity.getComponent("minecraft:item")?.itemStack.typeId !== "minecraft:egg") return;
+      const pilha = entity.getComponent("minecraft:item")?.itemStack;
+      if (pilha?.typeId !== "minecraft:egg" || pilha.amount !== 1) return;
       const galinha = entity.dimension.getEntities({ type: "minecraft:chicken", location: entity.location, maxDistance: 1.2 }).length > 0;
       if (galinha && Math.random() >= FOME.chanceOvo) entity.remove();
     } catch {

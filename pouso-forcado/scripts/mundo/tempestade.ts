@@ -15,6 +15,7 @@ import { intervalo } from "../util/perfil.js";
  */
 const ID_NEVOA = "cl_tempestade";
 const comNevoa = new Set<string>();
+const noPlaneta = (j: Player): boolean => j.dimension.id === "minecraft:overworld";
 
 /** Ticks que faltam para a tempestade acabar (0 = sem tempestade). */
 export function tempestadeRestante(): number {
@@ -43,7 +44,7 @@ function terminar(): void {
   world.setDynamicProperty(PROPS.tempestadeFim, world.getAbsoluteTime());
   for (const jogador of world.getPlayers()) {
     comando(jogador, `fog @s remove ${ID_NEVOA}`);
-    if (jogador.dimension.id !== "minecraft:overworld") continue;
+    if (!noPlaneta(jogador)) continue;
     jogador.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: "cl.tempestade.fim" }] });
     registrarAcao(jogador, "tempestade");
   }
@@ -53,6 +54,7 @@ function terminar(): void {
 export function comecarTempestade(): void {
   world.setDynamicProperty(PROPS.tempestadeAte, world.getAbsoluteTime() + TEMPESTADE.duracaoTicks);
   for (const jogador of world.getPlayers()) {
+    if (!noPlaneta(jogador)) continue; // na Lua não há areia
     jogador.onScreenDisplay.setTitle({ translate: "cl.tempestade.titulo" }, {
       subtitle: duasLinhas("cl.tempestade.subtitulo"),
       fadeInDuration: 10,
@@ -86,7 +88,11 @@ export function registrarTempestade(): void {
       return;
     }
     for (const jogador of world.getPlayers({ excludeGameModes: [GameMode.Spectator] })) {
-      if (jogador.dimension.id !== "minecraft:overworld") continue;
+      if (!noPlaneta(jogador)) {
+        // Foi para a Lua no meio da tempestade: a névoa fica para trás (1.64.0).
+        if (comNevoa.delete(jogador.id)) comando(jogador, `fog @s remove ${ID_NEVOA}`);
+        continue;
+      }
       if (!comNevoa.has(jogador.id)) {
         comNevoa.add(jogador.id);
         comando(jogador, `fog @s push cl:tempestade ${ID_NEVOA}`);
@@ -97,6 +103,14 @@ export function registrarTempestade(): void {
       }
     }
   }, 40);
+
+  // O jogo salva o /fog junto com o jogador: quem saía no meio da tempestade voltava com a névoa para sempre (1.64.0).
+  // Ao entrar ela é tirada; se ainda houver tempestade, a volta acima põe de novo.
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn || !player.isValid) return;
+    comNevoa.delete(player.id);
+    comando(player, `fog @s remove ${ID_NEVOA}`);
+  });
 
   system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     if (id === "cl:tempestade") {

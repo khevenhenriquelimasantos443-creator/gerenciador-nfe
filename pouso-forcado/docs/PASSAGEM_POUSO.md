@@ -598,6 +598,7 @@ Todas levam o prefixo `cl:`. ⛔ = apagar ou renomear faz o jogador perder algo.
 | `viagem` ⛔ | número (mB) | `galacticraft/foguete.ts` | ausente; devolve o foguete se o jogo fechar |
 | `viu_base`, `viu_<sítio>`, `viu_masmorra_yung:<n>` | booleano | `galacticraft/base.ts`, `galacticraft/vila.ts`, `mundo/masmorra_yung.ts` | ausente |
 | `moinho16` | booleano | `maquinas/create.ts` | ausente (missão) |
+| `decolou` | booleano | `mundo/decolagem.ts` | (1.64.0) já viu a decolagem até o fim e recebeu a missão e a Sacola Lendária |
 | `vitrine_cena` | número | `jogador/vitrine.ts` | ausente |
 
 ### 9.2 Dynamic properties do mundo
@@ -605,13 +606,14 @@ Todas levam o prefixo `cl:`. ⛔ = apagar ou renomear faz o jogador perder algo.
 | Chave | Tipo | Dono (`scripts/`) | Nota |
 |---|---|---|---|
 | `nave_colocada` ⛔, `nave_chunk` ⛔, `nave_local` ⛔ | booleano / `cx,cz` / JSON | `mundo/nave.ts` | sem ela, o avião é posto de novo |
+| `nave_obra` | JSON `{x,y,z,t,s?}` | `mundo/nave.ts` | (1.64.0) só existe enquanto o avião está sendo montado: se o mundo fechar no meio, a montagem continua ao voltar (`s`: os suprimentos já foram dados) |
 | `semente_relevo` ⛔ | número | `mundo/relevo.ts`, `util/aleatorio.ts` | muda tudo que é sorteado no mapa |
 | `tipo_mundo` ⛔ | `plano` ou `normal` | `mundo/tipo.ts` | descoberto uma vez |
 | `alturas_cidades`, `piramides_postas` ⛔, `pontos` | JSON | `mundo/cidade.ts`, `mundo/templo_yung.ts`, `mundo/pontos.ts` | |
 | `reparos` ⛔, `nucleo_salto` ⛔, `final` ⛔ | lista / booleano / dia | `mundo/reparo.ts`, `mundo/decolagem.ts` | progresso do final |
 | `tempestade_ate`, `tempestade_fim` | tempo absoluto | `mundo/tempestade.ts` | |
 | `onda_feita` | `dia:k` | `mundo/horda_noturna.ts` | |
-| `capsula_dia`, `capsula_proxima`, `capsulas` | número / JSON | `mundo/capsulas.ts` | |
+| `capsula_dia`, `capsula_proxima`, `capsulas` | número / JSON | `mundo/capsulas.ts` | `capsulas`: as 10 últimas, com `q` = jogadores que já acharam cada uma (1.64.0) |
 | `regra_regen` | booleano | `jogador/fome.ts` | |
 | `base_lua` ⛔, `masmorra_lua:*` ⛔, `sitio_lua:*` ⛔, `masmorra_yung:*` ⛔ | JSON | `galacticraft/base.ts`, `galacticraft/vila.ts`, `mundo/masmorra_yung.ts` | o que já foi construído |
 | `corpos`, `corpo:<id>` ⛔, `corpos_n:<dono>`, `construtor:<pos>` | JSON | `maquinas/sync.ts` | inventários inteiros |

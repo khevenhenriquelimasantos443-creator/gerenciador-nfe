@@ -38,7 +38,31 @@ function acharBalde(container: Container, slotPreferido?: number): number | unde
   return undefined;
 }
 
+/** Há um balde vazio que encherUmBalde conseguiria trocar? */
+export function temBaldeVazio(container: Container | undefined): boolean {
+  if (!container?.isValid) return false;
+  const slot = acharBalde(container);
+  return slot !== undefined && (container.getItem(slot)?.amount === 1 || container.emptySlotsCount > 0);
+}
+
+/**
+ * O ID de um item para as receitas das máquinas. A garrafa de água e todas as poções do jogo têm o mesmo ID
+ * (minecraft:potion) e só o componente diz qual é: poção com efeito devolve "", porque não serve de água (1.64.0).
+ */
+export function idParaReceita(item: ItemStack): string {
+  if (item.typeId !== "minecraft:potion") return item.typeId;
+  const pocao = item.getComponent("minecraft:potion");
+  return pocao && pocao.potionEffectType.id.replace("minecraft:", "").toLowerCase() !== "water" ? "" : item.typeId;
+}
+
 export type Pilha = { item: string; quantidade: number };
+
+/** A quantidade em pilhas que cabem no jogo: o ItemStack corta calado o que passa do máximo da pilha (1.64.0). */
+export function emPilhas(item: string, quantidade: number): ItemStack[] {
+  const max = new ItemStack(item, 1).maxAmount, lista: ItemStack[] = [];
+  for (let falta = quantidade; falta > 0; falta -= max) lista.push(new ItemStack(item, Math.min(falta, max)));
+  return lista;
+}
 
 /** Coloca um baú (ou barril) na posição e guarda os itens. Lança erro se não conseguir. */
 export function criarBauCom(dimensao: Dimension, posicao: Vector3, itens: ReadonlyArray<Pilha>, tipo = "minecraft:chest"): void {
@@ -89,7 +113,7 @@ export function itemNaMao(jogador: Player): ItemStack | undefined {
 
 /** Solta itens em cima do bloco, como se tivessem saído da máquina. */
 export function soltarEmCima(dimensao: Dimension, bloco: Vector3, item: string, quantidade: number): void {
-  dimensao.spawnItem(new ItemStack(item, quantidade), { x: bloco.x + 0.5, y: bloco.y + 1.1, z: bloco.z + 0.5 });
+  for (const pilha of emPilhas(item, quantidade)) dimensao.spawnItem(pilha, { x: bloco.x + 0.5, y: bloco.y + 1.1, z: bloco.z + 0.5 });
 }
 
 /** Troca até `max` itens `de` da mão por `para` (ex.: garrafa vazia → garrafa de água). Retorna true se trocou. */
@@ -97,13 +121,12 @@ export function trocarDaMao(jogador: Player, de: string, para: string, max = 3):
   const inv = jogador.getComponent("minecraft:inventory")?.container;
   const pilha = inv?.getItem(jogador.selectedSlotIndex);
   if (!inv || pilha?.typeId !== de) return false;
-  const n = Math.min(max, pilha.amount);
+  const n = Math.min(max, pilha.amount, new ItemStack(para, 1).maxAmount); // acima do máximo da pilha o jogo corta (1.64.0)
   if (pilha.amount === n) inv.setItem(jogador.selectedSlotIndex, new ItemStack(para, n));
   else {
     pilha.amount -= n;
     inv.setItem(jogador.selectedSlotIndex, pilha);
-    const sobra = inv.addItem(new ItemStack(para, n));
-    if (sobra) jogador.dimension.spawnItem(sobra, jogador.location);
+    darAoJogador(jogador, para, n);
   }
   return true;
 }
@@ -118,8 +141,7 @@ export function trocarMao(jogador: Player, para: string): void {
   else {
     pilha.amount--;
     inv.setItem(jogador.selectedSlotIndex, pilha);
-    const sobra = inv.addItem(new ItemStack(para, 1));
-    if (sobra) jogador.dimension.spawnItem(sobra, jogador.location);
+    darAoJogador(jogador, para, 1);
   }
 }
 
@@ -141,8 +163,12 @@ export function gastarFerramenta(jogador: Player, pontos = 1): void {
 
 /** Dá um item ao jogador (ou solta aos pés, se a mochila estiver cheia). */
 export function darAoJogador(jogador: Player, item: string | ItemStack, quantidade = 1): void {
-  const pilha = typeof item === "string" ? new ItemStack(item, quantidade) : item;
   const inv = jogador.getComponent("minecraft:inventory")?.container;
-  const sobra = inv ? inv.addItem(pilha) : pilha; // addItem devolve undefined quando coube tudo
-  if (sobra) jogador.dimension.spawnItem(sobra, jogador.location);
+  for (const pilha of typeof item === "string" ? emPilhas(item, quantidade) : [item]) {
+    const sobra = inv ? inv.addItem(pilha) : pilha; // addItem devolve undefined quando coube tudo
+    if (!sobra) continue;
+    // Voando acima do teto do mundo o jogo recusa soltar o item: solta na altura máxima (1.64.0).
+    const { min, max } = jogador.dimension.heightRange, { x, y, z } = jogador.location;
+    jogador.dimension.spawnItem(sobra, { x, y: Math.min(Math.max(y, min), max - 1), z });
+  }
 }

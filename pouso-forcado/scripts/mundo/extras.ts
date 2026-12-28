@@ -1,4 +1,4 @@
-import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Block, BlockVolume, Dimension, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { PROPS } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
@@ -18,6 +18,7 @@ import { LUA } from "../galacticraft/oxigenio.js";
  *   (gasta 1 dos 16 usos). Não muda o ponto de renascer.
  * - Meteoros: a cada minuto, 1 chance em 40 de cair um meteorito a 40–90 blocos de um jogador ao ar
  *   livre (uns 2 por dia de jogo em média). Explosão, cratera e 6–9 Rochas de Meteorito com minérios.
+ *   1.64.0: só cai onde o terreno é todo natural 6 blocos em volta e 5 para baixo (antes abria cratera na base).
  */
 const LADOS = ["frente", "frente_direita", "direita", "tras_direita", "tras", "tras_esquerda", "esquerda", "frente_esquerda"];
 const METEORO = { chancePorMinuto: 1 / 40, distancia: [40, 90], raio: 1.6 };
@@ -79,18 +80,37 @@ function dormir(j: Player): void {
 }
 
 // ---------- Meteoros ----------
+// O que o deserto (do mapa pronto e do mundo normal) tem de seu. Qualquer outra coisa perto foi alguém que pôs.
+const NATURAL = [
+  "air", "bedrock", "sand", "red_sand", "sandstone", "red_sandstone", "gravel", "stone", "granite", "diorite", "andesite", "deepslate", "tuff", "calcite", "clay", "dirt",
+  "coarse_dirt", "grass_block", "short_grass", "tall_grass", "short_dry_grass", "tall_dry_grass", "deadbush", "cactus", "cactus_flower", "snow_layer", "terracotta", "water", "flowing_water",
+].map((id) => `minecraft:${id}`);
+function soNatural(dim: Dimension, x: number, y: number, z: number): boolean {
+  try {
+    return !dim.containsBlock(new BlockVolume({ x: x - 6, y: y - 5, z: z - 6 }, { x: x + 6, y: y + 6, z: z + 6 }), { excludeTypes: NATURAL });
+  } catch {
+    return false; // uma ponta caiu num chunk ainda não carregado
+  }
+}
+
 function cairMeteoro(): void {
   const jogadores = world.getPlayers({ excludeGameModes: [GameMode.Creative, GameMode.Spectator] }).filter((j) => j.dimension.id === "minecraft:overworld");
   if (!jogadores.length) return;
   const j = jogadores[Math.floor(Math.random() * jogadores.length)];
   const dim = j.dimension;
-  const ang = Math.random() * Math.PI * 2;
-  const d = METEORO.distancia[0] + Math.random() * (METEORO.distancia[1] - METEORO.distancia[0]);
-  const x = Math.floor(j.location.x + Math.cos(ang) * d), z = Math.floor(j.location.z + Math.sin(ang) * d);
-  if (!dim.isChunkLoaded({ x, y: j.location.y, z })) return;
-  const chao = dim.getTopmostBlock({ x, z });
-  if (!chao || chao.isLiquid) return;
-  const impacto = { x: x + 0.5, y: chao.y + 1, z: z + 0.5 };
+  let chao: Block | undefined;
+  for (let k = 0; k < 8 && !chao; k++) {
+    const ang = Math.random() * Math.PI * 2;
+    const d = METEORO.distancia[0] + Math.random() * (METEORO.distancia[1] - METEORO.distancia[0]);
+    const p = { x: Math.floor(j.location.x + Math.cos(ang) * d), y: j.location.y, z: Math.floor(j.location.z + Math.sin(ang) * d) };
+    if (!dim.isChunkLoaded(p)) return;
+    const topo = dim.getTopmostBlock(p);
+    if (!topo || topo.isLiquid) return;
+    if (soNatural(dim, p.x, topo.y, p.z)) chao = topo;
+  }
+  if (!chao) return;
+  const { x, y: yChao, z } = chao;
+  const impacto = { x: x + 0.5, y: yChao + 1, z: z + 0.5 };
   // A queda: um rastro de fogo descendo em 2 s.
   for (let k = 0; k <= 10; k++) {
     system.runTimeout(() => {
@@ -110,10 +130,10 @@ function cairMeteoro(): void {
       for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 1; dy++) for (let dz = -2; dz <= 2; dz++) {
         const dd = Math.hypot(dx, dy * 1.3, dz);
         if (dd > r + Math.random() * 0.4) continue;
-        dim.getBlock({ x: x + dx, y: chao.y - 1 + dy, z: z + dz })?.setType(Math.random() < 0.15 ? "minecraft:magma" : "cl:meteorito");
+        dim.getBlock({ x: x + dx, y: yChao - 1 + dy, z: z + dz })?.setType(Math.random() < 0.15 ? "minecraft:magma" : "cl:meteorito");
       }
       // 1.22.0 (AE2): o "cubo misterioso" do meteoro, um baú no meio com uma Prensa Inscritora e Pedra do Céu.
-      const centro = dim.getBlock({ x, y: chao.y - 1, z });
+      const centro = dim.getBlock({ x, y: yChao - 1, z });
       if (centro) {
         centro.setType("minecraft:chest");
         const bau = centro.getComponent("minecraft:inventory")?.container;

@@ -357,7 +357,7 @@ cl.historia.0.titulo=A queda
 cl.historia.0.0=Sua nave caiu num planeta de deserto, sem água e sem ninguém. O casco ficou inteiro e virou o seu abrigo: dentro dele há luz, a cabine e um baú com o que sobrou da carga.
 cl.historia.0.1=Quatro sistemas queimaram na queda: §6casco§r, §6computador de bordo§r, §6combustível§r e §6motor§r. Ninguém vem buscar você. O único jeito de sair daqui é consertar a nave e decolar.
 cl.historia.1.titulo=Primeiros dias
-cl.historia.1.0=Pegue o §bCondensador de Água§r no baú do avião e ponha no chão: ele tira água do ar. Plante as mudas e faça as primeiras ferramentas.
+cl.historia.1.0=Beba os potes de água do baú do avião. Assim que tiver ferro, vidro e um balde, faça o §bCondensador de Água§r e ponha no chão: ele tira água do ar. Plante as mudas e faça as primeiras ferramentas.
 cl.historia.1.1=Aqui não há minério nem pedra: debaixo da areia só há arenito. Na §6peneira§r, terra solta pedrinhas (4 = 1 pedregulho); com o §6martelo§r, pedregulho vira cascalho, cascalho vira areia e areia vira poeira; peneirados, soltam minério, sementes e outras coisas.
 cl.historia.1.2=Siga este Diário: cada missão ensina o próximo passo e dá recompensa.
 cl.historia.2.titulo=Água, calor e sede

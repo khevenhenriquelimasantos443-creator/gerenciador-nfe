@@ -7,7 +7,7 @@ import { acharCamel, aguaDoCamel } from "../jogador/ambiente.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { consumir } from "../util/rede.js";
 import { creditar } from "./energia.js";
-import { encherUmBalde, itemNaMao, trocarDaMao } from "../util/inventario.js";
+import { encherUmBalde, itemNaMao, temBaldeVazio, trocarDaMao } from "../util/inventario.js";
 
 /*
  * Condensador de Água
@@ -56,7 +56,8 @@ function retirarAgua(jogador: Player, qualidade: string): boolean {
   }
   if (!itemNaMao(jogador)) return beberDireto(jogador, qualidade);
   if (trocarDaMao(jogador, "minecraft:bowl", qualidade)) return true;
-  if (trocarDaMao(jogador, "minecraft:glass_bottle", "minecraft:potion")) return true;
+  // 1.64.0: a garrafa leva a água do condensador, como no caldeirão (a garrafa de água do jogo é a salgada e não empilha).
+  if (trocarDaMao(jogador, "minecraft:glass_bottle", qualidade)) return true;
   const container = jogador.getComponent("minecraft:inventory")?.container;
   if (encherUmBalde(container, jogador.selectedSlotIndex)) return true;
   avisar(jogador, "cl.condensador.sem_balde");
@@ -95,17 +96,25 @@ export const condensadorAgua: BlockCustomComponent = {
  */
 const NIVEL = "cl:nivel";
 
+const temLugar = (e: BlockComponentTickEvent): boolean =>
+  lerEstado<number>(e.block, NIVEL) < CONDENSADOR_AVANCADO.capacidade || vizinhos(e.block).some((v) => temBaldeVazio(v.getComponent("minecraft:inventory")?.container));
+
+/** Um balde de água: no baú ao lado ou no tanque. Falso se não coube em nenhum dos dois. */
+function produzirBalde(e: BlockComponentTickEvent): boolean {
+  if (entregarEmBauAdjacente(e)) return true;
+  const nivel = lerEstado<number>(e.block, NIVEL);
+  if (nivel >= CONDENSADOR_AVANCADO.capacidade) return false;
+  definirEstado(e.block, NIVEL, nivel + 1);
+  return true;
+}
+
 export const condensadorAvancado: BlockCustomComponent = {
   onTick(e) {
-    // Só gasta energia se ainda houver espaço para guardar água.
-    const cabe = lerEstado<number>(e.block, NIVEL) < CONDENSADOR_AVANCADO.capacidade;
-    const vezes = cabe && consumir(e.block) ? 2 : 1;
-    if (vezes === 2) creditar(e.block, "turbo");
-    for (let i = 0; i < vezes; i++) {
-      if (entregarEmBauAdjacente(e)) continue;
-      const nivel = lerEstado<number>(e.block, NIVEL);
-      if (nivel < CONDENSADOR_AVANCADO.capacidade) definirEstado(e.block, NIVEL, nivel + 1);
-    }
+    if (!produzirBalde(e)) return;
+    // 1.64.0: só gasta energia pelo segundo balde se houver onde pôr (balde vazio ao lado ou lugar no tanque).
+    if (!temLugar(e) || !consumir(e.block)) return;
+    creditar(e.block, "turbo");
+    produzirBalde(e);
   },
 
   onPlayerInteract(e: BlockComponentPlayerInteractEvent) {

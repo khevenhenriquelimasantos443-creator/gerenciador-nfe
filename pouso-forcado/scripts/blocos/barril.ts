@@ -30,6 +30,8 @@ const VIRA_EM: Readonly<Record<string, Conteudo>> = {
 };
 
 type Dados = { c?: number; t?: number }; // c = compostagem (0 a 1); t = ticks contados
+// 1.64.0: dez restos de 0,1 somam 0,9999999999999999 no computador: sem a folga o barril parava em 100% e a terra nunca saía.
+const cheio = (d: Dados): boolean => (d.c ?? 0) >= 1 - 1e-6;
 const chave = (b: Block) => `cl:barril:${b.dimension.id}:${b.x},${b.y},${b.z}`;
 function ler(b: Block): Dados {
   const v = world.getDynamicProperty(chave(b));
@@ -69,7 +71,7 @@ function tocar(e: BlockComponentPlayerInteractEvent, jogador: Player): void {
   }
   if ((c === "vazio" || c === "composto") && BARRIL_COMPOSTO[id] !== undefined) {
     const d = ler(b);
-    if ((d.c ?? 0) >= 1) return aviso(jogador, "cl.barril.cheio");
+    if (cheio(d)) return aviso(jogador, "cl.barril.cheio");
     d.c = Math.min(1, (d.c ?? 0) + BARRIL_COMPOSTO[id]);
     gravar(b, d);
     mudar(b, "composto", Math.max(1, Math.ceil(d.c * 8 - 1e-9)));
@@ -129,7 +131,7 @@ export const barril: BlockCustomComponent = {
     }
     if (c !== "composto" && c !== "leite" && c !== "slime") return;
     const d = ler(b);
-    if (c === "composto" && (d.c ?? 0) < 1) return;
+    if (c === "composto" && !cheio(d)) return;
     d.t = (d.t ?? 0) + 20;
     if (c === "composto" && d.t >= BARRIL.compostoTicks) {
       mudar(b, "terra");

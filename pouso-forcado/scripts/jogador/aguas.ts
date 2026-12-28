@@ -3,6 +3,7 @@ import { AGUA_DOS_MONSTROS, AGUAS, IDS, POCA, SEDE } from "../config.js";
 import { aviso } from "./hud.js";
 import { desidratar, lerSede, mudarSede } from "./sede.js";
 import { mudarTemperatura } from "./temperatura.js";
+import { idParaReceita } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 
 /*
@@ -49,7 +50,8 @@ export function beberDireto(jogador: Player, id: string): boolean {
 }
 
 export function registrarAguas(): void {
-  world.afterEvents.itemCompleteUse.subscribe(({ itemStack, source }) => aplicarAgua(source, itemStack.typeId));
+  // Poção com efeito não é água (1.64.0): só a garrafa de água do jogo é salgada.
+  world.afterEvents.itemCompleteUse.subscribe(({ itemStack, source }) => aplicarAgua(source, idParaReceita(itemStack)));
 
   // Goles da poça: agachado com os pés na água.
   intervalo("águas", () => {

@@ -3,6 +3,7 @@ import { alturaDaSuperficie } from "../mundo/tipo.js";
 import { AR, CAMEL, FOLHAS, IDS, PROPS, SEDE, TEMPERATURA, TEMPESTADE } from "../config.js";
 import { tempestadeAtiva } from "../mundo/tempestade.js";
 import { registrarAcao as registrarAcaoAmbiente } from "../missoes/progresso.js";
+import { darAoJogador } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 import { desidratacao, lerSede, mudarSede } from "./sede.js";
 import { lerTemperatura, mudarTemperatura } from "./temperatura.js";
@@ -325,7 +326,7 @@ export function registrarAmbiente(): void {
       else {
         mao.amount--;
         inv.setItem(j.selectedSlotIndex, mao);
-        inv.addItem(new ItemStack("minecraft:bowl", 1));
+        darAoJogador(j, "minecraft:bowl", 1);
       }
       camel.gravar(agua + CAMEL.porGarrafa);
       j.playSound("bucket.fill_water");

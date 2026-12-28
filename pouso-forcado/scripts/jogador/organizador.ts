@@ -58,6 +58,8 @@ export function ordenar(c: Container, de: number, ate: number): void {
   for (let s = de; s < ate; s++) c.setItem(s, pilhas[s - de]);
 }
 
+// Blocos em que o lugar de cada item importa: arrumar misturaria minério, combustível e resultado (1.64.0).
+const NAO_ARRUMA = /(furnace|smoker|brewing_stand|hopper|dropper|dispenser|crafter)$/;
 const recemOrdenado = new Map<string, number>(); // não arrumar a mochila no mesmo toque que arrumou um baú
 
 function organizarMochila(jogador: Player): void {
@@ -104,7 +106,7 @@ export function registrarOrganizador(): void {
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     const { player, block, itemStack } = ev;
     if (itemStack?.typeId === IDS.organizador) {
-      if (!block.getComponent("minecraft:inventory")) return;
+      if (NAO_ARRUMA.test(block.typeId) || !block.getComponent("minecraft:inventory")) return;
       ev.cancel = true; // arruma em vez de abrir
       if (!toqueNovo(ev)) return;
       recemOrdenado.set(player.id, system.currentTick);

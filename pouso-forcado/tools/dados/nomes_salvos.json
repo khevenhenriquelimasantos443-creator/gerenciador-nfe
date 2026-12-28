@@ -122,6 +122,9 @@
   "cl:dano_extra": [
    "tinkers/extras_tc.ts"
   ],
+  "cl:decolou": [
+   "mundo/decolagem.ts"
+  ],
   "cl:desidrata": [
    "jogador/ambiente.ts",
    "jogador/sede.ts"
@@ -221,6 +224,9 @@
   ],
   "cl:nave_local": [
    "mundo/extras.ts",
+   "mundo/nave.ts"
+  ],
+  "cl:nave_obra": [
    "mundo/nave.ts"
   ],
   "cl:nucleo_salto": [

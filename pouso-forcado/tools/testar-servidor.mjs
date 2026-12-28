@@ -3,7 +3,7 @@
 //   node tools/testar-servidor.mjs <pasta do servidor>
 // O servidor não vem no repositório (baixe em minecraft.net). Depois rode o servidor e, no console:
 //   execute positioned 0 46 0 run gametest runset pouso
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gerarLevelDat } from "./gerar-mundo.mjs";
@@ -31,6 +31,13 @@ for (const d of m.dependencies) {
 }
 // E precisa depender do módulo do GameTest, senão o tipo do jogador simulado não existe para ele.
 m.dependencies.push({ module_name: "@minecraft/server-gametest", version: "1.0.0-beta" });
+// O espião (tools/teste/espiao.js): deixa os testes lerem os dados salvos e chamarem as funções do add-on. Só nesta cópia.
+m.capabilities = [...(m.capabilities ?? []), "script_eval"];
+const SCRIPTS = join(MUNDO, "behavior_packs", "bp0", "scripts");
+const modulos = readdirSync(SCRIPTS, { recursive: true }).map((p) => p.replaceAll("\\", "/")).filter((p) => p.endsWith(".js") && p !== "main.js").sort();
+writeFileSync(join(SCRIPTS, "espiao_modulos.js"),
+  `${modulos.map((p, k) => `import * as m${k} from "./${p}";`).join("\n")}\nexport const MODULOS = {\n${modulos.map((p, k) => `  "${p.slice(0, -3)}": m${k},`).join("\n")}\n};\n`);
+cpSync(join(RAIZ, "tools/teste/espiao.js"), join(SCRIPTS, "espiao.js"));
 writeFileSync(manifesto, JSON.stringify(m, null, 2));
 const manifestoTestes = join(MUNDO, "behavior_packs", "bp1", "manifest.json");
 writeFileSync(manifestoTestes, readFileSync(manifestoTestes, "utf8").replace(/("@minecraft\/server", "version": ")[^"]+/, `$1${API_SERVER}`));
@@ -40,7 +47,7 @@ const main = join(MUNDO, "behavior_packs", "bp0", "scripts", "main.js");
 // (o teste "aviao").
 // Sem ele o relevo do mapa plano também não roda (só começa depois do avião). COM_RELEVO=1 diz que o avião está longe dali.
 const semAviao = process.env.COM_AVIAO ? "" : `import { world as __w } from "@minecraft/server";\n__w.afterEvents.worldLoad.subscribe(() => {\n__w.setDynamicProperty("cl:nave_colocada", true);\n${process.env.COM_RELEVO ? '__w.setDynamicProperty("cl:nave_chunk", "-60,-60");' : ""}\n});\n`;
-writeFileSync(main, `import "@minecraft/server-gametest";\n${semAviao}${readFileSync(main, "utf8")}`);
+writeFileSync(main, `import "@minecraft/server-gametest";\n${semAviao}${readFileSync(main, "utf8")}\nimport "./espiao.js";\n`);
 cpSync(join(RAIZ, "RP"), join(MUNDO, "resource_packs", "rp0"), { recursive: true });
 writeFileSync(join(MUNDO, "world_behavior_packs.json"), JSON.stringify(bps.map((p) => ({ pack_id: pacote(p).uuid, version: pacote(p).version }))));
 writeFileSync(join(MUNDO, "world_resource_packs.json"), JSON.stringify([{ pack_id: pacote(join(RAIZ, "RP")).uuid, version: pacote(join(RAIZ, "RP")).version }]));

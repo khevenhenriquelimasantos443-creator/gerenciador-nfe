@@ -9,8 +9,8 @@ import { DA_VITRINE, nascerDoAddon } from "../util/nascer.js";
  * Golem de Areia: nasce perto de quem está ao ar livre durante a tempestade de areia
  * (GOLEM_AREIA.chancePorCiclo a cada 2 s, no máximo GOLEM_AREIA.maxPerto por perto) e desmorona
  * em areia quando a tempestade acaba. O sol não o queima (família cl_resiste_sol).
- * A múmia e o escorpião nascem sozinhos à noite (BP/spawn_rules) e entram na horda e nos
- * Geradores de Monstros (listas em config.ts).
+ * A múmia nasce sozinha à noite (BP/spawn_rules) e entra na horda e nos Geradores de Monstros (listas em config.ts).
+ * O escorpião saiu do jogo a pedido do dono: a entidade continua existindo, por causa dos mundos salvos, mas não nasce.
  * Custo: a cada 2 s, uma busca de golens por jogador durante a tempestade; fora dela, uma busca
  * de golens no Overworld.
  */

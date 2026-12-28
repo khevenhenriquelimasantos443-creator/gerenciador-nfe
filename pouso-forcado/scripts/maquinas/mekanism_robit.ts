@@ -3,6 +3,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { THERMAL } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { idParaReceita } from "../util/inventario.js";
 import { gastarCE } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
 
@@ -39,7 +40,7 @@ function fundir(r: Entity): number {
   let n = 0;
   for (let s = 0; c && s < c.size; s++) {
     const i = c.getItem(s);
-    const sai = i ? forno[i.typeId] : undefined;
+    const sai = i ? forno[idParaReceita(i)] : undefined;
     if (!i || !sai) continue;
     const k = Math.min(i.amount, Math.floor(energia(r) / 100));
     if (!k) break;

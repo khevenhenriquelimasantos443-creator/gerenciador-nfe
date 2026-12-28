@@ -2,6 +2,7 @@ import { Block, Container, ItemStack } from "@minecraft/server";
 import { espacosDe } from "../maquinas/espacos.js";
 import { vizinhos } from "./blocos.js";
 import { gravar, ler } from "./dados.js";
+import { idParaReceita } from "./inventario.js";
 import { consumir } from "./rede.js";
 
 /*
@@ -34,7 +35,7 @@ export function contar(c: Container, id: string): number {
   let n = 0;
   for (let s = 0; s < c.size; s++) {
     const p = c.getItem(s);
-    if (p?.typeId === id) n += p.amount;
+    if (p?.typeId === id && idParaReceita(p)) n += p.amount;
   }
   return n;
 }
@@ -44,7 +45,7 @@ export function tirar(c: Container, id: string, qtd = 1): boolean {
   if (contar(c, id) < qtd) return false;
   for (let s = 0; s < c.size && qtd > 0; s++) {
     const p = c.getItem(s);
-    if (p?.typeId !== id) continue;
+    if (p?.typeId !== id || !idParaReceita(p)) continue;
     const n = Math.min(qtd, p.amount);
     qtd -= n;
     if (n === p.amount) c.setItem(s, undefined);
@@ -60,7 +61,8 @@ export function tirar(c: Container, id: string, qtd = 1): boolean {
 export function primeiro(c: Container, serve: (id: string) => boolean): ItemStack | undefined {
   for (let s = 0; s < c.size; s++) {
     const p = c.getItem(s);
-    if (p && serve(p.typeId)) return p;
+    const id = p && idParaReceita(p);
+    if (id && serve(id)) return p;
   }
   return undefined;
 }

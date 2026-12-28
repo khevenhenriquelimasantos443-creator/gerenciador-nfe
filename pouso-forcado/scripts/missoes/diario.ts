@@ -29,8 +29,12 @@ const MONSTROS = new Set([
   "minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager_v2", "minecraft:drowned", "minecraft:skeleton",
   "minecraft:stray", "minecraft:bogged", "minecraft:spider", "minecraft:cave_spider", "minecraft:creeper",
   "minecraft:slime", "minecraft:witch", "minecraft:enderman", "minecraft:phantom", "minecraft:silverfish",
-  "cl:mumia", "cl:escorpiao", "cl:golem_areia", "cl:farao",
+  "cl:mumia", "cl:escorpiao", "cl:golem_areia", "cl:farao", "cl:slime_ceu", "cl:slime_ender", "cl:terracubo",
+  "cl:creeper_bebe", "cl:enderman_bebe", "cl:esqueleto_bebe", "cl:esqueleto_errante_bebe",
 ]);
+const EVOLUIDO = /^cl:(\w+_evoluid[oa]|esqueleto_chefe)$/;
+const daLista = (tipo: string, familia: string): boolean =>
+  familia === "monster" ? MONSTROS.has(tipo) || EVOLUIDO.test(tipo) : familia === "evoluido" ? EVOLUIDO.test(tipo) : tipo.split(":")[1] === familia;
 
 const titulo = (id: string): RawMessage => ({ translate: `cl.missao.${id}.titulo` });
 
@@ -346,7 +350,7 @@ export function registrarMissoes(): void {
     const matador = damageSource.damagingEntity;
     if (!(matador instanceof Player)) return;
     const tipo = deadEntity.typeId;
-    let ehDaFamilia = (familia: string): boolean => familia === "monster" && MONSTROS.has(tipo);
+    let ehDaFamilia = (familia: string): boolean => daLista(tipo, familia);
     try {
       const familiaOk = (familia: string) => deadEntity.matches({ families: [familia] });
       familiaOk("monster"); // testa se a entidade ainda responde

@@ -83,6 +83,7 @@ export const PROPS = {
   boasVindasVista: `${NS}:boas_vindas_vista`, // jogador
   naveColocada: `${NS}:nave_colocada`, // mundo
   naveChunk: `${NS}:nave_chunk`, // mundo: "cx,cz" do chunk da nave
+  naveObra: `${NS}:nave_obra`, // mundo: JSON com a origem do avião enquanto ele não está montado (1.64.0)
   sementeRelevo: `${NS}:semente_relevo`, // mundo
   alturasCidades: `${NS}:alturas_cidades`, // 1.15.1: altura do chão de cada cidade no mundo normal
   piramidesPostas: `${NS}:piramides_postas`, // 1.15.0: pirâmides já postas no mundo normal ("x,z" do canto)
@@ -94,6 +95,7 @@ export const PROPS = {
   reparos: `${NS}:reparos`, // mundo: sistemas da nave já consertados, separados por vírgula
   naveLocal: `${NS}:nave_local`, // mundo: JSON { dim, x, y, z } do Painel da Nave (para a Bússola do Avião)
   final: `${NS}:final`, // mundo: dia em que a nave decolou (Fase 10); daí em diante é o modo infinito
+  decolou: `${NS}:decolou`, // jogador: já viu a decolagem até o fim e ganhou a Sacola Lendária (1.64.0)
   nucleoSalto: `${NS}:nucleo_salto`, // mundo: true quando o Núcleo de Salto (da Lua, 1.6.1) foi instalado no Painel da Nave
   diarioRecebido: `${NS}:diario_recebido`, // jogador
   historiaLida: `${NS}:historia_lida`, // jogador: já viu a história do começo no Diário (1.4.0)
@@ -110,7 +112,7 @@ export const PROPS = {
   regraRegen: `${NS}:regra_regen`, // mundo: regeneração natural já desligada (Hunger Overhaul)
   capsulaDia: `${NS}:capsula_dia`, // mundo: dia da última cápsula de carga
   capsulaProxima: `${NS}:capsula_proxima`, // mundo: quando cai a próxima (dia × 24000 + hora), 1.59.0
-  capsulas: `${NS}:capsulas`, // mundo: JSON com as cápsulas ainda não encontradas
+  capsulas: `${NS}:capsulas`, // mundo: JSON com as últimas cápsulas e quem já achou cada uma
   olharDesligado: `${NS}:olhar_desligado`, // jogador: esconde o "o que estou olhando" da barra de ação
   reabastecerDesligado: `${NS}:reabastecer_desligado`, // jogador: não repõe o item da mão sozinho
 } as const;
@@ -199,7 +201,7 @@ export const MUNDO_PLANO = {
 
 // Minérios espalhados por script em cada chunk do mundo plano (scripts/mundo/minerios.ts).
 // veios = quantos por chunk; tamanho = blocos por veio (aprox.); y = faixa de altura.
-// Só substituem pedra e ardósia; abaixo de y = 0 sai a versão de ardósia do minério.
+// Só substituem pedra, ardósia e arenito (o mapa plano é quase todo de arenito).
 // 1.16.0: sem minério do Minecraft (ferro, carvão, diamante... só pela peneira, como no Crash Landing). Ficam só o
 // mármore e o calcário do Chisel, que trocam pedra ou arenito.
 export const MINERIOS: ReadonlyArray<{ minerio: string; bloco: string; veios: number; tamanho: number; yMin: number; yMax: number }> = [
@@ -1297,7 +1299,7 @@ export const GOLEM_AREIA = {
 // Faraó Amaldiçoado, o chefe (scripts/mundo/farao.ts). Acorda ao tocar no Ídolo Amaldiçoado à noite.
 export const FARAO = {
   raioAlvo: 28, // só age com jogador a até tantos blocos
-  invocarCadaTicks: 240, // chama múmias e escorpiões
+  invocarCadaTicks: 240, // chama múmias
   invocarQtd: 3,
   maxServos: 8, // não chama mais se já houver tantos servos a até 20 blocos
   rajadaCadaTicks: 140, // rajada de areia: empurra, cega e fere quem está perto

@@ -3,6 +3,7 @@ import { DADOS_F59 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
+import { nascerDoAddon } from "../util/nascer.js";
 import { toqueNovo } from "../util/toque.js";
 
 /*
@@ -175,7 +176,8 @@ export function soltarDoLaco(j: Player, b: Block, face: Direction): boolean {
   const g = laco && lerLaco(laco);
   if (!c || !laco || !g) return false;
   const o = FACE[face];
-  const e = b.dimension.spawnEntity(g.t, { x: b.x + o.x + 0.5, y: b.y + o.y, z: b.z + o.z + 0.5 }, g.bebe ? { spawnEvent: "minecraft:entity_born" } : undefined);
+  // nascerDoAddon: sem a marca, a regra do dia apagava o monstro solto na superfície (1.64.0)
+  const e = nascerDoAddon(b.dimension, g.t, { x: b.x + o.x + 0.5, y: b.y + o.y, z: b.z + o.z + 0.5 }, g.bebe ? "minecraft:entity_born" : undefined);
   if (g.n) e.nameTag = g.n;
   laco.setDynamicProperty("cl:laco", undefined);
   laco.setLore([]);

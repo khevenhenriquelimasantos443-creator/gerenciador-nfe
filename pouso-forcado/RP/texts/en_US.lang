@@ -356,7 +356,7 @@ cl.historia.0.titulo=The crash
 cl.historia.0.0=Your ship crashed on a desert planet, with no water and no one around. The hull held together and became your shelter: inside there is light, the cockpit and a chest with what is left of the cargo.
 cl.historia.0.1=Four systems burned in the crash: §6hull§r, §6flight computer§r, §6fuel§r and §6engine§r. No one is coming for you. The only way out is to repair the ship and take off.
 cl.historia.1.titulo=First days
-cl.historia.1.0=Take the §bWater Condenser§r from the plane's chest and place it: it pulls water from the air. Plant the saplings and make your first tools.
+cl.historia.1.0=Drink the bowls of water in the plane's chest. As soon as you have iron, glass and a bucket, craft the §bWater Condenser§r and place it: it pulls water from the air. Plant the saplings and make your first tools.
 cl.historia.1.1=There is no ore and no stone here: under the sand there is only sandstone. In the §6sieve§r, dirt drops pebbles (4 = 1 cobblestone); with the §6hammer§r, cobblestone turns into gravel, gravel into sand and sand into dust; sieved, they drop ores, seeds and more.
 cl.historia.1.2=Follow this Journal: each quest teaches the next step and gives a reward.
 cl.historia.2.titulo=Water, heat and thirst

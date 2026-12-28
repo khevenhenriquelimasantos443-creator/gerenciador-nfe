@@ -12,6 +12,7 @@ import { rf } from "../util/energia.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { maoDe } from "../util/jogadores.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, saida, tirar } from "../util/maquina.js";
+import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
 import { adubar, bloco, madura, quebrar, recolher, SEMENTES } from "./mfr.js";
 import { gerador } from "./mekanism_extra.js";
@@ -305,7 +306,7 @@ const geradorEnergizado: BlockCustomComponent = {
           const lugar = bloco(b.dimension, p);
           if (!lugar?.isAir || !lugar.above()?.isAir) continue;
           try {
-            b.dimension.spawnEntity(g.alma as never, p).addTag(GERADO);
+            nascerDoAddon(b.dimension, g.alma, p).addTag(GERADO); // 1.64.0: a regra do dia apagava os da superfície
           } catch {
             // criatura que não nasce nesta dimensão
           }
@@ -861,7 +862,7 @@ export function registrarEnderIO9(): void {
       const o: Record<string, Vector3> = { Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, East: { x: 1, y: 0, z: 0 }, West: { x: -1, y: 0, z: 0 } };
       const d = o[blockFace] ?? { x: 0, y: 1, z: 0 };
       try {
-        b.dimension.spawnEntity(alma as never, { x: b.x + 0.5 + d.x, y: b.y + d.y + (d.y < 0 ? -1 : 0), z: b.z + 0.5 + d.z });
+        nascerDoAddon(b.dimension, alma, { x: b.x + 0.5 + d.x, y: b.y + d.y + (d.y < 0 ? -1 : 0), z: b.z + 0.5 + d.z });
       } catch {
         return;
       }

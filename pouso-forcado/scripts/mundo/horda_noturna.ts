@@ -1,5 +1,5 @@
 import { duasLinhas } from "../jogador/hud.js";
-import { Difficulty, Entity, EntityInitializationCause, GameMode, Player, system, world } from "@minecraft/server";
+import { Difficulty, Entity, EntityInitializationCause, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { FAMILIA_RESISTE_SOL, HORDA, PROPS } from "../config.js";
 import { alturaDaSuperficie } from "./tipo.js";
 import { chunkDaNave, sementeDoMundo } from "../util/aleatorio.js";
@@ -175,7 +175,27 @@ function enterrarNaAreia(): void {
   }
 }
 
+// Slime com a marca DO_ADDON (o do barril, por exemplo) que se divide: os filhotes nascem sem ela e sumiam de dia (1.64.0).
+const SE_DIVIDEM = ["minecraft:slime", "minecraft:magma_cube", "cl:slime_ceu", "cl:slime_ender", "cl:terracubo"];
+let divididos: { onde: Vector3; ate: number }[] = [];
+function marcarFilhotes(): void {
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+    try {
+      if (deadEntity.hasTag(DO_ADDON)) divididos.push({ onde: deadEntity.location, ate: system.currentTick + 60 });
+    } catch {
+      // já saiu do mundo
+    }
+  }, { entityTypes: SE_DIVIDEM });
+  world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+    if (!divididos.length || cause !== EntityInitializationCause.Born || !entity.isValid || !SE_DIVIDEM.includes(entity.typeId)) return;
+    divididos = divididos.filter((d) => d.ate >= system.currentTick);
+    const { x, y, z } = entity.location;
+    if (divididos.some(({ onde }) => Math.hypot(onde.x - x, onde.y - y, onde.z - z) <= 6)) entity.addTag(DO_ADDON);
+  });
+}
+
 export function registrarHordaNoturna(): void {
+  marcarFilhotes();
   intervalo("horda", () => {
     if (world.getDifficulty() === Difficulty.Peaceful) return;
     avisoDeHorda();

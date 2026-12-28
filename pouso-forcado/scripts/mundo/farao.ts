@@ -11,7 +11,7 @@ import { nascerDoAddon } from "../util/nascer.js";
  * - Acorda quando alguém toca no Ídolo Amaldiçoado (receita: ouro, faixas de múmia e arenito
  *   talhado) À NOITE; o ídolo some e, depois de um estrondo, ele sobe da areia. Só um por vez.
  * - Tem barra de chefe (minecraft:boss), 300 de vida, não queima no sol e não é empurrado.
- * - A cada FARAO.invocarCadaTicks chama múmias e escorpiões em volta.
+ * - A cada FARAO.invocarCadaTicks chama múmias em volta.
  * - A cada FARAO.rajadaCadaTicks solta uma rajada de areia: quem está a até FARAO.rajadaRaio
  *   blocos é ferido, empurrado para longe e fica cego por 3 s.
  * - Abaixo de metade da vida chama uma tempestade de areia (uma vez).

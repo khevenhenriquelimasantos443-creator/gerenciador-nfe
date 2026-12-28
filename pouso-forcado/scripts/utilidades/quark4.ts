@@ -4,6 +4,7 @@ import {
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
 import { toqueNovo } from "../util/toque.js";
 
@@ -475,7 +476,7 @@ function pegarSlime(j: Player, e: Entity): boolean {
 }
 function soltarSlime(j: Player, b: Block, face: Direction): void {
   const o = FACE[face];
-  b.dimension.spawnEntity("minecraft:slime", { x: b.x + o.x + 0.5, y: b.y + o.y, z: b.z + o.z + 0.5 }, { spawnEvent: "spawn_small" });
+  nascerDoAddon(b.dimension, "minecraft:slime", { x: b.x + o.x + 0.5, y: b.y + o.y, z: b.z + o.z + 0.5 }, "spawn_small");
   if (!criativo(j)) porNaMao(j, new ItemStack("minecraft:bucket", 1));
 }
 

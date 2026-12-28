@@ -2,7 +2,7 @@
 // Rodar no console do servidor (tools/testar-servidor.mjs explica):
 //   execute positioned <x> 46 <z> run gametest run pouso:<nome>
 // Cada teste usa a estrutura pouso:vazio (8x6x8, chão de pedra em y 0). Coordenadas relativas a ela.
-import { BlockPermutation, BlockVolume, Direction, EnchantmentTypes, EquipmentSlot, GameMode, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Direction, EnchantmentTypes, EquipmentSlot, GameMode, ItemStack, Potions, system, world } from "@minecraft/server";
 import { register } from "@minecraft/server-gametest";
 
 const log = (m) => console.warn(`[TESTE] ${m}`);
@@ -15,7 +15,7 @@ const quantos = (j, id) => {
 function teste(nome, ticks, fn) {
   register("pouso", nome, (t) => {
     try {
-      fn(t);
+      fn(t)?.catch?.((e) => t.fail(`${e}`)); // a função pode ser async (com await t.idle(ticks))
     } catch (e) {
       t.fail(`${e}`);
     }
@@ -23,6 +23,19 @@ function teste(nome, ticks, fn) {
     .structureName("pouso:vazio")
     .maxTicks(ticks);
 }
+// Pergunta algo ao espião, que roda dentro do add-on (tools/teste/espiao.js): dados salvos e funções que daqui não se veem.
+const perguntas = new Map();
+system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+  if (id !== "espiao:resposta") return;
+  const [n, r] = JSON.parse(message);
+  perguntas.get(n)?.(r);
+  perguntas.delete(n);
+});
+const espiar = (codigo, j) => new Promise((certo, errado) => {
+  const n = perguntas.size + Math.random();
+  perguntas.set(n, (r) => (r.erro ? errado(new Error(`espião: ${r.erro} em ${codigo.slice(0, 80)}`)) : certo(r.v)));
+  system.sendScriptEvent("espiao:pergunta", JSON.stringify([n, j?.id, codigo]));
+});
 // O chão da estrutura fica em y 1: o robô nasce em cima dele (em y 1 ele às vezes sufocava dentro da pedra).
 const robo = (t, pos = { x: 1, y: 1, z: 1 }) => t.spawnSimulatedPlayer({ ...pos, y: Math.max(pos.y, 2) }, "Robo", GameMode.Survival);
 
@@ -4247,4 +4260,244 @@ teste("guardar_corpo", 300, (t) => {
     t.assert(r.voltou === "cl:picareta_ferro" && r.igual, "a ferramenta Vinculada à Alma não voltou igual");
     t.succeed();
   });
+});
+
+// 1.64.0: consertos da sobrevivência. Garrafas no condensador, dobro do Condensador Avançado, barril com restos de 0,1, poção que
+// não é água, ovos, tigela do Camel Pack e organizador na fornalha.
+teste("sobrevivencia", 1400, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, r = {};
+  const usarEm = (slot, p) => { j.selectedSlotIndex = slot; j.lookAtBlock(p); j.useItemInSlotOnBlock(slot, p, Direction.Up); };
+  // O que demora começa já: o barril (50 s) e o Condensador Avançado (10 s).
+  t.setBlockType("cl:barril_madeira", { x: 1, y: 2, z: 1 });
+  t.setBlockPermutation(BlockPermutation.resolve("cl:condensador_avancado", { "cl:nivel": 4 }), { x: 6, y: 2, z: 6 });
+  t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": 5 }), { x: 5, y: 2, z: 6 });
+  t.setBlockType("minecraft:chest", { x: 7, y: 2, z: 6 });
+  for (let k = 0; k < 8; k++) t.getBlock({ x: 7, y: 2, z: 6 }).getComponent("minecraft:inventory").container.setItem(k, new ItemStack("minecraft:bucket", 1));
+  await t.idle(20);
+  inv.clearAll();
+  inv.setItem(1, new ItemStack("minecraft:rotten_flesh", 10));
+  for (let k = 0; k < 10; k++) { usarEm(1, { x: 1, y: 2, z: 1 }); await t.idle(12); }
+  r.restosNaMao = quantos(j, "minecraft:rotten_flesh");
+  // Condensador cheio e 3 garrafas de vidro: 3 doses de água boa, nenhuma garrafa perdida.
+  t.setBlockPermutation(BlockPermutation.resolve("cl:condensador_agua", { "cl:cheio": true }), { x: 3, y: 2, z: 1 });
+  inv.setItem(2, new ItemStack("minecraft:glass_bottle", 3));
+  usarEm(2, { x: 3, y: 2, z: 1 });
+  await t.idle(5);
+  r.condensador = [quantos(j, "cl:agua_boa"), quantos(j, "minecraft:glass_bottle"), quantos(j, "minecraft:potion")];
+  // Organizador na fornalha: nada muda de lugar.
+  t.setBlockType("minecraft:furnace", { x: 5, y: 2, z: 1 });
+  const forno = t.getBlock({ x: 5, y: 2, z: 1 }).getComponent("minecraft:inventory").container;
+  forno.setItem(2, new ItemStack("minecraft:stick", 3));
+  inv.setItem(3, new ItemStack("cl:organizador", 1));
+  usarEm(3, { x: 5, y: 2, z: 1 });
+  await t.idle(8);
+  r.fornalha = forno.getItem(2)?.typeId;
+  // Ovos: a pilha solta perto de uma galinha fica.
+  t.spawn("minecraft:chicken", { x: 1, y: 2, z: 6 });
+  const l = t.worldLocation({ x: 1.5, y: 2, z: 6.5 });
+  for (let k = 0; k < 6; k++) t.getDimension().spawnItem(new ItemStack("minecraft:egg", 16), l);
+  await t.idle(10);
+  r.ovos = t.getDimension().getEntities({ type: "minecraft:item", location: l, maxDistance: 3 }).map((e) => e.getComponent("minecraft:item").itemStack).filter((i) => i.typeId === "minecraft:egg").reduce((n, i) => n + i.amount, 0);
+  // Tigela do Camel Pack com a mochila cheia.
+  for (let k = 0; k < inv.size; k++) inv.setItem(k, new ItemStack("minecraft:dirt", 64));
+  inv.setItem(0, new ItemStack("cl:agua_boa", 2));
+  j.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Chest, new ItemStack("cl:camel_pack", 1));
+  j.selectedSlotIndex = 0;
+  j.isSneaking = true;
+  j.useItemInSlot(0);
+  await t.idle(5);
+  j.isSneaking = false;
+  r.tigela = quantos(j, "minecraft:bowl") + t.getDimension().getEntities({ type: "minecraft:item", location: j.location, maxDistance: 4 }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:bowl").length;
+  j.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Chest, undefined);
+  await t.idle(20);
+  // Poção com efeito não desidrata; a garrafa de água (salgada) desidrata.
+  const sede = () => espiar(`[M["jogador/sede"].lerSede(j), M["jogador/sede"].desidratacao(j)]`, j);
+  for (const [nome, efeito] of [["pocao", "minecraft:fire_resistance"], ["agua", "minecraft:water"]]) {
+    inv.clearAll();
+    inv.setItem(0, Potions.resolve(efeito, "Consume"));
+    await espiar(`(j.setDynamicProperty("cl:hidratacao", 50), j.setDynamicProperty("cl:desidrata", undefined))`, j);
+    j.useItemInSlot(0);
+    await t.idle(60);
+    r[nome] = [...(await sede()), quantos(j, "minecraft:potion")];
+  }
+  await t.idle(100);
+  r.avancado = [...Array(8).keys()].filter((k) => t.getBlock({ x: 7, y: 2, z: 6 }).getComponent("minecraft:inventory").container.getItem(k)?.typeId === "minecraft:water_bucket").length;
+  r.carga = t.getBlock({ x: 5, y: 2, z: 6 }).permutation.getState("cl:carga");
+  log(`sobrevivencia: ${JSON.stringify(r)}`);
+  await t.idle(850);
+  r.barril = t.getBlock({ x: 1, y: 2, z: 1 }).permutation.getState("cl:conteudo");
+  log(`sobrevivencia: ${JSON.stringify(r)}`);
+  t.assert(r.restosNaMao === 0 && r.barril === 2, `barril: ${r.barril}`);
+  t.assert(String(r.condensador) === "3,0,0", `condensador: ${r.condensador}`);
+  t.assert(r.fornalha === "minecraft:stick", `organizador mexeu na fornalha: ${r.fornalha}`);
+  t.assert(r.ovos === 96, `ovos: ${r.ovos}`);
+  t.assert(r.tigela === 1, `tigela: ${r.tigela}`);
+  t.assert(r.pocao[2] === 0 && r.pocao[0] <= 50 && r.pocao[1] === 0, `poção: ${r.pocao}`);
+  t.assert(r.agua[2] === 0 && r.agua[1] > 0, `garrafa de água: ${r.agua}`);
+  // 2 baldes e 1 E por ciclo (até aqui passaram 1 ou 2 ciclos de 10 s).
+  t.assert(r.carga < 5 && r.avancado === 2 * (5 - r.carga), `Condensador Avançado: ${r.avancado} baldes, carga ${r.carga}`);
+  t.succeed();
+});
+
+// 1.64.0: o Saco de Dormir leva ao amanhecer do dia seguinte, sem voltar o calendário (hordas, cápsulas e "noites" contam por ele).
+teste("saco_dormir", 400, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, r = {};
+  world.setAbsoluteTime(5 * 24000 + 14000);
+  await t.idle(20);
+  for (const e of t.getDimension().getEntities({ families: ["monster"] })) e.remove();
+  r.antes = [world.getDay(), world.getTimeOfDay()];
+  inv.setItem(0, new ItemStack("cl:saco_dormir", 1));
+  j.selectedSlotIndex = 0;
+  j.useItemInSlot(0);
+  await t.idle(40);
+  r.depois = [world.getDay(), world.getTimeOfDay()];
+  const saco = inv.getItem(0);
+  r.gasto = saco?.getComponent("minecraft:durability")?.damage;
+  log(`saco_dormir: ${JSON.stringify(r)}`);
+  t.assert(r.depois[0] === 6 && r.depois[1] < 100, `foi do dia ${r.antes} para ${r.depois}`);
+  t.succeed();
+});
+
+// 1.64.0: de dia, os filhotes de um slime posto pelo add-on não somem.
+teste("slime_dia", 300, async (t) => {
+  const j = robo(t, { x: 1.5, y: 2, z: 1.5 });
+  world.setTimeOfDay(3000);
+  await t.idle(20);
+  const dim = t.getDimension(), l = t.worldLocation({ x: 4.5, y: 2, z: 4.5 }), r = {};
+  const s = dim.spawnEntity("minecraft:slime", l, { spawnEvent: "spawn_large" });
+  s.addTag("cl:do_addon");
+  const ouvir = world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+    if (entity.isValid && entity.typeId === "minecraft:slime") (r.causas ??= []).push(cause);
+  });
+  await t.idle(20);
+  s.applyDamage(1000);
+  await t.idle(60);
+  world.afterEvents.entitySpawn.unsubscribe(ouvir);
+  r.filhotes = dim.getEntities({ type: "minecraft:slime", location: l, maxDistance: 12 }).length;
+  log(`slime_dia: ${JSON.stringify(r)}`);
+  t.assert(r.filhotes >= 2, `filhotes: ${r.filhotes}`);
+  t.succeed();
+});
+
+// 1.64.0: a cápsula só cai onde a gaiola cabe, a próxima só é marcada com esta no chão e cada jogador que chega ganha a sua vez.
+teste("capsula", 700, async (t) => {
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 }), j2 = robo(t, { x: 5.5, y: 2, z: 3.5 }), dim = t.getDimension(), r = {};
+  const p = { x: Math.floor(j.location.x), y: Math.floor(j.location.y), z: Math.floor(j.location.z) };
+  await world.tickingAreaManager.createTickingArea("capsula", { dimension: dim, from: { x: p.x - 52, y: 40, z: p.z - 52 }, to: { x: p.x + 52, y: 60, z: p.z + 52 } });
+  await t.idle(20);
+  const topo = (x, z) => dim.getTopmostBlock({ x, z })?.y;
+  // Um baú a cada 3 blocos em toda a volta: nenhum lugar livre, então ela não cai.
+  const baus = [];
+  for (let x = p.x - 50; x <= p.x + 50; x += 3) for (let z = p.z - 50; z <= p.z + 50; z += 3) {
+    if (Math.hypot(x - p.x, z - p.z) < 14) continue;
+    const y = topo(x, z);
+    if (y === undefined) continue;
+    dim.getBlock({ x, y: y + 1, z }).setType("minecraft:chest");
+    baus.push({ x, y: y + 1, z });
+  }
+  r.baus = baus.length;
+  r.semLugar = await espiar(`M["mundo/capsulas"].derrubarCapsula(j)`, j);
+  for (const b of baus) dim.getBlock(b).setType("minecraft:air");
+  const antes = await espiar(`world.getDynamicProperty("cl:capsulas") ?? "[]"`);
+  // A hora chegou: cai sozinha no máximo em 10 s, mais 3 s de queda.
+  await espiar(`(world.setDynamicProperty("cl:capsula_dia", undefined), world.setDynamicProperty("cl:capsula_proxima", 1))`);
+  let lista = [];
+  for (let k = 0; k < 60 && !lista.length; k++) {
+    await t.idle(5);
+    const agora = await espiar(`world.getDynamicProperty("cl:capsulas") ?? "[]"`);
+    if (agora === antes) r.marcadaAntes = (await espiar(`world.getDynamicProperty("cl:capsula_proxima")`)) !== 1;
+    else lista = JSON.parse(agora);
+  }
+  const c = lista.at(-1);
+  r.caiu = c && dim.getBlock({ x: c.x, y: c.y + 1, z: c.z })?.typeId;
+  r.proxima = await espiar(`world.getDynamicProperty("cl:capsula_proxima")`);
+  const ANIMAIS = ["cow", "sheep", "chicken", "pig", "rabbit"].map((n) => `minecraft:${n}`);
+  r.animais = c && dim.getEntities({ location: c, maxDistance: 10 }).filter((e) => ANIMAIS.includes(e.typeId)).length;
+  if (c) {
+    j.teleport({ x: c.x + 0.5, y: c.y + 4, z: c.z + 0.5 });
+    await t.idle(210);
+    j2.teleport({ x: c.x + 0.5, y: c.y + 4, z: c.z + 0.5 });
+    await t.idle(210);
+    r.acharam = JSON.parse(await espiar(`world.getDynamicProperty("cl:capsulas")`)).at(-1).q?.length;
+  }
+  world.tickingAreaManager.removeTickingArea("capsula");
+  log(`capsula: ${JSON.stringify(r)}`);
+  t.assert(r.semLugar === false, "caiu no meio dos baús");
+  t.assert(r.caiu === "minecraft:barrel" && r.animais >= 2 && !r.marcadaAntes && r.proxima > 1, "queda");
+  t.assert(r.acharam === 2, `acharam: ${r.acharam}`);
+  t.succeed();
+});
+
+// 1.64.0: a névoa da tempestade não fica com quem saiu do planeta. (O /fog não se lê por script: olha a marca do próprio sistema.)
+// A decolagem: missão e Sacola Lendária para cada jogador que vê até o fim, mesmo num mundo que já "decolou".
+teste("decolagem", 1500, async (t) => {
+  const a = robo(t, { x: 3.5, y: 2, z: 3.5 }), b = robo(t, { x: 5.5, y: 2, z: 3.5 }), r = {};
+  t.setBlockType("cl:painel_nave", { x: 1, y: 2, z: 1 });
+  const p = t.worldBlockLocation({ x: 1, y: 2, z: 1 });
+  await espiar(`world.setDynamicProperty("cl:final", 3)`); // o mundo fechou no meio da primeira cena
+  const antes = `JSON.stringify({ v: 2, f: M["missoes/lista"].MISSOES.map((m) => m.id).filter((id) => !id.startsWith("fn_")), pl: [], c: {}, d: {}, e: [] })`;
+  await espiar(`j.setDynamicProperty("cl:missoes", ${antes})`, a);
+  await espiar(`(j.setDynamicProperty("cl:missoes", ${antes}), j.setDynamicProperty("cl:decolou", true))`, b);
+  await espiar(`M["mundo/decolagem"].decolar(world.getDimension("overworld").getBlock(${JSON.stringify(p)}))`);
+  await t.idle(1300);
+  for (const [nome, j] of [["a", a], ["b", b]]) {
+    r[nome] = [await espiar(`M["missoes/progresso"].lerEstado(j).f.includes("fn_decolar")`, j), quantos(j, "cl:sacola_lendaria")];
+  }
+  log(`decolagem: ${JSON.stringify(r)}`);
+  t.assert(r.a[0] && r.b[0], "a missão não contou");
+  t.assert(r.a[1] - r.b[1] === 1, `sacolas: ${r.a[1]} e ${r.b[1]}`);
+  t.succeed();
+});
+
+// 1.64.0: o mundo fechou antes de o avião ficar de pé. Ao voltar, ele é montado onde ia ser.
+teste("aviao_retomado", 900, async (t) => {
+  const p = t.worldBlockLocation({ x: 4, y: 2, z: 4 }), dim = t.getDimension(), r = {};
+  const o = { x: p.x + 20, y: p.y - 3, z: p.z + 10 };
+  await espiar(`world.setDynamicProperty("cl:nave_obra", JSON.stringify({ ...${JSON.stringify(o)}, t: world.getAbsoluteTime() }))`);
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 });
+  for (let k = 0; k < 80 && r.obra !== null; k++) { await t.idle(10); r.obra = (await espiar(`world.getDynamicProperty("cl:nave_obra") ?? null`)); }
+  j.teleport({ x: o.x + 77, y: o.y + 30, z: o.z + 32 });
+  await t.idle(40);
+  r.painel = dim.getBlock({ x: o.x + 77, y: o.y + 3, z: o.z + 32 })?.typeId;
+  const bau = dim.getBlock({ x: o.x + 64, y: o.y + 3, z: o.z + 34 })?.getComponent("minecraft:inventory")?.container;
+  r.itens = bau && bau.size - bau.emptySlotsCount;
+  r.local = await espiar(`world.getDynamicProperty("cl:nave_local")`);
+  log(`aviao_retomado: ${JSON.stringify(r)}`);
+  t.assert(r.obra === null && r.painel === "cl:painel_nave" && r.itens >= 9 && !!r.local, "o avião não foi montado");
+  t.succeed();
+});
+
+// 1.64.0: o Diário não cobra de novo uma missão que a Caixa de Entrega já entregou, e prêmio que não empilha sai inteiro.
+teste("entrega_dupla", 300, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 3.5 }), r = {};
+  const inv = j.getComponent("minecraft:inventory").container;
+  await t.idle(60);
+  inv.clearAll();
+  // Um jogador com tudo feito menos "sucata" (entregar 18 pepitas de ferro).
+  await espiar(`j.setDynamicProperty("cl:missoes", JSON.stringify({ v: 2, f: M["missoes/lista"].MISSOES.map((m) => m.id).filter((id) => id !== "sucata"), pl: [], c: {}, d: {}, e: [] }))`, j);
+  inv.setItem(0, new ItemStack("minecraft:iron_nugget", 64));
+  r.primeira = await espiar(`M["missoes/progresso"].entregar(j, "sucata")`, j);
+  r.pepitas1 = quantos(j, "minecraft:iron_nugget");
+  r.segunda = await espiar(`M["missoes/progresso"].entregar(j, "sucata")`, j);
+  r.pepitas2 = quantos(j, "minecraft:iron_nugget");
+  r.sacolas = quantos(j, "cl:sacola_boa");
+  // 2 baldes de combustível (não empilham) e 100 pedras de uma vez.
+  await espiar(`M["missoes/progresso"].darItens(j, [{ item: "cl:balde_combustivel", quantidade: 2 }, { item: "minecraft:cobblestone", quantidade: 100 }])`, j);
+  r.baldes = quantos(j, "cl:balde_combustivel");
+  r.pedras = quantos(j, "minecraft:cobblestone");
+  // Mochila cheia e acima do teto do mundo: o prêmio cai, sem erro.
+  for (let k = 0; k < inv.size; k++) inv.setItem(k, new ItemStack("minecraft:dirt", 64));
+  const { x, z } = j.location;
+  j.teleport({ x, y: 330, z });
+  await t.idle(2);
+  r.alto = await espiar(`(M["missoes/progresso"].darItens(j, [{ item: "minecraft:diamond", quantidade: 3 }]), j.location.y > 319)`, j);
+  await t.idle(5);
+  r.diamantes = t.getDimension().getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond").reduce((n, e) => n + e.getComponent("minecraft:item").itemStack.amount, 0);
+  log(`entrega_dupla: ${JSON.stringify(r)}`);
+  t.assert(r.primeira && r.segunda && r.pepitas1 === 46 && r.pepitas2 === 46 && r.sacolas === 1, "entrega");
+  t.assert(r.baldes === 2 && r.pedras === 100, `prêmio: ${r.baldes} baldes, ${r.pedras} pedras`);
+  t.assert(r.alto && r.diamantes === 3, `no alto: ${r.diamantes}`);
+  t.succeed();
 });

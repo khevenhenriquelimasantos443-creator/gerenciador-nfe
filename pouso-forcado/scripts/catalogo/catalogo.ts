@@ -209,7 +209,7 @@ function montar(): Receita[] {
   for (const [item, x] of Object.entries(CADINHO.entradas)) {
     r.push({
       maquina: nomeDe(IDS.cadinho), maquinaId: IDS.cadinho, entradas: [{ item, qtd: 1 }], saidas: [{ item: balde[x.fluido], qtd: 1 }],
-      nota: { translate: "cl.catalogo.cadinho", with: [String(x.rende), x.fluido === "lava" ? "lava" : "água", String(x.ocupa)] },
+      nota: { translate: "cl.catalogo.cadinho", with: { rawtext: [{ text: String(x.rende) }, { translate: `tile.${x.fluido === "lava" ? "lava" : "water"}.name` }, { text: String(x.ocupa) }] } },
     });
   }
   for (const folha of FOLHAS.slice(0, 5)) {
