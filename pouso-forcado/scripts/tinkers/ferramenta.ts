@@ -3,6 +3,9 @@ import { TINKERS } from "../config.js";
 import { DADOS_F15 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { gravarJson, lerJson } from "../util/dados.js";
+import { darAoJogador } from "../util/inventario.js";
+import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
 import { maoDe } from "../util/jogadores.js";
 import { intervalo } from "../util/perfil.js";
 import { toqueNovo } from "../util/toque.js";
@@ -448,33 +451,46 @@ export function registrarFerramentas(): void {
   });
   registrarRenascer();
   // 1.30.0: Vinculada à Alma (TC3 soulbound): ao morrer, a ferramenta não fica no chão; volta quando você renasce.
-  const almas = new Map<string, ItemStack[]>();
+  // 1.64.0: fica guardada no mundo (cl:almas:<jogador>); antes, sair do jogo na tela de morte perdia a ferramenta.
+  const chaveAlmas = (id: string) => `cl:almas:${id}`;
+  const devolverAlmas = (j: Player) => {
+    const lista = lerJson<ItemSalvo[]>(world, chaveAlmas(j.id), []);
+    if (!lista.length) return;
+    gravarJson(world, chaveAlmas(j.id), undefined);
+    for (const s of lista) {
+      const it = carregarItem(s);
+      if (it) darAoJogador(j, it);
+    }
+  };
   world.afterEvents.entityDie.subscribe(
     ({ deadEntity }) => {
       if (!(deadEntity instanceof Player)) return;
       const dim = deadEntity.dimension, onde = deadEntity.location, id = deadEntity.id;
       system.runTimeout(() => {
         try {
+          const lista = lerJson<ItemSalvo[]>(world, chaveAlmas(id), []), levados: Entity[] = [];
           for (const e of dim.getEntities({ type: "minecraft:item", location: onde, maxDistance: 4 })) {
             const it = e.getComponent("minecraft:item")?.itemStack;
             if (!it || !ferramentaDe(it.typeId) || !(modsDe(it).alma ?? 0)) continue;
-            almas.set(id, [...(almas.get(id) ?? []), it]);
-            e.remove();
+            const s = salvarItem(it);
+            if (!s) continue;
+            lista.push(s);
+            levados.push(e);
           }
+          if (!levados.length) return;
+          gravarJson(world, chaveAlmas(id), lista);
+          for (const e of levados) e.remove();
+          // Com o renascer imediato ligado, o jogador já voltou.
+          const j = world.getPlayers().find((p) => p.id === id);
+          if (j && (j.getComponent("minecraft:health")?.currentValue ?? 0) > 0) devolverAlmas(j);
         } catch {
-          // chunk descarregado
+          // chunk descarregado: a ferramenta fica no chão, com o resto
         }
       }, 2);
     },
     { entityTypes: ["minecraft:player"] },
   );
-  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-    const lista = almas.get(player.id);
-    if (initialSpawn || !lista) return;
-    almas.delete(player.id);
-    const inv = player.getComponent("minecraft:inventory")?.container;
-    for (const it of lista) if (inv?.addItem(it)) player.dimension.spawnItem(it, player.location);
-  });
+  world.afterEvents.playerSpawn.subscribe(({ player }) => devolverAlmas(player));
   // Pressa (redstone) e Musgo (conserto sozinho) valem com a ferramenta na mão; 1.26.0: e os traços na mão.
   let volta = 0;
   intervalo("tinkers", () => {

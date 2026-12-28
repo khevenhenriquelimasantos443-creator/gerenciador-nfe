@@ -3,7 +3,8 @@ import { THERMAL } from "../config.js";
 import { DADOS_F37, DADOS_F44 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
+import { gravarJson, lerJson } from "../util/dados.js";
+import { carregarItem, comum, ItemSalvo, salvarItem, simples } from "../util/itens.js";
 import { intervalo } from "../util/perfil.js";
 import { toqueNovo } from "../util/toque.js";
 import { ehMochila, espacosDe, NIVEIS } from "./mochila_niveis.js";
@@ -47,18 +48,13 @@ export const mochilaUsadaEmBau = (j: Player) => (usouAgora.get(j.id) ?? -9) >= s
 type Slots = (ItemSalvo | null)[];
 function ler(i: ItemStack): Slots {
   const n = espacosDe(i.typeId);
-  try {
-    const v = i.getDynamicProperty(CONTEUDO);
-    const s = typeof v === "string" ? (JSON.parse(v) as Slots) : [];
-    while (s.length < n) s.push(null);
-    return s;
-  } catch {
-    return Array(n).fill(null);
-  }
+  const s = lerJson<Slots>(i, CONTEUDO, []);
+  while (s.length < n) s.push(null);
+  return s;
 }
 function gravar(inv: Container, slot: number, i: ItemStack, s: Slots): boolean {
   try {
-    i.setDynamicProperty(CONTEUDO, JSON.stringify(s));
+    gravarJson(i, CONTEUDO, s);
     i.setLore([`§7${s.filter(Boolean).length}/${espacosDe(i.typeId)}`]);
     inv.setItem(slot, i);
     return true;
@@ -76,7 +72,6 @@ function melhoriasDe(i: ItemStack, s: Slots): string[] {
   }
   return r;
 }
-const simples = (x: ItemSalvo | null) => !!x && !x.nome && !x.lore && !x.dp && !x.dano && !x.enc;
 const maxDe = (id: string) => {
   try {
     return new ItemStack(id, 1).maxAmount;
@@ -120,7 +115,8 @@ function puxar(inv: Container, s: Slots, passa: (id: string) => boolean): boolea
   let mudou = false;
   for (let k = 9; k < inv.size; k++) {
     const it = inv.getItem(k);
-    if (!it || !passa(it.typeId) || ehMochila(it.typeId) || salvarItem(it)?.dp || it.nameTag) continue;
+    // 1.64.0: só item comum. Encantado, gasto, com texto ou com algo dentro (bolsa, shulker, célula) voltava novo e vazio.
+    if (!it || !passa(it.typeId) || ehMochila(it.typeId) || !comum(it)) continue;
     const foi = guardarNa(s, it.typeId, it.amount);
     if (!foi) continue;
     mudou = true;
@@ -221,7 +217,7 @@ function repor(j: Player, inv: Container, s: Slots): boolean {
   let mudou = false;
   for (let k = 0; k < 9; k++) {
     const it = inv.getItem(k);
-    if (!it || it.maxAmount <= 1 || it.amount >= it.maxAmount || it.nameTag || salvarItem(it)?.dp || !temNa(s, it.typeId)) continue;
+    if (!it || it.maxAmount <= 1 || it.amount >= it.maxAmount || !temNa(s, it.typeId) || !comum(it)) continue;
     const veio = tirarDa(s, it.typeId, it.maxAmount - it.amount);
     if (!veio) continue;
     it.amount += veio;
@@ -286,13 +282,12 @@ function noBau(j: Player, slot: number, bau: Container): void {
     for (let k = 0; k < s.length; k++) {
       const x = s[k];
       if (!x || MELHORIAS.has(x.t)) continue;
-      const it = carregarItem(x);
+      if (!bau.emptySlotsCount && !simples(x)) continue; // sem lugar: nem mexe no que está guardado
+      const it = carregarItem(x, j);
       if (!it) continue;
       const sobra = bau.addItem(it);
-      const foi = x.n - (sobra?.amount ?? 0);
-      n += foi;
-      if (sobra) x.n = sobra.amount;
-      else s[k] = null;
+      n += it.amount - (sobra?.amount ?? 0);
+      s[k] = sobra ? salvarItem(sobra, j) : null;
     }
     aviso(j, { translate: "cl.sb.depositou", with: [String(n)] }, 3);
     registrarAcao(j, "deposito_mochila");
@@ -300,7 +295,7 @@ function noBau(j: Player, slot: number, bau: Container): void {
     const tem = new Set(s.filter((x) => x && simples(x) && !MELHORIAS.has(x.t)).map((x) => x!.t));
     for (let k = 0; k < bau.size; k++) {
       const it = bau.getItem(k);
-      if (!it || !tem.has(it.typeId)) continue;
+      if (!it || !tem.has(it.typeId) || !comum(it)) continue;
       const foi = guardarNa(s, it.typeId, it.amount);
       n += foi;
       if (foi >= it.amount) bau.setItem(k, undefined);

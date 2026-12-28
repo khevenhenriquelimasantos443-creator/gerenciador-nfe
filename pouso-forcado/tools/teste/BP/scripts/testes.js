@@ -3990,3 +3990,261 @@ teste("moinho", 1500, (t) => {
     t.succeed();
   });
 });
+
+// ---------- 1.64.0: o que está guardado volta igual ----------
+// Itens com algo que o JSON não descreve: bolsa com 7 diamantes, poção de resistência ao fogo, cama vermelha, 9 estandartes
+// e 5 flechas com efeito. `porEspeciais` põe nos espaços 9 a 13; `faltaDosEspeciais` diz o que o jogador não tem igual.
+const ESPECIAIS = [["bed", 1, 14], ["banner", 9, 4], ["arrow", 5, 13]];
+function porEspeciais(j) {
+  const inv = j.getComponent("minecraft:inventory").container;
+  const bolsa = new ItemStack("minecraft:bundle", 1);
+  bolsa.getComponent("minecraft:inventory").container.addItem(new ItemStack("minecraft:diamond", 7));
+  inv.setItem(9, bolsa);
+  j.runCommand("replaceitem entity @s slot.inventory 1 potion 1 12");
+  ESPECIAIS.forEach(([id, n, d], k) => j.runCommand(`replaceitem entity @s slot.inventory ${k + 2} ${id} ${n} ${d}`));
+}
+function faltaDosEspeciais(j) {
+  const inv = j.getComponent("minecraft:inventory").container, falta = [];
+  let bolsa = false, pocao = false;
+  for (let k = 0; k < inv.size; k++) {
+    const i = inv.getItem(k); // guardado numa variável: ler a bolsa numa expressão só derruba o jogo
+    if (i?.typeId === "minecraft:bundle") {
+      const dentro = i.getComponent("minecraft:inventory").container.getItem(0);
+      bolsa ||= dentro?.typeId === "minecraft:diamond" && dentro.amount === 7;
+    }
+    if (i?.typeId === "minecraft:potion") {
+      const c = i.getComponent("minecraft:potion");
+      pocao ||= c.potionEffectType.id === "minecraft:fire_resistance";
+    }
+  }
+  if (!bolsa) falta.push("bolsa com 7 diamantes");
+  if (!pocao) falta.push("poção de resistência ao fogo");
+  for (const [id, n, d] of ESPECIAIS) {
+    let ok = 0;
+    try { ok = j.runCommand(`testfor @s[hasitem={item=${id},data=${d},quantity=${n}}]`).successCount; } catch { /* não tem */ }
+    if (!ok) falta.push(`${id}:${d}×${n}`);
+  }
+  return falta;
+}
+/** Pega do chão, em volta do jogador, o que caiu. */
+function catar(j, raio = 5) {
+  const inv = j.getComponent("minecraft:inventory").container;
+  for (const e of j.dimension.getEntities({ type: "minecraft:item", location: j.location, maxDistance: raio })) {
+    const i = e.getComponent("minecraft:item")?.itemStack;
+    if (i && !inv.addItem(i)) e.remove();
+  }
+}
+
+// Prateleira (móvel), Túmulo e Cesto.
+teste("guardar_igual", 400, (t) => {
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, r = {};
+  const P = { x: 3, y: 2, z: 1 }, P2 = { x: 5, y: 2, z: 1 }, C = { x: 1, y: 2, z: 5 };
+  t.setBlockType("cl:prateleira", P);
+  t.setBlockType("cl:prateleira", P2);
+  t.setBlockType("cl:cesto", C);
+  const tocar = (b, slot) => { j.selectedSlotIndex = 0; if (slot !== undefined) inv.moveItem(slot, 0, inv); j.lookAtBlock(b); j.interactWithBlock(b, Direction.South); };
+  t.runAfterDelay(10, () => porEspeciais(j));
+  [9, 10, 11, 12].forEach((s, k) => t.runAfterDelay(16 + k * 8, () => tocar(P, s)));
+  t.runAfterDelay(48, () => tocar(P2, 13));
+  t.runAfterDelay(56, () => (r.naPrateleira = faltaDosEspeciais(j).length));
+  [0, 1, 2, 3].forEach((k) => t.runAfterDelay(60 + k * 8, () => { if (inv.getItem(0)) inv.moveItem(0, 20 + k, inv); tocar(P); }));
+  t.runAfterDelay(92, () => { if (inv.getItem(0)) inv.moveItem(0, 24, inv); tocar(P2); });
+  t.runAfterDelay(104, () => {
+    r.movel = faltaDosEspeciais(j);
+    r.onde = { x: Math.floor(j.location.x), y: Math.floor(j.location.y), z: Math.floor(j.location.z) };
+    j.kill();
+  });
+  t.runAfterDelay(130, () => {
+    const b = j.dimension.getBlock(r.onde);
+    r.tumulo = b?.typeId;
+    r.chao = t.getDimension().getEntities({ type: "minecraft:item", location: r.onde, maxDistance: 5 }).length;
+    j.respawn();
+  });
+  t.runAfterDelay(160, () => {
+    const o = t.worldBlockLocation({ x: 0, y: 0, z: 0 }), p = { x: r.onde.x - o.x, y: r.onde.y - o.y, z: r.onde.z - o.z };
+    r.vazio = inv.emptySlotsCount === inv.size;
+    j.teleport(t.worldLocation({ x: p.x + 0.5, y: p.y, z: p.z + 2.5 }));
+    j.lookAtBlock(p);
+    j.interactWithBlock(p, Direction.South);
+  });
+  t.runAfterDelay(180, () => {
+    catar(j);
+    r.doTumulo = faltaDosEspeciais(j);
+    // Cesto: tudo jogado em cima dele.
+    for (let k = 0; k < inv.size; k++) {
+      const i = inv.getItem(k);
+      if (!i) continue;
+      t.spawnItem(i, { x: C.x + 0.5, y: C.y + 1.2, z: C.z + 0.5 });
+      inv.setItem(k, undefined);
+    }
+  });
+  t.runAfterDelay(260, () => {
+    r.noCesto = t.getDimension().getEntities({ type: "minecraft:item", location: t.worldLocation({ x: C.x + 0.5, y: C.y + 1, z: C.z + 0.5 }), maxDistance: 2 }).length;
+    j.teleport(t.worldLocation({ x: 2.5, y: 2, z: 5.5 }));
+    j.lookAtBlock(C);
+    r.quebrou = j.breakBlock(C, Direction.East);
+  });
+  t.runAfterDelay(380, () => {
+    catar(j);
+    r.doCesto = faltaDosEspeciais(j);
+    log(`guardar_igual: ${JSON.stringify(r)}`);
+    t.assert(r.naPrateleira === 5, "a prateleira não guardou os cinco itens");
+    t.assert(!r.movel.length, `a prateleira devolveu diferente: ${r.movel}`);
+    t.assert(r.tumulo === "cl:tumulo" && r.chao === 0 && r.vazio, "o Túmulo não guardou tudo");
+    t.assert(!r.doTumulo.length, `o Túmulo devolveu diferente: ${r.doTumulo}`);
+    t.assert(r.noCesto === 0, "o Cesto não guardou tudo");
+    t.assert(!r.doCesto.length, `o Cesto devolveu diferente: ${r.doCesto}`);
+    t.succeed();
+  });
+});
+
+// Mochila e baú grande: os itens especiais e 26 espadas com texto grande (o conteúdo passa de 32.767 letras) trocam de
+// página, viram item e voltam. Antes, passar do limite de texto apagava a página.
+const ESPADA = "minecraft:netherite_sword";
+function encherDeEspadas(c, de, ate) {
+  for (let k = de; k < ate; k++) {
+    const e = new ItemStack(ESPADA, 1);
+    e.nameTag = `Espada ${k} ${"x".repeat(200)}`;
+    e.setLore(Array.from({ length: 20 }, (_, n) => `linha ${n} ${"y".repeat(35)}`));
+    e.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get("sharpness"), level: 5 });
+    c.setItem(k, e);
+  }
+}
+const espadasInteiras = (c) => {
+  let n = 0;
+  for (let k = 0; k < c.size; k++) {
+    const e = c.getItem(k);
+    if (e?.typeId === ESPADA && e.nameTag?.startsWith("Espada ") && e.getLore().length === 20 && e.getComponent("minecraft:enchantable").getEnchantment("sharpness")?.level === 5) n++;
+  }
+  return n;
+};
+teste("guardar_grande", 300, (t) => {
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), r = {};
+  const cmd = (c) => { try { j.runCommand(c); } catch (e) { log(`guardar_grande: ${c} -> ${e}`); } };
+  const noChao = (tipo) => dim.getEntities({ type: tipo, location: j.location, maxDistance: 5, closest: 1 })[0];
+  const caixa = (tipo) => noChao(tipo)?.getComponent("minecraft:inventory").container;
+  const encher = (c) => { porEspeciais(j); for (let k = 0; k < 5; k++) inv.moveItem(9 + k, k, c); encherDeEspadas(c, 5, 27); };
+  const conferir = (c, nome) => {
+    if (!c) return void (r[nome] = "sumiu");
+    const inteiras = espadasInteiras(c);
+    for (let k = 0; k < 5; k++) c.moveItem(k, 9 + k, inv);
+    r[nome] = [inteiras, faltaDosEspeciais(j)];
+    for (let k = 0; k < 5; k++) inv.moveItem(9 + k, k, c);
+  };
+  // Mochila de netherita (120 espaços): duas páginas cheias.
+  t.runAfterDelay(10, () => {
+    inv.setItem(0, new ItemStack("cl:mochila_netherite", 1));
+    j.selectedSlotIndex = 0;
+    j.isSneaking = true;
+    j.useItemInSlot(0);
+  });
+  t.runAfterDelay(20, () => { encher(caixa("cl:mochila")); cmd("scriptevent cl:teste_mochila_tocar"); });
+  t.runAfterDelay(26, () => { r.mochilaPagina2 = caixa("cl:mochila")?.emptySlotsCount; encherDeEspadas(caixa("cl:mochila"), 0, 27); });
+  for (let k = 0; k < 4; k++) t.runAfterDelay(30 + k * 4, () => cmd("scriptevent cl:teste_mochila_tocar"));
+  t.runAfterDelay(50, () => { conferir(caixa("cl:mochila"), "mochilaTroca"); });
+  t.runAfterDelay(54, () => { j.isSneaking = false; j.attackEntity(noChao("cl:mochila")); });
+  t.runAfterDelay(70, () => {
+    // O Diário de Bordo ocupou o espaço 0 enquanto a mochila estava no chão.
+    for (let k = 1; k < inv.size; k++) if (inv.getItem(k)?.typeId === "cl:mochila_netherite") inv.swapItems(k, 0, inv);
+    r.mochilaLore = inv.getItem(0)?.getLore().join("|");
+    j.isSneaking = true;
+    j.useItemInSlot(0);
+  });
+  t.runAfterDelay(80, () => { conferir(caixa("cl:mochila"), "mochilaVolta"); cmd("scriptevent cl:teste_mochila_tocar"); });
+  t.runAfterDelay(86, () => {
+    r.mochilaPag2 = espadasInteiras(caixa("cl:mochila") ?? inv);
+    noChao("cl:mochila")?.remove();
+    j.isSneaking = false;
+    // Baú de Diamante (108 espaços).
+    inv.setItem(0, new ItemStack("cl:bau_diamante", 1));
+    j.lookAtBlock({ x: 3, y: 1, z: 5 });
+    r.bau = j.useItemInSlotOnBlock(0, { x: 3, y: 1, z: 5 }, Direction.Up);
+  });
+  t.runAfterDelay(96, () => { encher(caixa("cl:bau_grande")); cmd("scriptevent cl:teste_bau pagina"); });
+  t.runAfterDelay(102, () => { encherDeEspadas(caixa("cl:bau_grande"), 0, 27); });
+  for (let k = 0; k < 3; k++) t.runAfterDelay(106 + k * 4, () => cmd("scriptevent cl:teste_bau pagina"));
+  t.runAfterDelay(122, () => { conferir(caixa("cl:bau_grande"), "bauTroca"); });
+  t.runAfterDelay(126, () => cmd("scriptevent cl:teste_bau recolher"));
+  t.runAfterDelay(132, () => {
+    r.bauLore = inv.getItem(0)?.getLore()[0];
+    j.lookAtBlock({ x: 3, y: 1, z: 5 });
+    j.useItemInSlotOnBlock(0, { x: 3, y: 1, z: 5 }, Direction.Up);
+  });
+  t.runAfterDelay(142, () => { conferir(caixa("cl:bau_grande"), "bauVolta"); cmd("scriptevent cl:teste_bau pagina"); });
+  t.runAfterDelay(148, () => {
+    r.bauPag2 = espadasInteiras(caixa("cl:bau_grande") ?? inv);
+    log(`guardar_grande: ${JSON.stringify(r)}`);
+    noChao("cl:bau_grande")?.remove();
+    const certo = JSON.stringify([22, []]);
+    for (const k of ["mochilaTroca", "mochilaVolta", "bauTroca", "bauVolta"]) t.assert(JSON.stringify(r[k]) === certo, `${k}: ${JSON.stringify(r[k])}`);
+    t.assert(r.mochilaPagina2 === 27, "a página 2 da mochila não abriu vazia");
+    t.assert(r.mochilaPag2 === 27 && r.bauPag2 === 27, "a página 2 não voltou com as 27 espadas");
+    t.succeed();
+  });
+});
+
+// Sync: o corpo de agora fica no armazém com tudo e volta igual. Vinculada à Alma: a ferramenta sai do chão e volta ao renascer.
+teste("guardar_corpo", 300, (t) => {
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, eq = j.getComponent("minecraft:equippable"), r = {};
+  const cmd = (c) => { try { j.runCommand(c); } catch (e) { log(`guardar_corpo: ${c} -> ${e}`); } };
+  const A = t.worldBlockLocation({ x: 1, y: 2, z: 1 }), B = t.worldBlockLocation({ x: 6, y: 2, z: 6 });
+  t.setBlockType("cl:armazem_corpos", { x: 1, y: 2, z: 1 });
+  t.setBlockType("cl:armazem_corpos", { x: 6, y: 2, z: 6 });
+  t.runAfterDelay(10, () => {
+    porEspeciais(j);
+    eq.setEquipment(EquipmentSlot.Head, new ItemStack("minecraft:diamond_helmet", 1));
+    eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield", 1));
+    cmd(`scriptevent cl:teste_corpo novo ${A.x} ${A.y} ${A.z}`);
+    cmd(`scriptevent cl:teste_corpo trocar ${B.x} ${B.y} ${B.z}`);
+  });
+  t.runAfterDelay(20, () => {
+    r.vazio = inv.emptySlotsCount === inv.size && !eq.getEquipment(EquipmentSlot.Head) && !eq.getEquipment(EquipmentSlot.Offhand);
+    r.foi = Math.hypot(j.location.x - A.x - 0.5, j.location.z - A.z - 0.5) < 2;
+    cmd(`scriptevent cl:teste_corpo trocar ${A.x} ${A.y} ${A.z}`);
+  });
+  t.runAfterDelay(30, () => {
+    r.falta = faltaDosEspeciais(j);
+    r.vestido = [eq.getEquipment(EquipmentSlot.Head)?.typeId, eq.getEquipment(EquipmentSlot.Offhand)?.typeId].join();
+    // Tira os corpos: quebra os armazéns (o corpo que sobrou está vazio) e prepara a ferramenta.
+    inv.clearAll();
+    for (const s of [EquipmentSlot.Head, EquipmentSlot.Offhand]) eq.setEquipment(s, undefined);
+    j.teleport(t.worldLocation({ x: 2.5, y: 2, z: 1.5 }));
+    j.lookAtBlock({ x: 1, y: 2, z: 1 });
+    r.quebrou = j.breakBlock({ x: 1, y: 2, z: 1 }, Direction.East);
+  });
+  t.runAfterDelay(170, () => {
+    r.armazem = t.getBlock({ x: 1, y: 2, z: 1 }).typeId;
+    inv.clearAll();
+    inv.setItem(0, new ItemStack("cl:picareta_ferro", 1));
+    inv.setItem(20, new ItemStack("minecraft:echo_shard", 1)); // o que a Vinculada à Alma pede
+    j.selectedSlotIndex = 0;
+    cmd("scriptevent cl:teste_tc_mod alma bigorna");
+  });
+  t.runAfterDelay(176, () => {
+    r.lore = inv.getItem(0)?.getLore().length;
+    r.texto = JSON.stringify(inv.getItem(0)?.getRawLore());
+    for (let k = 1; k < inv.size; k++) inv.setItem(k, undefined);
+    r.onde = j.location;
+    j.kill();
+  });
+  t.runAfterDelay(200, () => {
+    r.noChao = j.dimension.getEntities({ type: "minecraft:item", location: r.onde, maxDistance: 5 }).length;
+    r.tumulo = j.dimension.getBlock(r.onde)?.typeId;
+    j.respawn();
+  });
+  t.runAfterDelay(230, () => {
+    const i = inv.getItem(0);
+    r.voltou = i?.typeId;
+    r.igual = JSON.stringify(i?.getRawLore()) === r.texto;
+    log(`guardar_corpo: ${JSON.stringify(r)}`);
+    t.assert(r.vazio && r.foi, "o corpo novo não estava vazio, ou o robô não foi para ele");
+    t.assert(!r.falta.length, `o corpo devolveu diferente: ${r.falta}`);
+    t.assert(r.vestido === "minecraft:diamond_helmet,minecraft:shield", "a armadura não voltou");
+    t.assert(r.lore > 0 && r.noChao === 0 && r.tumulo !== "cl:tumulo", "a ferramenta Vinculada à Alma ficou no chão ou no Túmulo");
+    t.assert(r.voltou === "cl:picareta_ferro" && r.igual, "a ferramenta Vinculada à Alma não voltou igual");
+    t.succeed();
+  });
+});

@@ -2,7 +2,9 @@ import { Block, BlockCustomComponent, BlockPermutation, Dimension, Entity, ItemS
 import { DADOS_F51, DADOS_F53, DADOS_F66, DADOS_F70 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
+import { gravarJson, lerJson } from "../util/dados.js";
+import { avisarErro } from "../util/erros.js";
+import { carregarItem, esquecerItem, ItemSalvo, salvarItem } from "../util/itens.js";
 import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
 
 /*
@@ -33,14 +35,7 @@ const total = (tipo: string) => TAMANHO[tipo.replace("cl:", "")] ?? 27;
 const paginas = (tipo: string) => Math.max(1, Math.ceil(total(tipo) / POR_PAG));
 const centro = (b: { x: number; y: number; z: number }): Vector3 => ({ x: b.x + 0.5, y: b.y - 0.01, z: b.z + 0.5 });
 
-function tudoDe(m: Entity): Slots {
-  try {
-    const v = m.getDynamicProperty(P_TUDO);
-    return typeof v === "string" ? (JSON.parse(v) as Slots) : [];
-  } catch {
-    return [];
-  }
-}
+const tudoDe = (m: Entity): Slots => lerJson<Slots>(m, P_TUDO, []);
 /** Passa a página aberta para a lista de tudo (o que passar do tamanho do baú cai no chão). */
 function salvarPagina(m: Entity, tudo: Slots): void {
   const c = m.getComponent("minecraft:inventory")?.container;
@@ -49,11 +44,16 @@ function salvarPagina(m: Entity, tudo: Slots): void {
   const n = total(m.getDynamicProperty(P_TIPO) as string);
   for (let k = 0; k < POR_PAG; k++) {
     const idx = pag * POR_PAG + k;
-    if (idx < n) {
-      tudo[idx] = salvarItem(c.getItem(k));
-      continue;
-    }
     const i = c.getItem(k);
+    if (idx < n) {
+      try {
+        tudo[idx] = salvarItem(i, m);
+        continue;
+      } catch (e) {
+        tudo[idx] = null; // 1.64.0: não deu para guardar inteiro: cai no chão, não some
+        avisarErro("baú grande", e);
+      }
+    }
     if (i) {
       c.setItem(k, undefined);
       m.dimension.spawnItem(i, m.location);
@@ -63,16 +63,18 @@ function salvarPagina(m: Entity, tudo: Slots): void {
 function abrirPagina(m: Entity, tudo: Slots, pag: number): void {
   const c = m.getComponent("minecraft:inventory")?.container;
   if (!c) return;
-  c.clearAll();
   const n = total(m.getDynamicProperty(P_TIPO) as string);
-  for (let k = 0; k < POR_PAG; k++) {
+  const itens: (ItemStack | undefined)[] = [];
+  for (let k = 0; k < POR_PAG && pag * POR_PAG + k < n; k++) {
     const idx = pag * POR_PAG + k;
-    if (idx >= n) break;
-    const i = carregarItem(tudo[idx] ?? null);
-    if (i) c.setItem(k, i);
+    itens.push(carregarItem(tudo[idx], m));
+    tudo[idx] = null; // o que está na página aberta está na tela, não na lista
   }
+  // 1.64.0: grava antes de trocar o que está na tela.
+  gravarJson(m, P_TUDO, tudo);
   m.setDynamicProperty(P_PAG, pag);
-  m.setDynamicProperty(P_TUDO, JSON.stringify(tudo));
+  c.clearAll();
+  itens.forEach((i, k) => i && c.setItem(k, i));
 }
 /** Tudo o que está no baú (todas as páginas). */
 function conteudo(m: Entity): Slots {
@@ -104,6 +106,13 @@ function garantirEntidade(b: Block, tudo?: Slots, nome?: string): Entity | undef
   return m;
 }
 
+function soltarTudo(tudo: Slots, dim: Dimension, onde: Vector3): void {
+  for (const s of tudo) {
+    const i = carregarItem(s, { dimension: dim, location: onde });
+    if (i) dim.spawnItem(i, onde);
+  }
+}
+
 /** Bater no baú: vira item com tudo dentro (ou, se não couber no item, solta o conteúdo). */
 function recolher(j: Player | undefined, m: Entity, b?: Block): void {
   const tipo = (m.getDynamicProperty(P_TIPO) as string | undefined) ?? "cl:bau_ferro";
@@ -121,10 +130,7 @@ function recolher(j: Player | undefined, m: Entity, b?: Block): void {
   m.remove();
   const bloco = b ?? dim.getBlock({ x: Math.floor(onde.x), y: Math.floor(onde.y + 0.1), z: Math.floor(onde.z) });
   if (bloco && ehBau(bloco.typeId)) bloco.setType("minecraft:air");
-  if (soltar) for (const s of tudo) {
-    const i = carregarItem(s);
-    if (i) dim.spawnItem(i, onde);
-  }
+  if (soltar) soltarTudo(tudo, dim, onde);
   if (j) {
     const sobra = j.getComponent("minecraft:inventory")?.container?.addItem(item);
     if (sobra) dim.spawnItem(sobra, onde);
@@ -167,7 +173,13 @@ function melhorar(j: Player, b: Block, id: string): boolean {
       aviso(j, "cl.bau.duplo", 3);
       return false;
     }
-    if (c) for (let k = 0; k < c.size; k++) tudo.push(salvarItem(c.getItem(k)));
+    try {
+      if (c) for (let k = 0; k < c.size; k++) tudo.push(salvarItem(c.getItem(k), b));
+    } catch (e) {
+      tudo.forEach(esquecerItem); // 1.64.0: algo não pôde ser guardado inteiro: o baú fica como está
+      avisarErro("baú grande", e);
+      return false;
+    }
     c?.clearAll();
   } else {
     const m = entidadeEm(b.dimension, b);
@@ -183,7 +195,7 @@ function melhorar(j: Player, b: Block, id: string): boolean {
   } catch {
     b.setType(para);
   }
-  garantirEntidade(b, tudo, nome);
+  if (!garantirEntidade(b, tudo, nome)) soltarTudo(tudo, b.dimension, centro(b)); // 1.64.0: sem entidade, nada some
   j.playSound("random.anvil_use", { volume: 0.5 });
   aviso(j, { translate: "cl.bau.melhorou", with: { rawtext: [{ translate: new ItemStack(para).localizationKey }] } }, 3);
   if (tudo.some(Boolean)) registrarAcao(j, "ic_melhoria");
@@ -231,7 +243,9 @@ export function registrarBausGrandes(): void {
     const p = pendente.get(player.id);
     pendente.delete(player.id);
     const ok = p && system.currentTick - p.tick <= 3;
-    const m = garantirEntidade(block, (ok ? lerCodigo<Slots>(p.cod) : undefined) ?? [], ok ? p.nome : undefined);
+    const tudo = (ok ? lerCodigo<Slots>(p.cod) : undefined) ?? [];
+    const m = garantirEntidade(block, tudo, ok ? p.nome : undefined);
+    if (!m) soltarTudo(tudo, block.dimension, centro(block)); // 1.64.0: sem entidade, nada some
     if (m && (block.typeId === "cl:barril_pessoal" || block.typeId === "cl:bau_pessoal")) m.setDynamicProperty(P_DONO, player.id); // 1.53.0: o Baú Pessoal
     aviso(player, "cl.bau.dica", 4);
     if (block.typeId === "cl:bau_cobre") registrarAcao(player, "ic_cobre");
@@ -270,10 +284,7 @@ export function registrarBausGrandes(): void {
     if (!ehBau(explodedBlockPermutation.type.id)) return;
     const m = entidadeEm(block.dimension, block);
     if (!m) return;
-    for (const s of conteudo(m)) {
-      const i = carregarItem(s);
-      if (i) block.dimension.spawnItem(i, centro(block));
-    }
+    soltarTudo(conteudo(m), block.dimension, centro(block));
     m.getComponent("minecraft:inventory")?.container?.clearAll();
     m.remove();
   });

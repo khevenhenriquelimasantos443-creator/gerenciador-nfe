@@ -616,6 +616,7 @@ Todas levam o prefixo `cl:`. ⛔ = apagar ou renomear faz o jogador perder algo.
 | `base_lua` ⛔, `masmorra_lua:*` ⛔, `sitio_lua:*` ⛔, `masmorra_yung:*` ⛔ | JSON | `galacticraft/base.ts`, `galacticraft/vila.ts`, `mundo/masmorra_yung.ts` | o que já foi construído |
 | `corpos`, `corpo:<id>` ⛔, `corpos_n:<dono>`, `construtor:<pos>` | JSON | `maquinas/sync.ts` | inventários inteiros |
 | `guarda:<código>` ⛔ | JSON | `util/item_guarda.ts` | conteúdo de baú grande ou gaveta que está em forma de item |
+| `almas:<id>` ⛔ | JSON | `tinkers/ferramenta.ts` | (1.64.0) ferramentas Vinculadas à Alma de quem morreu e ainda não renasceu |
 | `mk_qio:<freq>#i`, `#n`, `mk_qio_arr` ⛔ | JSON em pedaços | `maquinas/mekanism_qio.ts` | itens do QIO |
 | `fundicoes`, `reatores`, `camaras`, `tesseratos`, `pontos_acesso`, `ancoras`, `megatochas`, `xu2_tochas`, `bc_marcos`, `pw_ender`, `mk_qe`, `mk_tps`, `mk_mb`, `mk_rad` | JSON | o arquivo de cada mod | índices de blocos (`xu2_tochas`: Tocha Magnum e Candelabro, `utilidades/xu2.ts`) |
 | `pedras_caminho` ⛔, `pedras_partilha` ⛔ | JSON | `utilidades/waystones.ts` | |
@@ -676,6 +677,8 @@ Chave `cl:<tipo>:<dimensão>:x,y,z`, por `scripts/util/dados.ts`. Textos grandes
 | `jogador/openblocks.ts` | `tumulo` |
 
 `blocos/barril.ts` (`barril`) e `blocos/cadinho.ts` (`cadinho`) montam a chave por conta própria, no mesmo formato.
+
+**Itens guardados inteiros (1.64.0, `util/itens.ts` + `util/cofre.ts`):** Túmulo, corpos do Sync, mochilas, baús grandes, Cesto, móveis e baús do Tinkers guardam cada item como JSON (tipo, quantidade, nome, texto, propriedades, desgaste, encantamentos). O que a API não deixa ler (dentro de bolsa e shulker, poção, estandarte, cama, enfeite de armadura, livro escrito...) vai numa **estrutura do mundo** `cl:cofre_<código>`, e o JSON leva o código em `cofre`. ⛔ Não apagar essas estruturas: cada uma é um item de alguém. JSON acima de 10.000 letras vai em pedaços (`#0`, `#1`... e `#n`), no mundo, na entidade ou no item (`lerJson`/`gravarJson`).
 
 ### 9.4 Dados no item ⛔
 

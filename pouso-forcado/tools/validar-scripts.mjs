@@ -15,7 +15,7 @@ const CHAMADAS = {
 };
 // Nomes cl: que não são de nenhum arquivo dos packs: a dimensão da Lua e os eventos de teste (os salvos vêm de nomes_salvos.json).
 // Estruturas que o código guarda no mundo: o baú no Carrinho e o bloco na Caixa de Papelão.
-const LIVRES = [/^cl:lua$/, /^cl:teste_/, /^cl:carrinho_/, /^cl:cx$/];
+const LIVRES = [/^cl:lua$/, /^cl:teste_/, /^cl:carrinho_/, /^cl:cx$/, /^cl:cofre_/]; // cl:cofre_: estruturas de util/cofre.ts
 // Nomes do jogo que as listas oficiais não trazem: escondidos (livro escrito, gigante, ilusionista), câmera livre e
 // nomes antigos ou do Java que o código testa ao lado do novo (sem efeito no Bedrock).
 const DO_JOGO = new Set(["written_book", "giant", "illusioner", "free", "grass", "dirt_path", "growth", "light_block"]);

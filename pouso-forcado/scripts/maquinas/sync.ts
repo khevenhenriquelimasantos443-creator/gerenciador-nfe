@@ -4,10 +4,10 @@ import { SYNC } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { vizinhos } from "../util/blocos.js";
-import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { gravar, gravarJson, ler, lerJson, registrarDetalhe } from "../util/dados.js";
 import { rf } from "../util/energia.js";
 import { itemNaMao } from "../util/inventario.js";
-import { InventarioSalvo, carregarItem, esvaziarJogador, vestirJogador } from "../util/itens.js";
+import { InventarioSalvo, abrirInventario, carregarItem, despirJogador, guardarJogador, vestirJogador } from "../util/itens.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { consumir } from "../util/rede.js";
 import { quebrado } from "../util/explosao.js";
@@ -26,11 +26,8 @@ import { quebrado } from "../util/explosao.js";
 type Corpo = { id: number; dono: string; nome: number; dim: string; pos: Vector3; casa?: boolean; inv: InventarioSalvo };
 type Construtor = { dono?: string; ce: number };
 const lista = (): number[] => JSON.parse((world.getDynamicProperty("cl:corpos") as string | undefined) ?? "[]") as number[];
-const lerCorpo = (id: number): Corpo | undefined => {
-  const v = world.getDynamicProperty(`cl:corpo:${id}`);
-  return typeof v === "string" ? (JSON.parse(v) as Corpo) : undefined;
-};
-const gravarCorpo = (c: Corpo | undefined, id: number) => world.setDynamicProperty(`cl:corpo:${id}`, c ? JSON.stringify(c) : undefined);
+const lerCorpo = (id: number): Corpo | undefined => lerJson<Corpo | undefined>(world, `cl:corpo:${id}`, undefined);
+const gravarCorpo = (c: Corpo | undefined, id: number) => gravarJson(world, `cl:corpo:${id}`, c);
 const corposDe = (j: Player) => lista().map(lerCorpo).filter((c): c is Corpo => !!c && c.dono === j.id);
 const aqui = (b: Block) => (c: Corpo) => c.dim === b.dimension.id && c.pos.x === b.x && c.pos.y === b.y && c.pos.z === b.z;
 const nomeCorpo = (c: Corpo): RawMessage => ({ translate: "cl.sy.nome", with: [String(c.nome)] });
@@ -53,11 +50,21 @@ function apagarCorpo(id: number): void {
 
 /** Vai para o corpo `alvo`: teleporta, veste o inventário dele e apaga o corpo. */
 function entrar(j: Player, alvo: Corpo): void {
-  apagarCorpo(alvo.id);
+  const daqui = { dimension: j.dimension, location: j.location }; // o destino ainda não está carregado: abre os itens daqui
   const dim = world.getDimension(alvo.dim);
   j.teleport({ x: alvo.pos.x + 0.5, y: alvo.pos.y + 1, z: alvo.pos.z + 0.5 }, { dimension: dim });
-  vestirJogador(j, alvo.inv);
+  const itens = abrirInventario(alvo.inv, daqui);
+  apagarCorpo(alvo.id);
+  vestirJogador(j, itens);
   j.playSound("mob.endermen.portal");
+}
+
+/** O corpo de agora fica neste armazém, com tudo; o jogador vai para o corpo `alvo`. */
+function trocar(j: Player, b: Block, alvo: Corpo): void {
+  // 1.64.0: primeiro guarda e grava, só depois tira do jogador (se algo der errado, ele continua com tudo).
+  novoCorpo(j.id, b, guardarJogador(j));
+  despirJogador(j);
+  entrar(j, alvo);
 }
 
 async function menuCorpos(j: Player, b: Block): Promise<void> {
@@ -77,9 +84,7 @@ async function menuCorpos(j: Player, b: Block): Promise<void> {
   if (r.selection < destinos.length) {
     const alvo = lerCorpo(destinos[r.selection].id);
     if (!alvo) return;
-    // O corpo de agora fica aqui, com tudo.
-    novoCorpo(j.id, b, esvaziarJogador(j));
-    entrar(j, alvo);
+    trocar(j, b, alvo);
     registrarAcao(j, "trocar_corpo");
     j.sendMessage({ rawtext: [{ translate: "cl.sy.foi", with: { rawtext: [nomeCorpo(alvo)] } }] });
     return;
@@ -150,6 +155,18 @@ export const construtorCorpos: BlockCustomComponent = {
 };
 
 export function registrarSync(): void {
+  // Teste no servidor (o jogador simulado não responde menu): scriptevent cl:teste_corpo <novo|trocar> x y z. "novo" deixa
+  // um corpo vazio no bloco; "trocar" deixa o de agora no bloco e vai para o outro.
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {
+    if (id !== "cl:teste_corpo" || !(j instanceof Player)) return;
+    const [acao, ...p] = message.split(" ");
+    const [x, y, z] = p.map(Number);
+    const b = j.dimension.getBlock({ x, y, z });
+    if (!b) return;
+    if (acao === "novo") return void novoCorpo(j.id, b, { slots: [], equip: {} });
+    const alvo = corposDe(j)[0];
+    if (alvo) trocar(j, b, alvo);
+  });
   // Morreu: escolhe o corpo (casa, ou o mais perto) e acorda nele ao renascer.
   const pendente = new Map<string, number>();
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
@@ -182,7 +199,7 @@ export function registrarSync(): void {
     for (const c of lista().map(lerCorpo)) {
       if (!c || c.dim !== block.dimension.id || c.pos.x !== block.x || c.pos.y !== block.y || c.pos.z !== block.z) continue;
       for (const s of [...c.inv.slots, ...Object.values(c.inv.equip)]) {
-        const i = carregarItem(s);
+        const i = carregarItem(s, block);
         if (i) block.dimension.spawnItem(i, block.center());
       }
       apagarCorpo(c.id);

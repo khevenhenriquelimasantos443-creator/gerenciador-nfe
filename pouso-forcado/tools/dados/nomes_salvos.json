@@ -19,6 +19,10 @@
   "cl:agua": [
    "jogador/ambiente.ts"
   ],
+  "cl:almas:*": [
+   "tinkers/ferramenta.ts",
+   "util/dados.ts"
+  ],
   "cl:alturas_cidades": [
    "mundo/relevo.ts"
   ],
@@ -95,6 +99,7 @@
    "jogador/temperatura.ts"
   ],
   "cl:conteudo": [
+   "util/dados.ts",
    "utilidades/melhorias_mochila.ts",
    "utilidades/mochila.ts"
   ],
@@ -102,7 +107,8 @@
    "jogador/temperatura.ts"
   ],
   "cl:corpo:*": [
-   "maquinas/sync.ts"
+   "maquinas/sync.ts",
+   "util/dados.ts"
   ],
   "cl:corpos": [
    "maquinas/sync.ts"
@@ -137,6 +143,7 @@
    "tinkers/fundicao.ts"
   ],
   "cl:guarda:*": [
+   "util/dados.ts",
    "util/item_guarda.ts"
   ],
   "cl:h2": [
@@ -240,6 +247,7 @@
    "utilidades/mochila.ts"
   ],
   "cl:paginas": [
+   "util/dados.ts",
    "utilidades/baus_grandes.ts",
    "utilidades/mochila.ts"
   ],

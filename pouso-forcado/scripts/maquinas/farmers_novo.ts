@@ -1,10 +1,12 @@
-import { Block, BlockCustomComponent, BlockStates, EntityDamageCause, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, BlockStates, Entity, EntityDamageCause, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { iconeDe, nomeDe } from "../catalogo/catalogo.js";
 import { DADOS_F53 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler, lerEm, gravarEm } from "../util/dados.js";
+import { avisarErro } from "../util/erros.js";
+import { quebrado } from "../util/explosao.js";
 import { darAoJogador, gastarDaMao } from "../util/inventario.js";
 import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
 import { abrirUmMenu } from "../util/menus.js";
@@ -118,14 +120,23 @@ export const cestoComp: BlockCustomComponent = {
     }
     if (!itens.length) return;
     const lista = lerEm<ItemSalvo[]>("cesto", b.dimension, b.location, []);
+    if (lista.length >= CESTO_MAX) return;
+    // 1.64.0: primeiro grava, depois tira do chão; o que não puder ser guardado inteiro fica no chão.
+    const levados: Entity[] = [];
     for (const e of itens) {
       if (lista.length >= CESTO_MAX) break;
-      const s = salvarItem(e.getComponent("minecraft:item")?.itemStack);
-      if (!s) continue;
-      lista.push(s);
-      e.remove();
+      try {
+        const s = salvarItem(e.getComponent("minecraft:item")?.itemStack, b);
+        if (!s) continue;
+        lista.push(s);
+        levados.push(e);
+      } catch (erro) {
+        avisarErro("cesto", erro);
+      }
     }
+    if (!levados.length) return;
     gravarEm("cesto", b.dimension, b.location, lista);
+    for (const e of levados) e.remove();
   },
   onPlayerInteract({ player: j, block: b }) {
     if (j) abrirUmMenu(j, () => abrirCesto(j, b));
@@ -137,10 +148,13 @@ async function abrirCesto(j: Player, b: Block): Promise<void> {
   for (const s of lista) f.button({ rawtext: [nomeDe(s.t), { text: ` §8x${s.n}` }] }, iconeDe(s.t));
   const r = await f.show(j);
   if (r.canceled || r.selection === undefined) return;
+  // 1.64.0: com o menu aberto o Cesto continua juntando e outro jogador pode ter tirado: só vale se ainda é o mesmo item.
   const agora = lerEm<ItemSalvo[]>("cesto", b.dimension, b.location, []);
-  const [s] = agora.splice(r.selection, 1);
+  const s = agora[r.selection];
+  if (!s || JSON.stringify(s) !== JSON.stringify(lista[r.selection])) return;
+  agora.splice(r.selection, 1);
   gravarEm("cesto", b.dimension, b.location, agora.length ? agora : undefined);
-  const it = carregarItem(s ?? null);
+  const it = carregarItem(s, b);
   if (it) darAoJogador(j, it);
 }
 
@@ -219,5 +233,19 @@ export function registrarFarmersNovo(): void {
   // Plantas selvagens: a missão de achar uma.
   world.afterEvents.playerBreakBlock.subscribe(({ player, brokenBlockPermutation }) => {
     if (SELVAGENS.has(brokenBlockPermutation.type.id)) registrarAcao(player, "fd2_selvagem");
+  });
+  // 1.64.0: quebrar o Cesto solta o que ele juntou (antes, sumia tudo). Torta ou banquete quebrado e composto não deixam a
+  // conta antiga para o próximo bloco posto no lugar.
+  quebrado(({ block: b, dimension: dim, brokenBlockPermutation }) => {
+    const id = brokenBlockPermutation.type.id;
+    if (id === "cl:cesto") {
+      const lista = lerEm<ItemSalvo[]>("cesto", dim, b.location, []);
+      gravarEm("cesto", dim, b.location, undefined);
+      for (const s of lista) {
+        const i = carregarItem(s, b);
+        if (i) dim.spawnItem(i, b.center());
+      }
+    } else if (id in PORCOES) gravarEm("porcoes", dim, b.location, undefined);
+    else if (id === "cl:composto_organico") gravarEm("composto", dim, b.location, undefined);
   });
 }

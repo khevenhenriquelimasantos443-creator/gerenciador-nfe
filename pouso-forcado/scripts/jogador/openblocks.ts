@@ -1,8 +1,9 @@
-import { Block, BlockCustomComponent, Dimension, Player, system, Vector3, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, Dimension, Entity, Player, system, Vector3, world } from "@minecraft/server";
 import { registrarAcao } from "../missoes/progresso.js";
+import { avisarErro } from "../util/erros.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { darAoJogador } from "../util/inventario.js";
-import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
+import { carregarItem, esquecerItem, ItemSalvo, salvarItem } from "../util/itens.js";
 import { maoDe } from "../util/jogadores.js";
 import { intervalo } from "../util/perfil.js";
 import { quebrado } from "../util/explosao.js";
@@ -13,6 +14,7 @@ import { quebrado } from "../util/explosao.js";
  * - Elevador: em cima de um, pular leva ao próximo Elevador acima (até 20 blocos); agachar, ao de baixo.
  *   (1.16.4) Só quem está num elevador é olhado a cada tick.
  * - Túmulo: ao morrer, o que caiu no chão vai para um Túmulo no lugar da morte. Tocar devolve tudo.
+ *   (1.64.0) Bolsas, shulkers, poções e livros voltam com o que tinham; se algo não couber na conta, fica no chão.
  */
 const ASA = { frente: 0.5, descida: -0.08 };
 const ELEVADOR = "cl:elevador";
@@ -106,24 +108,37 @@ function lugarDoTumulo(dim: Dimension, onde: Vector3): Block | undefined {
 }
 function enterrar(j: Player, dim: Dimension, onde: Vector3): void {
   const itens = dim.getEntities({ type: "minecraft:item", location: onde, maxDistance: 4 });
-  const salvos: ItemSalvo[] = [];
+  const b = itens.length ? lugarDoTumulo(dim, onde) : undefined;
+  if (!b) return;
+  // 1.64.0: primeiro guarda e grava, depois tira do chão. O item que não puder ser guardado inteiro fica onde caiu.
+  const salvos: ItemSalvo[] = [], levados: Entity[] = [];
   for (const e of itens) {
-    const s = salvarItem(e.getComponent("minecraft:item")?.itemStack);
-    if (s) salvos.push(s);
+    try {
+      const s = salvarItem(e.getComponent("minecraft:item")?.itemStack, b);
+      if (!s) continue;
+      salvos.push(s);
+      levados.push(e);
+    } catch (erro) {
+      avisarErro("túmulo", erro);
+    }
   }
   if (!salvos.length) return;
-  const b = lugarDoTumulo(dim, onde);
-  if (!b) return;
-  for (const e of itens) e.remove();
-  b.setType(TUMULO);
-  gravar<Tumulo>("tumulo", b, { dono: j.name, itens: salvos });
+  try {
+    gravar<Tumulo>("tumulo", b, { dono: j.name, itens: salvos });
+    b.setType(TUMULO);
+  } catch (erro) {
+    gravar("tumulo", b, undefined);
+    salvos.forEach(esquecerItem);
+    return avisarErro("túmulo", erro);
+  }
+  for (const e of levados) e.remove();
   j.sendMessage({ translate: "cl.ob.tumulo_criado", with: [String(b.x), String(b.y), String(b.z)] });
 }
 function esvaziar(b: Block, j?: Player): void {
   const t = ler<Tumulo | undefined>("tumulo", b, undefined);
   gravar("tumulo", b, undefined);
   for (const s of t?.itens ?? []) {
-    const i = carregarItem(s);
+    const i = carregarItem(s, b);
     if (!i) continue;
     if (j) darAoJogador(j, i);
     else b.dimension.spawnItem(i, b.center());

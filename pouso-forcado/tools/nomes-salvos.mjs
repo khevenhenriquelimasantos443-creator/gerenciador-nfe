@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ts = createRequire(import.meta.url)("typescript");
 const AJUDAS = new Set(["ler", "gravar", "lerEm", "gravarEm", "lerGrande", "gravarGrande", "esquecer", "chaveBloco"]); // util/dados.ts
+const JSONS = new Set(["lerJson", "gravarJson"]); // util/dados.ts: (mundo, entidade ou item; nome)
 const MARCAS = new Set(["addTag", "hasTag", "removeTag"]);
 
 /** Todos os nomes salvos usados em scripts/: { propriedades, por_bloco, marcas }, cada um com os arquivos que o usam. */
@@ -80,6 +81,7 @@ export function nomesDoCodigo(raiz = RAIZ) {
     if (!ts.isCallExpression(n) || !n.arguments[0]) return;
     const nome = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : ts.isIdentifier(n.expression) ? n.expression.text : "";
     if (/^(get|set)DynamicProperty$/.test(nome)) for (const v of valores(n.arguments[0])) anotar("propriedades", v, s);
+    else if (JSONS.has(nome) && n.arguments[1]) for (const v of valores(n.arguments[1])) anotar("propriedades", v, s);
     else if (MARCAS.has(nome)) for (const v of valores(n.arguments[0])) anotar("marcas", v, s);
     else if (AJUDAS.has(nome)) {
       const de = simbolo(n.expression)?.valueDeclaration?.getSourceFile();

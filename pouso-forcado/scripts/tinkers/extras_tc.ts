@@ -5,8 +5,8 @@ import { DADOS_F15, DADOS_F49 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { lerEm, gravarEm, registrarDetalhe } from "../util/dados.js";
-import { gastarFerramenta, itemNaMao } from "../util/inventario.js";
-import { ItemSalvo, carregarItem, salvarItem } from "../util/itens.js";
+import { darAoJogador, gastarFerramenta, itemNaMao } from "../util/inventario.js";
+import { ItemSalvo, carregarItem, comum, salvarItem, simples } from "../util/itens.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { ajustarDrops } from "./tracos.js";
 import { quebrado } from "../util/explosao.js";
@@ -284,25 +284,27 @@ export const punjiComp: BlockCustomComponent = {
 const BAU_MAX = 54;
 const aceita = (bau: string, item: string): boolean =>
   bau === "cl:bau_pecas" ? /^cl:(peca_|padrao_)/.test(item) : bau === "cl:bau_moldes" ? /^cl:molde_/.test(item) : true;
-const simples = (s: ItemSalvo) => !s.dp && !s.nome && !s.lore && !s.dano && !s.enc;
 
 function guardar(j: Player, b: Block, i: ItemStack): void {
   const lista = lerEm<ItemSalvo[]>("bau_tc", b.dimension, b.location, []);
-  const s = salvarItem(i);
-  if (!s) return;
-  let resto = s.n;
-  if (simples(s))
+  const total = i.amount;
+  let resto = total;
+  if (comum(i))
     for (const x of lista) {
-      if (x.t !== s.t || !simples(x)) continue;
-      const cabe = i.maxAmount - x.n;
-      const n = Math.min(cabe, resto);
+      if (x.t !== i.typeId || !simples(x)) continue;
+      const n = Math.max(0, Math.min(i.maxAmount - x.n, resto));
       x.n += n;
       resto -= n;
       if (!resto) break;
     }
   if (resto && lista.length >= BAU_MAX) {
-    if (resto === s.n) return aviso(j, "cl.tc.bau_cheio");
-  } else if (resto) lista.push({ ...s, n: resto }), (resto = 0);
+    if (resto === total) return aviso(j, "cl.tc.bau_cheio");
+  } else if (resto) {
+    const parte = i.clone();
+    parte.amount = resto;
+    lista.push(salvarItem(parte, b)!);
+    resto = 0;
+  }
   gravarEm("bau_tc", b.dimension, b.location, lista);
   const inv = j.getComponent("minecraft:inventory")?.container;
   if (inv) {
@@ -322,13 +324,12 @@ async function abrirBau(j: Player, b: Block): Promise<void> {
   if (r.canceled || r.selection === undefined || r.selection >= lista.length) return;
   const agora = lerEm<ItemSalvo[]>("bau_tc", b.dimension, b.location, []);
   const s = agora[r.selection];
-  if (!s || s.t !== lista[r.selection].t) return;
+  if (!s || JSON.stringify(s) !== JSON.stringify(lista[r.selection])) return; // mudou com o menu aberto
   agora.splice(r.selection, 1);
   gravarEm("bau_tc", b.dimension, b.location, agora.length ? agora : undefined);
-  const it = carregarItem(s);
+  const it = carregarItem(s, b);
   if (!it) return;
-  const sobra = j.getComponent("minecraft:inventory")?.container?.addItem(it);
-  if (sobra) j.dimension.spawnItem(sobra, j.location);
+  darAoJogador(j, it);
   j.playSound("random.chestopen", { volume: 0.4 });
 }
 export const bauTcComp: BlockCustomComponent = {
@@ -394,7 +395,7 @@ export function registrarExtrasTC(): void {
       // 2 ticks depois: o Autofundir da picareta não mexe no que estava guardado.
       system.runTimeout(() => {
         for (const s of lista) {
-          const it = carregarItem(s);
+          const it = carregarItem(s, { dimension: dim, location: c });
           if (it) dim.spawnItem(it, c);
         }
       }, 2);

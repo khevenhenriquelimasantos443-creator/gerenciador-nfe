@@ -190,7 +190,8 @@ function tocarGuarda(j: Player, b: Block): void {
     const um = b.typeId === "cl:estante" || b.typeId === "cl:suporte_ferramentas";
     const vai = mao.clone();
     if (um) vai.amount = 1;
-    d.itens.push(salvarItem(vai)!);
+    d.itens.push(salvarItem(vai, b)!);
+    gravar("guarda", b, d); // 1.64.0: grava antes de tirar da mão
     if (um && mao.amount > 1) {
       mao.amount--;
       inv.setItem(j.selectedSlotIndex, mao);
@@ -199,10 +200,10 @@ function tocarGuarda(j: Player, b: Block): void {
     if (b.typeId === "cl:estante" && d.itens.length >= 8) registrarAcao(j, "estante");
   } else {
     const ultimo = d.itens.pop();
-    const i = carregarItem(ultimo ?? null);
+    gravar("guarda", b, d.itens.length ? d : undefined);
+    const i = carregarItem(ultimo, b);
     if (i) darAoJogador(j, i);
   }
-  gravar("guarda", b, d.itens.length ? d : undefined);
   const chave = b.typeId === "cl:estante" ? { translate: "cl.bc.estante", with: [String(d.itens.length)] } : { translate: "cl.bc.guarda", with: { rawtext: [{ translate: b.localizationKey }, { text: String(d.itens.length) }, { text: String(max) }] } };
   aviso(j, chave, 4);
 }
@@ -219,11 +220,9 @@ export const cabide: BlockCustomComponent = {
     if (!eq) return;
     const guardada = ler<Record<string, ItemSalvo | null>>("cabide", e.block, {});
     const nova: Record<string, ItemSalvo | null> = {};
-    for (const slot of ARMADURA) {
-      nova[slot] = salvarItem(eq.getEquipment(slot));
-      eq.setEquipment(slot, carregarItem(guardada[slot] ?? null));
-    }
-    gravar("cabide", e.block, Object.values(nova).some((x) => x) ? nova : undefined);
+    for (const slot of ARMADURA) nova[slot] = salvarItem(eq.getEquipment(slot), e.block);
+    gravar("cabide", e.block, Object.values(nova).some((x) => x) ? nova : undefined); // 1.64.0: grava antes de trocar
+    for (const slot of ARMADURA) eq.setEquipment(slot, carregarItem(guardada[slot], e.block));
     j.playSound("armor.equip_generic");
     aviso(j, "cl.bc.cabide");
     registrarAcao(j, "cabide");
@@ -304,14 +303,14 @@ export function registrarDecoracao(): void {
     const dim = block.dimension, p = block.location;
     if (LIMITE[id]) {
       for (const s of lerEm<Guarda>("guarda", dim, p, { itens: [] }).itens) {
-        const i = carregarItem(s);
+        const i = carregarItem(s, block);
         if (i) dim.spawnItem(i, block.center());
       }
       gravarEm("guarda", dim, p, undefined);
     }
     if (id === "cl:cabide_armadura") {
       for (const s of Object.values(lerEm<Record<string, ItemSalvo | null>>("cabide", dim, p, {}))) {
-        const i = carregarItem(s);
+        const i = carregarItem(s, block);
         if (i) dim.spawnItem(i, block.center());
       }
       gravarEm("cabide", dim, p, undefined);

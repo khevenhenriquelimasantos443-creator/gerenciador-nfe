@@ -137,3 +137,9 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 | PF-034 | média | Moinho SAG: a esfera multiplicava a saída também nas receitas em que o mod só melhora a chance do extra (pedra luminosa, quartzo, arenito, lã...) | corrigido (fase 3), teste `moinho` |
 | PF-035 | baixa | Quatro máquinas do Mekanism fora do Catálogo (Centrífuga, Ativador Solar, Nucleossintetizador, Liquidificador) | corrigido (fase 3) |
 | PF-036 | média | Pele e carne de coelho sem fonte (nenhum animal nasce no deserto) | corrigido (fase 3): coelho nas cápsulas |
+| PF-037 | **crítica** | Itens com algo que a API não descreve voltavam vazios ou comuns: bolsa, shulker, poção, flecha com efeito, estandarte, cama, livro escrito, armadura enfeitada (Túmulo, corpo reserva, mochilas, baús grandes, Cesto, móveis, baús do Tinkers) | corrigido (fase 4): `scripts/util/cofre.ts` guarda a cópia exata; testes `guardar_igual`, `guardar_grande`, `guardar_corpo` |
+| PF-038 | **crítica** | Túmulo, corpo, mochila ou baú grande cheios de ferramentas passavam do limite de texto do jogo (32.767 letras): dava erro depois de tirar os itens, e tudo sumia | corrigido (fase 4): texto em pedaços (`lerJson`/`gravarJson`) e a ordem agora é guardar, gravar e só então tirar; teste `guardar_grande` |
+| PF-039 | **crítica** | A ferramenta Vinculada à Alma ficava só na memória: sair do jogo na tela de morte a perdia para sempre | corrigido (fase 4): `cl:almas:<jogador>`; teste `guardar_corpo` |
+| PF-040 | **crítica** | Quebrar o Cesto apagava tudo o que ele tinha juntado | corrigido (fase 4), teste `guardar_igual` |
+| PF-041 | **crítica** | Coleta, Ímã, Fundição Automática, Reposição e Reabastecer da mochila trocavam item encantado, gasto ou com coisa dentro por um novo e vazio | corrigido (fase 4): só item comum entra por elas |
+| PF-042 | alta | Ao acordar num corpo reserva com o inventário ocupado, os itens do corpo saíam em dobro | corrigido (fase 4) em `util/itens.ts` |

@@ -5,7 +5,9 @@ import { abrirUmMenu } from "../util/menus.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { aviso } from "../jogador/hud.js";
 import { darAoJogador } from "../util/inventario.js";
-import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
+import { gravarJson, lerJson } from "../util/dados.js";
+import { avisarErro } from "../util/erros.js";
+import { carregarItem, comum, ItemSalvo, salvarItem, simples } from "../util/itens.js";
 import { mochilaUsadaEmBau } from "./melhorias_mochila.js";
 import { ehMochila, espacosDe, NIVEIS, paginasDe, POR_PAGINA } from "./mochila_niveis.js";
 
@@ -14,6 +16,8 @@ import { ehMochila, espacosDe, NIVEIS, paginasDe, POR_PAGINA } from "./mochila_n
  * vira um baú no chão: usar o item a põe na frente do jogador (botão Abrir para mexer nela) e bater nela a guarda de
  * volta no item, com tudo dentro (quantidade, nome, desgaste, encantamentos e propriedades, como os corpos do Sync).
  * Mochila dentro de mochila vale. 1.25.0: os níveis do Sophisticated Backpacks (mochila_niveis.ts), em páginas de 27.
+ * 1.64.0: bolsas, shulkers, poções e livros voltam com o que tinham (util/itens.ts), e a mochila cheia de ferramentas não
+ * passa mais do limite de texto do jogo (util/dados.ts, em pedaços).
  */
 const ENTIDADE = "cl:mochila";
 const CONTEUDO = "cl:conteudo";
@@ -22,14 +26,7 @@ const MATERIAIS = new Set(Object.values(NIVEIS).map((n) => n.material).filter((x
 const P_TIPO = "cl:mochila_tipo", P_PAG = "cl:pag", P_TUDO = "cl:paginas";
 type Slots = (ItemSalvo | null)[];
 const tipoDe = (m: Entity) => (m.getDynamicProperty(P_TIPO) as string | undefined) ?? "cl:mochila";
-function tudoDe(m: Entity): Slots {
-  try {
-    const v = m.getDynamicProperty(P_TUDO);
-    return typeof v === "string" ? (JSON.parse(v) as Slots) : [];
-  } catch {
-    return [];
-  }
-}
+const tudoDe = (m: Entity): Slots => lerJson<Slots>(m, P_TUDO, []);
 /** Passa o que está aberto (a página atual) para a lista de tudo. */
 function salvarPagina(m: Entity, tudo: Slots): void {
   const c = m.getComponent("minecraft:inventory")?.container;
@@ -38,12 +35,17 @@ function salvarPagina(m: Entity, tudo: Slots): void {
   const total = espacosDe(tipoDe(m));
   for (let k = 0; k < POR_PAGINA; k++) {
     const idx = pag * POR_PAGINA + k;
+    const i = c.getItem(k);
     if (idx < total) {
-      tudo[idx] = salvarItem(c.getItem(k));
-      continue;
+      try {
+        tudo[idx] = salvarItem(i, m);
+        continue;
+      } catch (e) {
+        tudo[idx] = null; // não deu para guardar inteiro: cai no chão, não some
+        avisarErro("mochila", e);
+      }
     }
     // A última página não é cheia (45 = 27 + 18): o que foi posto além da conta cai no chão, não some.
-    const i = c.getItem(k);
     if (i) {
       c.setItem(k, undefined);
       m.dimension.spawnItem(i, m.location);
@@ -53,26 +55,21 @@ function salvarPagina(m: Entity, tudo: Slots): void {
 function abrirPagina(m: Entity, tudo: Slots, pag: number): void {
   const c = m.getComponent("minecraft:inventory")?.container;
   if (!c) return;
-  c.clearAll();
   const total = espacosDe(tipoDe(m));
-  for (let k = 0; k < POR_PAGINA; k++) {
+  const itens: (ItemStack | undefined)[] = [];
+  for (let k = 0; k < POR_PAGINA && pag * POR_PAGINA + k < total; k++) {
     const idx = pag * POR_PAGINA + k;
-    if (idx >= total) break;
-    const i = carregarItem(tudo[idx] ?? null);
-    if (i) c.setItem(k, i);
+    itens.push(carregarItem(tudo[idx], m));
+    tudo[idx] = null; // o que está na página aberta está na tela, não na lista
   }
+  // 1.64.0: grava antes de trocar o que está na tela.
+  gravarJson(m, P_TUDO, tudo);
   m.setDynamicProperty(P_PAG, pag);
-  m.setDynamicProperty(P_TUDO, JSON.stringify(tudo));
+  c.clearAll();
+  itens.forEach((i, k) => i && c.setItem(k, i));
 }
 
-function conteudoDe(i: ItemStack): (ItemSalvo | null)[] {
-  try {
-    const v = i.getDynamicProperty(CONTEUDO);
-    return typeof v === "string" ? (JSON.parse(v) as (ItemSalvo | null)[]) : [];
-  } catch {
-    return [];
-  }
-}
+const conteudoDe = (i: ItemStack): Slots => lerJson<Slots>(i, CONTEUDO, []);
 
 function por(j: Player): void {
   const mao = j.getComponent("minecraft:equippable")?.getEquipmentSlot(EquipmentSlot.Mainhand);
@@ -107,10 +104,12 @@ function guardar(j: Player, m: Entity): void {
   const item = new ItemStack(tipo, 1);
   if (m.nameTag) item.nameTag = m.nameTag;
   try {
-    if (usados) item.setDynamicProperty(CONTEUDO, JSON.stringify(slots));
+    if (usados) gravarJson(item, CONTEUDO, slots);
     item.setLore([`§7${usados}/${espacosDe(tipo)}`]);
-  } catch {
-    // Conteúdo grande demais para guardar no item: fica no chão, o que é mais seguro do que sumir.
+  } catch (e) {
+    // O jogo recusou o conteúdo: a mochila fica no chão com tudo, o que é mais seguro do que sumir.
+    abrirPagina(m, slots, (m.getDynamicProperty(P_PAG) as number | undefined) ?? 0);
+    avisarErro("mochila", e);
     return;
   }
   c?.clearAll();
@@ -173,7 +172,6 @@ function tocar(j: Player, m: Entity, mao: ItemStack | undefined): boolean {
 // ---------- 1.31.0: a mochila que abre na mão (sem pôr no chão) ----------
 // O Bedrock não abre a tela de um item; a mochila na mão abre um menu: guardar (tudo da mochila do jogador, ou um
 // item), tirar (um ou tudo) e "pôr no chão" para a tela completa de antes. Agachado, usar põe direto no chão.
-const simples = (s: ItemSalvo) => !s.dp && !s.nome && !s.lore && !s.dano && !s.enc;
 function slotsDaMochila(i: ItemStack): Slots {
   const slots = conteudoDe(i);
   const total = espacosDe(i.typeId);
@@ -188,7 +186,7 @@ function gravarNaMao(j: Player, tipo: string, slots: Slots): boolean {
   if (!inv || !i || i.typeId !== tipo) return false;
   const usados = slots.filter(Boolean).length;
   try {
-    i.setDynamicProperty(CONTEUDO, usados ? JSON.stringify(slots) : undefined);
+    gravarJson(i, CONTEUDO, usados ? slots : undefined);
   } catch {
     aviso(j, "cl.mochila.cheia_dados", 4);
     return false;
@@ -198,13 +196,11 @@ function gravarNaMao(j: Player, tipo: string, slots: Slots): boolean {
   return true;
 }
 /** Põe a pilha nos espaços (junta com as iguais); devolve o que sobrou. */
-function enfiar(slots: Slots, it: ItemStack): number {
-  const s = salvarItem(it);
-  if (!s) return 0;
-  let resto = s.n;
-  if (simples(s))
+function enfiar(slots: Slots, it: ItemStack, j: Player): number {
+  let resto = it.amount;
+  if (comum(it))
     for (const x of slots) {
-      if (!x || x.t !== s.t || !simples(x) || x.n >= it.maxAmount) continue;
+      if (!x || x.t !== it.typeId || !simples(x) || x.n >= it.maxAmount) continue;
       const n = Math.min(it.maxAmount - x.n, resto);
       x.n += n;
       resto -= n;
@@ -212,7 +208,14 @@ function enfiar(slots: Slots, it: ItemStack): number {
     }
   const k = slots.indexOf(null);
   if (k < 0) return resto;
-  slots[k] = { ...s, n: resto };
+  const parte = it.clone();
+  parte.amount = resto;
+  try {
+    slots[k] = salvarItem(parte, j);
+  } catch (e) {
+    avisarErro("mochila", e);
+    return resto; // não deu para guardar inteiro: fica com o jogador
+  }
   return 0;
 }
 /** Guarda a mochila do jogador (espaços 9 a 35) na mochila da mão; a barra rápida fica. */
@@ -227,7 +230,7 @@ function guardarTudo(j: Player, tipo: string): void {
   for (let k = 9; k < inv.size; k++) {
     const it = inv.getItem(k);
     if (!it) continue;
-    const resto = enfiar(s2, it);
+    const resto = enfiar(s2, it, j);
     if (resto === it.amount) continue;
     antes.push([k, it.clone()]);
     if (resto) {
@@ -281,7 +284,7 @@ async function menuMochila(j: Player): Promise<void> {
     const agora = inv.getItem(j.selectedSlotIndex);
     if (!it || agora?.typeId !== tipo) return;
     const s2 = slotsDaMochila(agora);
-    const resto = enfiar(s2, it);
+    const resto = enfiar(s2, it, j);
     if (resto === it.amount) return aviso(j, "cl.mochila.mao_cheia", 2);
     const copia = it.clone();
     if (resto) {
@@ -305,16 +308,18 @@ async function menuMochila(j: Player): Promise<void> {
     const agora = inv.getItem(j.selectedSlotIndex);
     if (agora?.typeId !== tipo) return;
     const s2 = slotsDaMochila(agora);
+    // 1.64.0: com o menu aberto, o ímã ou a compactação podem ter mudado a mochila: só sai o item escolhido.
+    if (r.selection === 2 && s2[quais[0]]?.t !== slots[quais[0]]?.t) return;
     let n = 0;
     for (const k of quais) {
-      const it = carregarItem(s2[k]);
-      if (!it) {
-        s2[k] = null;
-        continue;
-      }
+      // Sem lugar para nem uma unidade: nem mexe no que está guardado.
+      if (!inv.emptySlotsCount && !simples(s2[k])) continue;
+      const it = carregarItem(s2[k], j);
+      s2[k] = null;
+      if (!it) continue;
       const sobra = inv.addItem(it);
+      if (sobra) s2[k] = salvarItem(sobra, j);
       if (sobra && sobra.amount === it.amount) break; // mochila do jogador cheia
-      s2[k] = sobra ? { ...s2[k]!, n: sobra.amount } : null;
       n++;
     }
     if (gravarNaMao(j, tipo, s2)) j.playSound("armor.equip_leather");
