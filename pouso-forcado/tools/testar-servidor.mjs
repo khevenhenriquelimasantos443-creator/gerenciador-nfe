@@ -38,7 +38,8 @@ const main = join(MUNDO, "behavior_packs", "bp0", "scripts", "main.js");
 // O avião caído (95 x 59) é posto ao lado do primeiro jogador, que nos testes é o robô: às vezes cobria a área do teste e
 // o GameTest perdia o bloco de estrutura ("Could not find StructureBlockActor"). Sem o avião, a não ser com COM_AVIAO=1
 // (o teste "aviao").
-const semAviao = process.env.COM_AVIAO ? "" : `import { world as __w } from "@minecraft/server";\n__w.afterEvents.worldLoad.subscribe(() => __w.setDynamicProperty("cl:nave_colocada", true));\n`;
+// Sem ele o relevo do mapa plano também não roda (só começa depois do avião). COM_RELEVO=1 diz que o avião está longe dali.
+const semAviao = process.env.COM_AVIAO ? "" : `import { world as __w } from "@minecraft/server";\n__w.afterEvents.worldLoad.subscribe(() => {\n__w.setDynamicProperty("cl:nave_colocada", true);\n${process.env.COM_RELEVO ? '__w.setDynamicProperty("cl:nave_chunk", "-60,-60");' : ""}\n});\n`;
 writeFileSync(main, `import "@minecraft/server-gametest";\n${semAviao}${readFileSync(main, "utf8")}`);
 cpSync(join(RAIZ, "RP"), join(MUNDO, "resource_packs", "rp0"), { recursive: true });
 writeFileSync(join(MUNDO, "world_behavior_packs.json"), JSON.stringify(bps.map((p) => ({ pack_id: pacote(p).uuid, version: pacote(p).version }))));

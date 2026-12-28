@@ -14,8 +14,8 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 | 0. Mapeamento, build e testes de base | **pronta** |
 | 1. Estrutura | **pronta** |
 | 2. Referências cruzadas (validador em `tools/`) | **pronta** |
-| 3. Receitas e progressão | em andamento |
-| 4. Sobrevivência e missões | falta |
+| 3. Receitas e progressão | **pronta** |
+| 4. Sobrevivência e missões | em andamento |
 | 5. Máquinas, energia e armazenamento | falta |
 | 6. Veículos, Lua, mobs e mundo | falta |
 | 7. Scripts | falta |
@@ -82,6 +82,19 @@ O servidor traz os pacotes vanilla (receitas, entidades, saque) em `behavior_pac
 - **Sobras (só listadas; não atrapalham):** 4.244 imagens que nada usa (3 MB; fontes dos ícones por fórmula), 488 chaves do `terrain_texture.json`, 1.267 blocos fora do `blocks.json` (usam o som padrão, de pedra),
   a estrutura `vila_lua_1_2_1` é toda de ar (fica: o código conta com ela pelo número). Lista completa: `node tools/validar.mjs --tudo`.
 
+## Fase 3: receitas e progressão
+
+- **Grafo de obtenção:** um modelo por script (receitas, máquinas, saque, trocas, mobs, blocos do mundo, peneira, barris, missões e as regras escritas no código) calcula tudo o que dá para conseguir a partir do avião,
+  no mapa pronto. Antes: **864 itens visíveis sem caminho e 34 missões impossíveis** (11 diretas e 23 presas atrás delas). Agora: **41 itens, todos explicados abaixo, e nenhuma missão impossível**.
+- **Causa principal (PF-021):** o jogo não roda features em mundo plano. Provado nos dois servidores: zero blocos de feature no plano; no infinito, aparecem.
+- **Laços que duplicam** (programa linear sobre 6.596 transformações, com e sem Esfera de Trituração): carvão, quartzo, pó de blaze e pedra luminosa cresciam sem fim. Corrigidos. O que sobra é de propósito: pedra do gerador de
+  pedregulho, plantas, cogumelos, terra do barril, cascalho e sílex.
+- **Conflito de receitas:** o validador agora compara as 2.312 receitas entre si e com as 1.637 do Minecraft, na mesma mesa, em qualquer posição e espelhadas. Zero conflitos sem prioridade definida.
+- **Os 41 que ficam sem caminho, de propósito:** blocos que só existem no mundo e soltam outra coisa (grama, capim, folhas e cachos de slime, moitas, plantas, nuvem, minério de queijo e de safira lunar), itens de criativo ou antigos
+  (`jetpack_criativo`, `bau_tesouro`, `gerador_blaze`, `gerador_monstros`), `minerio_cobalto` (Nether; o cobalto bruto sai da peneira), a árvore de Icor (o mod também não gera) e `cilindro_sodio` (não sai de nada e não serve para nada).
+- **Missões sem relação com a anterior** (sem `requer`, a missão espera a de cima na lista): 36 pares, como Forno depois de Picareta. Não travam nada; ficam como estão.
+- **Testes novos (6):** `peneira_malhas`, `natural`, `relevo_plano`, `mesa_fundicao`, `moinho` e, da fase 2, `missoes`. Todos passam na 26.30.5 e na 26.71.1.
+
 ## Achados
 
 Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
@@ -108,3 +121,19 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 | PF-018 | média | Ao montar numa aeronave ou no banquinho aparecia a chave crua `action.hint.exit.cl:biplano`; 9 entidades sem nome (a morte por elas mostrava o id) | corrigido (fase 2) |
 | PF-019 | baixa | 3 missões da Lua diziam "Derrotar monstros" quando só os evoluídos contam (`missoes/diario.ts`) | corrigido (fase 2) |
 | PF-020 | média | Nada no build conferia referências entre arquivos: foi o que deixou o PF-011 passar por 40 versões | corrigido (fase 2): `tools/validar.mjs` no build |
+| PF-021 | **crítica** | No mapa pronto não existia nada do que o mundo infinito põe por features: corindo, jaspe, xisto, ilhas e geodos de slime, hortas, plantas selvagens. Uns 720 itens e 11 missões sem caminho | corrigido (fase 3): `scripts/mundo/natural.ts`, peneira e masmorra funda; testes `natural` e `relevo_plano` |
+| PF-022 | alta | `mundo/masmorra_yung.ts`: a Masmorra dos Esqueletos não aparecia no mapa pronto, e a missão dela era impossível | corrigido (fase 3), teste `relevo_plano` |
+| PF-023 | alta | Peneira com malha: a terra não dava mais pedrinha (a única fonte de pedregulho no começo), e o importador deixou de fora lama, Cascalho do Nether e Pedra do End | corrigido (fase 3): `tools/importar-ens.py` |
+| PF-024 | alta | Quebrar a peneira apagava a malha; a próxima peneira posta ali já vinha com ela | corrigido (fase 3), teste `peneira_malhas` |
+| PF-025 | baixa | A Peneira Automática gastava 1 E por ciclo com um baú que só tinha outra coisa | corrigido (fase 3), teste `peneira_malhas` |
+| PF-026 | média | O Catálogo mostrava só a tabela sem malha, e a dica do Cascalho do Nether levava a uma peneira que não o aceitava | corrigido (fase 3) |
+| PF-027 | média | Os baús que o script põe no mapa pronto não faziam os sorteios a mais do mundo infinito: artefatos, semente do Lírio Ender e o armamento da pirâmide nunca saíam | corrigido (fase 3): `sortearBau` em `util/aleatorio.ts` |
+| PF-028 | média | 4 pares de receitas com a mesma entrada: uma das duas nunca saía | corrigido (fase 3): uma mudou, três ganharam prioridade; o validador passou a acusar |
+| PF-029 | alta | O Gerador de Monstros Energizado (Ender IO) nunca teve receita, desde a 1.20.0; a missão `eio_gerador` não tinha como ser feita | corrigido (fase 3) no importador |
+| PF-030 | média | Osso Venenoso e Osso de Blaze sem receita: na Mesa de Fundição faltava a parte de mergulhar ossos | corrigido (fase 3), teste `mesa_fundicao` |
+| PF-031 | alta | A Mesa de Fundição aceitava qualquer item e guardava só o nome: uma ferramenta gasta voltava nova, e uma encantada voltava sem encantos | corrigido (fase 3), teste `mesa_fundicao` |
+| PF-032 | média | Bolas de slime de quatro cores sem fonte no mapa pronto; cobalto só no Nether; zinco quebrado sem uso na Roda de Trituração | corrigido (fase 3) |
+| PF-033 | alta | Moinho SAG: carvão, quartzo e pó de blaze moídos e refeitos rendiam até 2 vezes por volta, sem fim (e com sobra de energia) | corrigido (fase 3), teste `moinho` |
+| PF-034 | média | Moinho SAG: a esfera multiplicava a saída também nas receitas em que o mod só melhora a chance do extra (pedra luminosa, quartzo, arenito, lã...) | corrigido (fase 3), teste `moinho` |
+| PF-035 | baixa | Quatro máquinas do Mekanism fora do Catálogo (Centrífuga, Ativador Solar, Nucleossintetizador, Liquidificador) | corrigido (fase 3) |
+| PF-036 | média | Pele e carne de coelho sem fonte (nenhum animal nasce no deserto) | corrigido (fase 3): coelho nas cápsulas |

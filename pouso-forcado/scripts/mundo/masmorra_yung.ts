@@ -194,9 +194,16 @@ export function registrarMasmorraYung(): void {
     soltarArea();
   }, 20);
   // Para os testes no servidor (só com cheats): /scriptevent cl:teste_masmorra_yung <variante> põe uma 40 blocos ao
-  // lado, com a âncora 20 blocos abaixo do jogador.
+  // lado, com a âncora 20 blocos abaixo do jogador. Com "perto": só leva para cima da mais perto deste mundo, para o
+  // teste conferir se ela aparece sozinha.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {
     if (id !== "cl:teste_masmorra_yung" || !(j instanceof Player)) return;
+    if (message === "perto") {
+      const l = j.location, rx = Math.floor(l.x / 16 / REGIAO), rz = Math.floor(l.z / 16 / REGIAO);
+      const m = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => daRegiao(rx + a, rz + b))).filter((x) => x !== undefined)
+        .sort((a, b) => Math.hypot(a.x - l.x, a.z - l.z) - Math.hypot(b.x - l.x, b.z - l.z))[0];
+      return void (m && j.tryTeleport({ x: m.x, y: MUNDO_PLANO.superficieY + 30, z: m.z }));
+    }
     const v = Number(message) || 0;
     const d = MASMORRA_YUNG.variantes[v];
     const x = Math.floor(j.location.x) + 40, y = Math.floor(j.location.y) - 20, z = Math.floor(j.location.z);

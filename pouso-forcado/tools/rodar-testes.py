@@ -23,6 +23,7 @@ def um(pasta, n):
     env = dict(os.environ)
     if n == "aviao": env["COM_AVIAO"] = "1"
     if n in ("piramide_normal", "perfil_relevo"): env["MUNDO_INFINITO"] = "1"
+    if n == "relevo_plano": env["COM_RELEVO"] = "1"
     subprocess.run(["node", "tools/testar-servidor.mjs", pasta], env=env, stdout=subprocess.DEVNULL, check=True)
     p = subprocess.Popen(["./bedrock_server"], cwd=pasta, env={"LD_LIBRARY_PATH": ".", "PATH": "/usr/bin:/bin"},
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

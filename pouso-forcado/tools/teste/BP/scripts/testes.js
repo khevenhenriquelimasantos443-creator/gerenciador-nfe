@@ -3765,3 +3765,228 @@ teste("missoes", 900, (t) => {
     t.succeed();
   });
 });
+
+// 1.64.0: a peneira com malha. 25 peneiras em grupo (um toque anda todas): a terra dá pedrinha, o Cascalho do Nether e a Pedra do End
+// entram, e quebrar a peneira devolve a malha. A Peneira Automática não gasta energia sem nada para peneirar.
+teste("peneira_malhas", 1100, (t) => {
+  const j = robo(t, { x: 6.5, y: 2, z: 6.5 });
+  const dim = t.getDimension();
+  const lugares = [];
+  for (let x = 1; x <= 5; x++) for (let z = 1; z <= 5; z++) lugares.push({ x, y: 2, z });
+  const meio = { x: 3, y: 2, z: 3 };
+  const toca = (p) => { j.lookAtBlock(p); j.interactWithBlock(p, Direction.Up); };
+  const carregar = (carga) => lugares.forEach((p) => t.setBlockPermutation(BlockPermutation.resolve("cl:peneira", { "cl:carga": carga, "cl:progresso": 0 }), p));
+  const recolher = () => {
+    const r = {};
+    for (const e of dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 3.5, y: 3, z: 3.5 }), maxDistance: 12 })) {
+      const it = e.getComponent("item").itemStack;
+      r[it.typeId] = (r[it.typeId] ?? 0) + it.amount;
+      e.remove();
+    }
+    return r;
+  };
+  carregar(0);
+  lugares.forEach((p, k) => t.runAfterDelay(5 + k * 5, () => { j.setItem(new ItemStack("cl:malha_ferro", 1), 0, true); toca(p); }));
+  t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": 10 }), { x: 7, y: 2, z: 2 });
+  t.setBlockType("cl:peneira_automatica", { x: 7, y: 2, z: 1 });
+  t.setBlockType("minecraft:chest", { x: 7, y: 3, z: 1 });
+  t.getBlock({ x: 7, y: 3, z: 1 }).getComponent("inventory").container.setItem(0, new ItemStack("minecraft:stick", 1));
+  // 1 terra, 2 cascalho, 3 areia, 4 poeira, 5 cascalho do Nether (4 vezes, pelo cobalto raro), 6 pedra do End.
+  const achou = {}, sobrou = [];
+  [1, 2, 3, 4, 5, 5, 5, 5, 6].forEach((carga, k) => {
+    const inicio = 140 + k * 80;
+    t.runAfterDelay(inicio, () => { recolher(); carregar(carga); j.getComponent("inventory").container.setItem(0, undefined); });
+    for (let n = 0; n < 15; n++) t.runAfterDelay(inicio + 4 + n * 5, () => toca(meio));
+    t.runAfterDelay(inicio + 78, () => {
+      for (const [id, n] of Object.entries(recolher())) (achou[carga] ??= {})[id] = (achou[carga][id] ?? 0) + n;
+      sobrou.push(lugares.filter((p) => t.getBlock(p).permutation.getState("cl:carga") !== 0).length); // a Pedra do End quase nunca dá algo
+    });
+  });
+  t.runAfterDelay(880, () => {
+    for (const [c, r] of Object.entries(achou)) log(`peneira_malhas: carga ${c} ${JSON.stringify(r)}`);
+    const carga = t.getBlock({ x: 7, y: 2, z: 2 }).permutation.getState("cl:carga");
+    log(`peneira_malhas: bateria da automática=${carga}`);
+    j.setGameMode(GameMode.Creative);
+    j.breakBlock({ x: 1, y: 2, z: 1 }, Direction.Up);
+    t.runAfterDelay(20, () => {
+      const chao = recolher();
+      log(`peneira_malhas: quebrada ${t.getBlock({ x: 1, y: 2, z: 1 }).typeId} soltou ${JSON.stringify(chao)}`);
+      t.assert((achou[1]?.["cl:pedrinha"] ?? 0) > 0, "a terra com malha não deu pedrinha");
+      for (const c of [2, 3, 4, 5]) t.assert(Object.keys(achou[c] ?? {}).length > 0, `a carga ${c} não deu nada`);
+      t.assert(sobrou.every((n) => n === 0), `peneiras que não terminaram: ${JSON.stringify(sobrou)}`);
+      t.assert((achou[5]?.["cl:cobalto_bruto"] ?? 0) > 0, "o Cascalho do Nether não deu cobalto");
+      t.assert(chao["cl:malha_ferro"] === 1, "a malha não voltou");
+      t.assert(carga === 10, "a Peneira Automática gastou energia à toa");
+      t.succeed();
+    });
+  });
+});
+
+// 1.64.0: o que o jogo põe por features no mundo infinito e não existia no mapa pronto: as 20 ilhas e os 4 geodos de slime, e a sala funda com
+// a Orquídea Vermelha, a Caixa de Monstros e o gerador de Esqueletos Wither. Longe do robô, onde o relevo ainda não mexeu.
+teste("natural", 1300, (t) => {
+  const j = robo(t, { x: 1, y: 2, z: 1 });
+  j.setGameMode(GameMode.Creative);
+  const dim = t.getDimension();
+  const p0 = { x: Math.floor(j.location.x), z: Math.floor(j.location.z) };
+  const cx = Math.floor(p0.x / 16) + 30, cz = Math.floor(p0.z / 16) + 30;
+  const cantos = (x, z, l) => ({ from: { x: x * 16, y: -64, z: z * 16 }, to: { x: (x + l) * 16 - 1, y: 200, z: (z + l) * 16 - 1 } });
+  const contar = (x, z, l, y1, y2, serve) => {
+    const r = {};
+    for (let bx = x * 16; bx < (x + l) * 16; bx++) for (let bz = z * 16; bz < (z + l) * 16; bz++) for (let y = y1; y <= y2; y++) {
+      const id = dim.getBlock({ x: bx, y, z: bz })?.typeId;
+      if (id && serve.test(id)) r[id] = (r[id] ?? 0) + 1;
+    }
+    return r;
+  };
+  const mandar = (m) => j.runCommand(`scriptevent cl:teste_natural ${m}`);
+  const ruins = [];
+  world.tickingAreaManager.createTickingArea("t_natural", { dimension: dim, ...cantos(cx, cz, 10) }).then(() => {
+    log("natural: área pronta");
+    const TIPOS = ["ceu", "terra", "sangue", "ender"];
+    // Uma ilha a cada 20 ticks, em quadrados de 2×2 chunks.
+    for (let n = 0; n < 20; n++) {
+      const x = cx + (n % 5) * 2, z = cz + Math.floor(n / 5) * 2;
+      t.runAfterDelay(5 + n * 20, () => mandar(`ilha ${n} ${x} ${z}`));
+      t.runAfterDelay(15 + n * 20, () => {
+        const y = [100, 76, 76, 100][Math.floor(n / 5)];
+        const r = contar(x, z, 2, y, y + 24, /^cl:/), total = Object.values(r).reduce((a, b) => a + b, 0);
+        if (n % 5 === 0) log(`natural: ilha ${TIPOS[Math.floor(n / 5)]} ${JSON.stringify(r)}`);
+        if (total < 50) ruins.push(`ilha ${n}: ${total} blocos`);
+      });
+    }
+    ["terra", "ceu", "icor", "ender"].forEach((tipo, n) => {
+      const x = cx + n * 2, z = cz + 8;
+      t.runAfterDelay(420 + n * 20, () => mandar(`geodo ${n} ${x} ${z}`));
+      t.runAfterDelay(430 + n * 20, () => {
+        const r = contar(x, z, 1, 30, 60, /cristal|calcite|clay|mossy|netherrack|end_stone/);
+        log(`natural: geodo ${tipo} ${JSON.stringify(r)}`);
+        if (!(r[`cl:bloco_cristal_slime_${tipo}`] > 20) || !(r[`cl:cristal_slime_brotando_${tipo}`] > 0) || !(r["minecraft:calcite"] > 50)) ruins.push(`geodo ${tipo}`);
+      });
+    });
+    // A sala funda: y -45 a -25.
+    const mx = cx + 8, mz = cz + 8;
+    let sala;
+    t.runAfterDelay(500, () => mandar(`masmorra 0 ${mx} ${mz}`));
+    t.runAfterDelay(540, () => {
+      sala = contar(mx, mz, 1, -48, -18, /spawner|chest|caixa_monstros|orquidea|redstone_ore/);
+      log(`natural: sala funda ${JSON.stringify(sala)}`);
+      let y = -48;
+      while (y < -18 && dim.getBlock({ x: mx * 16 + 7, y, z: mz * 16 + 7 })?.typeId !== "minecraft:mob_spawner") y++;
+      dim.setBlockType({ x: mx * 16 + 9, y, z: mz * 16 + 9 }, "minecraft:air");
+      world.structureManager.place("cl:spawner_minecraft_wither_skeleton", dim, { x: mx * 16 + 7, y, z: mz * 16 + 7 });
+      j.teleport({ x: mx * 16 + 9.5, y, z: mz * 16 + 9.5 });
+    });
+    t.runAfterDelay(1150, () => {
+      const wither = dim.getEntities({ type: "minecraft:wither_skeleton", location: { x: mx * 16 + 7, y: -35, z: mz * 16 + 7 }, maxDistance: 40 }).length;
+      const depois = contar(mx, mz, 1, -48, -18, /caixa_monstros|orquidea|redstone_ore/);
+      log(`natural: esqueletos wither=${wither}, sala 30 s depois ${JSON.stringify(depois)}, ruins=${JSON.stringify(ruins)}`);
+      world.tickingAreaManager.removeTickingArea("t_natural");
+      t.assert(!ruins.length, `faltou: ${ruins.join(", ")}`);
+      t.assert(sala["cl:orquidea_planta"] === 1 && sala["cl:caixa_monstros"] === 1 && sala["minecraft:chest"] === 2 && sala["minecraft:mob_spawner"] === 2, `sala funda: ${JSON.stringify(sala)}`);
+      t.assert(depois["cl:orquidea_planta"] === 1, "a Orquídea não se segurou");
+      t.assert(wither > 0, "o gerador não fez nenhum Esqueleto Wither");
+      t.succeed();
+    });
+  }).catch((e) => t.fail(`${e}`));
+});
+
+// 1.64.0: o relevo do mapa pronto, com o avião longe: 100 chunks em volta da Masmorra dos Esqueletos mais perto. Tudo tem de ficar marcado,
+// com os veios de jaspe, xisto e corindo, e a masmorra tem de aparecer sozinha (a missão dela era impossível ali).
+teste("relevo_plano", 1700, (t) => {
+  const j = robo(t, { x: 1, y: 2, z: 1 });
+  j.setGameMode(GameMode.Creative);
+  const dim = t.getDimension();
+  let m;
+  t.runAfterDelay(100, () => {
+    j.runCommand("scriptevent cl:teste_masmorra_yung perto");
+    t.runAfterDelay(5, () => {
+      m = { x: Math.floor(j.location.x), z: Math.floor(j.location.z) };
+      const cx = Math.floor(m.x / 16) - 5, cz = Math.floor(m.z / 16) - 5;
+      log(`relevo_plano: masmorra em ${JSON.stringify(m)}`);
+      world.tickingAreaManager.createTickingArea("t_relevo", { dimension: dim, from: { x: cx * 16, y: -64, z: cz * 16 }, to: { x: cx * 16 + 159, y: 100, z: cz * 16 + 159 } }).catch((e) => t.fail(`${e}`));
+    });
+  });
+  const segura = system.runInterval(() => { try { if (m && j.isValid) j.teleport({ x: m.x + 0.5, y: 75, z: m.z + 0.5 }); } catch { /* o teste acabou */ } }, 10);
+  const r = {};
+  let marcados = 0;
+  // Um chunk por tick, para não travar o servidor.
+  for (let k = 0; k < 100; k++) t.runAfterDelay(1500 + k, () => {
+    const x0 = (Math.floor(m.x / 16) - 5 + (k % 10)) * 16, z0 = (Math.floor(m.z / 16) - 5 + Math.floor(k / 10)) * 16;
+    if (dim.getBlock({ x: x0, y: -63, z: z0 })?.typeId === "minecraft:reinforced_deepslate") marcados++;
+    for (let x = x0; x < x0 + 16; x++) for (let z = z0; z < z0 + 16; z++) for (let y = -62; y <= 60; y++) {
+      const id = dim.getBlock({ x, y, z })?.typeId;
+      if (id && /^cl:|spawner|chest|stone_bricks/.test(id)) r[id] = (r[id] ?? 0) + 1;
+    }
+  });
+  t.runAfterDelay(1610, () => {
+    system.clearRun(segura);
+    world.tickingAreaManager.removeTickingArea("t_relevo");
+    log(`relevo_plano: ${marcados} de 100 chunks prontos ${JSON.stringify(r)}`);
+    t.assert(marcados === 100, `só ${marcados} chunks prontos`);
+    t.assert((r["cl:jaspe"] ?? 0) > 500 && (r["cl:xisto"] ?? 0) > 500, "faltam os veios de jaspe ou de xisto");
+    t.assert(Object.keys(r).some((id) => id.startsWith("cl:corindo_")), "nenhum corindo em 100 chunks");
+    t.assert((r["minecraft:mob_spawner"] ?? 0) >= 2 && (r["minecraft:stone_bricks"] ?? 0) + (r["minecraft:mossy_stone_bricks"] ?? 0) > 300, "a masmorra não apareceu");
+    t.succeed();
+  });
+});
+
+// 1.64.0: na Mesa de Fundição, osso + veneno = Osso Venenoso; e a mesa não aceita mais uma ferramenta (voltava nova e sem encantos).
+teste("mesa_fundicao", 400, (t) => {
+  const j = robo(t, { x: 3.5, y: 1, z: 2.5 });
+  const inv = j.getComponent("inventory").container;
+  t.setBlockType("cl:aquecedor", { x: 1, y: 1, z: 1 });
+  t.setBlockType("cl:fusor", { x: 1, y: 2, z: 1 });
+  t.setBlockType("cl:torneira", { x: 2, y: 2, z: 1 });
+  t.setBlockType("cl:mesa_fundicao", { x: 2, y: 1, z: 1 });
+  const mesa = { x: 2, y: 1, z: 1 }, torneira = { x: 2, y: 2, z: 1 };
+  const tocar = (item, pos) => {
+    if (item) inv.setItem(0, item);
+    j.selectedSlotIndex = item ? 0 : 8;
+    j.lookAtBlock(pos);
+    j.interactWithBlock(pos, Direction.Up);
+  };
+  const picareta = new ItemStack("minecraft:diamond_pickaxe", 1);
+  picareta.getComponent("durability").damage = 500;
+  t.runAfterDelay(5, () => tocar(picareta, mesa));
+  let naMao;
+  t.runAfterDelay(12, () => { naMao = inv.getItem(0)?.typeId; inv.setItem(0, undefined); });
+  t.runAfterDelay(15, () => tocar(new ItemStack("minecraft:coal_block", 1), { x: 1, y: 1, z: 1 }));
+  t.runAfterDelay(20, () => tocar(new ItemStack("minecraft:spider_eye", 1), { x: 1, y: 2, z: 1 }));
+  t.runAfterDelay(25, () => tocar(new ItemStack("minecraft:bone", 1), mesa));
+  t.runAfterDelay(200, () => tocar(undefined, torneira));
+  t.runAfterDelay(230, () => tocar(undefined, mesa));
+  t.runAfterDelay(250, () => {
+    log(`mesa_fundicao: na mão depois do toque=${naMao} osso venenoso=${quantos(j, "cl:osso_venenoso")} osso=${quantos(j, "minecraft:bone")}`);
+    t.assert(naMao === "minecraft:diamond_pickaxe", "a mesa engoliu a picareta");
+    t.assert(quantos(j, "cl:osso_venenoso") === 1, "não saiu o Osso Venenoso");
+    t.succeed();
+  });
+});
+
+// 1.64.0: o Moinho SAG com a esfera. Pedra Luminosa (4 pós) nunca rende mais de 4, e carvão rende 1 pó (os dois davam volta sem fim).
+teste("moinho", 1500, (t) => {
+  t.getDimension();
+  const por = (x, itens) => {
+    t.setBlockType("cl:moinho_sag", { x, y: 2, z: 2 });
+    t.setBlockType("minecraft:barrel", { x, y: 1, z: 2 });
+    t.setBlockType("minecraft:barrel", { x, y: 3, z: 2 });
+    t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": 15 }), { x, y: 2, z: 3 });
+    const c = t.getBlock({ x, y: 3, z: 2 }).getComponent("inventory").container;
+    itens.forEach(([id, n], k) => c.setItem(k, new ItemStack(id, n)));
+  };
+  const saiu = (x) => {
+    const c = t.getBlock({ x, y: 1, z: 2 }).getComponent("inventory").container, r = {};
+    for (let s = 0; s < c.size; s++) if (c.getItem(s)) r[c.getItem(s).typeId] = (r[c.getItem(s).typeId] ?? 0) + c.getItem(s).amount;
+    return r;
+  };
+  por(1, [["minecraft:glowstone", 8], ["cl:esfera_liga_vibrante", 1]]);
+  por(4, [["minecraft:coal", 8], ["cl:esfera_liga_vibrante", 1]]);
+  t.runAfterDelay(1400, () => {
+    const a = saiu(1), b = saiu(4);
+    log(`moinho: 8 pedras luminosas=${JSON.stringify(a)}, 8 carvões=${JSON.stringify(b)}`);
+    t.assert((a["minecraft:glowstone_dust"] ?? 0) >= 24 && a["minecraft:glowstone_dust"] <= 32, "a pedra luminosa rendeu fora de 3 a 4 pós");
+    t.assert(b["cl:po_carvao"] === 8 && Object.keys(b).length === 1, "o carvão rendeu mais (ou menos) de 1 pó");
+    t.succeed();
+  });
+});

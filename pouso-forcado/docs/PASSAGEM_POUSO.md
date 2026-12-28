@@ -306,11 +306,14 @@ Quase todo número fica em `scripts/config.ts`; os dos mods grandes ficam no pr�
 
 **Relevo do mundo plano**
 - O que faz: decora cada chunk uma vez: dunas, mármore, calcário, petróleo, cactos, arbustos secos, morros, mesas, rochas e estruturas.
-- Arquivos: `scripts/mundo/relevo.ts` (`registrarRelevo`), `dunas.ts` (`alturaDuna`), `minerios.ts` (`porMinerios`), `tipo.ts`.
+- **O jogo não roda features em mundo plano** (provado na 26.30.5 e na 26.71.1). Desde a 1.64.0, `natural.ts` põe por script o que só elas punham: veios de corindo (9 cores), jaspe e xisto, a horta árida e três plantas
+  selvagens, as 20 ilhas e os 4 geodos de slime (`NATURAL_PLANO` em `scripts/config.ts`). O que no mod é do Nether ou do End fica no deserto. Antes, uns 720 itens não tinham como ser feitos no mapa pronto.
+- Arquivos: `scripts/mundo/relevo.ts` (`registrarRelevo`), `dunas.ts` (`alturaDuna`), `minerios.ts` (`porMinerios`, `porVeios`), `natural.ts` (`naturaisDoChunk`, `porNaturais`), `tipo.ts`.
+- **Conteúdo novo que nasce no mundo precisa dos dois lados:** a feature (mundo infinito) e `natural.ts` ou a peneira (mapa pronto).
 - Mundo do pacote (`tools/gerar-mundo.mjs`): plano, rocha-mãe 1, arenito 103, areia 5 (topo no y=44), sem trapaças, dificuldade normal.
 - Números: raio de 12 chunks, 3 chunks a cada 10 ticks. Chances por chunk: morro 0,06, mesa 0,04, rochas 0,1, cacto 0,35.
 - Dados: `semente_relevo`, `tipo_mundo`. A marca de chunk pronto é um bloco de ardósia reforçada no y=−63: **não mude**, senão o relevo é refeito por cima das construções.
-- Estado: pronto. Testes: `vanilla`, `petroleo`, `perfil_relevo`. No jogo: visto em prints.
+- Estado: pronto. Testes: `vanilla`, `petroleo`, `perfil_relevo`, `natural`, `relevo_plano` (100 chunks de verdade). No jogo: visto em prints, menos as ilhas e os geodos no deserto **[NÃO VERIFICADO]**.
 
 **Mundo normal (infinito)**
 - O que faz: se o jogador puser os packs num mundo comum, vale a geração do Minecraft com deserto e estruturas por features. O mundo que vem no `.mcaddon` é **plano**.
@@ -322,10 +325,10 @@ Quase todo número fica em `scripts/config.ts`; os dos mods grandes ficam no pr�
 | Estrutura | Arquivo | Números | Testes |
 |---|---|---|---|
 | Cidade abandonada | `scripts/mundo/cidade.ts` | uma por célula de 40 chunks, 7×7 chunks, prédios de 2 a 9 andares | não tem |
-| Masmorra | `scripts/mundo/masmorra.ts` | 4% por chunk; 35% fundas; metade das comuns tem poço | `bau_saque`, `spawner` |
+| Masmorra | `scripts/mundo/masmorra.ts` | 4% por chunk; 35% fundas; metade das comuns tem poço. As fundas têm Orquídea Vermelha, Caixa de Monstros e às vezes gerador de Esqueleto Wither (1.64.0) | `bau_saque`, `spawner`, `natural` |
 | Templo soterrado e destroços | `scripts/mundo/raras.ts` | um de cada por célula de 242 chunks | `nativo` |
 | Pirâmide do YUNG's | `scripts/mundo/templo_yung.ts` | uma por célula de 300 chunks | `yung`, `piramide_normal` |
-| Masmorra dos Esqueletos | `scripts/mundo/masmorra_yung.ts` | uma por 46×46 chunks, y −50 a −30, 3 variantes | `masmorra_yung` |
+| Masmorra dos Esqueletos | `scripts/mundo/masmorra_yung.ts` | uma por 46×46 chunks, y −50 a −30, 3 variantes. Desde a 1.64.0 também no mapa pronto, só onde o subsolo está intacto | `masmorra_yung`, `relevo_plano` |
 
 - Geradores de monstros: `scripts/util/spawner.ts` (do jogo) e `scripts/blocos/gerador_monstros.ts` (bloco antigo do add-on, ainda registrado).
 - Lugares achados contam para missões por `scripts/mundo/pontos.ts` (`registrarPonto`).
@@ -347,7 +350,7 @@ Quase todo número fica em `scripts/config.ts`; os dos mods grandes ficam no pr�
 - Estado: pronto.
 
 **Cápsulas de carga**
-- O que faz: a cada 10 dias, numa hora sorteada (pode ser de noite), cai uma cápsula com água, comida e animais. É a fonte de vaca, ovelha, galinha e porco: animais não nascem no deserto (`BP/spawn_rules`).
+- O que faz: a cada 10 dias, numa hora sorteada (pode ser de noite), cai uma cápsula com água, comida e animais. É a fonte de vaca, ovelha, galinha, porco e coelho (1.64.0: a pele e a carne dele não tinham de onde vir): animais não nascem no deserto (`BP/spawn_rules`).
 - Arquivos: `scripts/mundo/capsulas.ts` (`derrubarCapsula`), `CAPSULA` em `scripts/config.ts:937`.
 - Dados: `capsula_dia`, `capsula_proxima`, `capsulas`. Chamar: `/scriptevent cl:capsula`.
 - Estado: pronto. Sem teste automático.
@@ -402,7 +405,7 @@ Quase todo número fica em `scripts/config.ts`; os dos mods grandes ficam no pr�
 
 | Mecânica | Arquivos | Números | Dados | Testes |
 |---|---|---|---|---|
-| Peneira e malhas | `scripts/blocos/peneira.ts`, `PENEIRA` em `config.ts:332` | 14 toques por bloco; ferro 1/5, ouro 1/32, cobre/estanho/alumínio 1/18, ósmio/zinco 1/24; a malha muda a tabela | `cl:malha:*` | `ens` |
+| Peneira e malhas | `scripts/blocos/peneira.ts`, `PENEIRA` e `PENEIRA_SORTEIO` em `config.ts`, `tools/importar-ens.py` | 14 toques por bloco; ferro 1/5, ouro 1/32, cobre/estanho/alumínio 1/18, ósmio/zinco 1/24; a malha muda a tabela (o Catálogo mostra as duas). Aceita também Cascalho do Nether e Pedra do End. Quebrada, devolve a malha | `cl:malha:*` | `ens`, `peneira_malhas` |
 | Martelos, cajado e seda | `scripts/blocos/nihilo.ts` | bicho-da-seda 1/100 por folha, infestada 1/15 | não tem | não tem; a seda foi vista no jogo |
 | Barril | `scripts/blocos/barril.ts` | composto em 1.000 ticks | chave por bloco | não tem |
 | Cadinho | `scripts/blocos/cadinho.ts` | 10.000 mB; calor vem do bloco de baixo | chave por bloco | não tem |

@@ -1,7 +1,8 @@
-import { BlockVolume, Dimension, ListBlockVolume, StructureRotation, Vector3, world } from "@minecraft/server";
+import { BlockVolume, Dimension, ListBlockVolume, StructureRotation, system, Vector3, world } from "@minecraft/server";
 import { MUNDO_PLANO, NATURAL_PLANO, NS } from "../config.js";
 import { rng, sementeDe } from "../util/aleatorio.js";
 import { cidadeDoChunk } from "./cidade.js";
+import { talvezMasmorra } from "./masmorra.js";
 import { porVeios } from "./minerios.js";
 
 /*
@@ -28,6 +29,11 @@ function rolar<T extends { chance: number }>(lista: ReadonlyArray<T>, sorte: () 
   return lista.find((x) => (r -= x.chance) < 0);
 }
 
+function ilhaDe({ tipo, y }: (typeof NATURAL_PLANO.ilhas)[number], forma: number, altura: number, giro: StructureRotation): Naturais["ilha"] {
+  const estrutura = `${NS}:ilha_slime_${tipo}_${forma}`, t = world.structureManager.get(estrutura)?.size;
+  return t && { estrutura, tamanho: Math.max(t.x, t.z), altura: t.y, y: y[0] + Math.floor(altura * (y[1] - y[0] + 1)), giro };
+}
+
 /** O que este chunk tem, decidido antes de mexer em qualquer bloco (a ilha precisa da área toda carregada). */
 export function naturaisDoChunk(cx: number, cz: number, semente: number, nave: [number, number]): Naturais {
   const sorte = rng(sementeDe(semente, cx, cz, SAL));
@@ -38,9 +44,7 @@ export function naturaisDoChunk(cx: number, cz: number, semente: number, nave: [
   if (ilha) {
     // Longe das cidades: os prédios chegam à altura da ilha.
     const cidade = [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [1, 1], [2, 2]].some(([dx, dz]) => cidadeDoChunk(cx + dx, cz + dz, semente, nave));
-    const estrutura = `${NS}:ilha_slime_${ilha.tipo}_${forma}`;
-    const t = cidade ? undefined : world.structureManager.get(estrutura)?.size;
-    if (t) r.ilha = { estrutura, tamanho: Math.max(t.x, t.z), altura: t.y, y: ilha.y[0] + Math.floor(altura * (ilha.y[1] - ilha.y[0] + 1)), giro };
+    if (!cidade) r.ilha = ilhaDe(ilha, forma, altura, giro);
   } else if (geodo) r.geodo = geodo;
   return r;
 }
@@ -101,4 +105,20 @@ function porPlantas(dim: Dimension, x0: number, z0: number, sorte: () => number)
       if (acima?.isAir) acima.setType(bloco);
     }
   }
+}
+
+/**
+ * Para os testes no servidor (só com cheats): /scriptevent cl:teste_natural <ilha|geodo|masmorra> <número> <x> <z> põe um no
+ * chunk x, z. Ilha: tipo × 5 + forma; geodo: a ordem de NATURAL_PLANO; masmorra: a funda (scripts/mundo/masmorra.ts).
+ */
+export function registrarNatural(): void {
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {
+    if (id !== "cl:teste_natural" || !j) return;
+    const [oque, ...numeros] = message.split(" "), [n, cx, cz] = numeros.map(Number);
+    const x0 = cx * 16, z0 = cz * 16;
+    let k = 0;
+    if (oque === "masmorra") talvezMasmorra(j.dimension, x0, z0, () => (k++ < 2 ? 0 : Math.random())); // 0 e 0: tem, e é a funda
+    else if (oque === "geodo") porGeodo(j.dimension, x0, z0, NATURAL_PLANO.geodos[n], Math.random);
+    else porNaturais(j.dimension, x0, z0, { sorte: () => 0.99, ilha: ilhaDe(NATURAL_PLANO.ilhas[Math.floor(n / 5)], n % 5, 0, GIROS[n % 4]) });
+  });
 }
