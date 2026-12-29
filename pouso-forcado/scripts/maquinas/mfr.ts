@@ -7,9 +7,10 @@ import { crescerPlantacao } from "../blocos/plantacao.js";
 import { registrarNoCatalogo } from "../catalogo/catalogo.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { definirEstado, lerEstado, vizinhos } from "../util/blocos.js";
+import { definirEstado, INTOCAVEIS, lerEstado, vizinhos } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { comum } from "../util/itens.js";
 import { toqueNovo } from "../util/toque.js";
 import { cabe, contar, entrada, entregar, gastarCE, inv, primeiro, saida, tirar } from "../util/maquina.js";
 
@@ -136,7 +137,7 @@ const tora = (id: string) => id.endsWith("_log") || id.endsWith("_wood");
 export const colheitadeira = maquina("cl:colheitadeira", (b) => {
   if (!cabe(b)) return "parada";
   const { pos, canto, lado } = area(b);
-  let n = 0;
+  let n = 0, semEnergia = false;
   const destino = saida(b);
   const extra: ItemStack[] = [];
   for (const p of pos) {
@@ -173,7 +174,10 @@ export const colheitadeira = maquina("cl:colheitadeira", (b) => {
       continue;
     }
     if (!madura(a)) continue;
-    if (!gastarCE(b, MFR.colherCE)) return n ? "ok" : "sem_energia";
+    if (!gastarCE(b, MFR.colherCE)) {
+      semEnergia = true; // o que já foi cortado ainda precisa ir para o baú
+      break;
+    }
     const produto = PLANTAS_HC.get(a.typeId);
     if (produto) {
       // HarvestCraft: colhe como na mão e volta ao broto.
@@ -183,7 +187,7 @@ export const colheitadeira = maquina("cl:colheitadeira", (b) => {
     } else quebrar(b.dimension, p);
     n++;
   }
-  if (!n) return "parada";
+  if (!n) return semEnergia ? "sem_energia" : "parada";
   entregar(b, extra, destino);
   recolher(b, canto, lado, 12);
   credito(b, "mf_colher", n);
@@ -299,12 +303,11 @@ const naFrente = (b: Block): Vector3 => {
   const [dx, dz] = frente(b);
   return { x: b.x + dx, y: b.y, z: b.z + dz };
 };
-const INQUEBRAVEIS = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:command_block", "minecraft:structure_block"]);
 
 export const quebrador = maquina("cl:quebrador_blocos", (b) => {
   const p = naFrente(b);
   const a = bloco(b.dimension, p);
-  if (!a || a.isAir || a.isLiquid || INQUEBRAVEIS.has(a.typeId) || !cabe(b)) return "parada";
+  if (!a || a.isAir || a.isLiquid || INTOCAVEIS.has(a.typeId) || !cabe(b)) return "parada";
   if (!gastarCE(b, MFR.quebrarCE)) return "sem_energia";
   quebrar(b.dimension, p);
   recolher(b, { x: p.x - 1, y: p.y - 1, z: p.z - 1 }, 3);
@@ -315,12 +318,19 @@ export const colocador = maquina("cl:colocador_blocos", (b) => {
   const ent = entrada(b);
   const a = bloco(b.dimension, naFrente(b));
   if (!ent || !a?.isAir) return "parada";
-  const p = primeiro(ent, (id) => BlockTypes.get(id) !== undefined);
-  if (!p) return "parada";
-  if (!gastarCE(b, MFR.colocarCE)) return "sem_energia";
-  tirar(ent, p.typeId);
-  a.setType(p.typeId);
-  return "ok";
+  // 1.64.0: só o item sem nada guardado. Uma caixa de shulker, uma gaveta ou um tanque cheio nasceria vazio (setType não lê o item).
+  for (let s = 0; s < ent.size; s++) {
+    const p = ent.getItem(s);
+    if (!p || !BlockTypes.get(p.typeId) || !comum(p)) continue;
+    if (!gastarCE(b, MFR.colocarCE)) return "sem_energia";
+    if (p.amount > 1) {
+      p.amount--;
+      ent.setItem(s, p);
+    } else ent.setItem(s, undefined);
+    a.setType(p.typeId);
+    return "ok";
+  }
+  return "parada";
 });
 
 export const esteira = maquina("cl:esteira", (b) => {

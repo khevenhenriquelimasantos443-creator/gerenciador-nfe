@@ -25,7 +25,11 @@ export default {
   ],
   blocos: [
     { id: "gerador_blaze", pt: "Gerador de Blazes", en: "Blaze Spawner", tipo: "maquina", luz: "laranja", glifo: "chama", comp: "cl:gerador_monstros", tick: 200, girar: false, dureza: 5, resistencia: 20, loot: "loot_tables/cl/vazio.json" },
-    { id: "meteorito", pt: "Rocha de Meteorito", en: "Meteorite Rock", tipo: "cubo", cor: "#3a3540", padrao: "rachado", dureza: 4, resistencia: 20, luzEmite: 3, loot: "loot_tables/cl/vazio.json" },
+    { id: "meteorito", pt: "Rocha de Meteorito", en: "Meteorite Rock", tipo: "cubo", cor: "#3a3540", padrao: "rachado", dureza: 4, resistencia: 20, luzEmite: 3,
+      // 1.64.0: só a rocha que caiu do céu (cl:caido) tem o saque; a posta por alguém solta ela mesma. Antes, pôr e quebrar a mesma
+      // rocha dava minério e diamante sem fim.
+      estados: { "cl:caido": [false, true] },
+      permutacoes: [{ condition: "q.block_state('cl:caido') == true", components: { "minecraft:loot": "loot_tables/cl/meteorito.json" } }] },
   ],
   receitas: [
     { id: "bussola_aviao", tipo: "shaped", padrao: [" P ", "PBP", " P "], chave: { P: "cl:placa_casco", B: "minecraft:compass" }, resultado: "cl:bussola_aviao" },

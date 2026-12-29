@@ -30,7 +30,10 @@
         ],
         "looping": true
       },
-      "cl:cristal_brotando": {}
+      "cl:cristal_brotando": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      }
     }
   }
 }

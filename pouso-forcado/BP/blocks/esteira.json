@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:esteira": {}
+      "cl:esteira": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

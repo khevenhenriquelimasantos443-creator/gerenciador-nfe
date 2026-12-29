@@ -1,8 +1,9 @@
-import { Block, BlockVolume, Dimension, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Block, BlockPermutation, BlockVolume, Dimension, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { PROPS } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { chunkDaNave } from "../util/aleatorio.js";
+import { rochaCaida } from "../util/blocos.js";
 import { registrarDetalhe } from "../util/dados.js";
 import { gastarFerramenta } from "../util/inventario.js";
 import { maoDe } from "../util/jogadores.js";
@@ -23,17 +24,6 @@ import { LUA } from "../galacticraft/oxigenio.js";
 const LADOS = ["frente", "frente_direita", "direita", "tras_direita", "tras", "tras_esquerda", "esquerda", "frente_esquerda"];
 const METEORO = { chancePorMinuto: 1 / 40, distancia: [40, 90], raio: 1.6 };
 const PRENSAS = ["cl:prensa_silicio", "cl:prensa_logica", "cl:prensa_calculo", "cl:prensa_engenharia"];
-const SAQUE_METEORITO: ReadonlyArray<[string, number, number, number]> = [
-  ["cl:meteorito", 1, 1, 1], // 1.22.0: a Pedra do Céu do AE2 (vai na fornalha para a Pedra do Céu Lisa)
-  // item, mín, máx, chance
-  ["cl:fragmento_meteorito", 1, 2, 1],
-  ["minecraft:raw_iron", 1, 3, 0.5],
-  ["minecraft:raw_copper", 1, 3, 0.4],
-  ["minecraft:raw_gold", 1, 2, 0.2],
-  ["cl:cristal_certus", 1, 2, 0.25],
-  ["cl:po_yellorium", 1, 1, 0.15],
-  ["minecraft:diamond", 1, 1, 0.05],
-];
 
 // ---------- Bússola ----------
 function alvoDoAviao(): { dim: string; x: number; z: number } | undefined {
@@ -130,7 +120,7 @@ function cairMeteoro(): void {
       for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 1; dy++) for (let dz = -2; dz <= 2; dz++) {
         const dd = Math.hypot(dx, dy * 1.3, dz);
         if (dd > r + Math.random() * 0.4) continue;
-        dim.getBlock({ x: x + dx, y: yChao - 1 + dy, z: z + dz })?.setType(Math.random() < 0.15 ? "minecraft:magma" : "cl:meteorito");
+        dim.getBlock({ x: x + dx, y: yChao - 1 + dy, z: z + dz })?.setPermutation(Math.random() < 0.15 ? BlockPermutation.resolve("minecraft:magma") : rochaCaida());
       }
       // 1.22.0 (AE2): o "cubo misterioso" do meteoro, um baú no meio com uma Prensa Inscritora e Pedra do Céu.
       const centro = dim.getBlock({ x, y: yChao - 1, z });
@@ -162,13 +152,6 @@ export function registrarExtras(): void {
   }, 1200);
   world.afterEvents.itemUse.subscribe(({ itemStack, source }) => {
     if (itemStack.typeId === "cl:saco_dormir") dormir(source);
-  });
-  world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation }) => {
-    if (brokenBlockPermutation.type.id !== "cl:meteorito" || player.getGameMode() === GameMode.Creative) return;
-    for (const [item, min, max, chance] of SAQUE_METEORITO) {
-      if (Math.random() >= chance) continue;
-      block.dimension.spawnItem(new ItemStack(item, min + Math.floor(Math.random() * (max - min + 1))), block.center());
-    }
   });
   registrarDetalhe("cl:meteorito", () => ({ translate: "cl.met.olhar" }));
 }

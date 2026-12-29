@@ -44,7 +44,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:controlador_velocidade": {}
+      "cl:controlador_velocidade": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

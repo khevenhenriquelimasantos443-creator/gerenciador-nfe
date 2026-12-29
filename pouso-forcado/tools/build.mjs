@@ -101,6 +101,8 @@ execFileSync(node, [join(RAIZ, "tools/gerar-relevo.mjs")], { stdio: "inherit" })
 execFileSync(node, [join(RAIZ, "tools/gerar-ui.mjs")], { stdio: "inherit" });
 // As artes aprovadas (flipbooks, texturas das máquinas e telas) vão por cima do que o gerar-visual e o gerar-ui desenharam.
 execFileSync(node, [join(RAIZ, "tools/gerar-artes-aprovadas.mjs")], { stdio: "inherit" });
+// O que o pistão faz com cada bloco: os que guardam dados não saem do lugar.
+execFileSync(node, [join(RAIZ, "tools/gerar-pistao.mjs")], { stdio: "inherit" });
 // Geração natural do mundo normal (features, tabelas de saque e estruturas com baú): depois do tsc e das estruturas.
 execFileSync("python3", [join(RAIZ, "tools/gerar-geracao.py")], { stdio: "inherit" });
 // Os geradores reescrevem item_texture.json: os ícones desenhados voltam a valer.
@@ -126,6 +128,7 @@ validarEstadosDeBlocos(join(RAIZ, "BP/blocks"));
 
 console.log("> testando o carregamento dos scripts");
 execFileSync(node, [join(RAIZ, "tools/testar-carga.mjs")], { stdio: "inherit" });
+execFileSync(node, [join(RAIZ, "tools/contexto-restrito.mjs")], { stdio: "inherit" }); // eventos "antes" não podem mudar o mundo
 
 console.log("> conferindo tudo com tudo (tools/validar.mjs)");
 execFileSync(node, [join(RAIZ, "tools/validar.mjs")], { stdio: "inherit" }); // sai com erro (e para o build) se achar um

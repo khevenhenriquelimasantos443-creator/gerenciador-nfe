@@ -3,6 +3,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import type { Acao } from "../missoes/lista.js";
+import { INTOCAVEIS } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
 import { limparAoQuebrar } from "../util/explosao.js";
 import { comum } from "../util/itens.js";
@@ -36,8 +37,6 @@ const DUREZA: Readonly<Record<string, number>> = {
 };
 const dureza = (id: string) => DUREZA[id] ?? (id.includes("ore") ? 3 : 1.5);
 const custoQuebrar = (id: string) => 16 * (dureza(id) + 1) * 2; // MJ
-// A ardósia reforçada em y -63 é a marca do chunk pronto (mundo/relevo.ts): sem ela o relevo se refaria por cima da base.
-const INQUEBRAVEIS = new Set(["minecraft:bedrock", "minecraft:reinforced_deepslate", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:command_block", "minecraft:structure_block", "cl:painel_nave", "cl:bau_tesouro"]);
 
 function ligado(b: Block): boolean {
   if ((b.getRedstonePower() ?? 0) > 0) return true;
@@ -91,7 +90,7 @@ export const pocoMineracao: BlockCustomComponent = {
     const alvo = b.dimension.getBlock({ x: b.x, y: b.y - prof, z: b.z });
     if (!alvo || alvo.y <= b.dimension.heightRange.min) return;
     if (alvo.isAir || alvo.isLiquid) return gravar("bc_prof", b, prof + 1);
-    if (INQUEBRAVEIS.has(alvo.typeId)) return;
+    if (INTOCAVEIS.has(alvo.typeId)) return;
     if (!gastarCE(b, custoQuebrar(alvo.typeId) * MJ_CE)) return;
     const onde = { x: alvo.x + 0.5, y: alvo.y + 0.5, z: alvo.z + 0.5 };
     b.dimension.runCommand(`setblock ${alvo.x} ${alvo.y} ${alvo.z} air destroy`);
@@ -178,7 +177,7 @@ export const marcoComp: BlockCustomComponent = {
       salvarMarcos();
     }
   },
-  onPlayerBreak({ block }) {
+  onBreak({ block }) {
     marcos = listaMarcos().filter((k) => !(k.d === block.dimension.id && k.x === block.x && k.y === block.y && k.z === block.z));
     salvarMarcos();
   },
@@ -242,7 +241,7 @@ export const enchedor: BlockCustomComponent = {
       const alvo = b.dimension.getBlock(p);
       if (!alvo) break;
       if (o.p === "limpar") {
-        if (!alvo.isAir && !INQUEBRAVEIS.has(alvo.typeId) && !(alvo.x === b.x && alvo.y === b.y && alvo.z === b.z)) {
+        if (!alvo.isAir && !INTOCAVEIS.has(alvo.typeId) && !(alvo.x === b.x && alvo.y === b.y && alvo.z === b.z)) {
           if (!gastarCE(b, custoQuebrar(alvo.typeId) * MJ_CE)) break;
           alvo.setType("minecraft:air");
           feitos++;

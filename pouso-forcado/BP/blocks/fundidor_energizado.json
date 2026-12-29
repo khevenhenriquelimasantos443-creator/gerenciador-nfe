@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk10_fundidor_energizado": {}
+      "cl:mk10_fundidor_energizado": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

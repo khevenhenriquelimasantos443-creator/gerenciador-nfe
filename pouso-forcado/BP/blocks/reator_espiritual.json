@@ -36,7 +36,10 @@
         ],
         "looping": true
       },
-      "cl:pw_reator": {}
+      "cl:pw_reator": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

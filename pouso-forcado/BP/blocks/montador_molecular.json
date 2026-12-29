@@ -44,7 +44,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:montador_molecular": {}
+      "cl:montador_molecular": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

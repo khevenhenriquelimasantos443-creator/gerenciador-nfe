@@ -42,7 +42,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:carregador_chunks": {}
+      "cl:carregador_chunks": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

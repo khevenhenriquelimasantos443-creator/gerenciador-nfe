@@ -3,7 +3,7 @@ import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { DADOS_F43 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { vizinhos } from "../util/blocos.js";
+import { INTOCAVEIS, vizinhos } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { cabe, contar, entrada, entregar, primeiro, tirar } from "../util/maquina.js";
 
@@ -254,11 +254,10 @@ export const ventilador = maquinaCreate(20, (b) => {
 });
 
 // Furadeira: quebra o bloco da frente (soltando o que ele dá), mais rápido quanto maior o RPM.
-const INQUEBRAVEIS = new Set(["minecraft:air", "minecraft:bedrock", "minecraft:barrier", "minecraft:water", "minecraft:lava", "minecraft:flowing_water", "minecraft:flowing_lava"]);
 export const furadeira = maquinaCreate(64, (b) => {
   const { dx, dz } = frente(b);
   const alvo = b.dimension.getBlock({ x: b.x + dx, y: b.y, z: b.z + dz });
-  if (!alvo || INQUEBRAVEIS.has(alvo.typeId) || alvo.typeId.startsWith("cl:painel_nave")) return true;
+  if (!alvo || alvo.isAir || alvo.isLiquid || INTOCAVEIS.has(alvo.typeId)) return true;
   b.dimension.runCommand(`setblock ${alvo.x} ${alvo.y} ${alvo.z} air destroy`);
   return true;
 });

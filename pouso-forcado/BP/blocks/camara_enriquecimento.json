@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk10_camara_enriquecimento": {}
+      "cl:mk10_camara_enriquecimento": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

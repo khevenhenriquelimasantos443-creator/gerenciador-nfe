@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:precipitador_glacial": {}
+      "cl:precipitador_glacial": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

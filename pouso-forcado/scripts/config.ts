@@ -596,7 +596,7 @@ export const TINKERS = {
     autofundir: { item: "minecraft:blast_furnace", qtd: 1, max: 1, tipo: "habilidade",
       itens: [["minecraft:raw_iron", 1], ["minecraft:blast_furnace", 1], ["minecraft:iron_ingot", 1], ["minecraft:coal_block", 2]] },
     seda: { item: "cl:pano_sedoso", qtd: 5, max: 1, tipo: "habilidade" },
-    expandido: { item: "minecraft:piston", qtd: 2, max: 2, tipo: "habilidade",
+    expandido: { item: "minecraft:piston", qtd: 2, max: 1, tipo: "habilidade", // cada nível pede 1 espaço (TC3), e as ferramentas têm 1
       itens: [["minecraft:piston", 2], ["cl:lingote_bronze_ametista", 1], ["cl:bola_slime_icor", 2]] },
     derreter: { item: "minecraft:blaze_rod", qtd: 2, max: 1, tipo: "habilidade", itens: [["minecraft:blaze_rod", 2], ["cl:fusor", 1], ["minecraft:lava_bucket", 2]] },
     inquebravel: { item: "minecraft:shulker_shell", qtd: 2, max: 1, tipo: "habilidade",
@@ -610,12 +610,17 @@ export const TINKERS = {
     "minecraft:diamond_ore": "minecraft:diamond", "minecraft:deepslate_diamond_ore": "minecraft:diamond",
     "minecraft:emerald_ore": "minecraft:emerald", "minecraft:deepslate_emerald_ore": "minecraft:emerald",
     "minecraft:redstone_ore": "minecraft:redstone", "minecraft:lit_redstone_ore": "minecraft:redstone", "minecraft:deepslate_redstone_ore": "minecraft:redstone",
+    "minecraft:lit_deepslate_redstone_ore": "minecraft:redstone",
     "minecraft:lapis_ore": "minecraft:lapis_lazuli", "minecraft:deepslate_lapis_ore": "minecraft:lapis_lazuli",
     "minecraft:copper_ore": "minecraft:raw_copper", "minecraft:deepslate_copper_ore": "minecraft:raw_copper",
     "minecraft:iron_ore": "minecraft:raw_iron", "minecraft:deepslate_iron_ore": "minecraft:raw_iron",
     "minecraft:gold_ore": "minecraft:raw_gold", "minecraft:deepslate_gold_ore": "minecraft:raw_gold",
+    // 1.64.0: os do add-on que soltam item (os da Lua são os únicos que existem no mundo do pack).
+    "cl:minerio_queijo": "cl:coalhada_queijo", "cl:minerio_safira_lunar": "cl:safira_lunar", "cl:minerio_cobalto": "cl:cobalto_bruto",
+    "cl:minerio_chumbo": "cl:chumbo_bruto", "cl:minerio_chumbo_profundo": "cl:chumbo_bruto", "cl:minerio_estanho": "cl:estanho_bruto", "cl:minerio_estanho_profundo": "cl:estanho_bruto",
+    "cl:minerio_osmio": "cl:osmio_bruto", "cl:minerio_osmio_profundo": "cl:osmio_bruto", "cl:minerio_uranio": "cl:uranio_bruto", "cl:minerio_uranio_profundo": "cl:uranio_bruto",
+    "cl:minerio_fluorita": "cl:fluorita", "cl:minerio_fluorita_profundo": "cl:fluorita",
   } as Readonly<Record<string, string>>,
-  aranhas: ["minecraft:spider", "minecraft:cave_spider"],
   // Ferramenta montada caída no chão não some: renasce a cada tantos ticks (o jogo apaga item com 5 min).
   renascerTicks: 4 * 60 * 20,
 } as const;

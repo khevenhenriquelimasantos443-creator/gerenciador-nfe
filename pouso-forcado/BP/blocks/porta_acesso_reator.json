@@ -36,7 +36,10 @@
         "explosion_resistance": 15
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:porta_acesso_reator": {}
+      "cl:porta_acesso_reator": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

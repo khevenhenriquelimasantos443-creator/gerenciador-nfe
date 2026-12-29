@@ -1,7 +1,8 @@
-import { BlockCustomComponent, ItemStack, system, world } from "@minecraft/server";
+import { BlockCustomComponent, ItemStack, system } from "@minecraft/server";
 import { GERADOR_MONSTROS, IDS } from "../config.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { escolher, sortearSaque } from "../util/aleatorio.js";
+import { quebrado } from "../util/explosao.js";
 import { nascerDoAddon } from "../util/nascer.js";
 
 /*
@@ -41,7 +42,7 @@ export const geradorMonstros: BlockCustomComponent = {
 };
 
 export function registrarGeradorMonstros(): void {
-  world.afterEvents.playerBreakBlock.subscribe(({ player, brokenBlockPermutation, block, dimension }) => {
+  quebrado(({ player, brokenBlockPermutation, block, dimension }) => {
     // 1.15.1: o spawner do Minecraft (cidades e masmorras) conta igual ao Gerador de Monstros.
     if (brokenBlockPermutation.type.id !== IDS.geradorMonstros && brokenBlockPermutation.type.id !== "minecraft:mob_spawner" && brokenBlockPermutation.type.id !== "cl:gerador_blaze") return;
     registrarAcao(player, "spawner");

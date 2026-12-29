@@ -70,6 +70,9 @@
           12,
           12
         ]
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
       }
     },
     "permutations": [

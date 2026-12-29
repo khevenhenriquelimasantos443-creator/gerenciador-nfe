@@ -2,7 +2,7 @@ import { Block, Direction, ItemStack, Player, system, world, Vector3 } from "@mi
 import { registrarNoCatalogo } from "../catalogo/catalogo.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { lerEstado } from "../util/blocos.js";
+import { INTOCAVEIS, lerEstado } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { rf } from "../util/energia.js";
 import { darAoJogador, gastarDaMao } from "../util/inventario.js";
@@ -147,7 +147,7 @@ export const motor = {
 // ---------- Pedreira ----------
 const ATRAS: Readonly<Record<string, [number, number]>> = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] };
 // 1.64.0: a marca do chunk pronto (ardósia reforçada em y -63, mundo/relevo.ts) fica: sem ela o relevo se refaria por cima da base.
-const PULA = new Set(["minecraft:air", "minecraft:bedrock", "minecraft:reinforced_deepslate", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", PETROLEO]);
+const PULA = new Set([...INTOCAVEIS, "minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava"]);
 const SOLTA: Readonly<Record<string, [string, number]>> = {
   "minecraft:stone": ["minecraft:cobblestone", 1], "minecraft:deepslate": ["minecraft:cobbled_deepslate", 1], "minecraft:grass_block": ["minecraft:dirt", 1],
   "minecraft:coal_ore": ["minecraft:coal", 1], "minecraft:deepslate_coal_ore": ["minecraft:coal", 1],

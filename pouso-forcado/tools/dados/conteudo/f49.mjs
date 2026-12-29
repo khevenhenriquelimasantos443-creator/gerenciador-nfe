@@ -92,6 +92,7 @@ export default {
     "cl.tc.mod.derreter": ["Derreter (fundido e fogo no golpe)", "Melting"], "cl.tc.mod.inquebravel": ["Inquebrável", "Unbreakable"], "cl.tc.mod.brilho": ["Brilho (toque para pôr luz)", "Glowing"],
     "cl.tc.mod_habilidade": ["§6Habilidade", "§6Ability"], "cl.tc.mod_bigorna": ["§7(só na Bigorna)", "§7(anvil only)"],
     "cl.tc.habilidades": ["§7Espaços de habilidade: %s", "§7Ability slots: %s"], "cl.tc.mod_sem_habilidade": ["Sem espaço de habilidade.", "No free ability slot."],
+    "cl.tc.mod_nao_serve": ["Esta ferramenta não aceita esse modificador.", "This tool can't take that modifier."],
     "cl.tc.precisa_bigorna": ["Isso precisa da Bigorna do Tinker (mais de 3 peças ou itens).", "This needs the Tinker's Anvil (more than 3 parts or items)."],
     "cl.tc.remover": ["Mesa de Modificadores: escolha o modificador para tirar (gasta 1 esponja molhada; o espaço volta).", "Modifier Worktable: choose the modifier to remove (uses 1 wet sponge; the slot comes back)."],
     "cl.tc.removeu": ["Tirou: %s", "Removed: %s"], "cl.tc.sem_esponja": ["Precisa de 1 esponja molhada.", "You need 1 wet sponge."],
@@ -103,6 +104,7 @@ export default {
     "cl.livro.linha_material": ["§7Durab. %s · Veloc. %s · Dano %s · Nível %s", "§7Dur. %s · Speed %s · Dmg %s · Tier %s"],
     "cl.tc.porco_pegou": ["Animal na mochila: %s. Use de novo para soltar.", "Animal in the backpack: %s. Use again to release."],
     "cl.tc.porco_nada": ["Olhe para um animal perto (até 4 blocos).", "Look at a nearby animal (up to 4 blocks)."],
+    "cl.tc.porco_nao": ["Não deu para carregar esse animal aqui.", "That animal can't be carried here."],
     "cl.tc.cajado_espera": ["Cajado carregando...", "Staff recharging..."],
     "cl.tc.livro_prox": ["Próxima ›", "Next ›"], "cl.tc.livro_ant": ["‹ Anterior", "‹ Previous"], "cl.tc.livro_fechar": ["Fechar", "Close"],
     // Páginas dos livros (texto próprio, com o que o pack faz).

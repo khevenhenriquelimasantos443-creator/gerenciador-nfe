@@ -3,6 +3,7 @@ import { BIOMAS_DESERTO, PLANTACAO } from "../config.js";
 import { CULTURAS } from "../harvest/gerado.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { definirEstado, lerEstado } from "../util/blocos.js";
+import { quebrado } from "../util/explosao.js";
 import { gastarDaMao, itemNaMao } from "../util/inventario.js";
 
 /*
@@ -12,7 +13,7 @@ import { gastarDaMao, itemNaMao } from "../util/inventario.js";
  *   precisa de luz ≥ PLANTACAO.luzMin em cima;
  * - tocar na madura colhe (PLANTACAO.colheita) e volta ao broto (colheita com a mão do HarvestCraft);
  * - farinha de osso: chance PLANTACAO.farinhaOsso de subir 1 estágio; no Difícil não funciona (HO);
- * - quebrar: sempre 1 semente (loot); madura também solta a colheita.
+ * - quebrar: sempre 1 semente (loot); madura também solta a colheita (1.64.0: também com máquina, área ou explosão).
  * Custo: 1 leitura de bioma, luz e bloco de baixo por planta a cada 30–60 s.
  */
 const POR_PLANTA = new Map(CULTURAS.map((c) => [c.planta, c]));
@@ -89,7 +90,7 @@ export const planta: BlockCustomComponent = {
 };
 
 export function registrarPlantacao(): void {
-  world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation }) => {
+  quebrado(({ player, block, brokenBlockPermutation }) => {
     const c = POR_PLANTA.get(brokenBlockPermutation.type.id);
     if (!c || player.getGameMode() === GameMode.Creative) return;
     if ((brokenBlockPermutation.getState("cl:estagio" as never) as unknown as number) !== MADURA) return;

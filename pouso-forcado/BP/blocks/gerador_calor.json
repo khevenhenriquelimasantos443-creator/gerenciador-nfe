@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:gerador_calor": {}
+      "cl:gerador_calor": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -30,7 +30,10 @@
         ],
         "looping": true
       },
-      "cl:caixa_monstros": {}
+      "cl:caixa_monstros": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

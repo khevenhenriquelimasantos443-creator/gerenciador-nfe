@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:ae2_inscritor": {}
+      "cl:ae2_inscritor": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

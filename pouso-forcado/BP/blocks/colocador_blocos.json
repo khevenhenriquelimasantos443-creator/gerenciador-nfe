@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:colocador_blocos": {}
+      "cl:colocador_blocos": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

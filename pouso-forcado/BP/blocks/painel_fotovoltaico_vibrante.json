@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:painel_fotovoltaico_vibrante": {}
+      "cl:painel_fotovoltaico_vibrante": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -43,7 +43,10 @@
         ],
         "looping": true
       },
-      "cl:forno_coque": {}
+      "cl:forno_coque": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

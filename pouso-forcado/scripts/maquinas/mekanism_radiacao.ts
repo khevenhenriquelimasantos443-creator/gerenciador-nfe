@@ -74,6 +74,7 @@ export function registrarRadiacao(): void {
       mudou = true;
     }
     for (const j of world.getAllPlayers()) {
+      if (!((j.getComponent("minecraft:health")?.currentValue ?? 0) > 0)) continue; // na tela de morte
       const prot = protecao(j);
       if (prot >= 1 && passo % 5 === 0) registrarAcao(j, "mk_hazmat");
       const nivel = nivelEm(j.dimension, j.location);
@@ -95,6 +96,10 @@ export function registrarRadiacao(): void {
       gravarGrande(PROP, mapa());
     }
   }, 20);
+  // 1.64.0: morrer zera a dose (antes ela passava para o corpo novo, que morria de novo longe da radiação).
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn) player.setDynamicProperty(DOSE, undefined);
+  });
   // Contador Geiger e Dosímetro.
   world.afterEvents.itemUse.subscribe(({ itemStack: i, source: j }) => {
     if (i.typeId === "cl:contador_geiger") {

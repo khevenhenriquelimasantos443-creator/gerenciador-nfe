@@ -63,7 +63,10 @@
         ],
         "looping": true
       },
-      "cl:muda_hc": {}
+      "cl:muda_hc": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      }
     }
   }
 }

@@ -3,7 +3,10 @@ import {
 } from "@minecraft/server";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { temSeda } from "../tinkers/ferramenta.js";
+import { INTOCAVEIS } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { comum } from "../util/itens.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
 import { toqueNovo } from "../util/toque.js";
@@ -276,7 +279,7 @@ export const cochoComp: BlockCustomComponent = {
   onPlayerInteract({ block, player }) {
     if (player) encherCocho(player, block);
   },
-  onPlayerBreak({ block, dimension }) {
+  onBreak({ block, dimension }) {
     const d = ler<Cocho | undefined>("cocho", block, undefined);
     gravar("cocho", block, undefined);
     for (let n = d?.n ?? 0; n > 0; n -= 64) dimension.spawnItem(new ItemStack(d!.id, Math.min(64, n)), centro(block));
@@ -284,8 +287,7 @@ export const cochoComp: BlockCustomComponent = {
 };
 
 // ---------- Barra de Ferro ----------
-const IMUNES = new Set(["minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:barrier", "minecraft:end_portal_frame",
-  "minecraft:reinforced_deepslate", "minecraft:command_block", "minecraft:structure_block", "minecraft:respawn_anchor", "cl:painel_nave", "cl:bau_tesouro"]);
+const IMUNES = new Set([...INTOCAVEIS, "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:respawn_anchor"]);
 // No evento os blocos já estão "em movimento": 3 ticks depois, com a barra uma casa à frente, quebra o que ela empurrou.
 function barraEmpurrada(piston: Block, empurrados: Vector3[], esperar = 3): void {
   const { dimension } = piston;
@@ -330,7 +332,8 @@ function colher(j: Player, b: Block, face: Direction): boolean {
   const opcoes: number[] = [];
   for (let s = 0; s < 9; s++) {
     const it = inv.getItem(s);
-    if (it && it.typeId !== "cl:colher_pedreiro" && permDe(it.typeId)) opcoes.push(s);
+    // comum: um bloco que leva algo dentro (gaveta, tanque, caixa de shulker) seria posto vazio.
+    if (it && it.typeId !== "cl:colher_pedreiro" && permDe(it.typeId) && comum(it)) opcoes.push(s);
   }
   if (!opcoes.length) return false;
   const s = opcoes[Math.floor(Math.random() * opcoes.length)];
@@ -515,7 +518,7 @@ function repor(j: Player, antes: ItemStack): void {
   inv.setItem(achou, undefined);
 }
 function cacos(b: Block, ferramenta: ItemStack | undefined): void {
-  if (ferramenta?.getComponent("minecraft:enchantable")?.hasEnchantment("silk_touch")) return;
+  if (temSeda(ferramenta)) return;
   const fortuna = ferramenta?.getComponent("minecraft:enchantable")?.getEnchantment("fortune")?.level ?? 0;
   const n = Math.min(4, 2 + Math.floor(Math.random() * 3) + Math.floor(Math.random() * (fortuna + 1)));
   b.dimension.spawnItem(new ItemStack("cl:caco_vidro", n), centro(b));

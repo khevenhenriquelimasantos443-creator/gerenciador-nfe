@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_motor_almas": {}
+      "cl:eio_motor_almas": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

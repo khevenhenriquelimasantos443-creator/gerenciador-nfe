@@ -56,6 +56,9 @@
           14,
           12
         ]
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
       }
     }
   }

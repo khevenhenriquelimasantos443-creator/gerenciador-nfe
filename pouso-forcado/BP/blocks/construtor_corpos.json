@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:construtor_corpos": {}
+      "cl:construtor_corpos": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

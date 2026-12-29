@@ -36,7 +36,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:tesseract": {}
+      "cl:tesseract": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

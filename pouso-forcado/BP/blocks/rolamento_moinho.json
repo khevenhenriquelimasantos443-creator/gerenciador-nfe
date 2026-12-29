@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:rolamento_moinho": {}
+      "cl:rolamento_moinho": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

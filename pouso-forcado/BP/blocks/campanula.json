@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:campanula": {}
+      "cl:campanula": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

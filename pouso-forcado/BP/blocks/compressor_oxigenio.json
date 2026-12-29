@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:compressor_oxigenio": {}
+      "cl:compressor_oxigenio": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -36,7 +36,10 @@
         "explosion_resistance": 15
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:porta_refrigeracao": {}
+      "cl:porta_refrigeracao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

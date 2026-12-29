@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:poco_mineracao": {}
+      "cl:poco_mineracao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

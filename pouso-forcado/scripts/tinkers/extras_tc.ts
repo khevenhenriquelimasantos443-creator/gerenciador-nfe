@@ -1,14 +1,18 @@
 import { Block, BlockCustomComponent, Direction, Entity, EntityDamageCause, GameMode, ItemStack, Player, RawMessage, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { nomeDe as nome } from "../catalogo/catalogo.js";
 import { THERMAL, TINKERS } from "../config.js";
 import { DADOS_F15, DADOS_F49 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { guardarBicho, soltarBicho } from "../util/cofre.js";
+import { ferirPor } from "../util/dano.js";
 import { lerEm, gravarEm, registrarDetalhe } from "../util/dados.js";
 import { darAoJogador, gastarFerramenta, itemNaMao } from "../util/inventario.js";
 import { ItemSalvo, carregarItem, comum, salvarItem, simples } from "../util/itens.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { ajustarDrops } from "./tracos.js";
+import { nascerDoAddon } from "../util/nascer.js";
+import { ajustarDrops, anotarChao, chaoAnotado } from "./tracos.js";
 import { quebrado } from "../util/explosao.js";
 
 /*
@@ -21,8 +25,7 @@ import { quebrado } from "../util/explosao.js";
 type Mat = { pt: string; dur?: number; vel?: number; dano?: number; nivel?: number; tracos: readonly string[]; cabeca: boolean; cabo?: number };
 const MATERIAIS = DADOS_F15.materiais as unknown as Readonly<Record<string, Mat>>;
 const LIVROS = DADOS_F49.livros as Readonly<Record<string, number>>;
-const MODS = TINKERS.modificadores as unknown as Readonly<Record<string, { item: string; qtd: number; max: number; tipo?: string; itens?: readonly (readonly [string, number])[] }>>;
-const nome = (id: string): RawMessage => ({ translate: id.startsWith("minecraft:") ? `item.${id.slice(10)}.name` : `item.${id}.name` });
+const MODS = TINKERS.modificadores as unknown as Readonly<Record<string, { item: string; qtd: number; max: number; tipo?: string; itens?: readonly (readonly [string, number])[]; niveis?: readonly (readonly (readonly [string, number])[])[] }>>;
 
 function paginasTexto(id: string): RawMessage[] {
   const n = LIVROS[id] ?? 0;
@@ -51,7 +54,7 @@ function paginasModificadores(): RawMessage[] {
   for (let k = 0; k < lista.length; k += 5) {
     const raw: RawMessage[] = [];
     for (const [m, d] of lista.slice(k, k + 5)) {
-      const r = d.itens ?? [[d.item, d.qtd]];
+      const r = d.itens ?? d.niveis?.[0] ?? [[d.item, d.qtd]]; // o que tem receita por nível (Sorte): a do primeiro
       raw.push({ text: "§l" }, { translate: `cl.tc.mod.${m}` }, { text: `§r §8(máx ${d.max})§r\n` });
       r.forEach(([id, n], i) => raw.push({ text: `${i ? ", " : "  "}${n}x ` }, nome(id)));
       raw.push({ text: "\n\n" });
@@ -116,7 +119,7 @@ function cajado(j: Player, id: string): void {
       const v = { x: e.location.x - j.location.x, z: e.location.z - j.location.z };
       const n = Math.hypot(v.x, v.z) || 1;
       try {
-        e.applyDamage(4, { cause: EntityDamageCause.entityAttack, damagingEntity: j });
+        ferirPor(j, e, 4);
         e.applyKnockback({ x: (v.x / n) * 1.2, z: (v.z / n) * 1.2 }, 0.5);
       } catch {
         // entidade sem vida
@@ -208,10 +211,15 @@ const FACE: Readonly<Record<string, Vector3>> = {
 };
 
 // ---------- Mochila de Porco (TC3 Piggybackpack: leva um animal nas costas) ----------
-// No Bedrock o jogador não carrega passageiro: o animal vai guardado no item (tipo e nome) e sai onde você olha.
+// No Bedrock o jogador não carrega passageiro: o animal vai guardado no item e sai onde você olha. 1.64.0: ele vai inteiro
+// (util/cofre.ts): até a 1.63 só iam o tipo e o nome, e sumiam os itens do Robit e do burro, a sela, as trocas, o dono e a cor.
+type Bicho = { t: string; n: string; e?: string };
+/** Formato antigo: "tipo|nome". */
+const lerBicho = (s: string): Bicho => (s.startsWith("{") ? (JSON.parse(s) as Bicho) : { t: s.split("|")[0], n: s.split("|")[1] ?? "" });
 const NAO_LEVA = new Set(["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"]);
 const levavel = (e: Entity) =>
-  e.isValid && e.id !== undefined && !NAO_LEVA.has(e.typeId) && !e.matches({ families: ["monster"] }) && !e.matches({ families: ["inanimate"] }) && !!e.getComponent("minecraft:health");
+  e.isValid && e.id !== undefined && !NAO_LEVA.has(e.typeId) && !e.matches({ families: ["monster"] }) && !e.matches({ families: ["inanimate"] }) && !!e.getComponent("minecraft:health") &&
+  !e.getComponent("minecraft:riding") && !e.getComponent("minecraft:rideable")?.getRiders().length; // montado ou com alguém em cima, fica
 /** O animal para onde o jogador olha; se o raio não pegar (no celular é difícil mirar), o mais perto na frente. */
 function animalNaFrente(j: Player): Entity | undefined {
   const raio = j.getEntitiesFromViewDirection({ maxDistance: 4 }).map((h) => h.entity).find(levavel);
@@ -233,14 +241,14 @@ function mochilaPorco(j: Player, i: ItemStack): void {
   if (!inv) return;
   const dentro = i.getDynamicProperty("cl:bicho") as string | undefined;
   if (dentro) {
-    const [tipo, nomeTag] = dentro.split("|");
+    const b = lerBicho(dentro);
     const alvo = j.getBlockFromViewDirection({ maxDistance: 5 })?.block?.above() ?? j.dimension.getBlock(j.location);
     if (!alvo) return;
-    try {
-      const e = j.dimension.spawnEntity(tipo, { x: alvo.x + 0.5, y: alvo.y, z: alvo.z + 0.5 });
-      if (nomeTag) e.nameTag = nomeTag;
-    } catch {
-      return;
+    const onde = { x: alvo.x + 0.5, y: alvo.y, z: alvo.z + 0.5 };
+    if (!b.e || !soltarBicho(b.e, j.dimension, onde)) {
+      // Mochila de antes da 1.64.0 (ou cópia de criativo): só o tipo e o nome.
+      const e = nascerDoAddon(j.dimension, b.t, onde);
+      if (b.n) e.nameTag = b.n;
     }
     i.setDynamicProperty("cl:bicho", undefined);
     i.setLore([]);
@@ -251,10 +259,16 @@ function mochilaPorco(j: Player, i: ItemStack): void {
   const e = animalNaFrente(j);
   if (!e) return aviso(j, "cl.tc.porco_nada", 2);
   const tipo = e.typeId, curto = tipo.replace(/^[a-z_]+:/, ""), nomeTag = e.nameTag ?? "";
-  i.setDynamicProperty("cl:bicho", `${tipo}|${nomeTag}`);
+  const laco = e.getComponent("minecraft:leashable");
+  if (laco?.isLeashed) {
+    laco.unleash();
+    j.dimension.spawnItem(new ItemStack("minecraft:lead", 1), e.location);
+  }
+  const codigo = guardarBicho(e);
+  if (!codigo) return aviso(j, "cl.tc.porco_nao", 3);
+  i.setDynamicProperty("cl:bicho", JSON.stringify({ t: tipo, n: nomeTag, e: codigo } satisfies Bicho));
   i.setLore([`§7${nomeTag || curto}`]);
   inv.setItem(j.selectedSlotIndex, i);
-  e.remove();
   j.playSound("mob.pig.say");
   aviso(j, { translate: "cl.tc.porco_pegou", with: [nomeTag || curto] }, 3);
 }
@@ -317,7 +331,7 @@ function guardar(j: Player, b: Block, i: ItemStack): void {
 }
 async function abrirBau(j: Player, b: Block): Promise<void> {
   const lista = lerEm<ItemSalvo[]>("bau_tc", b.dimension, b.location, []);
-  const f = new ActionFormData().title({ translate: `tile.${b.typeId}.name` }).body({ translate: "cl.tc.bau_corpo", with: [String(lista.length)] });
+  const f = new ActionFormData().title(nome(b.typeId)).body({ translate: "cl.tc.bau_corpo", with: [String(lista.length)] });
   for (const s of lista) f.button({ rawtext: [nome(s.t), { text: ` §8x${s.n}` }] });
   f.button({ translate: "cl.tc.voltar" });
   const r = await f.show(j);
@@ -385,6 +399,9 @@ export function registrarExtrasTC(): void {
     }
   });
   // Panela de Fusão: o que a pá quebra sai fundido.
+  world.beforeEvents.playerBreakBlock.subscribe(({ player, block, itemStack }) => {
+    if (itemStack?.typeId === "cl:panela_fusao") anotarChao(player, block);
+  });
   quebrado(({ player, block, brokenBlockPermutation, itemStackBeforeBreak }) => {
     const bid = brokenBlockPermutation.type.id;
     if (BAUS.has(bid)) {
@@ -402,7 +419,8 @@ export function registrarExtrasTC(): void {
       return;
     }
     const id = itemStackBeforeBreak?.typeId;
-    if (id === "cl:panela_fusao") ajustarDrops(block.dimension, block.location, bid, new Map([["autosmelt", 1]]), THERMAL.fornalha as Readonly<Record<string, string>>);
+    const chao = id === "cl:panela_fusao" ? chaoAnotado(player, block) : undefined;
+    if (chao) ajustarDrops(block.dimension, block.location, brokenBlockPermutation, itemStackBeforeBreak!, new Map([["autosmelt", 1]]), chao, THERMAL.fornalha as Readonly<Record<string, string>>);
     if (id?.startsWith("cl:") && ["cl:picareta_guerra", "cl:lavador", "cl:machado_minotauro", "cl:panela_fusao"].includes(id)) registrarAcao(player, "tc_antiga");
   });
 }

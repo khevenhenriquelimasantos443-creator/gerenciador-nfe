@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:fogao": {}
+      "cl:fogao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

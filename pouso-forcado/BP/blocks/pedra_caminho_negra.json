@@ -23,7 +23,10 @@
       },
       "minecraft:map_color": "#2a2a30",
       "minecraft:light_emission": 5,
-      "cl:pedra_caminho": {}
+      "cl:pedra_caminho": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

@@ -6,7 +6,7 @@ import { DADOS_F50 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { ajustarDrops } from "../tinkers/tracos.js";
+import { ajustarDrops, anotarChao, chaoAnotado } from "../tinkers/tracos.js";
 
 /*
  * 1.31.0: os artefatos do mod Artifacts 15.1.3 (MIT), com os números do ItemConfigs.java do mod. O Bedrock não tem os
@@ -392,13 +392,18 @@ export function registrarArtefatos(): void {
       }, 2);
   });
   // Minérios: Cachecol da Sorte (Fortuna +1) e Aquecedor de Picareta (fundidos).
-  world.afterEvents.playerBreakBlock.subscribe(({ player: j, block, brokenBlockPermutation }) => {
+  const ehMinerio = (id: string) => id.endsWith("_ore") || id.startsWith("cl:minerio_");
+  world.beforeEvents.playerBreakBlock.subscribe(({ player: j, block }) => {
+    if (ehMinerio(block.typeId) && usa(j, "aquecedor_picareta")) anotarChao(j, block);
+  });
+  world.afterEvents.playerBreakBlock.subscribe(({ player: j, block, brokenBlockPermutation, itemStackBeforeBreak: mao }) => {
     const s = tem(j);
     if (!s.size) return;
     const id = brokenBlockPermutation.type.id;
     const extra = TINKERS.fortuna[id];
     if (extra && s.has("cachecol_sorte") && Math.random() < 1 / 3) block.dimension.spawnItem(new ItemStack(extra, 1), { x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 });
-    if (s.has("aquecedor_picareta") && id.endsWith("_ore")) ajustarDrops(block.dimension, block.location, id, new Map([["autosmelt", 1]]), THERMAL.fornalha as Readonly<Record<string, string>>);
+    const chao = s.has("aquecedor_picareta") && mao && ehMinerio(id) ? chaoAnotado(j, block) : undefined;
+    if (chao) ajustarDrops(block.dimension, block.location, brokenBlockPermutation, mao!, new Map([["autosmelt", 1]]), chao, THERMAL.fornalha as Readonly<Record<string, string>>);
   });
   // Anel de Cebola: comer dá Pressa II (6 s por ponto de fome).
   world.afterEvents.itemCompleteUse.subscribe(({ source: j, itemStack: i }) => {

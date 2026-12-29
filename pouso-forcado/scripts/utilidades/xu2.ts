@@ -2,6 +2,7 @@ import { Block, BlockCustomComponent, Direction, Entity, EntityDamageCause, Enti
 import { DADOS_F59 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { ferirPor } from "../util/dano.js";
 import { registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { toqueNovo } from "../util/toque.js";
@@ -62,7 +63,7 @@ export const espinhoComp: BlockCustomComponent = {
         continue;
       }
       const jogador = block.typeId === "cl:espinho_diamante" ? block.dimension.getPlayers({ location: centro(block), maxDistance: 32, closest: 1 })[0] : undefined;
-      if (jogador && !(e instanceof Player)) e.applyDamage(dano, { cause: EntityDamageCause.entityAttack, damagingEntity: jogador });
+      if (jogador && !(e instanceof Player)) ferirPor(jogador, e, dano);
       else e.applyDamage(dano, { cause: EntityDamageCause.contact });
       if (atual - dano > 0 || e instanceof Player) continue;
       if (block.typeId === "cl:espinho_ouro")
@@ -89,7 +90,7 @@ export const lirioComp: BlockCustomComponent = {
     definir(block, 0);
     if (player) registrarAcao(player, "xu2_lirio");
   },
-  onPlayerBreak({ block, brokenBlockPermutation, dimension }) {
+  onBreak({ block, brokenBlockPermutation, dimension }) {
     const n = (brokenBlockPermutation.getState("cl:estagio" as never) as number | undefined) ?? 0;
     const p = centro(block);
     dimension.spawnItem(new ItemStack("cl:semente_lirio_ender", 1), p);
@@ -111,7 +112,7 @@ export const orquideaComp: BlockCustomComponent = {
     definir(block, 0);
     if (player) registrarAcao(player, "xu2_orquidea");
   },
-  onPlayerBreak({ block, brokenBlockPermutation, dimension }) {
+  onBreak({ block, brokenBlockPermutation, dimension }) {
     dimension.spawnItem(new ItemStack("cl:orquidea_vermelha", 1), centro(block));
     if (((brokenBlockPermutation.getState("cl:estagio" as never) as number | undefined) ?? 0) >= 6) dimension.spawnItem(new ItemStack("minecraft:redstone", 1), centro(block));
   },
@@ -214,7 +215,8 @@ const protetor = (h: number, v: number, texto: string): BlockCustomComponent => 
   onPlayerInteract({ player }) {
     if (player) aviso(player, texto, 3);
   },
-  onPlayerBreak({ block }) {
+  // onBreak: sumiu de qualquer jeito (explosão, máquina), e não só pela mão do jogador (1.64.0).
+  onBreak({ block }) {
     tochas = lista().filter((t) => !mesma(t, block));
     salvar();
   },

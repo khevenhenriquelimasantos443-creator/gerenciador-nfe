@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk10_serraria_precisao": {}
+      "cl:mk10_serraria_precisao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

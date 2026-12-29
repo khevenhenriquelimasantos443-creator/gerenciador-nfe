@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:insolador": {}
+      "cl:insolador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

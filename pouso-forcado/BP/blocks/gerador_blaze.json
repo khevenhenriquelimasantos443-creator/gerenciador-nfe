@@ -44,7 +44,10 @@
         ],
         "looping": true
       },
-      "cl:gerador_monstros": {}
+      "cl:gerador_monstros": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

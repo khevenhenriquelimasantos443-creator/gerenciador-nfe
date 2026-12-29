@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:empacotador": {}
+      "cl:empacotador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

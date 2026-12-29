@@ -42,7 +42,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#6a6a70",
-      "cl:bigorna": {}
+      "cl:bigorna": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

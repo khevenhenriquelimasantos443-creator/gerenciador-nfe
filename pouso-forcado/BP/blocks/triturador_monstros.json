@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:triturador_monstros": {}
+      "cl:triturador_monstros": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

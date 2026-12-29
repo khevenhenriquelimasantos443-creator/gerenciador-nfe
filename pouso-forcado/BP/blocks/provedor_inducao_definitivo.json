@@ -22,7 +22,11 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
-      "minecraft:light_emission": 6
+      "minecraft:light_emission": 6,
+      "cl:peca_estrutura": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

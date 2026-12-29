@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:turbina": {}
+      "cl:turbina": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

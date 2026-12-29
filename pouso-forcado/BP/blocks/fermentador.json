@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:fermentador": {}
+      "cl:fermentador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

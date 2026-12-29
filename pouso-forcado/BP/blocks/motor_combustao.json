@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:motor_combustao": {}
+      "cl:motor_combustao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

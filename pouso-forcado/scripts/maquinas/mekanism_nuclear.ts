@@ -2,7 +2,7 @@ import { Block, BlockCustomComponent, EntityDamageCause, GameMode, ItemStack, Pl
 import { ModalFormData } from "@minecraft/server-ui";
 import { DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
-import { blocoComoItem } from "../util/blocos.js";
+import { blocoComoItem, INTOCAVEIS } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { codigoDoItem, guardarNoItem, lerCodigo, levarNoItem } from "../util/item_guarda.js";
 import { entrada, gastarCE, tirar } from "../util/maquina.js";
@@ -111,7 +111,9 @@ const RECEBEM = new Set(["cl:amplificador_laser", "cl:feixe_trator_laser"]);
 const CAP_AMP = 5000000000;
 const DUREZA: Readonly<Record<string, number>> = { "minecraft:obsidian": 50, "minecraft:crying_obsidian": 50, "minecraft:ancient_debris": 30, "minecraft:deepslate": 3,
   "minecraft:dirt": 0.5, "minecraft:grass_block": 0.6, "minecraft:sand": 0.5, "minecraft:gravel": 0.6, "minecraft:netherrack": 0.4 };
-const NAO_QUEBRA = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:command_block", "minecraft:end_portal_frame", "minecraft:reinforced_deepslate"]);
+/** Quanto do laser passa pela roupa do jogador (0 a 1): quem sabe é a MekaSuit (mekanism_equipamentos.ts). */
+let passaNaRoupa = (_: Player): number => 1;
+export const definirDefesaLaser = (fn: (j: Player) => number): void => void (passaNaRoupa = fn);
 /** Um feixe com `joules` saindo de `b` para a frente. Devolve o que sobrou (não usado). */
 function feixe(b: Block, joules: number, coleta?: Block): void {
   const d = frente(b), dim = b.dimension;
@@ -129,7 +131,8 @@ function feixe(b: Block, joules: number, coleta?: Block): void {
     for (const e of dim.getEntities({ location: centro(p), maxDistance: 0.9 })) {
       if (e.typeId === "minecraft:item") continue;
       try {
-        e.applyDamage(Math.min(20, Math.floor(joules / 2500)), { cause: EntityDamageCause.fire });
+        const dano = Math.min(20, Math.floor((joules * (e instanceof Player ? passaNaRoupa(e) : 1)) / 2500));
+        if (dano) e.applyDamage(dano, { cause: EntityDamageCause.fire });
       } catch {
         // sem vida
       }
@@ -141,7 +144,7 @@ function feixe(b: Block, joules: number, coleta?: Block): void {
       return;
     }
     if (laserEm(alvo, joules)) return;
-    if (NAO_QUEBRA.has(alvo.typeId)) return;
+    if (INTOCAVEIS.has(alvo.typeId)) return;
     const acumulado = ler<number>("mklq", alvo, 0) + joules;
     const precisa = (DUREZA[alvo.typeId] ?? 2) * 100000;
     if (acumulado < precisa) {

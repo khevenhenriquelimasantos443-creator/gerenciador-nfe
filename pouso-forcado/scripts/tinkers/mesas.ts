@@ -1,14 +1,15 @@
 import { BlockCustomComponent, ItemStack, Player, RawMessage, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { nomeDe as nome } from "../catalogo/catalogo.js";
 import { ITENS } from "../catalogo/gerado.js";
 import { TINKERS } from "../config.js";
 import { DADOS_F15 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
-import { contarNoInventario, registrarAcao, tirarDoInventario } from "../missoes/progresso.js";
+import { contarNoInventario, contarTudo, registrarAcao, tirarDoInventario } from "../missoes/progresso.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { Mat, Mods, Tipo, TIPOS, consertar, criarFerramenta, durabilidade, ferramentaDe, habDe, modsDe, recalcular } from "./ferramenta.js";
-import { slimeMax, tracosDe } from "./tracos.js";
+import { SEM_EFEITO, slimeMax, tracosDe } from "./tracos.js";
 
 /*
  * As três mesas do Tinkers' Construct (Fase 15). Tudo pelo toque com o item na mão + menus:
@@ -22,11 +23,12 @@ const PECAS = DADOS_F15.pecas as Readonly<Record<string, { custo: number; stat: 
 const FERR = DADOS_F15.ferramentas as unknown as Readonly<Record<string, { pecas: readonly string[] }>>;
 // 1.26.0: que materiais fazem cada peça (Tinkers 3), quem é metal e os traços (para a tela de traços).
 const PECA_MATS = DADOS_F15.pecaMats as unknown as Readonly<Record<string, readonly string[]>>;
+// A cabeça (1ª peça) dá o nome da ferramenta, e nem todo material tem todas: cacto e obsidiana só fazem as antigas.
+const FERR_MATS = DADOS_F15.ferrMats as unknown as Readonly<Record<string, readonly string[]>>;
 const METAL = (m: string) => !!(DADOS_F15.materiais as unknown as Readonly<Record<string, { metal?: boolean }>>)[m]?.metal;
 // Itens que valem menos de uma unidade de material (TC3: 4 linhas = 1, 2 peles de coelho = 1).
 const UNIDADE: Readonly<Record<string, number>> = { "minecraft:string": 0.25, "minecraft:rabbit_hide": 0.5 };
 const MATS = Object.keys(DADOS_F15.materiais) as Mat[];
-const nome = (id: string): RawMessage => ({ translate: `item.${id}.name` });
 /** 1.58.0: o ícone do item, para o botão do menu (ao lado do nome). */
 const icone = (id: string): string | undefined => ITENS[id]?.icone;
 
@@ -125,38 +127,47 @@ export const construtorPecasComp: BlockCustomComponent = {
 };
 
 // ---------- Estação de Ferramentas ----------
-/** Materiais das peças `peca` que estão na mochila. */
-function pecasNaMochila(j: Player, peca: string): Mat[] {
-  return MATS.filter((m) => contarNoInventario(j, `cl:peca_${peca}_${m}`) > 0);
+const idPeca = (peca: string, m: string) => `cl:peca_${peca}_${m}`;
+/** Materiais que servem de peça nº `k` da ferramenta e que ainda sobram na mochila depois das peças já escolhidas. */
+function opcoesDe(tem: ReadonlyMap<string, number>, tipo: Tipo, k: number, ja: readonly Mat[] = []): Mat[] {
+  const pecas = FERR[tipo].pecas;
+  return MATS.filter((m) => (k > 0 || FERR_MATS[tipo].includes(m)) && (tem.get(idPeca(pecas[k], m)) ?? 0) > ja.filter((x, i) => x === m && pecas[i] === pecas[k]).length);
+}
+/** Há peças para montar? 1.64.0: conta as iguais (a Espada Larga pede 2 cabos e saía com 1). */
+function daParaMontar(tem: ReadonlyMap<string, number>, tipo: Tipo): boolean {
+  const pecas = FERR[tipo].pecas;
+  return pecas.every((p, k) => opcoesDe(tem, tipo, k).reduce((s, m) => s + tem.get(idPeca(p, m))!, 0) >= pecas.filter((x) => x === p).length);
 }
 
 async function escolherMat(j: Player, peca: string, opcoes: Mat[]): Promise<Mat | undefined> {
   if (opcoes.length === 1) return opcoes[0];
   const form = new ActionFormData().title({ translate: "cl.tc.estacao_titulo" }).body({ translate: "cl.tc.escolher", with: { rawtext: [{ translate: `cl.tc.peca.${peca}` }] } });
-  for (const m of opcoes) form.button(nome(`cl:peca_${peca}_${m}`), icone(`cl:peca_${peca}_${m}`));
+  for (const m of opcoes) form.button(nome(idPeca(peca, m)), icone(idPeca(peca, m)));
   const r = await form.show(j);
   return r.canceled || r.selection === undefined ? undefined : opcoes[r.selection];
 }
 
 async function montar(j: Player, naBigorna = false): Promise<void> {
-  const todas = TIPOS.filter((t) => FERR[t].pecas.every((p) => pecasNaMochila(j, p).length > 0));
+  const tem = contarTudo(j);
+  const todas = TIPOS.filter((t) => daParaMontar(tem, t));
   // 1.30.0 (TC3): a Estação de Ferramentas monta até 3 peças; as de 4 peças só na Bigorna do Tinker.
   const possiveis = naBigorna ? todas : todas.filter((t) => FERR[t].pecas.length <= 3);
   if (possiveis.length === 0) return aviso(j, todas.length ? "cl.tc.precisa_bigorna" : "cl.tc.sem_pecas", 6);
   const form = new ActionFormData().title({ translate: "cl.tc.estacao_titulo" }).body({ translate: "cl.tc.montar_corpo" });
-  for (const t of possiveis) form.button({ translate: `cl.tc.ferr.${t}` }, icone(`cl:${t}_${pecasNaMochila(j, FERR[t].pecas[0])[0] ?? "madeira"}`));
+  for (const t of possiveis) form.button({ translate: `cl.tc.ferr.${t}` }, icone(`cl:${t}_${opcoesDe(tem, t, 0)[0]}`));
   const r = await form.show(j);
   if (r.canceled || r.selection === undefined) return;
   const tipo: Tipo = possiveis[r.selection];
-  const escolhidos: Mat[] = [];
-  for (const p of FERR[tipo].pecas) {
-    const m = await escolherMat(j, p, pecasNaMochila(j, p));
+  const escolhidos: Mat[] = [], pecas = FERR[tipo].pecas;
+  for (let k = 0; k < pecas.length; k++) {
+    const opcoes = opcoesDe(contarTudo(j), tipo, k, escolhidos);
+    const m = opcoes.length ? await escolherMat(j, pecas[k], opcoes) : undefined;
     if (!m) return;
     escolhidos.push(m);
   }
-  const pecas = FERR[tipo].pecas;
-  if (!pecas.every((p, k) => contarNoInventario(j, `cl:peca_${p}_${escolhidos[k]}`) > 0)) return;
-  pecas.forEach((p, k) => tirarDoInventario(j, `cl:peca_${p}_${escolhidos[k]}`, 1));
+  const usa = new Map<string, number>();
+  pecas.forEach((p, k) => usa.set(idPeca(p, escolhidos[k]), (usa.get(idPeca(p, escolhidos[k])) ?? 0) + 1));
+  if ([...usa].some(([id, n]) => contarNoInventario(j, id) < n)) return; // mudou com o menu aberto
   // 1.26.0 (TC3): a cabeça é a primeira peça; o cabo, a primeira peça de cabo; a ligação, a primeira de ligação.
   const cabeca = escolhidos[0];
   const kCabo = pecas.findIndex((p) => PECAS[p]?.stat === "handle");
@@ -164,6 +175,7 @@ async function montar(j: Player, naBigorna = false): Promise<void> {
   const cabo = kCabo >= 0 ? escolhidos[kCabo] : escolhidos[escolhidos.length - 1];
   const lig = kLig >= 0 ? escolhidos[kLig] : undefined;
   const ferramenta = criarFerramenta(tipo, cabeca, cabo, lig);
+  for (const [id, n] of usa) tirarDoInventario(j, id, n);
   darAoJogador(j, ferramenta);
   j.playSound("random.anvil_use", { volume: 0.6 });
   aviso(j, { translate: "cl.tc.montou", with: { rawtext: [nome(ferramenta.typeId)] } });
@@ -216,7 +228,7 @@ async function estacao(j: Player): Promise<void> {
 async function verTracos(j: Player, i: ItemStack, tipo: string, mat: string): Promise<void> {
   const t = tracosDe(i, tipo, mat);
   const corpo: RawMessage[] = [{ translate: "cl.tc.tracos_corpo" }, { text: "\n" }];
-  for (const [nome, n] of t) corpo.push({ text: "\n§d" }, { translate: `cl.tc.traco.${nome}` }, { text: n > 1 ? ` ${"I".repeat(n)}` : "" }, { text: "§r: " }, { translate: `cl.tc.tracodesc.${nome}` });
+  for (const [nome, n] of t) corpo.push({ text: "\n§d" }, { translate: `cl.tc.traco.${nome}` }, { text: n > 1 ? ` ${"I".repeat(n)}` : "" }, { text: "§r: " }, { translate: `cl.tc.tracodesc.${nome}` }, ...(SEM_EFEITO.has(nome) ? [{ text: " " }, { translate: "cl.tc.sem_efeito" }] : []));
   await new ActionFormData().title({ translate: "cl.tc.tracos" }).body({ rawtext: corpo }).button({ translate: "cl.tc.voltar" }).show(j);
 }
 
@@ -256,6 +268,10 @@ type Modificador = {
   itens?: readonly (readonly [string, number])[]; niveis?: readonly (readonly (readonly [string, number])[])[];
 };
 const MODS = TINKERS.modificadores as unknown as Readonly<Record<string, Modificador>>;
+/** A Bigorna devolve a vasilha do que se gasta cheio (como a grade do jogo). */
+const VASILHA: Readonly<Record<string, string>> = { "minecraft:lava_bucket": "minecraft:bucket", "minecraft:dragon_breath": "minecraft:glass_bottle" };
+/** Sorte pede o espaço de habilidade só no nível 1 (TC3: as receitas dos níveis 2 e 3 não gastam espaço). */
+const gastaEspaco = (d: Modificador, nivel: number): boolean => d.tipo !== "habilidade" || nivel === 0;
 /** O que o próximo nível pede. */
 function receitaDe(d: Modificador, nivel: number): readonly (readonly [string, number])[] {
   if (d.niveis) return d.niveis[Math.min(nivel, d.niveis.length - 1)];
@@ -323,14 +339,18 @@ export function aplicarModificador(j: Player, atual: ItemStack, m: string, naBig
     return true;
   }
   if (nivel >= d.max) return nao("cl.tc.mod_max");
-  if (d.tipo === "habilidade" && hab <= 0) return nao("cl.tc.mod_sem_habilidade");
+  if (m === "expandido" && f.tipo === "adaga") return nao("cl.tc.mod_nao_serve"); // TC3: a adaga não tem área
+  if (d.tipo === "habilidade" && gastaEspaco(d, nivel) && hab <= 0) return nao("cl.tc.mod_sem_habilidade");
   if (d.tipo !== "habilidade" && espacos <= 0) return nao("cl.tc.mod_sem_espaco");
   const falta = r.find(([id, n]) => contarNoInventario(j, id) < n);
   if (falta) return nao({ translate: "cl.tc.sem_material", with: { rawtext: [nome(falta[0])] } });
-  for (const [id, n] of r) tirarDoInventario(j, id, n);
+  for (const [id, n] of r) {
+    tirarDoInventario(j, id, n);
+    if (VASILHA[id]) darAoJogador(j, VASILHA[id], n);
+  }
   mods[m] = nivel + 1;
   atual.setDynamicProperty("tc:mods", JSON.stringify(mods));
-  if (d.tipo === "habilidade") atual.setDynamicProperty("tc:hab", hab - 1);
+  if (d.tipo === "habilidade") atual.setDynamicProperty("tc:hab", hab - (gastaEspaco(d, nivel) ? 1 : 0));
   else atual.setDynamicProperty("tc:esp", espacos - 1);
   if (d.tipo === "habilidade") registrarAcao(j, "tc3_habilidade");
   concluir(j, atual, m, d);
@@ -392,7 +412,7 @@ async function mesaModificadores(j: Player): Promise<void> {
   atual.setDynamicProperty("tc:mods", JSON.stringify(novo));
   const d = MODS[m];
   if (m === "slime") atual.setDynamicProperty("tc:slime", 0);
-  else if (d?.tipo === "habilidade") atual.setDynamicProperty("tc:hab", habDe(atual, f.tipo) + n);
+  else if (d?.tipo === "habilidade") atual.setDynamicProperty("tc:hab", habDe(atual, f.tipo) + 1); // cada habilidade gasta um só
   else if (d) atual.setDynamicProperty("tc:esp", ((atual.getDynamicProperty("tc:esp") as number | undefined) ?? 0) + n);
   recalcular(atual);
   trocarMao(j, atual);

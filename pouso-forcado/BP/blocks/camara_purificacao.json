@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:camara_purificacao": {}
+      "cl:camara_purificacao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -22,7 +22,10 @@
         "explosion_resistance": 15
       },
       "minecraft:map_color": "#3a6ab8",
-      "cl:turbina_parte": {}
+      "cl:turbina_parte": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

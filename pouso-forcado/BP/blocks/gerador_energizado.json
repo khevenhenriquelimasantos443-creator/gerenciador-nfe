@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_gerador_energizado": {}
+      "cl:eio_gerador_energizado": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

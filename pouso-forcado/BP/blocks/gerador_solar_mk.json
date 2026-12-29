@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:gerador_solar_mk": {}
+      "cl:gerador_solar_mk": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

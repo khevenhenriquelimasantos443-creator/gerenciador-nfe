@@ -1,4 +1,5 @@
 import { Block, BlockComponentBlockBreakEvent, BlockCustomComponent, BlockPermutation, Dimension, GameMode, Player, PlayerBreakBlockAfterEvent, system, Vector3, world } from "@minecraft/server";
+import { SEM_SEDA } from "../conteudo/energia.js";
 import { gravarEm } from "./dados.js";
 import { avisarErro } from "./erros.js";
 
@@ -58,6 +59,9 @@ export function limparAoQuebrar(ids: Iterable<string>, tipos: readonly string[])
   }
 }
 
+/** Os dados que somem com este bloco (limparAoQuebrar). */
+export const restosDe = (id: string): readonly string[] => [...(restos.get(id) ?? [])];
+
 function rodar(ev: PlayerBreakBlockAfterEvent): void {
   for (const f of lista) {
     try {
@@ -75,6 +79,26 @@ function semJogador(dimension: Dimension, block: Block, brokenBlockPermutation: 
   rodar({ player: falso(dimension, block.location), block, dimension, brokenBlockPermutation, itemStackBeforeBreak: undefined, itemStackAfterBreak: undefined } as unknown as PlayerBreakBlockAfterEvent);
 }
 
+/** Todos os blocos que apagam dados ao sumir (para a conferência do build). */
+export const blocosComRestos = (): string[] => [...restos.keys()];
+
+/**
+ * Toque Suave (encantamento do jogo) num bloco que o script já devolve com o conteúdo: o jogo soltou também o próprio bloco,
+ * vazio. Tira essa cópia; o que cairia sem o encantamento (a semente da plantação) cai no lugar.
+ */
+function semSeda({ player, block, brokenBlockPermutation: perm, itemStackBeforeBreak: mao }: PlayerBreakBlockAfterEvent): void {
+  const id = perm.type.id;
+  if (!SEM_SEDA.has(id) || player.getGameMode() === GameMode.Creative || !mao?.getComponent("minecraft:enchantable")?.hasEnchantment("silk_touch")) return;
+  const c = block.center();
+  for (const e of block.dimension.getEntities({ type: "minecraft:item", location: c, maxDistance: 2 })) {
+    const i = e.getComponent("minecraft:item")?.itemStack;
+    if (i?.typeId !== id || i.amount > 1 || i.getLore().length) continue;
+    e.remove();
+    break;
+  }
+  for (const i of world.getLootTableManager().generateLootFromBlockPermutation(perm) ?? []) block.dimension.spawnItem(i, c);
+}
+
 /** O componente com o aviso de quebra. Todos os componentes de bloco passam por aqui. */
 export function comQuebra(comp: BlockCustomComponent): BlockCustomComponent {
   return {
@@ -89,7 +113,11 @@ export function comQuebra(comp: BlockCustomComponent): BlockCustomComponent {
 
 export function quebrado(fn: Fn): void {
   if (!lista.length) {
-    world.afterEvents.playerBreakBlock.subscribe(rodar); // qualquer bloco: há tratador para folha e baú do jogo
+    // Qualquer bloco: há tratador para folha e baú do jogo.
+    world.afterEvents.playerBreakBlock.subscribe((ev) => {
+      semSeda(ev);
+      rodar(ev);
+    });
     // Sem jogador, só os blocos do add-on interessam (uma explosão grande chama isto uma vez por bloco).
     world.afterEvents.blockExplode.subscribe((ev) => semJogador(ev.dimension, ev.block, ev.explodedBlockPermutation));
   }

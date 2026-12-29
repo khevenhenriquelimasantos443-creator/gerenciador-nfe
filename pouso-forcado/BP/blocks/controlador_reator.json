@@ -43,7 +43,10 @@
         ],
         "looping": true
       },
-      "cl:controlador_reator": {}
+      "cl:controlador_reator": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

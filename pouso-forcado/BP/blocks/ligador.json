@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:ligador": {}
+      "cl:ligador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:serraria_ie": {}
+      "cl:serraria_ie": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

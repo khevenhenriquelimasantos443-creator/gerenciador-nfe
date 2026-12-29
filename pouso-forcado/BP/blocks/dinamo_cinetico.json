@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:dinamo_cinetico": {}
+      "cl:dinamo_cinetico": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

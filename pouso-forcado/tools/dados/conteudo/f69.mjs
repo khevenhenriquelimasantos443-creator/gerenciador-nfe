@@ -28,6 +28,14 @@ const LOOT = { minerio_uranio: "uranio", minerio_uranio_profundo: "uranio", mine
   minerio_estanho_profundo: "estanho" };
 const QUIMICA = new Set(["centrifuga_isotopica", "ativador_neutrons_solar", "nucleossintetizador", "liquidificador_nutricional"]);
 const LEVA = new Set(["barril_residuos_radioativos", "amplificador_laser", "feixe_trator_laser"]);
+// 1.64.0: as peças das estruturas têm componente: a estrutura desmonta de qualquer jeito que uma delas suma (máquina, /setblock), e o
+// pistão não as empurra, como os blocos com entidade do mod. A lista é a dos quadros e do miolo de mekanism_multiblocos.ts (o build confere).
+const PECAS = new Set(["valvula_dinamica", "vidro_estrutural", "bloco_evaporacao", "valvula_evaporacao", "controlador_evaporacao", "revestimento_inducao", "porta_inducao",
+  "revestimento_caldeira", "valvula_caldeira", "dispersor_pressao", "elemento_superaquecimento", "revestimento_sps", "porta_sps", "revestimento_fissao", "porta_fissao",
+  "adaptador_logico_fissao", "vidro_reator_mk", "conjunto_combustivel_fissao", "conjunto_barras_controle", "revestimento_turbina_mk", "valvula_turbina_mk",
+  "ventilacao_turbina", "rotor_turbina", "complexo_rotacional", "bobina_eletromagnetica", "condensador_saturante", "moldura_fusao", "porta_fusao", "adaptador_logico_fusao",
+  "controlador_fusao", "matriz_foco_laser", "bobina_supercarregada", ...["basico", "avancado", "elite", "definitivo"].flatMap((t) => [`celula_inducao_${t}`, `provedor_inducao_${t}`])]);
+const peca = (id) => (PECAS.has(id) ? { comp: "cl:peca_estrutura" } : {});
 const TICK = { aquecedor_resistivo: 20, aquecedor_lenha: 20, laser_mk: 20, amplificador_laser: 20, feixe_trator_laser: 20, estabilizador_dimensional: 100,
   barril_residuos_radioativos: 20 };
 const LUZ = { centrifuga_isotopica: "verde", ativador_neutrons_solar: "amarelo", nucleossintetizador: "violeta", liquidificador_nutricional: "laranja",
@@ -63,9 +71,9 @@ export default {
     ...D.cubos.map((c) => ({
       id: c.id, pt: PT[c.id] ?? c.pt, en: c.en, tipo: c.vidro ? "vidro" : "cubo", cor: c.id.startsWith("minerio_") ? "#7a7a80" : "#5a6470", dureza: c.id.startsWith("minerio_") ? 3 : 3.5,
       girar: false, ...MK, ...(LOOT[c.id] ? { loot: `loot_tables/cl/mk/minerio_${LOOT[c.id]}.json` } : {}),
-      ...(c.id.startsWith("celula_inducao") || c.id.startsWith("provedor_inducao") ? { luzEmite: 6 } : {}),
+      ...(c.id.startsWith("celula_inducao") || c.id.startsWith("provedor_inducao") ? { luzEmite: 6 } : {}), ...peca(c.id),
     })),
-    ...D.modelos.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "cubo", cor: "#5a6470", dureza: 3.5, girar: false, ...MK, extra: modelo(m.modelo) })),
+    ...D.modelos.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "cubo", cor: "#5a6470", dureza: 3.5, girar: false, ...MK, ...peca(m.id), extra: modelo(m.modelo) })),
     ...D.maquinas.map((m) => ({
       id: m.id, pt: PT[m.id] ?? m.pt, en: m.en, tipo: "maquina", luz: LUZ[m.id], glifo: "engrenagem", ...MK,
       ...(QUIMICA.has(m.id) ? { comp: "cl:mk_quimica", tick: 100 } : { comp: "cl:mk_nuclear", tick: TICK[m.id] ?? 20 }),

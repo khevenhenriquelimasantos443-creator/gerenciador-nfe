@@ -23,7 +23,10 @@
       },
       "minecraft:map_color": "#5ff3e8",
       "minecraft:light_emission": 7,
-      "cl:pedra_partilha": {}
+      "cl:pedra_partilha": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

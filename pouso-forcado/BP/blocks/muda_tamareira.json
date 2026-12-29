@@ -49,6 +49,9 @@
           9,
           8
         ]
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
       }
     }
   }

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:distribuidor_oxigenio": {}
+      "cl:distribuidor_oxigenio": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

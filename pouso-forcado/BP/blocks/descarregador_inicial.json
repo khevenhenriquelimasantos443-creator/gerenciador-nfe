@@ -29,7 +29,10 @@
         ],
         "looping": true
       },
-      "cl:pw_descarregador": {}
+      "cl:pw_descarregador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

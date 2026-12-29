@@ -36,7 +36,10 @@
         "explosion_resistance": 15
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:tomada_energia": {}
+      "cl:tomada_energia": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

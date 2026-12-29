@@ -27,7 +27,10 @@
       },
       "minecraft:light_emission": 6,
       "minecraft:map_color": "#d4af37",
-      "cl:idolo_amaldicoado": {}
+      "cl:idolo_amaldicoado": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

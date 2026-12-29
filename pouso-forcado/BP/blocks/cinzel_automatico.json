@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:cinzel_automatico": {}
+      "cl:cinzel_automatico": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

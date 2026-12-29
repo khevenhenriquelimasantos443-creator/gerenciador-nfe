@@ -15,7 +15,7 @@ const CHAMADAS = {
 };
 // Nomes cl: que não são de nenhum arquivo dos packs: a dimensão da Lua e os eventos de teste (os salvos vêm de nomes_salvos.json).
 // Estruturas que o código guarda no mundo: o baú no Carrinho e o bloco na Caixa de Papelão.
-const LIVRES = [/^cl:lua$/, /^cl:teste_/, /^cl:carrinho_/, /^cl:cx$/, /^cl:cofre_/]; // cl:cofre_: estruturas de util/cofre.ts
+const LIVRES = [/^cl:lua$/, /^cl:teste_/, /^cl:carrinho_/, /^cl:cx$/, /^cl:cx_/, /^cl:cofre_/]; // cl:cofre_: estruturas de util/cofre.ts
 // Nomes do jogo que as listas oficiais não trazem: escondidos (livro escrito, gigante, ilusionista), câmera livre e
 // nomes antigos ou do Java que o código testa ao lado do novo (sem efeito no Bedrock).
 const DO_JOGO = new Set(["written_book", "giant", "illusioner", "free", "grass", "dirt_path", "growth", "light_block"]);
@@ -37,11 +37,15 @@ export async function validarScripts(ctx) {
   const existeTexto = (k) => TEXTOS.has(k) || chavesVanilla.has(k) || /^entity\.(\w+)\.name$/.test(k) && VAN.entidades.has(k.slice(7, -5)) || /^(gui|options|potion|enchantment|effect|commands|death|container|menu|item|tile)\./.test(k) && !k.includes("cl:");
 
   // -------- as listas compiladas, no Node --------
-  const { componentes, comandos, repetidos, missoes, capitulos, quantosEventos } = await comApiFalsa(async ({ importar, registros }) => {
+  const { componentes, comandos, repetidos, missoes, capitulos, quantosEventos, culturas } = await comApiFalsa(async ({ importar, registros }) => {
     const l = await importar("missoes/lista.js");
+    const { CULTURAS } = await importar("harvest/gerado.js");
     const r = await registros();
-    return { ...r, missoes: l.MISSOES, capitulos: l.CAPITULOS, quantosEventos: r.eventos.length };
+    return { ...r, missoes: l.MISSOES, capitulos: l.CAPITULOS, quantosEventos: r.eventos.length, culturas: CULTURAS };
   });
+  // Plantação fora da lista CULTURAS não cresce nem dá colheita (até a 1.63.3 eram 86 das 98).
+  const plantadas = new Set(culturas.map((c) => c.planta));
+  for (const id of blocos.keys()) if (id.startsWith("cl:planta_") && !plantadas.has(id)) erro("plantação que o código não conhece (não cresce nem dá colheita)", id);
   for (const n of repetidos) erro("componente registrado duas vezes", n);
   const usadosNoJson = new Set();
   for (const [id, { c, perms }] of blocos) {
@@ -163,7 +167,7 @@ export async function validarScripts(ctx) {
         } else if (/^(cl|minecraft):/.test(inicio) && partes.every((x) => /^[\w:]*$/.test(x))) {
           const l = casar(re, todosIds);
           for (const k of l) if (estruturas.has(k)) estruturasUsadas.add(k);
-          if (!l.length && !ehSalvo(partes[0]) && !ehSalvo(partes[0].replace(/:$/, "")) && !LIVRES.some((r) => r.test(partes[0]))) erro("modelo de nome que não bate com nada que existe", `${n.getText()} (${linha(n)})`);
+          if (!l.length && !casar(re, [...tagsBloco]).length && !ehSalvo(partes[0]) && !ehSalvo(partes[0].replace(/:$/, "")) && !LIVRES.some((r) => r.test(partes[0]))) erro("modelo de nome que não bate com nada que existe", `${n.getText()} (${linha(n)})`);
         }
       }
       ts.forEachChild(n, v);

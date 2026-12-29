@@ -64,6 +64,8 @@ export const resumoDe = (tipo: string, unidade: string, vezes = 1): Leva["resumo
 };
 /** Os blocos que levam o conteúdo no item (o teste confere que nenhum deles também cai pelo saque comum). */
 export const blocosQueLevam = (): string[] => [...leva.keys()];
+/** Os dados que este bloco leva no item (undefined = não é um deles). */
+export const tiposQueLeva = (id: string): readonly string[] | undefined => leva.get(id)?.tipos;
 function ligar(): void {
   quebrado(({ player, block, dimension, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id, l = leva.get(id);

@@ -43,7 +43,10 @@
         ],
         "looping": true
       },
-      "cl:panela_cozinha": {}
+      "cl:panela_cozinha": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

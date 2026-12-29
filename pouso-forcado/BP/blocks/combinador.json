@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk10_combinador": {}
+      "cl:mk10_combinador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

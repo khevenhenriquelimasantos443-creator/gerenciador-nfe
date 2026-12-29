@@ -30,7 +30,10 @@
         "explosion_resistance": 10
       },
       "minecraft:map_color": "#4a3a30",
-      "cl:mesa_fundicao": {}
+      "cl:mesa_fundicao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

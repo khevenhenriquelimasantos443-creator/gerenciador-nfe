@@ -42,7 +42,10 @@
         "explosion_resistance": 1200
       },
       "minecraft:map_color": "#3b2754",
-      "cl:bau_grande": {}
+      "cl:bau_grande": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

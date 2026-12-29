@@ -70,6 +70,9 @@
           16,
           12
         ]
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
       }
     }
   }

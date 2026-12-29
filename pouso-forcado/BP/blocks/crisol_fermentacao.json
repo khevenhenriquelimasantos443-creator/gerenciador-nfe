@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_crisol_fermentacao": {}
+      "cl:eio_crisol_fermentacao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

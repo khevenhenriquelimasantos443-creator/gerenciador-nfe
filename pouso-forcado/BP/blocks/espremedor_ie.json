@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:espremedor_ie": {}
+      "cl:espremedor_ie": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

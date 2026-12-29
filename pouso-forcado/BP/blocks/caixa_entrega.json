@@ -43,7 +43,10 @@
         ],
         "looping": true
       },
-      "cl:caixa_entrega": {}
+      "cl:caixa_entrega": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

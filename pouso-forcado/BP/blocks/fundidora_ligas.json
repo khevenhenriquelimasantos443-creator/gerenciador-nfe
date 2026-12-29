@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:fundidora_ligas": {}
+      "cl:fundidora_ligas": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

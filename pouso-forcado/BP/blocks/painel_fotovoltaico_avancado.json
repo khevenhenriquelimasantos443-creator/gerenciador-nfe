@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:painel_fotovoltaico_avancado": {}
+      "cl:painel_fotovoltaico_avancado": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

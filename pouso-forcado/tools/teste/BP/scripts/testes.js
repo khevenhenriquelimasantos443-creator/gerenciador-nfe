@@ -4241,6 +4241,10 @@ teste("guardar_corpo", 300, (t) => {
     r.texto = JSON.stringify(inv.getItem(0)?.getRawLore());
     for (let k = 1; k < inv.size; k++) inv.setItem(k, undefined);
     r.onde = j.location;
+    // O armazém quebrado deixou o próprio bloco no chão: com ele por perto, a morte abre um Túmulo de verdade.
+    const soltos = j.dimension.getEntities({ type: "minecraft:item", location: r.onde, maxDistance: 6 });
+    r.antes = soltos.map((e) => e.getComponent("minecraft:item").itemStack.typeId).join();
+    for (const e of soltos) e.remove();
     j.kill();
   });
   t.runAfterDelay(200, () => {
@@ -4499,5 +4503,741 @@ teste("entrega_dupla", 300, async (t) => {
   t.assert(r.primeira && r.segunda && r.pepitas1 === 46 && r.pepitas2 === 46 && r.sacolas === 1, "entrega");
   t.assert(r.baldes === 2 && r.pedras === 100, `prêmio: ${r.baldes} baldes, ${r.pedras} pedras`);
   t.assert(r.alto && r.diamantes === 3, `no alto: ${r.diamantes}`);
+  t.succeed();
+});
+/** O robô quebra o bloco e espera ele sair (até `max` ticks). */
+async function quebrarJa(t, j, p, face, max = 240) {
+  const antes = t.getBlock(p).typeId;
+  j.lookAtBlock(p);
+  j.breakBlock(p, face);
+  for (let k = 0; k < max && t.getBlock(p).typeId === antes; k += 5) await t.idle(5);
+  j.stopBreakingBlock();
+  await t.idle(6);
+  return t.getBlock(p).typeId !== antes;
+}
+
+// ---------- 1.64.0: nada some nem dobra ao quebrar ----------
+/** Posição do mundo, no texto que o espião entende. */
+const onde = (t, p) => { const { x, y, z } = t.worldBlockLocation(p); return JSON.stringify({ x, y, z }); };
+const MUNDO = 'world.getDimension("overworld")';
+/** O bloco em `p` e um dado guardado nele, como o espião os chama. */
+const la = (t, p) => `${MUNDO}.getBlock(${onde(t, p)})`;
+const dado = (t, tipo, p) => `M["util/dados"].lerEm("${tipo}",${MUNDO},${onde(t, p)},null)`;
+const porDado = (t, tipo, p, v) => `M["util/dados"].gravarEm("${tipo}",${MUNDO},${onde(t, p)},${JSON.stringify(v)})`;
+const caidosEm = (t, p, raio) => t.getDimension().getEntities({ type: "minecraft:item", location: t.worldLocation(p), maxDistance: raio })
+  .map((e) => [e.getComponent("minecraft:item").itemStack, e]);
+const limpar = (t, p = { x: 4, y: 2, z: 4 }, raio = 9) => { for (const [, e] of caidosEm(t, p, raio)) e.remove(); };
+const comCodigo = (i) => i.getLore().some((l) => typeof l === "string" && l.startsWith("§8#"));
+/** Quantos itens `id` há no chão em volta de `p`, somando as pilhas. */
+const noChao = (t, p, raio, id) => caidosEm(t, p, raio).reduce((n, [i]) => n + (i.typeId === id ? i.amount : 0), 0);
+
+// Uma amostra de cada dado que um bloco leva no item (util/item_guarda.ts). Dado novo sem amostra aqui faz o teste falhar.
+const DENTRO = {
+  gaveta: { s: [{ t: "minecraft:iron_ingot", n: 100 }] }, pw_comb: 3, pw_agua: 900, th_rf: 1200, th_creosoto: 500, motor: 2, dinamo: 2, eio_xp: 300,
+  eio_tanque: { f: "minecraft:water", mb: 3000 }, eio_dreno: { f: "minecraft:water", mb: 3000 }, eio_cuba: { ent: "minecraft:water", mbE: 500, mbS: 0 },
+  eio_motor: { alma: "minecraft:pig", mb: 100 }, eio_gerador: { alma: "minecraft:zombie", rf: 50 }, mkq: { t: { oxygen: 1500 }, v: 1, b: 0 },
+  mkla: 5000, mklt: 777, mkb: { q: "water", mb: 1000 }, mkpl: { q: "water", mb: 1000 }, mk10_q: { oxygen: 200 }, ie_oleo: 700, ie_etanol: 700,
+};
+// Todo bloco que leva o conteúdo no item: tirado por uma máquina (/setblock destroy) ou trocado por um script (setType), cai UM
+// item com o conteúdo e nada fica guardado no lugar; posto de novo, volta igual.
+teste("quebra_guarda", 2400, async (t) => {
+  const j = robo(t, { x: 7.5, y: 2, z: 7.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), erros = [], G = 'M["util/item_guarda"]';
+  const total = await espiar(`${G}.blocosQueLevam().length`), ids = [];
+  while (ids.length < total) ids.push(...(await espiar(`${G}.blocosQueLevam().slice(${ids.length},${ids.length + 25}).map((i)=>[i,${G}.tiposQueLeva(i)])`)));
+  const semAmostra = [...new Set(ids.flatMap(([, l]) => l))].filter((q) => DENTRO[q] === undefined);
+  t.assert(!semAmostra.length, `dado que o bloco leva no item sem amostra no teste: ${semAmostra}`);
+  await espiar(`(globalThis.DENTRO=${JSON.stringify(DENTRO)},1)`);
+  const lugares = [];
+  for (let x = 0; x < 7; x += 2) for (let z = 0; z < 7; z += 2) if (x + z < 12) lugares.push({ x, y: 2, z }); // o último ficaria aos pés do robô
+  const guardados = [], N = lugares.length;
+  for (const [jeito, tira] of [["máquina", "d.runCommand(`setblock ${x} ${y} ${z} air destroy`)"], ["script", 'd.getBlock(p).setType("minecraft:air")']]) {
+    for (let k = 0; k < ids.length; k += N) {
+      const lote = ids.slice(k, k + N).map(([id], n) => { const w = t.worldBlockLocation(lugares[n]); return [id, w.x, w.y, w.z]; });
+      for (const [id, x, y, z] of lote) dim.setBlockType({ x, y, z }, id);
+      await t.idle(2);
+      await espiar(`(()=>{const D=M["util/dados"],d=${MUNDO};for(const [i,x,y,z] of ${JSON.stringify(lote)}){const p={x,y,z};for(const q of ${G}.tiposQueLeva(i))D.gravarEm(q,d,p,DENTRO[q]);${tira}}})()`);
+      await t.idle(4);
+      const ficou = await espiar(`(()=>{const D=M["util/dados"],d=${MUNDO},r=[];for(const [i,x,y,z] of ${JSON.stringify(lote)})for(const q of ${G}.tiposQueLeva(i))if(D.lerEm(q,d,{x,y,z},null)!==null)r.push(i+":"+q);return r})()`);
+      if (ficou.length) erros.push(`${jeito}: ficou no lugar ${ficou}`);
+      const caidos = caidosEm(t, { x: 3.5, y: 2.5, z: 3.5 }, 8);
+      for (const [id] of lote) {
+        const meus = caidos.filter(([i]) => i.typeId === id);
+        if (meus.length !== 1 || meus[0][0].amount !== 1 || !comCodigo(meus[0][0])) erros.push(`${jeito}: ${id} soltou ${meus.length} (com conteúdo: ${meus.filter(([i]) => comCodigo(i)).length})`);
+        else if (jeito === "máquina") guardados.push(meus[0][0].clone());
+      }
+      for (const [, e] of caidos) e.remove();
+    }
+  }
+  const P = { x: 5, y: 2, z: 6 };
+  for (const item of guardados) {
+    const id = item.typeId;
+    inv.setItem(0, item);
+    j.selectedSlotIndex = 0;
+    for (let k = 0; k < 8 && t.getBlock(P).isAir; k++) { // o robô só põe outro bloco depois de alguns ticks
+      j.useItemInSlotOnBlock(0, { ...P, y: 1 }, Direction.Up);
+      await t.idle(3);
+    }
+    if (t.getBlock(P).typeId !== id) erros.push(`posto de novo: ${id} deu ${t.getBlock(P).typeId}`);
+    else {
+      const falta = await espiar(`${G}.tiposQueLeva("${id}").filter((q)=>JSON.stringify(M["util/dados"].lerEm(q,${MUNDO},${onde(t, P)},null))!==JSON.stringify(DENTRO[q]))`);
+      if (falta.length) erros.push(`posto de novo: ${id} voltou diferente em ${falta}`);
+    }
+    dim.setBlockType(t.worldBlockLocation(P), "minecraft:air");
+    await t.idle(1);
+    limpar(t);
+  }
+  log(`quebra_guarda: ${ids.length} blocos, ${guardados.length} postos de novo, erros: ${erros.join(" | ") || "nenhum"}`);
+  t.assert(!erros.length, `${erros.length} erros: ${erros.slice(0, 4).join(" | ")}`);
+  t.succeed();
+});
+
+// Os outros jeitos: item de antes da 1.64.0, Toque Suave, mão, Célula do Powah tirada por máquina, pistão.
+teste("quebra_jeitos", 1200, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 4.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), r = {}, w = (p) => t.worldBlockLocation(p);
+  const por = async (p) => { j.selectedSlotIndex = 0; j.useItemInSlotOnBlock(0, { ...p, y: p.y - 1 }, Direction.Up); await t.idle(3); };
+  const cheia = { s: [{ t: "minecraft:iron_ingot", n: 77 }] };
+  // A gaveta guardada num item antes da 1.64.0 tinha o conteúdo direto, sem o nome do dado.
+  await espiar(`(()=>{const i=new mc.ItemStack("cl:gaveta",1);M["util/item_guarda"].guardarNoItem(i,${JSON.stringify(cheia)},"x");j.getComponent("minecraft:inventory").container.setItem(0,i)})()`, j);
+  await por({ x: 2, y: 2, z: 2 });
+  r.antiga = (await espiar(dado(t, "gaveta", { x: 2, y: 2, z: 2 })))?.s?.[0]?.n;
+  // Quebrada pelo jogador: com Toque Suave o jogo soltaria também uma gaveta vazia.
+  const seda = new ItemStack("cl:picareta_ferro", 1);
+  seda.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get("silk_touch"), level: 1 });
+  for (const [nome, mao] of [["seda", seda], ["mao", undefined]]) {
+    const p = { x: 2, y: 2, z: 5 };
+    dim.setBlockType(w(p), "cl:gaveta");
+    await espiar(porDado(t, "gaveta", p, cheia));
+    inv.clearAll();
+    inv.setItem(0, mao);
+    j.selectedSlotIndex = 0;
+    j.lookAtBlock(p);
+    j.breakBlock(p, Direction.East);
+    for (let k = 0; k < 20 && !t.getBlock(p).isAir; k++) await t.idle(10);
+    j.stopBreakingBlock();
+    await t.idle(4);
+    const meus = [...caidosEm(t, { x: 4, y: 2, z: 4 }, 9).map(([i]) => i)];
+    for (let s = 0; s < inv.size; s++) if (inv.getItem(s)) meus.push(inv.getItem(s));
+    const g = meus.filter((i) => i.typeId === "cl:gaveta");
+    r[nome] = `${g.reduce((n, i) => n + i.amount, 0)}/${g.filter(comCodigo).length}`;
+    limpar(t);
+  }
+  // Célula do Powah: até a 1.63.3 sumia, com a carga toda, quando uma máquina a tirava.
+  const C = { x: 6, y: 2, z: 2 }, V = { x: 6, y: 2, z: 1 };
+  dim.setBlockType(w(C), "cl:celula_powah_basico");
+  dim.setBlockType(w(V), "minecraft:stone");
+  await t.idle(2);
+  r.carga = await espiar(`(M["util/rede"].gerar(${la(t, V)},5),M["util/rede"].cargaDe(${la(t, C)}))`);
+  await espiar(`${MUNDO}.runCommand("setblock ${emMundo(t, C)} air destroy")`);
+  await t.idle(4);
+  const cel = caidosEm(t, C, 4).filter(([i]) => i.typeId === "cl:celula_powah_basico");
+  r.celulas = cel.length;
+  inv.clearAll();
+  if (cel[0]) inv.setItem(0, cel[0][0].clone());
+  limpar(t);
+  await por(C);
+  r.voltou = await espiar(`M["util/rede"].cargaDe(${la(t, C)})`);
+  // Pistão: não empurra o que guarda algo (o conteúdo ficaria para trás) e quebra a plantação, que solta o que é dela.
+  const G = { x: 2, y: 2, z: 7 }, T = { x: 6, y: 2, z: 7 };
+  dim.setBlockType(w(G), "cl:gaveta");
+  await espiar(porDado(t, "gaveta", G, cheia));
+  dim.setBlockType(w({ ...T, y: 1 }), "minecraft:farmland");
+  dim.setBlockType(w(T), "cl:planta_milho");
+  await t.idle(2);
+  for (const p of [G, T]) {
+    dim.setBlockPermutation(w({ ...p, x: p.x - 1 }), BlockPermutation.resolve("minecraft:piston", { facing_direction: 4 }));
+    dim.setBlockType(w({ ...p, x: p.x - 1, y: 3 }), "minecraft:redstone_block");
+  }
+  await t.idle(20);
+  r.pistao = `${t.getBlock(G).typeId}/${(await espiar(dado(t, "gaveta", G)))?.s?.[0]?.n}/${t.getBlock({ x: 3, y: 2, z: 7 }).typeId}`;
+  r.planta = `${t.getBlock(T).typeId}/${caidosEm(t, T, 3).map(([i]) => `${i.typeId}×${i.amount}`)}`;
+  log(`quebra_jeitos: ${JSON.stringify(r)}`);
+  t.assert(r.antiga === 77, "a gaveta guardada num item antigo voltou sem o conteúdo");
+  t.assert(r.seda === "1/1" && r.mao === "1/1", `a gaveta quebrada pelo jogador não caiu uma vez só, com o conteúdo: ${r.seda} e ${r.mao}`);
+  t.assert(r.carga === 5 && r.celulas === 1 && r.voltou === 5, "a Célula do Powah tirada por uma máquina perdeu a carga");
+  t.assert(r.pistao === "cl:gaveta/77/minecraft:air", `o pistão mexeu na gaveta: ${r.pistao}`);
+  t.assert(!r.planta.startsWith("cl:planta"), `o pistão não quebrou a plantação: ${r.planta}`);
+  t.succeed();
+});
+
+// A rede de energia (util/rede.ts), sem jogador: baterias atrás de baterias, tudo ou nada, troco e canal repartido.
+teste("energia_regras", 300, async (t) => {
+  const r = {}, R = 'M["util/rede"]', M1 = { x: 0, y: 2, z: 1 };
+  const bat = (x, z, n) => t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": n }), { x, y: 2, z });
+  const cargas = (z, ...xs) => xs.map((x) => cargaBat(t, { x, y: 2, z })).join();
+  t.setBlockType("cl:pulverizador", M1);
+  t.setBlockType("cl:cabo", { x: 1, y: 2, z: 1 });
+  bat(2, 1, 0); bat(3, 1, 5); bat(4, 1, 15);
+  await t.idle(2);
+  r.rede = await espiar(`${R}.energiaDaRede(${la(t, M1)})`);
+  r.demais = [await espiar(`${R}.consumir(${la(t, M1)},25)`), cargas(1, 2, 3, 4)];
+  r.justo = [await espiar(`${R}.consumir(${la(t, M1)},18)`), cargas(1, 2, 3, 4)];
+  r.gerou = [await espiar(`${R}.gerar(${la(t, M1)},50)`), cargas(1, 2, 3, 4)];
+  // Troco: 60 cE por vez = 3 baterias a cada 5 vezes; nenhuma fração se perde.
+  r.troco = await espiar(`(()=>{const b=${la(t, M1)};let n=0;for(let k=0;k<5;k++)if(M["util/maquina"].gastarCE(b,60))n++;return n})()`);
+  r.aposTroco = cargas(1, 2, 3, 4);
+  // Duas Células Ender no mesmo canal são a mesma energia: contam uma vez. (A capacidade do canal vem das células postas nele.)
+  await espiar('M["util/dados"].gravarGrande("cl:pw_ender",{"teste|7":{e:0,cap:1000}})');
+  const E1 = { x: 0, y: 2, z: 5 }, E2 = { x: 2, y: 2, z: 5 }, O = { x: 1, y: 2, z: 5 };
+  t.setBlockType("cl:celula_ender_basico", E1);
+  t.setBlockType("cl:celula_ender_basico", E2);
+  t.setBlockType("cl:cabo", O);
+  await t.idle(2);
+  await espiar(`(${porDado(t, "pw_ender", E1, { dono: "teste", canal: 7 })},${porDado(t, "pw_ender", E2, { dono: "teste", canal: 7 })},${R}.redeMudou())`);
+  r.ender = await espiar(`[${R}.capacidadeDe(${la(t, E1)}),${R}.energiaDaRede(${la(t, O)}).capacidade,${R}.gerar(${la(t, O)},4),${R}.cargaDe(${la(t, E1)}),${R}.cargaDe(${la(t, E2)}),${R}.energiaDaRede(${la(t, O)}).carga]`);
+  await espiar(`${R}.retirar(${la(t, O)},4)`);
+  log(`energia_regras: ${JSON.stringify(r)}`);
+  t.assert(r.rede.carga === 20 && r.rede.capacidade === 45 && r.rede.armazens === 3, `a bateria atrás de outra não conta: ${JSON.stringify(r.rede)}`);
+  t.assert(r.demais[0] === false && r.demais[1] === "0,5,15", `gastar mais do que há tirou energia: ${r.demais}`);
+  t.assert(r.justo[0] === true && r.justo[1].split(",").reduce((a, b) => a + Number(b), 0) === 2, `não gastou a conta certa: ${r.justo}`);
+  t.assert(r.gerou[0] === 43 && r.gerou[1] === "15,15,15", `a energia não encheu as baterias em fila: ${r.gerou}`);
+  t.assert(r.troco === 5 && r.aposTroco.split(",").reduce((a, b) => a + Number(b), 0) === 42, `o troco se perdeu: ${r.aposTroco}`);
+  t.assert(r.ender[1] === r.ender[0] && r.ender[2] === 4 && r.ender[3] === 4 && r.ender[4] === 4 && r.ender[5] === 4, `o canal Ender contou duas vezes: ${r.ender}`);
+  t.succeed();
+});
+
+// Baú duplo: as duas metades são o mesmo inventário. Um conduto tirando de uma e outro encostado na outra apagava 4 itens por segundo.
+teste("bau_duplo", 300, async (t) => {
+  const dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), A = { x: 2, y: 2, z: 1 }, B = { x: 3, y: 2, z: 1 }, C = { x: 5, y: 2, z: 2 };
+  const baus = BlockPermutation.resolve("minecraft:chest", { "minecraft:cardinal_direction": "south" });
+  dim.setBlockPermutation(w(A), baus);
+  dim.setBlockPermutation(w(B), baus);
+  await t.idle(2);
+  t.assert(bau(t, A).size === 54, `os baús não juntaram (${bau(t, A).size} espaços)`);
+  bau(t, A).addItem(new ItemStack("minecraft:iron_ingot", 64));
+  bau(t, A).addItem(new ItemStack("minecraft:iron_ingot", 36));
+  t.setBlockPermutation(BlockPermutation.resolve("cl:conduto_item", { "cl:extrai": true }), { x: 2, y: 2, z: 2 });
+  t.setBlockType("cl:conduto_item", { x: 3, y: 2, z: 2 });
+  await t.idle(90); // só as duas metades na rede: nada anda e nada some
+  const so = noBau(bau(t, A), "minecraft:iron_ingot");
+  t.setBlockType("cl:conduto_item", { x: 4, y: 2, z: 2 });
+  t.setBlockType("minecraft:chest", C);
+  await t.idle(110);
+  const r = { so, ficou: noBau(bau(t, A), "minecraft:iron_ingot"), foi: noBau(bau(t, C), "minecraft:iron_ingot") };
+  log(`bau_duplo: ${JSON.stringify(r)}`);
+  t.assert(r.so === 100, `sumiram ${100 - r.so} lingotes entre as metades do baú duplo`);
+  t.assert(r.foi > 0 && r.ficou + r.foi === 100, "o conduto perdeu itens, ou não levou para o outro baú");
+  t.succeed();
+});
+
+// Fabricar do Terminal: ou faz tudo, ou nada sai. Com receita dentro de receita, balde de volta e item com nome fora da conta.
+teste("autofab", 200, async (t) => {
+  const j = robo(t, { x: 6.5, y: 2, z: 6.5 }), T = { x: 3, y: 2, z: 3 }, B = { x: 4, y: 2, z: 3 }, C = { x: 1, y: 2, z: 1 }, r = {};
+  t.setBlockType("minecraft:chest", C);
+  t.setBlockType("minecraft:stone", T);
+  const c = bau(t, C);
+  const energia = (n) => t.setBlockPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": n }), B);
+  const encher = (itens) => { c.clearAll(); for (const [id, n] of itens) for (let k = n; k > 0; k -= 64) c.addItem(new ItemStack(id, Math.min(k, 64))); };
+  const tem = () => { const m = {}; for (let s = 0; s < c.size; s++) { const i = c.getItem(s); if (i) m[i.typeId.replace(/^\w+:/, "")] = (m[i.typeId.replace(/^\w+:/, "")] ?? 0) + i.amount; } return JSON.stringify(m); };
+  const fabricar = (resultado, vezes) => espiar(`(()=>{const A=M["armazenamento/autocraft"],R=[...A.RECEITA.values()],q=(i)=>R.find((r)=>r.resultado===i),r=A.fabricar(${la(t, T)},[${la(t, C)}.getComponent("minecraft:inventory").container],[q("cl:pedra_viagem")],q("${resultado}"),${vezes},j);return typeof r==="string"?r:[...r]})()`, j);
+  const TUDO = [["minecraft:chiseled_sandstone", 96], ["minecraft:purple_dye", 32], ["minecraft:emerald", 32], ["minecraft:ender_pearl", 16]];
+  await t.idle(2);
+  encher(TUDO);
+  energia(15);
+  const antes = tem();
+  r.semEnergia = [await fabricar("cl:pedra_caminho_arenito", 16), tem() === antes, cargaBat(t, B)]; // pede 32 E
+  r.oito = [await fabricar("cl:pedra_caminho_arenito", 4), tem(), cargaBat(t, B)]; // 4 pedras de viagem + 4 pedras de caminho = 8 E
+  energia(15);
+  encher(TUDO.map(([id, n]) => [id, id.endsWith("pearl") ? 3 : n]));
+  const antes2 = tem();
+  r.falta = [await fabricar("cl:pedra_caminho_arenito", 4), tem() === antes2, cargaBat(t, B)];
+  encher([["minecraft:cocoa_beans", 3], ["minecraft:sugar", 2], ["cl:massa_torta", 1]]);
+  for (let k = 0; k < 3; k++) c.addItem(new ItemStack("minecraft:milk_bucket", 1));
+  r.torta = [await fabricar("cl:torta_chocolate", 1), tem()];
+  encher([["minecraft:purple_dye", 2], ["minecraft:ender_pearl", 1]]);
+  const minha = new ItemStack("minecraft:emerald", 2);
+  minha.nameTag = "Minha";
+  c.addItem(minha);
+  r.comNome = await fabricar("cl:pedra_viagem", 1);
+  log(`autofab: ${JSON.stringify(r)}`);
+  t.assert(r.semEnergia[0] === "energia" && r.semEnergia[1] && r.semEnergia[2] === 15, "sem energia bastante, gastou itens ou energia");
+  t.assert(r.oito[0] === "ok" && r.oito[2] === 7 && JSON.parse(r.oito[1]).pedra_caminho_arenito === 4 && JSON.parse(r.oito[1]).emerald === 24 && !JSON.parse(r.oito[1]).pedra_viagem, `a receita dentro da receita não fechou: ${r.oito}`);
+  t.assert(r.falta[0]?.[0]?.[0] === "minecraft:ender_pearl" && r.falta[1] && r.falta[2] === 15, `com ingrediente faltando, algo saiu: ${JSON.stringify(r.falta)}`);
+  t.assert(r.torta[0] === "ok" && JSON.parse(r.torta[1]).bucket === 3 && JSON.parse(r.torta[1]).torta_chocolate === 1, `os baldes do leite não voltaram: ${r.torta}`);
+  t.assert(Array.isArray(r.comNome), "usou um item com nome próprio");
+  t.succeed();
+});
+
+// Estruturas de vários blocos: crescer não apaga o que há dentro, rotor devolve as pás, controlador do reator devolve o combustível,
+// e um Cano ligado a duas válvulas do mesmo tanque manda a água para fora.
+teste("mb_regras", 700, async (t) => {
+  const j = robo(t, { x: 7.5, y: 2, z: 7.5 }), cmd = comando(j, "mb_regras"), dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {};
+  const V = { x: 2, y: 2, z: 1 };
+  caixaOca(t, { x: 0, y: 1, z: 0 }, { x: 2, y: 3, z: 2 }, "cl:tanque_dinamico", { "2,2,1": "cl:valvula_dinamica" });
+  await t.idle(5);
+  cmd(`scriptevent cl:teste_mb formar ${emMundo(t, V)}`);
+  await t.idle(3);
+  cmd(`scriptevent cl:teste_mb por mb 5000 water ${emMundo(t, V)}`);
+  await t.idle(3);
+  const ver = () => espiar(`(()=>{const m=M["maquinas/mekanism_multiblocos"].estruturaEm(${MUNDO},${onde(t, V)});return m?[m.b.y-m.a.y+1,m.s.mb??0]:null})()`);
+  r.antes = await ver();
+  dim.setBlockType(w({ x: 1, y: 3, z: 1 }), "minecraft:air"); // uma máquina tira o meio do teto: desmonta
+  await t.idle(5);
+  r.aberto = await ver();
+  for (let x = 0; x <= 2; x++) for (let z = 0; z <= 2; z++) t.setBlockType("cl:tanque_dinamico", { x, y: 4, z }); // e o teto sobe uma camada
+  await t.idle(3);
+  cmd(`scriptevent cl:teste_mb formar ${emMundo(t, V)}`);
+  await t.idle(5);
+  r.depois = await ver();
+  // Duas válvulas no mesmo Cano.
+  dim.setBlockType(w({ x: 2, y: 3, z: 1 }), "cl:valvula_dinamica");
+  await t.idle(5);
+  cmd(`scriptevent cl:teste_mb formar ${emMundo(t, V)}`);
+  for (const p of [{ x: 3, y: 2, z: 1 }, { x: 3, y: 3, z: 1 }]) t.setBlockType("cl:cano_mecanico_basico", p);
+  t.setBlockType("cl:tanque_fluido_basico", { x: 4, y: 2, z: 1 });
+  t.setBlockType("minecraft:chest", { x: 4, y: 3, z: 1 });
+  t.setBlockType("minecraft:chest", { x: 4, y: 1, z: 1 });
+  bau(t, { x: 4, y: 3, z: 1 }).addItem(new ItemStack("minecraft:bucket", 2));
+  await t.idle(5);
+  cmd(`scriptevent cl:teste_mkl modo ${emMundo(t, { x: 3, y: 2, z: 1 })}`);
+  // Rotor com 2 pás e Controlador do Reator com combustível, tirados por uma máquina.
+  const R = { x: 1, y: 2, z: 6 }, K = { x: 4, y: 2, z: 6 };
+  dim.setBlockType(w(R), "cl:rotor_turbina");
+  dim.setBlockType(w(K), "cl:controlador_reator");
+  await espiar(porDado(t, "mkr", R, 2));
+  await espiar(`(()=>{const v=(x)=>({x,y:0,z:0});M["util/dados"].gravarEm("reator",${MUNDO},${onde(t, K)},{ok:false,min:v(0),max:v(0),barras:0,mod:1,colunas:[],portas:[],tomadas:[],refri:[],comb:70500,cian:2000,ligado:true,ultimo:0,agua:0})})()`);
+  await espiar(`(${MUNDO}.runCommand("setblock ${emMundo(t, R)} air destroy"),${MUNDO}.runCommand("setblock ${emMundo(t, K)} air destroy"),1)`);
+  await t.idle(4);
+  r.pas = noChao(t, R, 2.5, "cl:pa_turbina_mk");
+  r.rotor = noChao(t, R, 2.5, "cl:rotor_turbina");
+  r.yello = noChao(t, K, 2.5, "cl:lingote_yellorium");
+  r.cian = noChao(t, K, 2.5, "cl:lingote_cianita");
+  limpar(t);
+  await t.idle(240);
+  r.baldes = noBau(bau(t, { x: 4, y: 1, z: 1 }), "minecraft:water_bucket");
+  log(`mb_regras: ${JSON.stringify(r)}`);
+  t.assert(`${r.antes}` === "3,5000" && r.aberto === null, `o tanque 3×3×3 não formou, ou não desmontou ao abrir: ${r.antes} / ${r.aberto}`);
+  t.assert(`${r.depois}` === "4,5000", `ao crescer, o tanque perdeu a água: ${r.depois}`);
+  t.assert(r.pas === 2 && r.rotor === 1, `o rotor perdeu as pás: ${r.pas}`);
+  t.assert(r.yello === 70 && r.cian === 2, `o Controlador do Reator perdeu o combustível: ${r.yello} e ${r.cian}`);
+  t.assert(r.baldes >= 1, "o Cano ligado a duas válvulas do mesmo tanque não levou a água para fora");
+  t.succeed();
+});
+
+// Química: o Infusor gasta os cilindros que servem de entrada e de saída, e o barril radioativo cai uma vez só.
+teste("quimica_regras", 1500, async (t) => {
+  const dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, I = { x: 1, y: 2, z: 1 };
+  t.setBlockType("minecraft:chest", { ...I, y: 1 });
+  t.setBlockType("cl:infusor_quimico", I);
+  t.setBlockType("minecraft:chest", { ...I, y: 3 });
+  bateriasEm(t, { x: 2, y: 2, z: 1 }, { x: 0, y: 2, z: 1 });
+  for (const id of ["cl:cilindro_trioxido_enxofre", "cl:cilindro_vapor_agua"]) bau(t, { ...I, y: 3 }).addItem(new ItemStack(id, 1)); // 100 mB por ciclo: 10 ciclos
+  const B = { x: 5, y: 2, z: 5 };
+  dim.setBlockType(w(B), "cl:barril_residuos_radioativos");
+  await t.idle(2);
+  await espiar(porDado(t, "mkbr", B, { q: "nuclear_waste", mb: 5000 }));
+  await espiar(`${MUNDO}.runCommand("setblock ${emMundo(t, B)} air destroy")`);
+  await t.idle(4);
+  const b = caidosEm(t, B, 3).filter(([i]) => i.typeId === "cl:barril_residuos_radioativos");
+  r.barris = `${b.length}/${b.filter(([i]) => comCodigo(i)).length}`;
+  for (let k = 0; k < 66; k++) {
+    await t.idle(20);
+    r.acido = noBau(bau(t, { ...I, y: 1 }), "cl:cilindro_acido_sulfurico");
+    if (r.acido) break;
+  }
+  await t.idle(20);
+  const c = bau(t, { ...I, y: 1 });
+  r.saida = [];
+  for (let s = 0; s < c.size; s++) if (c.getItem(s)) r.saida.push(`${c.getItem(s).typeId}×${c.getItem(s).amount}`);
+  log(`quimica_regras: ${JSON.stringify(r)}`);
+  t.assert(r.barris === "1/1", `o barril radioativo caiu ${r.barris}`);
+  t.assert(r.acido === 1 && noBau(c, "cl:cilindro_trioxido_enxofre") === 0, `o Infusor devolveu o cilindro cheio sem usar: ${r.saida}`);
+  t.succeed();
+});
+
+// QIO: item que empilha até 16 e baú de destino quase cheio (o Exportador apagava 48 de cada 64); caixa de shulker cheia fica no baú.
+teste("qio_pilhas", 700, async (t) => {
+  const j = robo(t, { x: 7.5, y: 2, z: 7.5 }), cmd = comando(j, "qio_pilhas"), P = "minecraft:ender_pearl", r = {};
+  const norte = (id, p) => t.setBlockPermutation(BlockPermutation.resolve(id, { "minecraft:cardinal_direction": "north" }), p);
+  const A = { x: 1, y: 2, z: 1 }, B = { x: 4, y: 2, z: 1 }, Q = { x: 6, y: 2, z: 0 }, I = { x: 1, y: 2, z: 0 }, E = { x: 4, y: 2, z: 0 };
+  t.setBlockType("cl:matriz_unidades_qio", Q);
+  t.setBlockType("minecraft:chest", A);
+  t.setBlockType("minecraft:chest", B);
+  for (let k = 0; k < 4; k++) bau(t, A).addItem(new ItemStack(P, 16));
+  j.runCommand(`setblock ${emMundo(t, { x: 7, y: 2, z: 3 })} undyed_shulker_box`);
+  await t.idle(3);
+  bau(t, { x: 7, y: 2, z: 3 }).addItem(new ItemStack("minecraft:diamond", 5));
+  j.runCommand(`setblock ${emMundo(t, { x: 7, y: 2, z: 3 })} air destroy`);
+  await t.idle(4);
+  const caixa = caidosEm(t, { x: 7, y: 2, z: 3 }, 4).find(([i]) => i.typeId.endsWith("shulker_box"));
+  if (caixa) bau(t, A).addItem(caixa[0]);
+  limpar(t);
+  for (let k = 0; k < 25; k++) bau(t, B).setItem(k, new ItemStack("minecraft:cobblestone", 64)); // sobram 2 espaços: 32 pérolas
+  norte("cl:importador_qio", I);
+  norte("cl:exportador_qio", E);
+  await t.idle(5);
+  cmd(`scriptevent cl:teste_qio freq pilhas ${emMundo(t, Q)}`);
+  cmd(`scriptevent cl:teste_qio disco cl:unidade_qio_base ${emMundo(t, Q)}`);
+  cmd(`scriptevent cl:teste_qio freq pilhas ${emMundo(t, I)}`);
+  cmd(`scriptevent cl:teste_qio freq pilhas ${emMundo(t, E)}`);
+  cmd(`scriptevent cl:teste_qio filtro ${P} ${emMundo(t, E)}`);
+  await t.idle(240);
+  r.cheio = noBau(bau(t, B), P);
+  for (let k = 0; k < 25; k++) bau(t, B).setItem(k, undefined);
+  await t.idle(200);
+  r.depois = noBau(bau(t, B), P);
+  r.sobrou = noBau(bau(t, A), P);
+  r.caixa = noBau(bau(t, A), "minecraft:undyed_shulker_box");
+  j.runCommand("clear @s");
+  for (let s = 0; s < 27; s++) { const i = bau(t, A).getItem(s); if (i?.typeId.endsWith("shulker_box")) { j.getComponent("minecraft:inventory").container.setItem(0, i); break; } }
+  j.selectedSlotIndex = 0;
+  j.useItemInSlotOnBlock(0, { x: 5, y: 1, z: 6 }, Direction.Up);
+  await t.idle(4);
+  r.dentro = /shulker/.test(t.getBlock({ x: 5, y: 2, z: 6 }).typeId) ? noBau(bau(t, { x: 5, y: 2, z: 6 }), "minecraft:diamond") : -1;
+  log(`qio_pilhas: ${JSON.stringify(r)}`);
+  t.assert(r.cheio === 32, `com 2 espaços livres, o Exportador pôs ${r.cheio} pérolas (cabem 32)`);
+  t.assert(r.depois === 64 && r.sobrou === 0, `das 64 pérolas, saíram ${r.depois}`);
+  t.assert(r.caixa === 1 && r.dentro === 5, "a QIO levou (ou esvaziou) a caixa de shulker cheia");
+  t.succeed();
+});
+
+// Robit: cheio, deixa no chão o que não coube; morto, volta como item com a energia que tinha.
+teste("robit_regras", 500, async (t) => {
+  const j = robo(t, { x: 6.5, y: 2, z: 6.5 }), dim = t.getDimension(), C = { x: 2, y: 2, z: 2 }, r = {};
+  const inv = j.getComponent("minecraft:inventory").container, E = "minecraft:emerald", achar = () => dim.getEntities({ type: "cl:robit", location: t.worldLocation({ x: 4, y: 2, z: 4 }), maxDistance: 9 });
+  t.setBlockType("cl:carregador_chao", C);
+  const nascer = async () => { j.selectedSlotIndex = 0; comando(j, "robit_regras")(`scriptevent cl:teste_robit nascer ${emMundo(t, C)}`); await t.idle(6); };
+  inv.setItem(0, new ItemStack("cl:robit", 1));
+  await nascer();
+  const [a] = achar();
+  t.assert(!!a, "o Robit não nasceu");
+  const c = a.getComponent("minecraft:inventory").container;
+  for (let s = 0; s < c.size - 1; s++) c.setItem(s, new ItemStack("minecraft:cobblestone", 64));
+  c.setItem(c.size - 1, new ItemStack(E, 60));
+  await espiar(`(world.getEntity("${a.id}").setDynamicProperty("mk_e",43210),1)`);
+  dim.spawnItem(new ItemStack(E, 10), a.location);
+  await t.idle(45);
+  r.dentro = noBau(c, E);
+  r.chao = noChao(t, { x: 4, y: 2, z: 4 }, 9, E);
+  limpar(t);
+  c.clearAll();
+  r.energia = await espiar(`world.getEntity("${a.id}").getDynamicProperty("mk_e")`);
+  a.kill();
+  await t.idle(3);
+  const itens = caidosEm(t, { x: 4, y: 2, z: 4 }, 9).filter(([i]) => i.typeId === "cl:robit");
+  r.itens = itens.length;
+  if (itens[0]) inv.setItem(0, itens[0][0].clone());
+  limpar(t);
+  await t.idle(25);
+  await nascer();
+  const [b] = achar().filter((e) => e.id !== a.id);
+  r.voltou = b ? await espiar(`world.getEntity("${b.id}").getDynamicProperty("mk_e")`) : null;
+  b?.remove();
+  log(`robit_regras: ${JSON.stringify(r)}`);
+  t.assert(r.dentro === 64 && r.chao === 6, `de 70 esmeraldas, ficaram ${r.dentro} no Robit e ${r.chao} no chão`);
+  t.assert(r.itens === 1 && Math.abs(r.voltou - r.energia) <= 30, `o Robit morto voltou com ${r.voltou} de energia (tinha ${r.energia})`);
+  t.succeed();
+});
+
+// Caixa de Papelão: leva o bloco com tudo (até a 1.63.3 apagava o bloco), e recusa o que não sabe levar.
+teste("caixa_papelao", 400, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 5.5 }), inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {};
+  const EQ = 'M["maquinas/mekanism_equipamentos"]', nova = () => { inv.clearAll(); inv.setItem(0, new ItemStack("cl:caixa_papelao", 1)); j.selectedSlotIndex = 0; };
+  const cheia = () => { for (let s = 0; s < inv.size; s++) if (inv.getItem(s)?.typeId === "cl:caixa_papelao" && comCodigo(inv.getItem(s))) return s; return -1; };
+  const sul = BlockPermutation.resolve("minecraft:chest", { "minecraft:cardinal_direction": "south" });
+  // Baú com diamantes e um item encantado.
+  const B = { x: 1, y: 2, z: 2 }, N = { x: 6, y: 2, z: 6 };
+  dim.setBlockPermutation(w(B), sul);
+  await t.idle(2);
+  bau(t, B).setItem(3, new ItemStack("minecraft:diamond", 10));
+  const espada = new ItemStack("minecraft:iron_sword", 1);
+  espada.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get("sharpness"), level: 3 });
+  bau(t, B).setItem(26, espada);
+  nova();
+  r.pegou = await espiar(`${EQ}.encaixotar(j,${la(t, B)})`, j);
+  await t.idle(3);
+  r.lugar = t.getBlock(B).typeId;
+  r.chao = caidosEm(t, B, 5).length;
+  let s = cheia();
+  r.cheia = s >= 0;
+  if (s > 0) { inv.moveItem(s, 0, inv); s = 0; }
+  j.selectedSlotIndex = 0;
+  j.useItemInSlotOnBlock(0, { ...N, y: 1 }, Direction.Up);
+  await t.idle(5);
+  r.voltou = t.getBlock(N).typeId;
+  const c = t.getBlock(N).getComponent("minecraft:inventory")?.container;
+  r.itens = `${c?.getItem(3)?.typeId}×${c?.getItem(3)?.amount}, ${c?.getItem(26)?.getComponent("minecraft:enchantable")?.getEnchantments().map((e) => `${e.type.id}${e.level}`)}`;
+  r.gastou = cheia() < 0;
+  // Baú duplo é recusado: ao tirar uma metade, o jogo apaga os itens das duas.
+  const D1 = { x: 1, y: 2, z: 7 }, D2 = { x: 2, y: 2, z: 7 };
+  dim.setBlockPermutation(w(D1), sul);
+  dim.setBlockPermutation(w(D2), sul);
+  await t.idle(2);
+  const duplo = bau(t, D1);
+  for (let k = 0; k < duplo.size; k++) duplo.setItem(k, new ItemStack("minecraft:iron_ingot", 1 + k));
+  nova();
+  r.duplo = [duplo.size, await espiar(`${EQ}.encaixotar(j,${la(t, D1)})`, j), noBau(bau(t, D1), "minecraft:iron_ingot")];
+  // O que ela recusa: bloco do add-on, porta, cama, bedrock.
+  r.recusa = [];
+  for (const id of ["cl:gaveta", "minecraft:bedrock", "minecraft:trial_spawner", "minecraft:wooden_door"]) {
+    const p = { x: 7, y: 2, z: 1 };
+    dim.setBlockType(w(p), id);
+    nova();
+    const foi = await espiar(`${EQ}.encaixotar(j,${la(t, p)})`, j);
+    if (foi || t.getBlock(p).typeId !== id) r.recusa.push(id);
+    dim.setBlockType(w(p), "minecraft:air");
+    await t.idle(2);
+  }
+  limpar(t);
+  log(`caixa_papelao: ${JSON.stringify(r)}`);
+  t.assert(r.pegou === true && r.lugar === "minecraft:air" && r.cheia && r.chao === 0, "a Caixa de Papelão não guardou o baú, ou soltou os itens");
+  t.assert(r.voltou === "minecraft:chest" && r.itens === "minecraft:diamond×10, sharpness3" && r.gastou, `o baú voltou diferente: ${r.voltou} com ${r.itens}`);
+  t.assert(`${r.duplo}` === "54,false,1485", `a caixa mexeu num baú duplo: ${r.duplo}`);
+  t.assert(!r.recusa.length, `a caixa levou o que não devia: ${r.recusa}`);
+  t.succeed();
+});
+
+// Meka-Tool: Fortuna e Toque Suave viram encantamento de verdade (também na ferramenta de antes da 1.64.0) e um desliga o outro.
+teste("meka_modulos", 700, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 2.5 }), inv = j.getComponent("minecraft:inventory").container, cmd = comando(j, "meka_modulos"), r = {};
+  const enc = () => { const i = inv.getItem(0), c = i?.getComponent("minecraft:enchantable"); return (c?.getEnchantments() ?? []).map((e) => `${e.type.id}${e.level}`).sort().join(); };
+  inv.setItem(0, new ItemStack("cl:ferramenta_meka", 1));
+  j.selectedSlotIndex = 0;
+  await t.idle(3);
+  for (let k = 0; k < 3; k++) { cmd("scriptevent cl:teste_equip mod cl:modulo_fortuna"); await t.idle(2); }
+  cmd("scriptevent cl:teste_equip carregar");
+  await t.idle(30);
+  r.fortuna = enc();
+  cmd("scriptevent cl:teste_equip mod cl:modulo_toque_suave");
+  await t.idle(30);
+  r.suave = enc();
+  // Com o Toque Suave, o minério do jogo cai inteiro; os 8 do veio também.
+  cmd("scriptevent cl:teste_equip mod cl:modulo_veio");
+  cmd("scriptevent cl:teste_equip carregar");
+  for (let x = 3; x <= 5; x++) for (let y = 2; y <= 3; y++) t.setBlockType("minecraft:coal_ore", { x, y, z: 5 });
+  await t.idle(25);
+  r.quebrou = await quebrarJa(t, j, { x: 4, y: 3, z: 5 }, Direction.North);
+  await t.idle(20);
+  let minerio = noChao(t, { x: 4, y: 2, z: 4 }, 9, "minecraft:coal_ore") + quantos(j, "minecraft:coal_ore");
+  r.minerio = `${minerio}, carvão ${noChao(t, { x: 4, y: 2, z: 4 }, 9, "minecraft:coal") + quantos(j, "minecraft:coal")}`;
+  cmd("scriptevent cl:teste_equip tirar cl:modulo_toque_suave");
+  await t.idle(30);
+  r.voltou = enc();
+  // Módulo de Ataque: cada unidade soma 4 no golpe.
+  const golem = t.spawn("minecraft:iron_golem", { x: 4.5, y: 2, z: 4.5 }), vida = golem.getComponent("minecraft:health");
+  for (const e of ["weakness", "slowness"]) golem.addEffect(e, 2000, { amplifier: 100, showParticles: false });
+  const bater = async () => { const a = vida.currentValue; j.lookAtEntity(golem); j.attackEntity(golem); await t.idle(14); return Math.round((a - vida.currentValue) * 10) / 10; };
+  await t.idle(5);
+  const sem = await bater();
+  cmd("scriptevent cl:teste_equip mod cl:modulo_ataque");
+  await t.idle(25);
+  const com = await bater();
+  r.ataque = [sem, com];
+  golem.remove();
+  limpar(t);
+  log(`meka_modulos: ${JSON.stringify(r)}`);
+  t.assert(r.fortuna === "fortune3", `Fortuna: ${r.fortuna}`);
+  t.assert(r.suave === "silk_touch1", `Toque Suave: ${r.suave}`);
+  t.assert(r.quebrou && minerio === 6 && r.minerio.endsWith("carvão 0"), `o veio com Toque Suave deu ${r.minerio}`);
+  t.assert(r.voltou === "fortune3", `sem o Toque Suave, a Fortuna não voltou: ${r.voltou}`);
+  t.assert(com - sem === 4, `o Módulo de Ataque somou ${com - sem} (devia ser 4)`);
+  t.succeed();
+});
+
+// Tanque de Mergulho: encher agachado não duplica o tanque nem apaga o peitoral que estava vestido.
+teste("mergulho", 200, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 4.5 }), inv = j.getComponent("minecraft:inventory").container, eq = j.getComponent("minecraft:equippable"), r = {};
+  eq.setEquipment(EquipmentSlot.Chest, new ItemStack("minecraft:iron_chestplate", 1));
+  inv.setItem(0, new ItemStack("cl:tanque_mergulho", 1));
+  inv.setItem(5, new ItemStack("cl:cilindro_oxigenio", 3));
+  j.selectedSlotIndex = 0;
+  await t.idle(5);
+  j.isSneaking = true;
+  await t.idle(3);
+  j.useItemInSlot(0);
+  await t.idle(8);
+  j.isSneaking = false;
+  const peito = eq.getEquipment(EquipmentSlot.Chest);
+  const conta = (id) => quantos(j, id) + (peito?.typeId === id ? 1 : 0);
+  r.tanques = conta("cl:tanque_mergulho");
+  r.peitorais = conta("minecraft:iron_chestplate");
+  r.cilindros = `${quantos(j, "cl:cilindro_oxigenio")}+${quantos(j, "cl:cilindro_vazio")}`;
+  r.o2 = await espiar(`(()=>{const e=j.getComponent("minecraft:equippable"),i=[e.getEquipment("Mainhand"),e.getEquipment("Chest")].find((x)=>x?.typeId==="cl:tanque_mergulho");return i?.getDynamicProperty("mk_o2")??0})()`, j);
+  log(`mergulho: ${JSON.stringify(r)}`);
+  t.assert(r.tanques === 1 && r.peitorais === 1, `ficaram ${r.tanques} tanques e ${r.peitorais} peitorais`);
+  t.assert(r.cilindros === "0+3" && r.o2 === 3000, `o oxigênio não foi todo para o tanque: ${r.cilindros}, ${r.o2} mB`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: Tinkers ----------
+/** Põe no espaço `slot` do robô uma ferramenta do Tinkers com estes modificadores (e outras propriedades). */
+const ferramentaTc = (j, slot, id, mods = {}, mais = {}) => espiar(`(()=>{const c=j.getComponent("minecraft:inventory").container,i=new mc.ItemStack("${id}",1),F=M["tinkers/ferramenta"];F.durabilidade(i);const p=${JSON.stringify({ "tc:mods": JSON.stringify(mods), ...mais })};for(const k in p)i.setDynamicProperty(k,p[k]);F.atualizar(i);c.setItem(${slot},i);return 1})()`, j);
+const durTc = (j, slot) => espiar(`M["tinkers/ferramenta"].durabilidade(j.getComponent("minecraft:inventory").container.getItem(${slot})).dur`, j);
+
+// Ferramentas que quebram em área: arenito inteiro, baú do tesouro intocado, Toque Suave que não mexe no que já estava no chão,
+// foice que não perde a colheita.
+teste("tc_area", 1500, async (t) => {
+  const j = robo(t, { x: 1.5, y: 2, z: 1.5 }), dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, inv = j.getComponent("minecraft:inventory").container;
+  const parede = (x0, id) => { for (let x = x0; x < x0 + 3; x++) for (let y = 2; y <= 4; y++) dim.setBlockType(w({ x, y, z: 4 }), id); };
+  const total = (id) => noChao(t, { x: 4, y: 2, z: 4 }, 10, id) + quantos(j, id);
+  const novo = async () => { inv.clearAll(); limpar(t, { x: 4, y: 2, z: 4 }, 10); await t.idle(2); };
+  // Marreta 3×3 no arenito, com o Baú do Tesouro da Lua num canto.
+  parede(0, "minecraft:sandstone");
+  dim.setBlockType(w({ x: 0, y: 2, z: 4 }), "cl:bau_tesouro");
+  await ferramentaTc(j, 0, "cl:marreta_cobalto");
+  j.selectedSlotIndex = 0;
+  await t.idle(5);
+  r.ok1 = await quebrarJa(t, j, { x: 1, y: 3, z: 4 }, Direction.North);
+  r.arenito = total("minecraft:sandstone");
+  r.tesouro = t.getBlock({ x: 0, y: 2, z: 4 }).typeId;
+  dim.setBlockType(w({ x: 0, y: 2, z: 4 }), "minecraft:air");
+  await novo();
+  // Pedra com Seda, e um diamante que já estava no chão ao lado.
+  j.teleport(t.worldLocation({ x: 5.5, y: 2, z: 1.5 }));
+  parede(4, "minecraft:stone");
+  await ferramentaTc(j, 0, "cl:marreta_cobalto", { seda: 1 });
+  await t.idle(5);
+  t.spawnItem(new ItemStack("minecraft:diamond", 1), { x: 5.5, y: 2.5, z: 3.2 });
+  r.ok2 = await quebrarJa(t, j, { x: 5, y: 3, z: 4 }, Direction.North);
+  r.pedra = total("minecraft:stone");
+  r.pedregulho = total("minecraft:cobblestone");
+  r.diamante = total("minecraft:diamond");
+  await novo();
+  // Vidro com Seda: um só.
+  dim.setBlockType(w({ x: 5, y: 2, z: 4 }), "minecraft:glass");
+  await ferramentaTc(j, 0, "cl:picareta_cobalto", { seda: 1 });
+  await t.idle(5);
+  r.ok3 = await quebrarJa(t, j, { x: 5, y: 2, z: 4 }, Direction.North);
+  r.vidro = total("minecraft:glass");
+  await novo();
+  // Fundição automática num baú com 64 toras: o que estava dentro cai como estava.
+  dim.setBlockType(w({ x: 5, y: 2, z: 4 }), "minecraft:chest");
+  await t.idle(2);
+  bau(t, { x: 5, y: 2, z: 4 }).addItem(new ItemStack("minecraft:oak_log", 64));
+  await ferramentaTc(j, 0, "cl:machadinha_cobalto", { autofundir: 1 });
+  await t.idle(5);
+  r.ok4 = await quebrarJa(t, j, { x: 5, y: 2, z: 4 }, Direction.North);
+  r.toras = total("minecraft:oak_log");
+  await novo();
+  // Foice em 9 trigos maduros (a área é 3×3×3 para a frente).
+  j.teleport(t.worldLocation({ x: 5.5, y: 2, z: 1.5 }));
+  for (let x = 4; x <= 6; x++) for (let z = 4; z <= 6; z++) {
+    dim.setBlockType(w({ x, y: 1, z }), "minecraft:farmland");
+    dim.setBlockPermutation(w({ x, y: 2, z }), BlockPermutation.resolve("minecraft:wheat", { growth: 7 }));
+  }
+  await ferramentaTc(j, 0, "cl:foice_cobalto");
+  await t.idle(5);
+  r.ok5 = await quebrarJa(t, j, { x: 5, y: 2, z: 4 }, Direction.North);
+  r.trigo = total("minecraft:wheat");
+  log(`tc_area: ${JSON.stringify(r)}`);
+  t.assert(r.ok1 && r.arenito === 8 && r.tesouro === "cl:bau_tesouro", `marreta no arenito: ${r.arenito} de 8, baú do tesouro: ${r.tesouro}`);
+  t.assert(r.ok2 && r.pedra === 9 && r.pedregulho === 0 && r.diamante === 1, `Seda na pedra: ${r.pedra} pedras, ${r.pedregulho} pedregulhos, ${r.diamante} diamante`);
+  t.assert(r.ok3 && r.vidro === 1, `Seda no vidro: ${r.vidro}`);
+  t.assert(r.ok4 && r.toras === 64, `o baú com 64 toras soltou ${r.toras}`);
+  t.assert(r.ok5 && r.trigo >= 9, `a foice colheu ${r.trigo} de 9`);
+  t.succeed();
+});
+
+// Durabilidade do Tinkers: quebrada, fica na mão e bate como mão vazia; o machado para no fim da durabilidade; Remendo conserta.
+teste("tc_durabilidade", 900, async (t) => {
+  const j = robo(t, { x: 2.5, y: 2, z: 2.5 }), dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, inv = j.getComponent("minecraft:inventory").container;
+  const golem = t.spawn("minecraft:iron_golem", { x: 2.5, y: 2, z: 4.5 }), vida = golem.getComponent("minecraft:health");
+  for (const e of ["weakness", "slowness"]) golem.addEffect(e, 4000, { amplifier: 100, showParticles: false });
+  const bater = async (n) => { let maior = 0; for (let k = 0; k < n; k++) { const a = vida.currentValue; j.lookAtEntity(golem); j.attackEntity(golem); await t.idle(14); maior = Math.max(maior, a - vida.currentValue); } return Math.round(maior * 10) / 10; };
+  j.selectedSlotIndex = 0;
+  // Dano a mais no mesmo golpe: Afiado V soma 5 (até a 1.63.3, o segundo dano do mesmo golpe se perdia).
+  await ferramentaTc(j, 0, "cl:espada_larga_cobalto");
+  await t.idle(5);
+  r.sem = await bater(1);
+  await ferramentaTc(j, 0, "cl:espada_larga_cobalto", { afiado: 5 });
+  await t.idle(5);
+  r.com = await bater(1);
+  // Quebrada: 6 golpes, ainda na mão, 1 de dano no máximo.
+  await ferramentaTc(j, 0, "cl:espada_larga_cobalto", { afiado: 5 }, { "tc:dur": 0 });
+  await t.idle(5);
+  r.quebrada = await bater(6);
+  r.naMao = inv.getItem(0)?.typeId;
+  golem.remove();
+  // Machado Largo com 3 de durabilidade numa coluna de 6 toras.
+  for (let y = 2; y <= 7; y++) dim.setBlockType(w({ x: 6, y, z: 4 }), "minecraft:oak_log");
+  j.teleport(t.worldLocation({ x: 6.5, y: 2, z: 2 }));
+  await ferramentaTc(j, 0, "cl:machado_largo_cobalto", {}, { "tc:dur": 3 });
+  await t.idle(5);
+  await quebrarJa(t, j, { x: 6, y: 2, z: 4 }, Direction.North);
+  r.toras = 0;
+  for (let y = 2; y <= 7; y++) if (t.getBlock({ x: 6, y, z: 4 }).typeId === "minecraft:oak_log") r.toras++;
+  r.dur = await durTc(j, 0);
+  log(`tc_durabilidade: ${JSON.stringify(r)}`);
+  t.assert(Math.abs(r.com - r.sem - 5) <= 0.1, `Afiado V somou ${r.com - r.sem} (devia ser 5)`);
+  t.assert(r.quebrada <= 1 && r.naMao === "cl:espada_larga_cobalto", `quebrada: ${r.quebrada} de dano, na mão: ${r.naMao}`);
+  t.assert(r.toras >= 3 && r.toras < 6 && r.dur === 0, `o machado com 3 de durabilidade deixou ${r.toras} toras (durabilidade ${r.dur})`);
+  t.succeed();
+});
+
+// Mochila de Porco: o bicho volta inteiro (Robit com itens e energia, burro com baú), e a mochila de antes da 1.64.0 ainda solta o dela.
+teste("porco", 500, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 2.5 }), inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), r = {};
+  const perto = (tipo) => dim.getEntities({ type: tipo, location: t.worldLocation({ x: 4, y: 2, z: 4 }), maxDistance: 9 });
+  const usar = async () => { j.useItemInSlot(0); await t.idle(15); };
+  const Pad = { x: 4, y: 1, z: 5 };
+  inv.setItem(0, new ItemStack("cl:robit", 1));
+  j.selectedSlotIndex = 0;
+  dim.setBlockType(t.worldBlockLocation(Pad), "cl:carregador_chao");
+  await t.idle(3);
+  comando(j, "porco")(`scriptevent cl:teste_robit nascer ${emMundo(t, Pad)}`);
+  await t.idle(5);
+  const [a] = perto("cl:robit");
+  t.assert(!!a, "o Robit não nasceu");
+  await espiar(`(world.getEntity("${a.id}").setDynamicProperty("mk_segue",false),1)`);
+  a.nameTag = "Zé";
+  a.getComponent("minecraft:inventory").container.setItem(2, new ItemStack("minecraft:emerald", 10));
+  dim.setBlockType(t.worldBlockLocation(Pad), "minecraft:stone"); // sem o carregador, a energia não muda
+  await espiar(`(world.getEntity("${a.id}").setDynamicProperty("mk_e",7777),1)`);
+  inv.setItem(0, new ItemStack("cl:mochila_porco", 1));
+  j.lookAtEntity(a);
+  await usar();
+  r.guardou = perto("cl:robit").length === 0;
+  j.lookAtBlock({ x: 4, y: 1, z: 5 });
+  await usar();
+  const [b] = perto("cl:robit");
+  r.robit = b ? [b.nameTag, noBau(b.getComponent("minecraft:inventory").container, "minecraft:emerald"), await espiar(`(()=>{const e=world.getEntity("${b.id}");return [e.getDynamicProperty("mk_e"),e.getDynamicProperty("mk_dono")===j.id]})()`, j)] : null;
+  b?.remove();
+  // Mochila antiga: "tipo|nome".
+  await espiar(`(()=>{const c=j.getComponent("minecraft:inventory").container,i=new mc.ItemStack("cl:mochila_porco",1);i.setDynamicProperty("cl:bicho","minecraft:pig|Bacon");c.setItem(0,i);return 1})()`, j);
+  j.lookAtBlock({ x: 4, y: 1, z: 5 });
+  await usar();
+  const [p] = perto("minecraft:pig");
+  r.antiga = p?.nameTag;
+  p?.remove();
+  log(`porco: ${JSON.stringify(r)}`);
+  t.assert(r.guardou && JSON.stringify(r.robit) === '["Zé",10,[7777,true]]', `o Robit voltou diferente: ${JSON.stringify(r.robit)}`);
+  t.assert(r.antiga === "Bacon", "a mochila de antes da 1.64.0 perdeu o bicho");
+  t.succeed();
+});
+
+// As 98 plantações: todas crescem e dão a colheita e a semente (até a 1.63.3, só 12). E a Rocha de Meteorito posta não dá saque de novo.
+teste("colheita_hc", 600, async (t) => {
+  const dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), erros = [], r = {};
+  const total = await espiar('M["harvest/gerado"].CULTURAS.length'), lista = [];
+  while (lista.length < total) lista.push(...(await espiar(`M["harvest/gerado"].CULTURAS.slice(${lista.length},${lista.length + 14}).map((c)=>[c.planta,c.semente,c.produto])`)));
+  const lugares = [];
+  for (let x = 0; x < 7; x += 2) for (let z = 0; z < 7; z += 2) lugares.push({ x, y: 2, z });
+  for (const p of lugares) dim.setBlockType(w({ ...p, y: 1 }), "minecraft:farmland");
+  for (let k = 0; k < lista.length; k += lugares.length) {
+    const lote = lista.slice(k, k + lugares.length);
+    lote.forEach(([id], n) => dim.setBlockType(w(lugares[n]), id));
+    await t.idle(2);
+    const ks = JSON.stringify(lote.map((_, n) => { const p = w(lugares[n]); return [p.x, p.y, p.z]; }));
+    const cresceu = await espiar(`${ks}.map(([x,y,z])=>{const b=${MUNDO}.getBlock({x,y,z}),P=M["blocos/plantacao"];P.crescerPlantacao(b,1);P.crescerPlantacao(b,1);const e=b.permutation.getState("cl:estagio");${MUNDO}.runCommand("setblock "+x+" "+y+" "+z+" air destroy");return e})`);
+    await t.idle(3);
+    lote.forEach(([id, semente, produto], n) => {
+      const cai = caidosEm(t, { x: lugares[n].x + 0.5, y: 2.5, z: lugares[n].z + 0.5 }, 1.4).map(([i]) => i);
+      const n1 = cai.filter((i) => i.typeId === produto).reduce((a, i) => a + i.amount, 0), n2 = cai.filter((i) => i.typeId === semente).length;
+      if (cresceu[n] !== 2 || !n1 || (!n2 && semente !== produto)) erros.push(`${id}: estágio ${cresceu[n]}, ${n1} de colheita, ${n2} de semente`);
+    });
+    limpar(t);
+  }
+  // Rocha de Meteorito: 8 postas (cl:caido falso) e 8 caídas do céu.
+  for (const [nome, caido] of [["posta", false], ["caida", true]]) {
+    for (let x = 0; x < 8; x++) { const p = w({ x, y: 2, z: 3 }); dim.setBlockPermutation(p, BlockPermutation.resolve("cl:meteorito", { "cl:caido": caido })); dim.runCommand(`setblock ${p.x} ${p.y} ${p.z} air destroy`); }
+    await t.idle(4);
+    const cai = caidosEm(t, { x: 4, y: 2, z: 3 }, 8).map(([i]) => i);
+    r[nome] = [cai.filter((i) => i.typeId === "cl:meteorito").reduce((a, i) => a + i.amount, 0), cai.filter((i) => i.typeId !== "cl:meteorito").length];
+    limpar(t);
+  }
+  log(`colheita_hc: ${lista.length} plantações, erros: ${erros.join(" | ") || "nenhum"}; meteorito ${JSON.stringify(r)}`);
+  t.assert(!erros.length, `${erros.length} plantações com erro: ${erros.slice(0, 3).join(" | ")}`);
+  t.assert(`${r.posta}` === "8,0" && r.caida[0] === 8 && r.caida[1] >= 8, `meteorito: posta ${r.posta}, caída ${r.caida}`);
   t.succeed();
 });

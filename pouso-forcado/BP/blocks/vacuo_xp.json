@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:eio_vacuo_xp": {}
+      "cl:eio_vacuo_xp": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

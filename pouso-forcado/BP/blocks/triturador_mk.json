@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:triturador_mk": {}
+      "cl:triturador_mk": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

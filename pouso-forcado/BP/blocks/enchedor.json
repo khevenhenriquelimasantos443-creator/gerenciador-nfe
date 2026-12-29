@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:enchedor": {}
+      "cl:enchedor": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

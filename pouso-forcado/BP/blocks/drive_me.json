@@ -44,7 +44,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
-      "cl:drive_me": {}
+      "cl:drive_me": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

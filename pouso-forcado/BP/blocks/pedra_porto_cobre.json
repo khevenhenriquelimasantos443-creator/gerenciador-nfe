@@ -23,7 +23,10 @@
       },
       "minecraft:map_color": "#d4743c",
       "minecraft:light_emission": 4,
-      "cl:pedra_porto": {}
+      "cl:pedra_porto": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

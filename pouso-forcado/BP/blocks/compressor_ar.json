@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:compressor_ar": {}
+      "cl:compressor_ar": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -50,7 +50,10 @@
         "explosion_resistance": 15
       },
       "minecraft:map_color": "#4a4f58",
-      "cl:barra_controle": {}
+      "cl:barra_controle": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

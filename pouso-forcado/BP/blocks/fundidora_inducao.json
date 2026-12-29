@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:fundidora_inducao": {}
+      "cl:fundidora_inducao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

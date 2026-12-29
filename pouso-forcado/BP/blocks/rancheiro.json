@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:rancheiro": {}
+      "cl:rancheiro": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

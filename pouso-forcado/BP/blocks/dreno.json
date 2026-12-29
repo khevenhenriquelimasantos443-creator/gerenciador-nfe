@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_dreno": {}
+      "cl:eio_dreno": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

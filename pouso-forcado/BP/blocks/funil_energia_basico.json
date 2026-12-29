@@ -29,7 +29,10 @@
         ],
         "looping": true
       },
-      "cl:pw_funil": {}
+      "cl:pw_funil": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

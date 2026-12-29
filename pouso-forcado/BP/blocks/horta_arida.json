@@ -63,7 +63,10 @@
           }
         ]
       },
-      "cl:horta": {}
+      "cl:horta": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      }
     }
   }
 }

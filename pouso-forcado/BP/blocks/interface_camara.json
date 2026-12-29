@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:interface_camara": {}
+      "cl:interface_camara": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

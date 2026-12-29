@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:prensa_metal": {}
+      "cl:prensa_metal": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

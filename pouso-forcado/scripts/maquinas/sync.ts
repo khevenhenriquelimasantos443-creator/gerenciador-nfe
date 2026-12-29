@@ -81,9 +81,12 @@ async function menuCorpos(j: Player, b: Block): Promise<void> {
   form.button({ translate: "cl.sy.fechar" });
   const r = await form.show(j);
   if (r.canceled || r.selection === undefined) return;
+  // 1.64.0: com o menu aberto o armazém pode ter sido quebrado ou usado por outro jogador, e o corpo pode já não ser seu.
   if (r.selection < destinos.length) {
     const alvo = lerCorpo(destinos[r.selection].id);
-    if (!alvo) return;
+    if (!alvo || alvo.dono !== j.id || !b.isValid || b.typeId !== "cl:armazem_corpos") return;
+    const dentro = lista().map(lerCorpo).find((c) => c && aqui(b)(c));
+    if (dentro) return aviso(j, { translate: "cl.sy.ocupado", with: { rawtext: [nomeCorpo(dentro)] } });
     trocar(j, b, alvo);
     registrarAcao(j, "trocar_corpo");
     j.sendMessage({ rawtext: [{ translate: "cl.sy.foi", with: { rawtext: [nomeCorpo(alvo)] } }] });
@@ -91,8 +94,10 @@ async function menuCorpos(j: Player, b: Block): Promise<void> {
   }
   const k = r.selection - destinos.length;
   if (k < meus.length) {
-    for (const c of meus) gravarCorpo({ ...c, casa: c.id === meus[k].id }, c.id);
-    return menuCorpos(j, b);
+    // Lê os corpos de novo: gravar as cópias de quando o menu abriu trazia de volta um corpo já usado, com os itens.
+    const casa = meus[k].id;
+    for (const c of corposDe(j)) if (!!c.casa !== (c.id === casa)) gravarCorpo({ ...c, casa: c.id === casa }, c.id);
+    return b.isValid ? menuCorpos(j, b) : undefined;
   }
 }
 
@@ -184,13 +189,18 @@ export function registrarSync(): void {
     const id = pendente.get(player.id);
     if (initialSpawn || id === undefined) return;
     pendente.delete(player.id);
-    system.runTimeout(() => {
-      const alvo = lerCorpo(id);
-      if (!alvo || !player.isValid) return;
+    // 1.64.0: alguns itens do corpo saem de estruturas do mundo (util/cofre.ts), que só abrem num lugar carregado. Espera o
+    // mundo em volta de quem renasceu (até 10 s); se não vier, o corpo continua no armazém, com tudo.
+    let vezes = 0;
+    const acordar = () => {
+      const alvo = player.isValid ? lerCorpo(id) : undefined;
+      if (!alvo || alvo.dono !== player.id) return;
+      if (!player.dimension.isChunkLoaded(player.location)) return void (++vezes < 40 && system.runTimeout(acordar, 5));
       entrar(player, alvo);
       player.sendMessage({ rawtext: [{ translate: "cl.sy.acordou", with: { rawtext: [nomeCorpo(alvo)] } }] });
       registrarAcao(player, "reviver_corpo");
-    }, 5);
+    };
+    system.runTimeout(acordar, 5);
   });
   quebrado(({ block, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;

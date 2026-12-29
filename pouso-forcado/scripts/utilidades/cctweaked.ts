@@ -47,7 +47,7 @@ export const monitorComp: BlockCustomComponent = {
       registrarAcao(player, "cct_monitor");
     });
   },
-  onPlayerBreak({ block, dimension }) {
+  onBreak({ block, dimension }) {
     gravar("monitor", block, undefined);
     for (const f of Object.values(FRENTE)) apagarTexto(dimension, { x: block.x + 0.5 + f.x * 0.6, y: block.y + 0.05, z: block.z + 0.5 + f.z * 0.6 });
   },

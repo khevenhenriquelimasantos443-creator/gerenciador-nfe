@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:mk10_compressor_osmio": {}
+      "cl:mk10_compressor_osmio": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

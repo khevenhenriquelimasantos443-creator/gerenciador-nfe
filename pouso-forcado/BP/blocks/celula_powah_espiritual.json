@@ -22,7 +22,11 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#afe241",
-      "minecraft:loot": "loot_tables/cl/vazio.json"
+      "minecraft:loot": "loot_tables/cl/vazio.json",
+      "cl:celula_energia": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:reprocessador_cianita": {}
+      "cl:reprocessador_cianita": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:eio_funil_impulso": {}
+      "cl:eio_funil_impulso": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

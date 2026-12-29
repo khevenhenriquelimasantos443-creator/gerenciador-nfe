@@ -22,7 +22,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
-      "cl:bau_grande": {}
+      "cl:bau_grande": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

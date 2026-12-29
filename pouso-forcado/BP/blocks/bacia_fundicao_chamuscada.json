@@ -30,7 +30,10 @@
         "explosion_resistance": 10
       },
       "minecraft:map_color": "#4a3a30",
-      "cl:bacia_fundicao": {}
+      "cl:bacia_fundicao": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

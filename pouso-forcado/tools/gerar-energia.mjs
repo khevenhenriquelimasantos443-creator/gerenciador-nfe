@@ -148,14 +148,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const ri = blocosEnergia(/\b(entrada|saida|entregar)\s*\(/);
   // e os que têm menu próprio (esses continuam sem os espaços: o toque é deles).
   const rm = blocosEnergia(/\b(abrirUmMenu|ActionFormData|ModalFormData|MessageFormData)\b|\.show\(/);
+  // 1.64.0: o Toque Suave do jogo entrega o próprio bloco até quando a tabela dele é vazia. Nestes blocos o conteúdo (ou a
+  // semente) já cai pelo script da quebra, então o bloco sairia em dobro: scripts/util/explosao.ts tira a cópia do jogo.
+  const COM_SEDA = new Set(["cl:vidro_lunar"]); // vidro: só sai com Toque Suave, como o do jogo
+  // A rocha que caiu do céu: com Toque Suave viria só a rocha, sem o saque dela.
+  const semSeda = ["cl:meteorito"].concat(readdirSync(join(RAIZ, "BP/blocks")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(RAIZ, "BP/blocks", f), "utf8"))["minecraft:block"])
+    .filter((b) => (/\/(vazio|empty)\.json$/.test(b.components["minecraft:loot"] ?? "") || b.components["cl:planta"]) && !COM_SEDA.has(b.description.identifier))
+    .map((b) => b.description.identifier)).sort();
   const saida = join(RAIZ, "scripts/conteudo/energia.ts");
   writeFileSync(
     saida,
     `// Gerado por tools/gerar-energia.mjs: os blocos com componente que gasta, gera ou guarda energia,\n` +
-      `// e os que usam entrada ou saída de itens (o baú em cima e embaixo, ou os espaços da tela).\n` +
+      `// os que usam entrada ou saída de itens (o baú em cima e embaixo, ou os espaços da tela)\n` +
+      `// e os que o Toque Suave não pode entregar inteiros (o script da quebra já solta o que é deles).\n` +
       `export const BLOCOS_ENERGIA: ReadonlyArray<string> = ${JSON.stringify(r.blocos)};\n` +
       `export const BLOCOS_ITENS: ReadonlyArray<string> = ${JSON.stringify(ri.blocos)};\n` +
-      `export const BLOCOS_MENU: ReadonlyArray<string> = ${JSON.stringify(rm.blocos)};\n`,
+      `export const BLOCOS_MENU: ReadonlyArray<string> = ${JSON.stringify(rm.blocos)};\n` +
+      `export const SEM_SEDA: ReadonlySet<string> = new Set(${JSON.stringify(semSeda)});\n`,
   );
   console.log(`itens: ${ri.componentes.length} componentes, ${ri.blocos.length} blocos`);
   console.log(`energia: ${r.componentes.length} de ${r.todos.length} componentes, ${r.blocos.length} blocos`);

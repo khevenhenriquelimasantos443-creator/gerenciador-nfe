@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:rodas_trituradoras": {}
+      "cl:rodas_trituradoras": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -41,7 +41,10 @@
         ],
         "looping": true
       },
-      "cl:fd_cesto": {}
+      "cl:fd_cesto": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

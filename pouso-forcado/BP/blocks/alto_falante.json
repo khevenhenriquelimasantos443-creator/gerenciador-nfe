@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:alto_falante": {}
+      "cl:alto_falante": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

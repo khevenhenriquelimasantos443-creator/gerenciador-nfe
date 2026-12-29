@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk_qio": {}
+      "cl:mk_qio": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

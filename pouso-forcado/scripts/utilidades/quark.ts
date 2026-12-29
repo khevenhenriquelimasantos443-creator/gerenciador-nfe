@@ -1,5 +1,7 @@
-import { Block, BlockPermutation, Entity, EntityDamageCause, GameMode, ItemStack, Player, system, Vector3, world } from "@minecraft/server";
+import { Block, BlockPermutation, Entity, GameMode, ItemStack, Player, system, Vector3, world } from "@minecraft/server";
 import { registrarAcao } from "../missoes/progresso.js";
+import { INTOCAVEIS } from "../util/blocos.js";
+import { ferirPor } from "../util/dano.js";
 import { gastarDaMao } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 import { toqueNovo } from "../util/toque.js";
@@ -15,7 +17,6 @@ import { toqueNovo } from "../util/toque.js";
 const PICARANGO = "cl:picarango";
 const ALCANCE = 20;
 const VELOCIDADE = 0.8;
-const INQUEBRAVEIS = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:command_block", "minecraft:structure_block", "cl:bau_tesouro", "cl:painel_nave"]);
 type Voo = { dono: Player; item: ItemStack; dir: Vector3; andou: number; volta: boolean; onde?: Vector3 };
 const voos = new Map<string, Voo>();
 const soma = (a: Vector3, b: Vector3, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
@@ -78,7 +79,7 @@ function voar(): void {
     v.andou += VELOCIDADE;
     const b = e.dimension.getBlock(prox);
     if (b && !b.isAir && !b.isLiquid) {
-      if (!INQUEBRAVEIS.has(b.typeId) && b.typeId !== "minecraft:obsidian") {
+      if (!INTOCAVEIS.has(b.typeId) && b.typeId !== "minecraft:obsidian") {
         e.dimension.runCommand(`setblock ${b.x} ${b.y} ${b.z} air destroy`);
         v.onde = b.center();
         registrarAcao(v.dono, "picarango");
@@ -88,7 +89,7 @@ function voar(): void {
     }
     const alvo = e.dimension.getEntities({ location: prox, maxDistance: 1, excludeTypes: ["minecraft:item", "cl:picarango_voando"], excludeFamilies: ["inanimate"] }).find((x) => x.id !== v.dono.id);
     if (alvo) {
-      alvo.applyDamage(2, { cause: EntityDamageCause.entityAttack, damagingEntity: v.dono });
+      ferirPor(v.dono, alvo, 2);
       v.volta = true;
       continue;
     }

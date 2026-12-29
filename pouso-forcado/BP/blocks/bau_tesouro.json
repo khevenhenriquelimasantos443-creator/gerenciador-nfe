@@ -51,7 +51,10 @@
       },
       "minecraft:map_color": "#c9ced3",
       "minecraft:loot": "loot_tables/cl/vazio.json",
-      "cl:bau_tesouro": {}
+      "cl:bau_tesouro": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

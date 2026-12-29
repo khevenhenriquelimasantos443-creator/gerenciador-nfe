@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:moinho_sag": {}
+      "cl:moinho_sag": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -22,7 +22,10 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#13eed2",
-      "cl:pw_ender": {}
+      "cl:pw_ender": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

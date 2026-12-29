@@ -63,7 +63,10 @@
           10
         ]
       },
-      "minecraft:light_dampening": 0
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

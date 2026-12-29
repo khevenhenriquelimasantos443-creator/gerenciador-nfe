@@ -50,7 +50,10 @@
         "explosion_resistance": 10
       },
       "minecraft:map_color": "#555a63",
-      "cl:tanque_refratario": {}
+      "cl:tanque_refratario": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:valvula_camara": {}
+      "cl:valvula_camara": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

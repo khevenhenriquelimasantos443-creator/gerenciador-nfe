@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:pw_furnator": {}
+      "cl:pw_furnator": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

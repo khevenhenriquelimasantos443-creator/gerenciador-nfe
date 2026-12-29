@@ -5,6 +5,12 @@
       "identifier": "cl:meteorito",
       "menu_category": {
         "category": "nature"
+      },
+      "states": {
+        "cl:caido": [
+          false,
+          true
+        ]
       }
     },
     "components": {
@@ -22,8 +28,15 @@
         "explosion_resistance": 20
       },
       "minecraft:map_color": "#3a3540",
-      "minecraft:light_emission": 3,
-      "minecraft:loot": "loot_tables/cl/vazio.json"
-    }
+      "minecraft:light_emission": 3
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('cl:caido') == true",
+        "components": {
+          "minecraft:loot": "loot_tables/cl/meteorito.json"
+        }
+      }
+    ]
   }
 }

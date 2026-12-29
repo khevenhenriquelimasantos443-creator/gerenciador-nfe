@@ -33,7 +33,7 @@ export default {
     ...D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: CORES_LUZ[m.id], glifo: "gota", comp: "cl:mk_quimica", tick: 100, loot: "loot_tables/cl/vazio.json", ...MK, extra: modelo(m.modelo) })),
     ...D.tanques.map((t) => ({ id: t.id, pt: t.pt, en: t.en, tipo: "cubo", cor: "#9aa3ab", dureza: 2, girar: false, comp: "cl:mk_tanque", tick: 20,
       loot: "loot_tables/empty.json", ...MK, extra: modelo(t.modelo) })),
-    { id: "tanque_dinamico", pt: D.blocos[0].pt, en: D.blocos[0].en, tipo: "cubo", cor: "#7a8a96", dureza: 3.5, girar: false, ...MK },
+    { id: "tanque_dinamico", pt: D.blocos[0].pt, en: D.blocos[0].en, tipo: "cubo", cor: "#7a8a96", dureza: 3.5, girar: false, comp: "cl:peca_estrutura", ...MK },
     { id: "minerio_fluorita", pt: D.blocos[1].pt, en: D.blocos[1].en, tipo: "cubo", cor: "#8a8a8a", dureza: 3, girar: false, loot: "loot_tables/cl/mk/minerio_fluorita.json", ...MK },
     { id: "minerio_fluorita_profundo", pt: D.blocos[2].pt, en: D.blocos[2].en, tipo: "cubo", cor: "#4a4a50", dureza: 4.5, girar: false, loot: "loot_tables/cl/mk/minerio_fluorita.json", ...MK },
     { id: "bloco_fluorita", pt: D.blocos[3].pt, en: D.blocos[3].en, tipo: "cubo", cor: "#e8b8a0", dureza: 5, girar: false, ...MK },

@@ -103,6 +103,8 @@ export default {
     ...Object.fromEntries(Object.entries(TRACOS).map(([id, t]) => [`cl.tc.traco.${id}`, [t.pt, t.en]])),
     ...Object.fromEntries(Object.entries(TRACOS).map(([id, t]) => [`cl.tc.tracodesc.${id}`, [t.dpt || t.den, t.den]])),
     "cl.tc.traco_linha": ["§d%s%s", "§d%s%s"],
+    "cl.tc.traco_sem_efeito": ["§8%s%s (sem efeito no Bedrock)", "§8%s%s (no effect on Bedrock)"],
+    "cl.tc.sem_efeito": ["§8(sem efeito no Bedrock)§r", "§8(no effect on Bedrock)§r"],
     "cl.tc.slime": ["§aSlime extra: %s/%s", "§aOverslime: %s/%s"],
     "cl.tc.escudo": ["§7Escudo de pedra: %s", "§7Stoneshield: %s"],
     "cl.tc.mordida": ["Uma mordida na ferramenta (Saboroso).", "A bite of the tool (Tasty)."],

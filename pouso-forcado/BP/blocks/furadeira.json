@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:furadeira": {}
+      "cl:furadeira": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

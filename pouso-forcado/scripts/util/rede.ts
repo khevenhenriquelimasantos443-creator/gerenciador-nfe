@@ -159,6 +159,8 @@ const especiais = new Map<string, Armazem>();
 export function registrarArmazem(ids: readonly string[], a: Armazem): void {
   for (const id of ids) especiais.set(id, a);
 }
+/** Todos os blocos que guardam energia (o teste de carga confere se o pistão não os move). */
+export const blocosArmazem = (): string[] => [...new Set([IDS.bateria, ...Object.keys(CELULAS), ...especiais.keys()])];
 const armazemDe = (id: string): Armazem | undefined => especiais.get(id) ?? (id === IDS.bateria ? BATERIA : CELULAS[id] !== undefined ? CELULA : undefined);
 export const capacidadeDe = (b: Block): number => armazemDe(b.typeId)?.capacidade(b) ?? 0;
 export const cargaDe = (b: Block): number => armazemDe(b.typeId)?.carga(b) ?? 0;

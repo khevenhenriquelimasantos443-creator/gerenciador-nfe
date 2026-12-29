@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:eio_estacao_agricola": {}
+      "cl:eio_estacao_agricola": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

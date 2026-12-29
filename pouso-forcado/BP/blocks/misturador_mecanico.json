@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:misturador_mecanico": {}
+      "cl:misturador_mecanico": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

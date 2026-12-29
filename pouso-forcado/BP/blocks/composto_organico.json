@@ -29,7 +29,10 @@
         ],
         "looping": true
       },
-      "cl:fd_solo": {}
+      "cl:fd_solo": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

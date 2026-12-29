@@ -43,7 +43,10 @@
         ],
         "looping": true
       },
-      "cl:alto_forno": {}
+      "cl:alto_forno": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

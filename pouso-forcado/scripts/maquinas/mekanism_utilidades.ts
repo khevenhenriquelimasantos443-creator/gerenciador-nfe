@@ -4,7 +4,7 @@ import { nomeDe } from "../catalogo/catalogo.js";
 import { DADOS_F66, DADOS_F68 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { blocoComoItem } from "../util/blocos.js";
+import { blocoComoItem, INTOCAVEIS } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
 import { levarNoItem } from "../util/item_guarda.js";
 import { comum } from "../util/itens.js";
@@ -298,8 +298,7 @@ registrarPonta(["cl:plenificador_fluidico"], (b) => {
 type Mi = { liga?: boolean; r: number; y0: number; y1: number; filtros: string[]; inv?: boolean; suave?: boolean; i: number; fim?: boolean };
 const RAIO_PADRAO = 10, RAIO_MAX = 32, ALTURA_PADRAO = 60;
 const novoMi = (): Mi => ({ r: RAIO_PADRAO, y0: 0, y1: ALTURA_PADRAO, filtros: [], i: 0 });
-const NUNCA = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:command_block", "minecraft:structure_block", "minecraft:end_portal_frame",
-  "minecraft:end_portal", "minecraft:portal", "minecraft:end_gateway", "minecraft:reinforced_deepslate", "minecraft:moving_block"]);
+const NUNCA = new Set([...INTOCAVEIS, "minecraft:portal", "minecraft:moving_block"]);
 const nunca = (id: string) => NUNCA.has(id) || id.startsWith("minecraft:light_block"); // a luz invisível é light_block_0 a _15
 const ehMinerio = (id: string) => /_ore$|:minerio_|ancient_debris/.test(id);
 function casa(m: Mi, id: string): boolean {

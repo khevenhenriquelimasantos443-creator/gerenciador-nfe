@@ -66103,6 +66103,62 @@ export const DROPS: ReadonlyArray<{ fonte: string; item: string; min: number; ma
   "chance": 0.2
  },
  {
+  "fonte": "cl:meteorito",
+  "item": "cl:meteorito",
+  "min": 1,
+  "max": 1,
+  "chance": 1
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "cl:fragmento_meteorito",
+  "min": 1,
+  "max": 2,
+  "chance": 1
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "minecraft:raw_iron",
+  "min": 1,
+  "max": 3,
+  "chance": 0.5
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "minecraft:raw_copper",
+  "min": 1,
+  "max": 3,
+  "chance": 0.4
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "minecraft:raw_gold",
+  "min": 1,
+  "max": 2,
+  "chance": 0.2
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "cl:cristal_certus",
+  "min": 1,
+  "max": 2,
+  "chance": 0.25
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "cl:po_yellorium",
+  "min": 1,
+  "max": 1,
+  "chance": 0.15
+ },
+ {
+  "fonte": "cl:meteorito",
+  "item": "minecraft:diamond",
+  "min": 1,
+  "max": 1,
+  "chance": 0.05
+ },
+ {
   "fonte": "cl:minerio_cobalto",
   "item": "cl:cobalto_bruto",
   "min": 1,

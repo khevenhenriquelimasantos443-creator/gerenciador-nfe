@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:motor_stirling": {}
+      "cl:motor_stirling": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

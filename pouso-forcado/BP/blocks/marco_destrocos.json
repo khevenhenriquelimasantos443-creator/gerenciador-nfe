@@ -30,7 +30,10 @@
         ],
         "looping": true
       },
-      "cl:marco_ponto": {}
+      "cl:marco_ponto": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

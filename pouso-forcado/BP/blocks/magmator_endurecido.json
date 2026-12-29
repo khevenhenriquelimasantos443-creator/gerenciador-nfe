@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:pw_magmator": {}
+      "cl:pw_magmator": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

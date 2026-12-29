@@ -38,6 +38,7 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
+      "cl:peca_estrutura": {},
       "minecraft:collision_box": {
         "origin": [
           -8,
@@ -62,7 +63,10 @@
           16
         ]
       },
-      "minecraft:light_dampening": 0
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:evaporador": {}
+      "cl:evaporador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -1,9 +1,11 @@
 import { Block, Entity, EntityInventoryComponent, GameMode, ItemStack, Player, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { THERMAL } from "../config.js";
+import { LUA } from "../galacticraft/oxigenio.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { idParaReceita } from "../util/inventario.js";
+import { gastarDaMao, idParaReceita, itemNaMao } from "../util/inventario.js";
+import { guardarNoItem, lerDoItem } from "../util/item_guarda.js";
 import { gastarCE } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
 
@@ -98,30 +100,21 @@ async function menu(j: Player, r: Entity): Promise<void> {
 
 function nascer(j: Player, b: Block): void {
   if (b.typeId !== PAD) return aviso(j, "cl.mkr.so_carregador", 4);
-  {
-    {
-      const r = b.dimension.spawnEntity(ROBIT, { x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 });
-      try {
-        r.getComponent("minecraft:tameable")?.tame(j);
-      } catch {
-        // já domado
-      }
-      r.setDynamicProperty(P_DONO, j.id);
-      r.setDynamicProperty(P_CASA, { x: b.x, y: b.y, z: b.z });
-      const mao = j.getComponent("minecraft:inventory")?.container?.getItem(j.selectedSlotIndex);
-      mudarEnergia(r, (mao?.getDynamicProperty(P_E) as number | undefined) ?? MAX);
-      seguir(r, true);
-      registrarAcao(j, "mk_robit");
-      if (j.getGameMode() !== GameMode.Creative) {
-        const c = j.getComponent("minecraft:inventory")?.container;
-        const i = c?.getItem(j.selectedSlotIndex);
-        if (c && i) {
-          if (i.amount > 1) (i.amount--, c.setItem(j.selectedSlotIndex, i));
-          else c.setItem(j.selectedSlotIndex, undefined);
-        }
-      }
-    }
+  const mao = itemNaMao(j);
+  if (mao?.typeId !== ITEM) return; // trocou de item nesse instante
+  const r = b.dimension.spawnEntity(ROBIT, { x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 });
+  try {
+    r.getComponent("minecraft:tameable")?.tame(j);
+  } catch {
+    // já domado
   }
+  r.setDynamicProperty(P_DONO, j.id);
+  r.setDynamicProperty(P_CASA, { x: b.x, y: b.y, z: b.z });
+  const gasta = j.getGameMode() !== GameMode.Creative;
+  mudarEnergia(r, lerDoItem<{ e: number }>(mao, gasta)?.e ?? MAX);
+  seguir(r, true);
+  if (gasta) gastarDaMao(j);
+  registrarAcao(j, "mk_robit");
 }
 
 export function registrarRobit(): void {
@@ -140,7 +133,7 @@ export function registrarRobit(): void {
   });
   // A cada segundo: energia, carregador e pegar itens.
   system.runInterval(() => {
-    for (const dim of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].map((d) => world.getDimension(d))) {
+    for (const dim of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end", LUA].map((d) => world.getDimension(d))) {
       let robits: Entity[] = [];
       try {
         robits = dim.getEntities({ type: ROBIT });
@@ -167,11 +160,10 @@ export function registrarRobit(): void {
               const it = e.getComponent("minecraft:item")?.itemStack;
               if (!c || !it) continue;
               const sobra = c.addItem(it);
-              if (!sobra) e.remove();
-              else if (sobra.amount !== it.amount) {
-                e.remove();
-                dim.spawnItem(sobra, e.location);
-              }
+              if (sobra?.amount === it.amount) continue;
+              const onde = e.location; // 1.64.0: lido antes de tirar (depois dá erro, e o que não coube sumia)
+              e.remove();
+              if (sobra) dim.spawnItem(sobra, onde);
             }
           }
         } catch {
@@ -183,13 +175,10 @@ export function registrarRobit(): void {
   // Morreu: vira o item (com a energia) e solta o que levava.
   world.afterEvents.entityDie.subscribe(({ deadEntity: r }) => {
     if (r.typeId !== ROBIT) return;
-    try {
-      const i = new ItemStack(ITEM, 1);
-      i.setDynamicProperty(P_E, energia(r));
-      r.dimension.spawnItem(i, r.location);
-    } catch {
-      // entidade já sumiu
-    }
+    // 1.64.0: o item empilha e não aceita propriedade: dava erro e o Robit morto não voltava. A energia vai como nas gavetas.
+    const i = new ItemStack(ITEM, 1), e = Math.round(energia(r));
+    if (e < MAX) guardarNoItem(i, { e }, `§7${Math.round(e / 1000)} kJ`);
+    r.dimension.spawnItem(i, r.location);
   });
   // Teste: scriptevent cl:teste_robit ver (mostra os robits perto).
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {

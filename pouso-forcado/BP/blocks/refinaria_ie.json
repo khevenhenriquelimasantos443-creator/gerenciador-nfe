@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:refinaria_ie": {}
+      "cl:refinaria_ie": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

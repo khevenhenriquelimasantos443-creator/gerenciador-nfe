@@ -1,4 +1,4 @@
-import { Block, BlockTypes, Dimension, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, BlockTypes, Dimension, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
@@ -470,6 +470,10 @@ function cortar(m: Mb): void {
 }
 const TODOS_QUADRO = new Set(Object.values(DEFS).flatMap((d) => [...d.quadro]));
 const TODOS_DENTRO = new Set(Object.values(DEFS).flatMap((d) => [...d.dentro]));
+/** As peças das estruturas (para a conferência do build). */
+export const pecasDeEstrutura = (): string[] => [...new Set([...TODOS_QUADRO, ...TODOS_DENTRO])];
+/** 1.64.0: sem componente, o jogo não avisa quando uma máquina tira a peça, e a estrutura seguia montada com um buraco. */
+export const pecaEstrutura: BlockCustomComponent = {};
 function formar(dim: Dimension, ini: V, j?: Player): Mb | undefined {
   const id = idEm(dim, ini);
   let erro: string | undefined, nomeErro: string | undefined;

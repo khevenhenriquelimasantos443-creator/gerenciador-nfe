@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:infusor_metalurgico": {}
+      "cl:infusor_metalurgico": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

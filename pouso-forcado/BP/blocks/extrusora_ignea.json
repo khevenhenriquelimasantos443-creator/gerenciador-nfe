@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:extrusora_ignea": {}
+      "cl:extrusora_ignea": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

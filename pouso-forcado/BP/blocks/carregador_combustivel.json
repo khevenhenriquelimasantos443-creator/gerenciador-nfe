@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:carregador_combustivel": {}
+      "cl:carregador_combustivel": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:motor_redstone": {}
+      "cl:motor_redstone": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

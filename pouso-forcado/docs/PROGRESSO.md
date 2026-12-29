@@ -109,30 +109,49 @@ Lido inteiro: `scripts/jogador/`, `scripts/blocos/`, `scripts/mundo/` (menos a L
 
 ## Fase 5: máquinas, energia e armazenamento (em andamento)
 
-Já no código (parte 1): quebra de bloco que solta tudo de qualquer jeito (`util/explosao.ts`, `util/item_guarda.ts`), rede de energia (`util/rede.ts`),
-Powah!, Ender IO, Thermal, BuildCraft, Immersive, turbina, reator, multiblocos e química do Mekanism, condutos, Terminal, fabricação automática,
-gavetas, baús grandes, barris e espaços das máquinas. Os números (PF-058 em diante) entram na lista quando os testes da parte 1 terminarem.
+**A lista completa (PF-058 a PF-160) está em `RELATORIO_BUGS.md`**: 103 erros corrigidos na parte 1 (energia, armazenamento, Mekanism, QIO, reatores e o que os testes novos acharam).
 
-Falta corrigir (confirmado por leitura; arquivo e ideia da correção):
+Já no código, com teste: quebra de bloco que solta tudo de qualquer jeito, rede de energia, Powah!, Ender IO, Thermal, química e estruturas do Mekanism, QIO, Robit, Meka-Tool, Caixa de Papelão,
+condutos, Terminal, fabricação automática, gavetas, baús e barris, plantações do HarvestCraft, dano a mais no golpe, pistão. Tinkers também, menos `fundicao.ts` (entra na lista na parte 2).
 
-- `mekanism_equipamentos.ts`: Caixa de Papelão perde o bloco (339-366); encher o Tanque de Mergulho duplica ou apaga o peitoral (262-278, 547-552); módulos de
-  Toque Sedoso, Fortuna e Gelo não fazem nada e apagam encantamentos (66-87); teleporte da Meka-Ferramenta entra na parede (518-529); flutuar sem energia
-  (454-459); peça trocada na Estação ganha módulo (126, 139-158).
-- `mekanism_robit.ts`: Robit some ao morrer (183-193); sobra do que ele pega some (166-179); não funciona na Lua (143).
-- `mekanism_qio.ts`: Exportador destrói o que passa da pilha (214-229); aceita item com dado escondido (86-96); disco some com a mochila cheia (273-277).
-- `mekanism_radiacao.ts`: a dose continua depois de morrer (43-91).
-- `sync.ts`: conferir de novo o bloco e o dono depois do menu.
-- `pneumatic.ts`: Interface da Câmara perde ingredientes (281-293), tubo removido não tira ar (106-137), toque de mão vazia abre os espaços (157).
-- `mfr.ts`: Colheitadeira sem energia no meio perde a colheita (176); Fertilizador cobra por bloco testado (218-220).
-- `create.ts`: Ventilador corta o resultado em 64 (239); máquinas não ganham nada acima de 32/64 RPM (147-151).
-- `farmers.ts` e `farmers_novo.ts`: Panela, Tábua e Fogão perdem o que têm ao quebrar; a Panela aceita qualquer item; balde a mais; torta herda porções.
-- `tinkers/`: mesas oferecem ferramenta que não existe (`mesas.ts:142-166`); fundição molda peça que não existe (`fundicao.ts:440-454`); Toque Sedoso e
-  Autofundir mexem em itens do chão (`tracos.ts:206-238`); Mochila de Porco apaga inventário (`extras_tc.ts:212-257`); Fusor, Ligador e Aquecedor quebrados perdem
-  tudo (`fundicao.ts:678-706`); mais de 20 linhas de descrição dá erro e cobra (`ferramenta.ts:94-115`); ferramenta em 0 pode sumir (`ferramenta.ts:117,182`);
-  Magnético atrapalha Autofundir (`tracos.ts:162-170`).
-- Bancada com baú grande, gaveta, barril ou tanque CHEIO apaga o conteúdo (receitas de melhoria). Pistão empurra bloco com dados (`minecraft:movable`).
-- Fase 6: balde de lava na aeronave (`aeronaves.ts:308-328`), consumo 20 vezes menor (57-81), decoração do deserto só em volta do primeiro jogador (`relevo.ts`).
-- Fase 7: PF-010 e a segunda cópia do pack (PF-002).
+- Testes novos: `quebra_guarda`, `quebra_jeitos`, `energia_regras`, `bau_duplo`, `autofab`, `mb_regras`, `quimica_regras`, `qio_pilhas`, `robit_regras`, `caixa_papelao`, `meka_modulos`, `mergulho`,
+  `tc_area`, `tc_durabilidade`, `porco`, `colheita_hc` (134 ao todo). Passam na 26.30.5 e na 26.71.1, com os 45 antigos que estas mudanças tocam.
+- Conferências novas no build: `tools/contexto-restrito.mjs` (nada muda o mundo dentro de evento "antes"), `tools/gerar-pistao.mjs`, bloco que guarda algo ou é peça de estrutura tem componente e não anda com pistão, plantação sem código.
+
+**Falta corrigir** (confirmado por leitura):
+
+| Onde | O que é | Ideia da correção |
+|---|---|---|
+| `tinkers/fundicao.ts:440-454` | **crítico**: 51 combinações de molde e metal gastam o metal, travam a mesa e dobram o molde | `"nao_serve"` quando `DADOS_F15.pecaMats[peça]` não tem o material; soltar `pronto` que não existe |
+| `tinkers/fundicao.ts:678-706` | **crítico**: quebrar Fusor, Ligador, Aquecedor, Tanque ou Controlador perde itens e metal, e o próximo bloco herda | soltar a `entrada` e os lingotes inteiros; `limparAoQuebrar` no Aquecedor |
+| `tinkers/fundicao.ts:558-621` | Bloco de Slime trava o Fusor para sempre | recusar o que passa de `CAP_FUSOR` e soltar o preso |
+| `tinkers/fundicao.ts:515-532, 257-285, 67, 458` | Ligador não solta o bronze pronto; fundição sem lava ou cheia para sem aviso; nome cru; molde de material com "_"; não devolve balde | ver `RELATORIO` da parte 2 |
+| `maquinas/pneumatic.ts:281-293, 106-137, 157` | **crítico**: a Interface da Câmara perde ingredientes; tubo tirado não tira ar; toque de mão vazia abre os espaços | guardar a posição antes do `remove()`; fora da tela de espaços |
+| `maquinas/create.ts:239, 147-151, 198-204, 53-90` | **crítico**: o Ventilador corta o resultado em 64; nada acelera acima de 32/64 RPM; lã branca dá missão sem fim; eixo continua girando | `emPilhas`; conferir no código do mod |
+| `maquinas/farmers.ts`, `farmers_novo.ts` | **crítico**: a Panela aceita qualquer item e guarda só o nome; Panela, Tábua, Fogão e Cesto perdem o que têm ao quebrar; balde a mais; cesto não junta pilhas; ração de cachorro | só ingrediente de receita; soltar ao quebrar |
+| `maquinas/mfr.ts:218-258` | Fertilizador cobra por bloco testado; Moedor pode contar quem não morreu | cobrar só o que adubou |
+| `maquinas/decoracao.ts:92, 241, 321` | Cinzel com 1 uso converte 128 blocos; nome da área do Carregador sem a dimensão | gastar por bloco |
+| receitas `c_bau_*`, `c_mkc_*_tank_*` e outras 30 | **crítico**: usar baú grande, gaveta, barril ou tanque CHEIO na bancada apaga o conteúdo | copiar o código do conteúdo para o item novo (só o jogo confirma) |
+| 28 receitas com balde ou garrafa | o recipiente não volta (o jogo não aceita 2 resultados em receita sem forma) | as de 1 ingrediente viram receita com forma; as outras são limite do jogo |
+| vários | dado por posição que ninguém apaga quando o bloco some (`fogao`, `panela`, `tabua`, `gas`, `rpm`, `trabalho`, `som`, `comb`, `o2`, `raio`, `queima`, `ch_alvo`) | `limparAoQuebrar`, e uma regra no validador |
+
+**Fase 6, já lido e confirmado** (Lua, foguete e aeronaves):
+
+| Onde | O que é |
+|---|---|
+| `BP/blocks/bau_tesouro.json`, `galacticraft/base.ts:356-380` | **crítico**: o Baú do Tesouro pode ser quebrado e não solta nada: sem o Núcleo de Salto não dá para zerar |
+| `missoes/lista.ts:873-892` | **alto**: as missões de "como chegar à Lua" só abrem depois de trazer coisas da Lua |
+| `galacticraft/foguete.ts:93-191, 269-275` | **alto**: fechar o jogo na viagem duplica o foguete; dois jogadores no mesmo foguete viram dois |
+| `mundo/reparo.ts:29-134` | conserto da nave feito fora de ordem não conta; "Voltar" esconde o botão DECOLAR; diz "pronta" sem o Núcleo |
+| `galacticraft/base.ts:313-494` | achar a base conta uma vez só; o chefe de outra masmorra vale como o da história; a chave pode sumir; base não aparece em quem sai nos 10 s |
+| `utilidades/jetpacks.ts:24-91` | trocar jetpacks iguais no ar apaga ou dobra a carga |
+| `galacticraft/lua.ts:209-353`, `vila.ts:177-297` | meteoro abre cratera na base; vila cortada ou pela metade; vila conta uma vez só |
+| `galacticraft/foguete.ts:71-270`, `oxigenio.ts:135` | cair na contagem e voltar rápido: sem foguete e sem gastar oxigênio; destino que não carrega prende o jogador; foguete na mão impede abrir baú |
+| `galacticraft/maquinas.ts:245`, `missoes/lista.ts:881` | o Abastecedor olha um foguete só; a missão do traje ignora o que está vestido |
+| `mundo/aeronaves.ts:57-81, 148, 308-328` | balde de lava ganho ou perdido; consumo 20 vezes menor do que o dito |
+| `mundo/relevo.ts` `registrarRelevo` | com dois jogadores longe, só o primeiro ganha a decoração do deserto |
+
+- Fase 7: PF-010, a segunda cópia do pack (PF-002) e a leitura de `utilidades/` (quark, robô, waystones, artefatos, Extra Utilities).
 
 ## Achados
 
@@ -142,7 +161,7 @@ Estado: `aberto`, `corrigido` (com o commit da fase) ou `descartado`.
 |---|---|---|---|
 | PF-001 | alta | `enderman_bebe` e `esqueleto_errante_bebe` usam `format_version` 1.26.50: na 26.30.5 o motor recusa os dois ("no parser available for version 1.26.50") e 1 em 3 adultos sumia ao nascer | corrigido (fase 1) |
 | PF-002 | alta | Segunda cópia do pack no mundo avisa, mas os sistemas continuam rodando em dobro (`scripts/main.ts`) | aberto |
-| PF-003 | média | `/cl:diagnostico` não mede 28 tipos de bloco com tick | aberto |
+| PF-003 | média | `/cl:diagnostico` não media 28 tipos de bloco com tick | corrigido (fase 5) em `util/componentes.ts`: todo componente é medido pelo nome; teste `perfil` |
 | PF-004 | baixa | 17 nomes de dados salvos fora da seção 9 da passagem; nenhum teste protegia os nomes | corrigido (fase 2): seção 9 completa e guarda automática `tools/nomes-salvos.mjs` |
 | PF-005 | baixa | Passagem diz sede mínima 0,03; o jogo usa 0,05 | aberto |
 | PF-006 | baixa | Passagem e CLAUDE.md não dizem que as 525 receitas `hc_*` são refeitas pelo build | aberto |

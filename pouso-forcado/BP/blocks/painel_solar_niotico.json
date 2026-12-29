@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:pw_solar": {}
+      "cl:pw_solar": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

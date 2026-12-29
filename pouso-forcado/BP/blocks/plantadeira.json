@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:plantadeira": {}
+      "cl:plantadeira": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

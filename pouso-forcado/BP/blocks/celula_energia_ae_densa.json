@@ -37,7 +37,10 @@
       },
       "minecraft:map_color": "#3a3f4a",
       "minecraft:loot": "loot_tables/cl/vazio.json",
-      "cl:celula_energia": {}
+      "cl:celula_energia": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

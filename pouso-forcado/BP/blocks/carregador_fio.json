@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:eio_carregador_fio": {}
+      "cl:eio_carregador_fio": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

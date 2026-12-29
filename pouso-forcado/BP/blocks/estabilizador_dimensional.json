@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:mk_nuclear": {}
+      "cl:mk_nuclear": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

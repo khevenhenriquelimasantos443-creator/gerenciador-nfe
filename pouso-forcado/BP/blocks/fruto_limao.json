@@ -54,7 +54,10 @@
         ],
         "looping": true
       },
-      "cl:fruto_hc": {}
+      "cl:fruto_hc": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      }
     },
     "permutations": [
       {

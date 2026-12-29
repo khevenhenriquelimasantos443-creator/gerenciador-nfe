@@ -1,5 +1,5 @@
 import {
-  Block, BlockCustomComponent, Container, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, RawMessage, StructureSaveMode, system, Vector3, world,
+  Block, BlockCustomComponent, EnchantmentTypes, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, RawMessage, StructureSaveMode, system, Vector3, world,
 } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { nomeDe } from "../catalogo/catalogo.js";
@@ -7,25 +7,32 @@ import { THERMAL } from "../config.js";
 import { DADOS_F70 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { INTOCAVEIS, quebrarCom } from "../util/blocos.js";
+import { aoFerir } from "../util/dano.js";
+import { avisarErro } from "../util/erros.js";
+import { darAoJogador, gastarDaMao } from "../util/inventario.js";
+import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { capacidadeDe, cargaDe, coletarNaRede } from "../util/rede.js";
 import { capacidadeDaPilha, cargaItem, definirCarga, registrarItemComEnergia } from "./enderio9.js";
+import { bloco } from "./mfr.js";
+import { definirDefesaLaser } from "./mekanism_nuclear.js";
 import { nomeQuimico, pontaDe } from "./mekanism_quimica.js";
 import { doseDe, formatarSv, nivelEm, registrarProtecao } from "./mekanism_radiacao.js";
 
 /*
  * Mekanism completo, parte 5 (1.53.0): equipamentos, com os números do GearConfig (energia no item em RF; 2,5 J = 1 RF).
  * - Meka-Tool (16 MJ, ×2 por Unidade de Energia) e MekaSuit (16 MJ por peça): módulos instalados na Estação de Modificação
- *   (a Meka-Tool/peça na mão, toque a estação). Gastos: 10 J por bloco (100 J com Toque Suave), 2.000 J por golpe, 1.000 J
+ *   (a Meka-Tool/peça na mão, toque a estação). Gastos: 20 J por bloco (200 J com Toque Suave), 2.000 J por golpe, 1.000 J
  *   por bloco de teletransporte; a MekaSuit absorve dano por 100.000 J por ponto (capacete 15%, peito 40%, calça 30%,
  *   botas 15%), queda por 50 J.
- * - Desintegrador Atômico: 1 MJ, 10 J por bloco, 2.000 J por golpe; modos normal / veio / veio estendido (agachado + usar).
+ * - Desintegrador Atômico: 1 MJ, 20 J por bloco, 2.000 J por golpe; modos normal / veio / veio estendido (agachado + usar).
  * - Arco Elétrico (120 kJ; 120 J por flecha, 1.200 J de fogo), Lança-Chamas (hidrogênio), Corredores (64 kJ, sem dano de
  *   queda por 50 J por ponto), Tanque e Máscara de Mergulho (oxigênio, 1 mB por tique na água), Configurador (gira),
  *   Leitor de Rede, Dicionário (etiquetas), Conta-Gotas (mostra/esvazia), Cantil (pasta nutritiva: 50 mB por ponto de fome),
- *   Caixa de Papelão (leva um bloco com o que tem dentro).
+ *   Caixa de Papelão (leva um bloco do jogo com o que tem dentro).
  * O que o Bedrock não deixa: voar livre (Modulação Gravitacional vira um jetpack que paira), élitros no peito (vira queda
- * lenta), passo alto do Servo, cores.
+ * lenta), e os módulos de SEM_EFEITO (a Estação avisa antes de instalar).
  */
 const G = DADOS_F70.gear as unknown as Record<string, number>;
 const RF = (joules: number) => Math.ceil(joules * 0.4);
@@ -55,6 +62,10 @@ const MODULOS: Readonly<Record<string, readonly [string, number, readonly string
   "cl:modulo_magnetico": ["magnetico", 4, [BOT]], "cl:modulo_gelo": ["gelo", 2, [BOT]], "cl:modulo_hidrostatico": ["hidrostatico", 4, [BOT]],
   "cl:modulo_almas": ["almas", 1, [BOT]], "cl:modulo_dissipacao_laser": ["laser", 1, COMUM], "cl:modulo_cor": ["cor", 1, COMUM],
 };
+/** Instalam, mas não fazem nada aqui: a tosquia não foi feita, e o jogo não deixa mudar a altura do passo nem a cor da peça. */
+const SEM_EFEITO = new Set(["tosquia", "servo", "cor"]);
+/** Dissipação de Laser: [quanto dissipa, quanto desvia] por peça. Com as quatro, o laser não fere. */
+const LASER: Readonly<Record<string, readonly [number, number]>> = { [CAB]: [0.15, 0.2], [PEI]: [0.3, 0.4], [CAL]: [0.1875, 0.25], [BOT]: [0.1125, 0.15] };
 const ITEM_DO: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(MODULOS).map(([id, [k]]) => [k, id]));
 export const modsDe = (i: ItemStack | undefined): Mods => {
   try {
@@ -63,26 +74,36 @@ export const modsDe = (i: ItemStack | undefined): Mods => {
     return {};
   }
 };
-function gravarMods(i: ItemStack, m: Mods): void {
-  i.setDynamicProperty("mk_mod", JSON.stringify(m));
-  // Encantamentos que o Bedrock já sabe aplicar: Toque Suave, Fortuna e Passos Gelados.
+// Módulos que o jogo já faz por encantamento.
+const ENCANTOS = [["suave", "silk_touch"], ["fortuna", "fortune"], ["gelo", "frost_walker"]] as const;
+/**
+ * Deixa no item os encantamentos dos módulos `m` (antes eram `antes`), sem mexer nos que vieram de livro. Toque Suave e
+ * Fortuna não valem juntos, como no mod. Devolve se mudou algo.
+ */
+function encantar(i: ItemStack, m: Mods, antes: Mods): boolean {
   const ench = i.getComponent("minecraft:enchantable");
-  if (ench) {
-    for (const [k, e] of [["suave", "silk_touch"], ["fortuna", "fortune"], ["gelo", "frost_walker"]] as const) {
-      try {
-        ench.removeEnchantment(e);
-      } catch {
-        // não tinha
-      }
-      if (m[k]) {
-        try {
-          ench.addEnchantment({ type: e as never, level: m[k] });
-        } catch {
-          // não cabe nesse item
-        }
-      }
-    }
+  if (!ench) return false;
+  const nivel = (mods: Mods, k: string) => (k === "fortuna" && mods.suave ? 0 : mods[k] ?? 0);
+  let mudou = false;
+  for (const [k, id] of ENCANTOS) {
+    const tem = ench.getEnchantment(id)?.level ?? 0;
+    if (tem <= nivel(m, k) || tem !== nivel(antes, k)) continue;
+    ench.removeEnchantment(id);
+    mudou = true;
   }
+  for (const [k, id] of ENCANTOS) {
+    const type = EnchantmentTypes.get(id), level = nivel(m, k), tem = ench.getEnchantment(id)?.level ?? 0;
+    if (!type || level <= tem || !ench.canAddEnchantment({ type, level })) continue;
+    if (tem) ench.removeEnchantment(type);
+    ench.addEnchantment({ type, level });
+    mudou = true;
+  }
+  return mudou;
+}
+function gravarMods(i: ItemStack, m: Mods): void {
+  const antes = modsDe(i);
+  i.setDynamicProperty("mk_mod", JSON.stringify(m));
+  encantar(i, m, antes);
   definirCarga(i, cargaItem(i)); // refaz a descrição com a capacidade nova
 }
 const capMeka = (i: ItemStack) => RF(CAP_MEKA * Math.pow(2, modsDe(i).energia ?? 0));
@@ -129,15 +150,20 @@ async function estacao(j: Player): Promise<void> {
     : { translate: "cl.mke.nenhum" };
   const f = new ActionFormData().title({ translate: "cl.mke.estacao" })
     .body({ translate: "cl.mke.estacao.corpo", with: { rawtext: [nomeDe(alvo.typeId), { text: `${cargaItem(alvo).toLocaleString("pt-BR")} RF` }, lista] } });
-  for (const id of candidatos) f.button({ translate: "cl.mke.instalar", with: { rawtext: [nomeDe(id), { text: String((m[MODULOS[id][0]] ?? 0) + 1) }, { text: String(MODULOS[id][1]) }] } });
+  for (const id of candidatos) {
+    const [k, max] = MODULOS[id], texto: RawMessage = { translate: "cl.mke.instalar", with: { rawtext: [nomeDe(id), { text: String((m[k] ?? 0) + 1) }, { text: String(max) }] } };
+    f.button(SEM_EFEITO.has(k) ? { rawtext: [texto, { text: "\n" }, { translate: "cl.mke.sem_efeito" }] } : texto);
+  }
   for (const [k, n] of instalados) f.button({ translate: "cl.mke.tirar", with: { rawtext: [nomeDe(ITEM_DO[k]), { text: String(n) }] } });
   const r = await f.show(j);
   if (r.canceled || r.selection === undefined) return;
   const agora = naMao(j);
   if (!agora || agora.typeId !== alvo.typeId) return;
+  // O que está na mão agora pode não ser o que estava ao abrir o menu: o limite e o que há para tirar são os de agora.
   const mods = modsDe(agora);
   if (r.selection < candidatos.length) {
     const id = candidatos[r.selection];
+    if ((mods[MODULOS[id][0]] ?? 0) >= MODULOS[id][1]) return;
     let tirou = false;
     for (let s = 0; s < inv.size && !tirou; s++) {
       const it = inv.getItem(s);
@@ -151,7 +177,8 @@ async function estacao(j: Player): Promise<void> {
     registrarAcao(j, "mk_modulo");
   } else {
     const [k] = instalados[r.selection - candidatos.length];
-    mods[k] = Math.max(0, (mods[k] ?? 0) - 1);
+    if (!mods[k]) return;
+    mods[k]--;
     if (!mods[k]) delete mods[k];
     const sobra = inv.addItem(new ItemStack(ITEM_DO[k], 1));
     if (sobra) j.dimension.spawnItem(sobra, j.location);
@@ -169,7 +196,6 @@ export const estacaoComp: BlockCustomComponent = {
 // ---------- Mineração: Meka-Tool e Desintegrador ----------
 const ehMinerio = (id: string) => /_ore$|:minerio_|ancient_debris/.test(id);
 const ehTora = (id: string) => /_log$|_stem$|_wood$|_hyphae$/.test(id);
-const NAO = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:command_block", "minecraft:end_portal_frame", "minecraft:reinforced_deepslate"]);
 function quebrarJunto(j: Player, b0: Block, ids: (id: string) => boolean, max: number, joules: number): void {
   const dim = b0.dimension, alvo = b0.typeId;
   const vistos = new Set([`${b0.x},${b0.y},${b0.z}`]);
@@ -183,24 +209,25 @@ function quebrarJunto(j: Player, b0: Block, ids: (id: string) => boolean, max: n
           const q = { x: p.x + dx, y: p.y + dy, z: p.z + dz }, k = `${q.x},${q.y},${q.z}`;
           if (vistos.has(k)) continue;
           vistos.add(k);
-          let id = "";
-          try {
-            id = dim.getBlock(q)?.typeId ?? "";
-          } catch {
-            continue;
-          }
+          const id = bloco(dim, q)?.typeId;
           if (id !== alvo || !ids(id)) continue;
           fila.push(q);
           achados.push(q);
           if (achados.length >= max) break;
         }
   }
-  system.run(() => {
-    for (const q of achados) {
-      if (!gastar(j, EquipmentSlot.Mainhand, joules)) break;
-      dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`);
-    }
-  });
+  system.run(() => quebrarLista(j, dim, achados, joules, (b) => b.typeId === alvo));
+}
+/** Quebra os blocos com a ferramenta que está na mão (Toque Suave e Fortuna valem), enquanto houver energia. */
+function quebrarLista(j: Player, dim: Block["dimension"], lista: Vector3[], joules: number, serve: (b: Block) => boolean): void {
+  if (!j.isValid) return;
+  const ferramenta = naMao(j);
+  for (const p of lista) {
+    const b = bloco(dim, p);
+    if (!b || !serve(b)) continue;
+    if (!gastar(j, EquipmentSlot.Mainhand, joules)) break;
+    quebrarCom(b, ferramenta);
+  }
 }
 function explosao(j: Player, b: Block, raio: number, joules: number): void {
   const v = j.getViewDirection();
@@ -212,36 +239,24 @@ function explosao(j: Player, b: Block, raio: number, joules: number): void {
       const p = eixo === "y" ? { x: b.x + a, y: b.y, z: b.z + c } : eixo === "x" ? { x: b.x, y: b.y + a, z: b.z + c } : { x: b.x + a, y: b.y + c, z: b.z };
       lista.push(p);
     }
-  system.run(() => {
-    for (const p of lista) {
-      let id = "";
-      try {
-        id = dim.getBlock(p)?.typeId ?? "";
-      } catch {
-        continue;
-      }
-      if (!id || id === "minecraft:air" || NAO.has(id) || id.includes("water") || id.includes("lava")) continue;
-      if (!gastar(j, EquipmentSlot.Mainhand, joules)) break;
-      dim.runCommand(`setblock ${p.x} ${p.y} ${p.z} air destroy`);
-    }
-  });
+  system.run(() => quebrarLista(j, dim, lista, joules, (x) => !x.isAir && !x.isLiquid && !INTOCAVEIS.has(x.typeId)));
 }
 const MODOS_DESM = ["normal", "veio", "veio_estendido"] as const;
 const modoDe = (i: ItemStack) => (i.getDynamicProperty("mk_modo") as string | undefined) ?? "normal";
 
 // ---------- Combate ----------
-function golpe(j: Player, alvo: { applyDamage: (n: number, o: { cause: EntityDamageCause; damagingEntity: Player }) => boolean }): void {
+const custoDoGolpe = (n: number) => (G.MEKA_TOOL_ENERGY_USAGE_WEAPON ?? 2000) * (n + 1);
+/** Unidade de Ataque: +4 por unidade, somado no próprio golpe (util/dano.ts). A energia sai depois, em golpe(). */
+function danoDoModulo(j: Player): number {
+  const i = naMao(j), n = i?.typeId === META ? modsDe(i).ataque ?? 0 : 0;
+  return i && n && (criativo(j) || cargaItem(i) >= RF(custoDoGolpe(n))) ? n * 4 : 0;
+}
+function golpe(j: Player): void {
   const i = naMao(j);
-  if (!i) return;
-  if (i.typeId === META) {
+  if (i?.typeId === META) {
     const n = modsDe(i).ataque ?? 0;
-    if (!n || !gastar(j, EquipmentSlot.Mainhand, (G.MEKA_TOOL_ENERGY_USAGE_WEAPON ?? 2000) * (n + 1))) return;
-    try {
-      alvo.applyDamage(n * 4, { cause: EntityDamageCause.entityAttack, damagingEntity: j });
-    } catch {
-      // já morreu
-    }
-  } else if (i.typeId === DESM) gastar(j, EquipmentSlot.Mainhand, G.DISASSEMBLER_ENERGY_USAGE_WEAPON ?? 2000);
+    if (n) gastar(j, EquipmentSlot.Mainhand, custoDoGolpe(n));
+  } else if (i?.typeId === DESM) gastar(j, EquipmentSlot.Mainhand, G.DISASSEMBLER_ENERGY_USAGE_WEAPON ?? 2000);
 }
 
 // ---------- Arco, Lança-Chamas, Mergulho, Cantil ----------
@@ -259,10 +274,17 @@ function arco(j: Player, i: ItemStack): void {
   if (fogo) a.setOnFire(100, true);
   j.playSound("random.bow", { volume: 0.7 });
 }
-const encher = (j: Player, de: string, volta: string, prop: string, max: number, i: ItemStack, slot: EquipmentSlot): number => {
-  const inv = j.getComponent("minecraft:inventory")?.container;
+/**
+ * Enche o item `id` com os cilindros (ou baldes) da mochila e devolve quanto ele tem. Ele é lido de novo, na mão ou no peito:
+ * usar o Tanque de Mergulho já o veste, e gravar na mão a cópia de antes do uso criava um segundo tanque.
+ */
+function encher(j: Player, id: string, de: string, volta: string, prop: string, max: number): number {
+  const eq = j.getComponent("minecraft:equippable"), inv = j.getComponent("minecraft:inventory")?.container;
+  const slot = [EquipmentSlot.Mainhand, EquipmentSlot.Chest].find((s) => eq?.getEquipment(s)?.typeId === id);
+  const i = slot && eq?.getEquipment(slot);
+  if (!eq || !inv || !slot || !i) return 0;
   let tem = (i.getDynamicProperty(prop) as number | undefined) ?? 0;
-  for (let s = 0; inv && s < inv.size && tem + 1000 <= max; s++) {
+  for (let s = 0; s < inv.size && tem + 1000 <= max; s++) {
     const it = inv.getItem(s);
     if (it?.typeId !== de) continue;
     const n = Math.min(it.amount, Math.floor((max - tem) / 1000));
@@ -273,13 +295,13 @@ const encher = (j: Player, de: string, volta: string, prop: string, max: number,
     if (sobra) j.dimension.spawnItem(sobra, j.location);
   }
   i.setDynamicProperty(prop, tem);
-  j.getComponent("minecraft:equippable")?.setEquipment(slot, i);
+  eq.setEquipment(slot, i);
   return tem;
-};
+}
 const MODOS_LANCA = ["combate", "calor", "inferno"] as const;
 function lancaChamas(j: Player, i: ItemStack): void {
   if (j.isSneaking) {
-    const h = encher(j, "cl:cilindro_hidrogenio", "cl:cilindro_vazio", "mk_h2", 24000, i, EquipmentSlot.Mainhand);
+    const h = encher(j, i.typeId, "cl:cilindro_hidrogenio", "cl:cilindro_vazio", "mk_h2", 24000);
     return aviso(j, { translate: "cl.mke.hidrogenio", with: [h.toLocaleString("pt-BR")] }, 3);
   }
   const h = (i.getDynamicProperty("mk_h2") as number | undefined) ?? 0;
@@ -318,7 +340,7 @@ function lancaChamas(j: Player, i: ItemStack): void {
 }
 function cantil(j: Player, i: ItemStack): void {
   if (j.isSneaking) {
-    const p = encher(j, "cl:balde_pasta_nutritiva", "minecraft:bucket", "mk_pasta", 64000, i, EquipmentSlot.Mainhand);
+    const p = encher(j, i.typeId, "cl:balde_pasta_nutritiva", "minecraft:bucket", "mk_pasta", 64000);
     return aviso(j, { translate: "cl.mke.cantil", with: [p.toLocaleString("pt-BR")] }, 3);
   }
   const fome = j.getComponent("minecraft:player.hunger");
@@ -335,36 +357,59 @@ function cantil(j: Player, i: ItemStack): void {
 
 // ---------- Caixa de Papelão ----------
 const CAIXA = "cl:caixa_papelao";
-const NAO_CAIXA = new Set([...NAO, "minecraft:air", CAIXA, "minecraft:water", "minecraft:lava"]);
-function encaixotar(j: Player, b: Block): void {
-  if (NAO_CAIXA.has(b.typeId) || b.typeId.startsWith("minecraft:") === false && /reator|turbina|fissao|fusao|inducao/.test(b.typeId)) return aviso(j, "cl.mke.caixa_nao", 3);
-  const nome = `cl:cx${system.currentTick}_${Math.floor(Math.random() * 1e6)}`;
-  const tipo = b.typeId;
-  try {
-    world.structureManager.createFromWorld(nome, b.dimension, b.location, b.location, { saveMode: StructureSaveMode.World, includeEntities: false, includeBlocks: true });
-  } catch {
-    return aviso(j, "cl.mke.caixa_nao", 3);
-  }
-  const inv = j.getComponent("minecraft:inventory")?.container;
-  const mao = inv?.getItem(j.selectedSlotIndex);
-  if (!inv || mao?.typeId !== CAIXA) return;
-  // Esvazia antes de tirar (o conteúdo vai junto na estrutura, não no chão).
-  try {
-    (b.getComponent("minecraft:inventory")?.container as Container | undefined)?.clearAll();
-  } catch {
-    // sem inventário
-  }
-  b.setType("minecraft:air");
-  if (mao.amount > 1) (mao.amount--, inv.setItem(j.selectedSlotIndex, mao));
-  else inv.setItem(j.selectedSlotIndex, undefined);
-  const cheia = new ItemStack(CAIXA, 1);
-  cheia.setDynamicProperty("mk_caixa", nome);
-  cheia.setLore([`§7${tipo}`]);
-  const sobra = inv.addItem(cheia);
-  if (sobra) j.dimension.spawnItem(sobra, j.location);
-  aviso(j, { translate: "cl.mke.caixa_cheia", with: { rawtext: [nomeDe(tipo)] } }, 3);
+/*
+ * O bloco vira uma estrutura do mundo (com o baú cheio, o texto da placa, o bicho do gerador) e o item leva o código dela. O
+ * item empilha, e o jogo não deixa pôr propriedade em item que empilha: até a 1.63.3 a caixa dava erro depois de tirar o
+ * bloco, e ele sumia com tudo dentro. Agora ela usa o código na descrição (util/item_guarda.ts), como as gavetas.
+ */
+/** Cabe: bloco do jogo que se quebra e ocupa um lugar só. As máquinas do add-on já levam o conteúdo no item delas. */
+function cabeNaCaixa(b: Block): boolean {
+  const id = b.typeId, partido = (estado: string) => b.permutation.getState(estado as never) !== undefined;
+  if (!id.startsWith("minecraft:") || b.isAir || b.isLiquid || INTOCAVEIS.has(id)) return false;
+  // Baú duplo não: ao tirar uma metade, o jogo apaga os itens das duas, e a metade da estrutura não volta (medido no servidor).
+  if ((b.getComponent("minecraft:inventory")?.container?.size ?? 0) > 27) return false;
+  // Do mod: cama, porta, gerador de desafio e cofre. As outras são daqui: planta de dois blocos e pistão.
+  return !partido("upper_block_bit") && !partido("head_piece_bit") && !/trial_spawner|:vault$|piston|portal|moving_block/.test(id);
 }
-const caixaPendente = new Map<string, { nome: string; tick: number }>();
+export function encaixotar(j: Player, b: Block): boolean {
+  const mao = naMao(j), tipo = b.typeId, dim = b.dimension, onde = b.location;
+  if (mao?.typeId !== CAIXA || codigoDoItem(mao)) return false;
+  if (!cabeNaCaixa(b)) return aviso(j, "cl.mke.caixa_nao", 4), false;
+  const nome = `cl:cx_${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`, cheia = new ItemStack(CAIXA, 1);
+  try {
+    world.structureManager.createFromWorld(nome, dim, onde, onde, { saveMode: StructureSaveMode.World, includeEntities: false });
+    guardarNoItem(cheia, nome, { rawtext: [{ text: "§7" }, nomeDe(tipo)] });
+    // O /setblock some com o bloco e com o que há dentro, sem soltar nada: está tudo na estrutura.
+    dim.runCommand(`setblock ${onde.x} ${onde.y} ${onde.z} air`);
+    if (dim.getBlock(onde)?.typeId === tipo) throw new Error(`${tipo} não saiu do lugar`);
+  } catch (e) {
+    avisarErro("caixa de papelão", e);
+    lerCodigo(codigoDoItem(cheia));
+    if (world.structureManager.get(nome)) world.structureManager.delete(nome);
+    return aviso(j, "cl.mke.caixa_nao", 4), false;
+  }
+  gastarDaMao(j);
+  darAoJogador(j, cheia);
+  aviso(j, { translate: "cl.mke.caixa_cheia", with: { rawtext: [nomeDe(tipo)] } }, 3);
+  return true;
+}
+/** A caixa cheia foi posta: no lugar dela volta o bloco. Se não der, ela volta para o jogador com tudo. */
+function desencaixotar(j: Player, b: Block, p: CaixaNaMao): void {
+  const nome = p.velha ?? lerCodigo<string>(p.linha, false);
+  if (!nome || !world.structureManager.get(nome)) return; // já foi aberta (no criativo o item fica na mão)
+  try {
+    world.structureManager.place(nome, b.dimension, b.location, { includeEntities: false });
+    world.structureManager.delete(nome);
+    lerCodigo(p.linha);
+  } catch (e) {
+    avisarErro("caixa de papelão", e);
+    b.setType("minecraft:air");
+    p.item.amount = 1; // é uma cópia da pilha que estava na mão
+    if (!criativo(j)) darAoJogador(j, p.item);
+  }
+}
+type CaixaNaMao = { linha?: string; velha?: string; item: ItemStack; tick: number };
+const caixaPendente = new Map<string, CaixaNaMao>();
 
 // ---------- MekaSuit: o que roda a cada segundo ----------
 const peca = (j: Player, slot: EquipmentSlot) => j.getComponent("minecraft:equippable")?.getEquipment(slot);
@@ -406,8 +451,9 @@ function suitTick(j: Player, passo: number): void {
       const it = inv.getItem(s);
       const cap = it ? capacidadeDaPilha(it) : undefined;
       if (!it || !cap || cargaItem(it) >= cap) continue;
-      const n = Math.min(orc, cap - cargaItem(it));
-      if (!gastar(j, EquipmentSlot.Chest, n / 0.4)) break;
+      // Quando o peitoral tem menos que isso, dá o que tem (antes parava de carregar com ele ainda pela metade).
+      const n = Math.min(orc, cap - cargaItem(it), criativo(j) ? Infinity : cargaItem(peca(j, EquipmentSlot.Chest) ?? pei));
+      if (n <= 0 || !gastar(j, EquipmentSlot.Chest, n / 0.4)) break;
       definirCarga(it, cargaItem(it) + n);
       inv.setItem(s, it);
       orc -= n;
@@ -426,6 +472,7 @@ function suitTick(j: Player, passo: number): void {
       // fora do mundo
     }
   }
+  if (mb.gelo && bot && encantar(bot, mb, mb)) j.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Feet, bot); // peças de antes da 1.64.0
   if (mb.propulsao) efeito("jump_boost", mb.propulsao - 1, EquipmentSlot.Feet, 0);
   if (mb.hidrostatico && j.isInWater) efeito("dolphins_grace", 0, EquipmentSlot.Feet, (G.MEKA_SUIT_ENERGY_USAGE_SWIM ?? 500) * 20);
   if (mb.almas) {
@@ -454,8 +501,8 @@ function jatoTick(j: Player): void {
   if (j.isJumping) {
     if (!gastar(j, EquipmentSlot.Chest, m.gravitacional ? 2000 : 1000)) return;
     j.applyKnockback({ x: v.x * (m.gravitacional ? 1.6 : 1.2), z: v.z * (m.gravitacional ? 1.6 : 1.2) }, m.gravitacional ? 0.45 : 0.35);
-  } else if (!j.isOnGround && m.gravitacional && !j.isSneaking) {
-    j.applyKnockback({ x: v.x * 1.4, z: v.z * 1.4 }, 0.02); // paira
+  } else if (!j.isOnGround && m.gravitacional && !j.isSneaking && gastar(j, EquipmentSlot.Chest, 2000)) {
+    j.applyKnockback({ x: v.x * 1.4, z: v.z * 1.4 }, 0.02); // paira (gasta o mesmo que subir, como no mod)
   }
 }
 
@@ -475,6 +522,16 @@ export function registrarEquipamentos(): void {
       if (i?.typeId === id && modsDe(i).blindagem) p += 0.25;
     }
     return p;
+  });
+  definirDefesaLaser((j) => {
+    let dissipa = 0, desvia = 0;
+    for (const [id, slot] of Object.entries(SUIT)) {
+      const i = peca(j, slot);
+      if (i?.typeId !== id || !modsDe(i).laser) continue;
+      dissipa += LASER[id][0];
+      desvia += LASER[id][1];
+    }
+    return (1 - Math.min(1, dissipa)) * (1 - Math.min(1, desvia));
   });
   // Quebrar: energia, veio, explosão (Meka-Tool) e os modos do Desintegrador.
   world.beforeEvents.playerBreakBlock.subscribe((ev) => {
@@ -501,11 +558,22 @@ export function registrarEquipamentos(): void {
       }
     });
   });
-  world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: j, hitEntity }) => {
-    if (j instanceof Player) golpe(j, hitEntity as never);
+  aoFerir((g) => {
+    if (!g.projetil) g.dano += danoDoModulo(g.jogador);
+  });
+  world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: j }) => {
+    if (j instanceof Player) golpe(j);
   });
   // Usar itens.
-  world.afterEvents.itemUse.subscribe(({ itemStack: i, source: j }) => {
+  world.afterEvents.itemUse.subscribe(({ itemStack, source: j }) => {
+    if (itemStack.typeId === "cl:tanque_mergulho") {
+      if (!j.isSneaking) return;
+      const o = encher(j, itemStack.typeId, "cl:cilindro_oxigenio", "cl:cilindro_vazio", "mk_o2", 24000);
+      return aviso(j, { translate: "cl.mke.oxigenio", with: [o.toLocaleString("pt-BR")] }, 3);
+    }
+    // O item do evento é uma cópia de antes do uso: os modos e os gastos valem para o que está na mão agora.
+    const i = naMao(j);
+    if (!i || i.typeId !== itemStack.typeId) return;
     switch (i.typeId) {
       case DESM:
         if (j.isSneaking) {
@@ -520,6 +588,12 @@ export function registrarEquipamentos(): void {
         if (!m.teleporte) return;
         const alvo = j.getBlockFromViewDirection({ maxDistance: 100 });
         if (!alvo) return aviso(j, "cl.mke.teleporte_longe", 3);
+        // Como no mod: precisa caber em cima do bloco (ar ou líquido em dois blocos), e só então gasta.
+        const livre = (n: number) => {
+          const x = bloco(j.dimension, { x: alvo.block.x, y: alvo.block.y + n, z: alvo.block.z });
+          return !!x && (x.isAir || x.isLiquid);
+        };
+        if (!livre(1) || !livre(2)) return aviso(j, "cl.mke.teleporte_sem_lugar", 3);
         const d = Math.hypot(alvo.block.x - j.location.x, alvo.block.y - j.location.y, alvo.block.z - j.location.z);
         if (!gastar(j, EquipmentSlot.Mainhand, (G.MEKA_TOOL_ENERGY_USAGE_TELEPORT ?? 1000) * d))
           return aviso(j, { translate: "cl.mke.sem_energia", with: { rawtext: [nomeDe(i.typeId)] } }, 3);
@@ -536,7 +610,8 @@ export function registrarEquipamentos(): void {
         }
         return arco(j, i);
       case "cl:lanca_chamas":
-        if (j.isSneaking && !j.getComponent("minecraft:inventory")?.container?.find(new ItemStack("cl:cilindro_hidrogenio", 1))) {
+        // find devolve o número do espaço: o cilindro no espaço 0 contava como "não tem".
+        if (j.isSneaking && j.getComponent("minecraft:inventory")?.container?.find(new ItemStack("cl:cilindro_hidrogenio", 1)) === undefined) {
           const atual = (i.getDynamicProperty("mk_modo") as string | undefined) ?? "combate";
           const novo = MODOS_LANCA[(MODOS_LANCA.indexOf(atual as never) + 1) % MODOS_LANCA.length];
           i.setDynamicProperty("mk_modo", novo);
@@ -544,12 +619,6 @@ export function registrarEquipamentos(): void {
           return aviso(j, { translate: "cl.mke.modo", with: { rawtext: [nomeDe(i.typeId), { translate: `cl.mke.modo.${novo}` }] } }, 3);
         }
         return lancaChamas(j, i);
-      case "cl:tanque_mergulho":
-        if (j.isSneaking) {
-          const o = encher(j, "cl:cilindro_oxigenio", "cl:cilindro_vazio", "mk_o2", 24000, i, EquipmentSlot.Mainhand);
-          aviso(j, { translate: "cl.mke.oxigenio", with: [o.toLocaleString("pt-BR")] }, 3);
-        }
-        return;
       case "cl:cantil":
         return cantil(j, i);
     }
@@ -557,16 +626,19 @@ export function registrarEquipamentos(): void {
   // Usar em blocos: configurador, leitor de rede, dicionário, conta-gotas, cultivo da Meka-Tool, caixa de papelão.
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     const i = ev.itemStack, j = ev.player, b = ev.block;
-    if (!i || !ev.isFirstEvent) return;
+    if (!i) return;
     if (i.typeId === CAIXA) {
-      const nome = i.getDynamicProperty("mk_caixa") as string | undefined;
-      if (nome) caixaPendente.set(j.id, { nome, tick: system.currentTick });
-      else if (j.isSneaking) {
+      // A cheia vale em qualquer toque: posta sem este aviso, ela viraria um bloco sem nada dentro.
+      const linha = codigoDoItem(i), velha = i.getDynamicProperty("mk_caixa") as string | undefined;
+      if (linha || velha) {
+        caixaPendente.set(j.id, { linha: typeof linha === "string" ? linha : undefined, velha, item: i.clone(), tick: system.currentTick });
+      } else if (j.isSneaking && ev.isFirstEvent) {
         ev.cancel = true;
-        system.run(() => encaixotar(j, b));
+        system.run(() => b.isValid && encaixotar(j, b));
       }
       return;
     }
+    if (!ev.isFirstEvent) return;
     const ferramentas = ["cl:configurador", "cl:leitor_rede", "cl:dicionario", "cl:conta_gotas"];
     const cultivo = i.typeId === META && (modsDe(i).cultivo ?? 0) > 0 && ["minecraft:dirt", "minecraft:grass_block", "minecraft:coarse_dirt"].includes(b.typeId);
     if (!ferramentas.includes(i.typeId) && !cultivo) return;
@@ -622,16 +694,7 @@ export function registrarEquipamentos(): void {
     if (block.typeId !== CAIXA) return;
     const p = caixaPendente.get(player.id);
     caixaPendente.delete(player.id);
-    if (!p || system.currentTick - p.tick > 3) return;
-    const dim = block.dimension, onde = block.location;
-    system.run(() => {
-      try {
-        world.structureManager.place(p.nome, dim, onde);
-        world.structureManager.delete(p.nome);
-      } catch {
-        // estrutura perdida
-      }
-    });
+    if (p && system.currentTick - p.tick <= 3) system.run(() => block.isValid && desencaixotar(player, block, p));
   });
   // Dano: a MekaSuit absorve (energia) e os Corredores e a MekaSuit seguram a queda.
   world.beforeEvents.entityHurt.subscribe(
@@ -678,7 +741,11 @@ export function registrarEquipamentos(): void {
       if (!eq) continue;
       try {
         const mao = eq.getEquipment(EquipmentSlot.Mainhand);
-        if (mao?.typeId === META && (modsDe(mao).escavacao ?? 0) > 0) j.addEffect("haste", 40, { amplifier: modsDe(mao).escavacao - 1, showParticles: false });
+        if (mao?.typeId === META) {
+          const m = modsDe(mao);
+          if (encantar(mao, m, m)) eq.setEquipment(EquipmentSlot.Mainhand, mao); // módulos instalados antes da 1.64.0, quando não encantavam
+          if (m.escavacao) j.addEffect("haste", 40, { amplifier: m.escavacao - 1, showParticles: false });
+        }
         const pei = eq.getEquipment(EquipmentSlot.Chest);
         if (Object.values(SUIT).some((s) => SUIT[eq.getEquipment(s)?.typeId ?? ""] === s)) suitTick(j, passo);
         if (pei?.typeId === PEI && (modsDe(pei).jetpack || modsDe(pei).gravitacional)) voadores.add(j.id);
@@ -706,16 +773,16 @@ export function registrarEquipamentos(): void {
           // jogador saindo
         }
   }, 2);
-  // Teste: scriptevent cl:teste_equip <mod <item do módulo>|carregar|ver>.
+  // Teste: scriptevent cl:teste_equip <mod <item do módulo>|tirar <item do módulo>|carregar|ver>.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {
     if (id !== "cl:teste_equip" || !(j instanceof Player)) return;
     const [acao, arg] = message.split(" ");
     const eq = j.getComponent("minecraft:equippable");
     const i = eq?.getEquipment(EquipmentSlot.Mainhand);
     if (!eq || !i) return;
-    if (acao === "mod" && MODULOS[arg]) {
-      const m = modsDe(i);
-      m[MODULOS[arg][0]] = (m[MODULOS[arg][0]] ?? 0) + 1;
+    if ((acao === "mod" || acao === "tirar") && MODULOS[arg]) {
+      const m = modsDe(i), k = MODULOS[arg][0];
+      m[k] = Math.max(0, (m[k] ?? 0) + (acao === "mod" ? 1 : -1));
       gravarMods(i, m);
     }
     if (acao === "carregar") definirCarga(i, capacidadeDaPilha(i) ?? 0);

@@ -21,7 +21,11 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 6
       },
-      "minecraft:map_color": "#7a8a96"
+      "minecraft:map_color": "#7a8a96",
+      "cl:peca_estrutura": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     }
   }
 }

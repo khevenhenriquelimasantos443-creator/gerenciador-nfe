@@ -2,6 +2,7 @@ import { Block, BlockCustomComponent, BlockPermutation, Dimension, GameMode, Ite
 import { registrarAcao } from "../missoes/progresso.js";
 import { definirEstado, lerEstado } from "../util/blocos.js";
 import { registrarDetalhe } from "../util/dados.js";
+import { quebrado } from "../util/explosao.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { ARVORES_HC, FRUTOS_HC, HORTAS_HC } from "./gerado.js";
 
@@ -147,7 +148,7 @@ export function registrarHc2(): void {
     if (acao === "crescer" && b) console.warn(`[teste_hc2] crescer ${b.typeId} ${crescerArvoreHc(b)}`);
   });
   registrarDetalhe(Object.keys(FRUTOS_HC), (b) => ({ translate: `cl.hc2.fruto.${lerEstado<number>(b, "cl:estagio")}` }));
-  world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation }) => {
+  quebrado(({ player, block, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;
     if (HORTAS.has(id)) {
       registrarAcao(player, "hc2_horta");

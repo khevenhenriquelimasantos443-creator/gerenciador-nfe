@@ -46,10 +46,11 @@ function registrarCelulas(): void {
     else aColocar.delete(ev.player.id);
   });
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+    if (CELULAS[block.typeId] === undefined) return;
     const p = aColocar.get(player.id);
-    if (!p || block.typeId !== p.id) return;
     aColocar.delete(player.id);
-    gravar("celula", block, Math.min(p.carga, CELULAS[p.id]));
+    // Sem carga no item, a célula nasce vazia: não herda a de outra que tenha sumido deste lugar (1.64.0).
+    gravar("celula", block, p?.id === block.typeId ? Math.min(p.carga, CELULAS[p.id]) : undefined);
   });
   quebrado(({ player, block, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;

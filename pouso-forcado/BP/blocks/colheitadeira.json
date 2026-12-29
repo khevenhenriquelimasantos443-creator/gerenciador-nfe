@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:colheitadeira": {}
+      "cl:colheitadeira": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

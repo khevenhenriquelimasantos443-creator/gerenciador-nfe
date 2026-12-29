@@ -2,6 +2,7 @@ import { Block, BlockPermutation, Dimension, Direction, Entity, EntityDamageCaus
 import { ActionFormData } from "@minecraft/server-ui";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { INTOCAVEIS } from "../util/blocos.js";
 import { gastarDaMao } from "../util/inventario.js";
 import { inv } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
@@ -45,10 +46,6 @@ const COMBUSTIVEL: Readonly<Record<string, number>> = {
   "minecraft:blaze_rod": 120, "minecraft:stick": 5,
   ...Object.fromEntries(["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry"].flatMap((m) => [[`minecraft:${m}_planks`, 15], [`minecraft:${m}_log`, 15]])),
 };
-const INQUEBRAVEIS = new Set([
-  "minecraft:bedrock", "minecraft:barrier", "minecraft:command_block", "minecraft:structure_block", "minecraft:end_portal_frame",
-  "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", "cl:bau_tesouro", "cl:painel_nave",
-]);
 // Frente e direita de cada direção (0 norte, 1 leste, 2 sul, 3 oeste) e o giro do modelo.
 const FRENTE: ReadonlyArray<[number, number]> = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const GIRO = [180, -90, 0, 90];
@@ -144,7 +141,7 @@ function terminar(r: Entity, p: Prog, chave: string): void {
   if (chave === "cl.robo.terminou") registrarAcao(j, "robo");
 }
 
-const quebravel = (b: Block) => !b.isAir && !b.isLiquid && !INQUEBRAVEIS.has(b.typeId) && !b.getComponent("minecraft:inventory");
+const quebravel = (b: Block) => !b.isAir && !b.isLiquid && !INTOCAVEIS.has(b.typeId) && !b.getComponent("minecraft:inventory");
 
 /** Uma ação do robô: cava um bloco e/ou anda um passo. */
 function passo(r: Entity): void {

@@ -890,7 +890,8 @@ for (const [arq, lingua] of [["RP/texts/pt_BR.lang", "pt"], ["RP/texts/en_US.lan
 pasta("scripts/harvest");
 writeFileSync(join(RAIZ, "scripts/harvest/gerado.ts"), `// Gerado por tools/gerar-harvestcraft.mjs a partir de tools/dados/harvestcraft.json. Não edite à mão.
 export const CULTURAS: ReadonlyArray<{ id: string; planta: string; semente: string; produto: string; deserto: boolean }> = ${JSON.stringify(
-  D.culturas.map((c) => ({ id: c.id, planta: `cl:planta_${c.id}`, semente: `cl:semente_${c.id}`, produto: c.produto ?? `cl:${c.id}`, deserto: !!c.deserto })),
+  // 1.64.0: as duas levas (12 + 86). Só as 12 primeiras vinham aqui, e as outras nunca cresciam nem davam colheita.
+  [...D.culturas, ...H2.culturas].map((c) => ({ id: c.id, planta: `cl:planta_${c.id}`, semente: `cl:semente_${c.id}`, produto: c.produto ?? `cl:${c.id}`, deserto: !!c.deserto })),
 )};
 export const UTENSILIOS: ReadonlyArray<string> = ${JSON.stringify([...D.utensilios, H2.rolo].map((u) => `cl:${u.id}`))};
 // HarvestCraft 2 (1.47.0): hortas silvestres, árvores (muda -> fruto, tronco, folha, altura base/a/b) e frutos (-> o que dá).

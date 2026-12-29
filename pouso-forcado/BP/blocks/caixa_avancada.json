@@ -42,7 +42,11 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6a5a",
-      "cl:gaveta": {}
+      "minecraft:loot": "loot_tables/cl/vazio.json",
+      "cl:gaveta": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

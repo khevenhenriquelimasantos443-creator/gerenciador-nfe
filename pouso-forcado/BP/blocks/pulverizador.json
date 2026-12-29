@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:pulverizador": {}
+      "cl:pulverizador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

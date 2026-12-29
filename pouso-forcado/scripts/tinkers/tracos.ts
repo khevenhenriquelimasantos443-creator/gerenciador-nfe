@@ -1,8 +1,11 @@
-import { Block, Dimension, Entity, EntityDamageCause, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { Block, BlockPermutation, Dimension, EnchantmentTypes, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { SEM_SEDA } from "../conteudo/energia.js";
 import { DADOS_F15 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { madura, SEMENTES } from "../maquinas/mfr.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { ferirPor, Golpe } from "../util/dano.js";
+import { emPilhas } from "../util/inventario.js";
 
 /*
  * Traços do Tinkers' Construct 3 (1.26.0, Tinkers completo parte 1). Cada material dá o traço do TC3 (o da cabeça e o
@@ -27,7 +30,13 @@ import { registrarAcao } from "../missoes/progresso.js";
  * - Ações (toque num bloco): Aragem (chibanca, kama, foice: terra vira terra arada), Caminhando (escavadeira,
  *   picarenxó: grama vira caminho), Descascamento (machados: tora vira tora descascada), Coleta (kama e foice: colhe e
  *   replanta; a foice em 3×3).
+ * 1.64.0: o dano a mais (danoDosTracos) entra no próprio golpe, por util/dano.ts; e o que mexe no que cai (Autofundir,
+ * Derreter, Toque Sedoso) só mexe no que caiu do bloco quebrado, não no que já estava no chão nem no conteúdo de um baú.
  */
+/** Traços do TC3 que aqui só têm nome: o Bedrock não deixa fazer, ou só valem no Nether, que o mundo não tem. */
+export const SEM_EFEITO: ReadonlySet<string> = new Set([
+  "spiny", "stringy", "tanned", "looting", "overslime_friend", "silky_shears", "padded", "offhand_attack", "flamestance", "overburn",
+]);
 type MatDef = { tracos?: readonly string[] };
 type FerrDef = { tracos?: readonly (readonly [string, number])[] };
 const SEMENTE_DE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(SEMENTES).map(([semente, planta]) => [planta, semente]));
@@ -109,25 +118,27 @@ const CABECAS: Readonly<Record<string, string>> = {
   "minecraft:zombie": "minecraft:zombie_head", "minecraft:husk": "minecraft:zombie_head", "minecraft:skeleton": "minecraft:skeleton_skull", "minecraft:stray": "minecraft:skeleton_skull",
   "minecraft:creeper": "minecraft:creeper_head", "minecraft:wither_skeleton": "minecraft:wither_skeleton_skull", "minecraft:piglin": "minecraft:piglin_head", "minecraft:player": "minecraft:player_head",
 };
-const ferir = (alvo: Entity, j: Player, n: number) => {
-  if (n > 0 && alvo.isValid) alvo.applyDamage(n, { cause: EntityDamageCause.entityAttack, damagingEntity: j });
-};
+// 1.64.0: a família também conta: os monstros do add-on (evoluídos da Lua, bebês, escorpião) não estavam nas listas.
+const mortoVivo = (e: Entity) => MORTOS_VIVOS.has(e.typeId) || e.matches({ families: ["undead"] });
+export const artropode = (e: Entity) => e.matches({ families: ["arthropod"] });
 
-export function noGolpe(j: Player, alvo: Entity, i: ItemStack, t: Map<string, number>): void {
+/** O dano a mais dos traços neste golpe. Roda antes do dano (contexto restrito: só lê). */
+export function danoDosTracos({ jogador: j, alvo, vida }: Golpe, i: ItemStack, t: Map<string, number>): number {
+  const max = num(i, "tc:max", 1), dur = num(i, "tc:dur", max);
+  let extra = 0;
+  if (t.has("jagged")) extra += Math.round((1 - dur / max) * 3);
+  if (t.has("pierce")) extra += t.get("pierce")!;
+  if (t.has("smite") && mortoVivo(alvo)) extra += 2.5 * t.get("smite")!;
+  if (t.has("antiaquatic") && AQUATICOS.has(alvo.typeId)) extra += 2.5 * t.get("antiaquatic")!;
+  if (t.has("scorching") && alvo.getComponent("minecraft:onfire")) extra += 2;
+  if (t.has("antitoxin") && j.getEffect("poison")) extra += 2;
+  if (t.has("conducting") && j.getComponent("minecraft:onfire")) extra += 3;
+  if (t.has("ambush") && vida >= (alvo.getComponent("minecraft:health")?.effectiveMax ?? Infinity)) extra += 2;
+  return extra;
+}
+
+export function noGolpe(j: Player, alvo: Entity, t: Map<string, number>): void {
   try {
-    if (!alvo.isValid) return;
-    const dur = num(i, "tc:dur"), max = num(i, "tc:max", 1);
-    let extra = 0;
-    if (t.has("jagged")) extra += Math.round((1 - dur / max) * 3);
-    if (t.has("pierce")) extra += t.get("pierce")!;
-    if (t.has("smite") && MORTOS_VIVOS.has(alvo.typeId)) extra += 2.5 * t.get("smite")!;
-    if (t.has("antiaquatic") && AQUATICOS.has(alvo.typeId)) extra += 2.5 * t.get("antiaquatic")!;
-    if (t.has("scorching") && alvo.getComponent("minecraft:onfire")) extra += 2;
-    if (t.has("antitoxin") && j.getEffect("poison")) extra += 2;
-    if (t.has("conducting") && j.getComponent("minecraft:onfire")) extra += 3;
-    const vida = alvo.getComponent("minecraft:health");
-    if (t.has("ambush") && vida && vida.currentValue >= vida.effectiveMax) extra += 2;
-    ferir(alvo, j, extra);
     if (!alvo.isValid) return;
     if (t.has("knockback")) {
       const dx = alvo.location.x - j.location.x, dz = alvo.location.z - j.location.z, d = Math.hypot(dx, dz) || 1;
@@ -139,15 +150,13 @@ export function noGolpe(j: Player, alvo: Entity, i: ItemStack, t: Map<string, nu
       const h = j.getComponent("minecraft:health");
       if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 2));
     }
-    if (t.has("lacerating")) for (let k = 1; k <= 3; k++) system.runTimeout(() => ferir(alvo, j, 1), k * 20);
+    if (t.has("lacerating")) for (let k = 1; k <= 3; k++) system.runTimeout(() => alvo.isValid && j.isValid && ferirPor(j, alvo, 1), k * 20);
     if (t.has("magnetic")) puxar(j, 3);
-    if (t.has("severing") && CABECAS[alvo.typeId] && vida && vida.currentValue <= 0 && Math.random() < 0.1 * t.get("severing")!)
-      alvo.dimension.spawnItem(new ItemStack(CABECAS[alvo.typeId], 1), alvo.location);
   } catch {
     // o alvo morreu no golpe
   }
 }
-/** Decapitação no abate (o golpe que mata deixa a vida em 0 só depois). */
+/** Decapitação no abate (só aqui: até a 1.63 o golpe que matava sorteava a cabeça duas vezes). */
 export function noAbate(j: Player, morto: Entity, t: Map<string, number>): void {
   if (t.has("severing") && CABECAS[morto.typeId] && Math.random() < 0.1 * t.get("severing")!) {
     try {
@@ -159,14 +168,15 @@ export function noAbate(j: Player, morto: Entity, t: Map<string, number>): void 
   }
 }
 
+// 2 ticks depois: a área da ferramenta cava no tick seguinte, e o que ela solta também vem.
 function puxar(j: Player, raio: number): void {
-  system.run(() => {
+  system.runTimeout(() => {
     try {
       for (const e of j.dimension.getEntities({ type: "minecraft:item", location: j.location, maxDistance: raio })) e.teleport(j.location);
     } catch {
       // saiu
     }
-  });
+  }, 2);
 }
 
 // ---------- Ao quebrar ----------
@@ -202,39 +212,66 @@ export function aoQuebrar(j: Player, i: ItemStack, t: Map<string, number>, b: Bl
 }
 
 // ---------- Drops (Autofundir, Derreter, Toque Sedoso) ----------
-/** Ajusta o que caiu de um bloco quebrado em `p`: Toque Sedoso solta o próprio bloco; Autofundir/Derreter, fundido. */
-export function ajustarDrops(dim: Dimension, p: Vector3, id: string, t: Map<string, number>, fundir: Readonly<Record<string, string>>): void {
-  const seda = t.has("silky"), funde = t.has("autosmelt") || t.has("melting");
-  if (!seda && !funde) return;
-  system.run(() => {
+export const mexeNoQueCai = (t: Map<string, number>): boolean => t.has("silky") || t.has("autosmelt") || t.has("melting");
+/** Antes da quebra: os itens que já estavam no chão em volta, e se o bloco guarda coisas dentro. */
+type Chao = { ids: ReadonlySet<string>; guarda: boolean };
+const centroDe = (p: Vector3): Vector3 => ({ x: p.x + 0.5, y: p.y + 0.5, z: p.z + 0.5 });
+const itensEm = (dim: Dimension, p: Vector3): Entity[] => dim.getEntities({ type: "minecraft:item", location: centroDe(p), maxDistance: 2 });
+export const chaoAntes = (b: Block): Chao => ({
+  ids: new Set(itensEm(b.dimension, b.location).map((e) => e.id)),
+  guarda: !!b.getComponent("minecraft:inventory") || b.typeId === "minecraft:chiseled_bookshelf",
+});
+// O bloco que o próprio jogador quebra: anotado no evento de antes, usado no de depois (mesmo tick).
+const anotados = new Map<string, Chao & { onde: string; tick: number }>();
+const local = (b: Block) => `${b.x},${b.y},${b.z}`;
+export const anotarChao = (j: Player, b: Block): void => void anotados.set(j.id, { ...chaoAntes(b), onde: local(b), tick: system.currentTick });
+export function chaoAnotado(j: Player, b: Block): Chao | undefined {
+  const c = anotados.get(j.id);
+  return c && c.onde === local(b) && system.currentTick - c.tick <= 1 ? c : undefined;
+}
+/** A ferramenta com o Toque Suave do jogo, para perguntar à tabela dele o que o bloco solta (espada não aceita: vai como enxada). */
+function comSeda(i: ItemStack): ItemStack {
+  for (const base of [i.clone(), new ItemStack("minecraft:iron_hoe", 1)]) {
     try {
-      const centro = { x: p.x + 0.5, y: p.y + 0.5, z: p.z + 0.5 };
-      const itens = dim.getEntities({ type: "minecraft:item", location: centro, maxDistance: 1.3 });
-      if (seda && itens.length && !id.includes("air")) {
-        let bloco: ItemStack | undefined;
-        try {
-          bloco = new ItemStack(id, 1);
-        } catch {
-          bloco = undefined;
-        }
-        if (bloco && !itens.some((e) => e.getComponent("minecraft:item")?.itemStack.typeId === id)) {
-          for (const e of itens) e.remove();
-          dim.spawnItem(bloco, centro);
-          return;
-        }
-      }
-      if (funde) for (const e of itens) {
-        const it = e.getComponent("minecraft:item")?.itemStack;
-        const para = it && fundir[it.typeId];
-        if (!it || !para) continue;
-        const onde = e.location;
-        e.remove();
-        dim.spawnItem(new ItemStack(para, it.amount), onde);
-      }
+      const e = base.getComponent("minecraft:enchantable")!;
+      if (e.getEnchantment("fortune")) e.removeEnchantment("fortune"); // os dois juntos o jogo recusa
+      e.addEnchantment({ type: EnchantmentTypes.get("silk_touch")!, level: 1 });
+      return base;
     } catch {
-      // chunk descarregado
+      // esta ferramenta não aceita o encantamento
     }
-  });
+  }
+  return i;
+}
+const semLuz = (id: string) => id.replace("lit_", "");
+/**
+ * Ajusta o que caiu do bloco `perm`, quebrado agora em `p`: Toque Sedoso solta o próprio bloco (o que a tabela do jogo diz);
+ * Autofundir/Derreter, fundido. Só mexe no que caiu dele: o que já estava no chão (`antes`) e o que ele guardava ficam como estão.
+ */
+export function ajustarDrops(dim: Dimension, p: Vector3, perm: BlockPermutation, ferramenta: ItemStack, t: Map<string, number>, antes: Chao, fundir: Readonly<Record<string, string>>): void {
+  if (antes.guarda) return;
+  const id = perm.type.id, tabela = world.getLootTableManager();
+  const novos = itensEm(dim, p).filter((e) => !antes.ids.has(e.id));
+  const oQue = (e: Entity) => e.getComponent("minecraft:item")?.itemStack;
+  if (t.has("silky") && !SEM_SEDA.has(id)) {
+    const [bloco, ...resto] = tabela.generateLootFromBlockPermutation(perm, comSeda(ferramenta)) ?? [];
+    if (bloco && !resto.length && semLuz(bloco.typeId) === semLuz(id)) {
+      if (novos.some((e) => oQue(e)?.typeId === bloco.typeId)) return; // já solta ele mesmo
+      // O que os scripts do add-on soltaram junto (resina, sementes) fica.
+      for (const e of novos) if (id.startsWith("cl:") || !oQue(e)?.typeId.startsWith("cl:")) e.remove();
+      dim.spawnItem(bloco, centroDe(p));
+      return;
+    }
+  }
+  if (!t.has("autosmelt") && !t.has("melting")) return;
+  const doBloco = new Set((tabela.generateLootFromBlockPermutation(perm, ferramenta) ?? []).map((i) => i.typeId));
+  for (const e of novos) {
+    const it = oQue(e), para = it && doBloco.has(it.typeId) ? fundir[it.typeId] : undefined;
+    if (!it || !para) continue;
+    const onde = e.location;
+    e.remove();
+    for (const pilha of emPilhas(para, it.amount)) dim.spawnItem(pilha, onde);
+  }
 }
 
 // ---------- Na mão (1 s) ----------
@@ -287,11 +324,15 @@ function trocar(b: Block, id: string): boolean {
     return false;
   }
 }
+// Blocos que o toque já usa (porta, botão, mesa...): neles o Brilho só põe luz com o jogador agachado, como no jogo.
+const INTERATIVO = /door|gate|button|lever|table|anvil|bed$|furnace|smoker|stonecutter|loom|grindstone|cauldron|sign|repeater|comparator|jukebox|noteblock|cake|beacon|lectern|campfire|bell|crafter/;
+const temUso = (b: Block) => b.typeId.startsWith("cl:") || !!b.getComponent("minecraft:inventory") || INTERATIVO.test(b.typeId);
 /** Toque com a ferramenta num bloco. Devolve quanto de durabilidade gastou (0 = nada a fazer). */
 export function acaoNoBloco(j: Player, t: Map<string, number>, b: Block, area: boolean, face?: Vector3): number {
   const id = b.typeId;
   const livre = b.above()?.isAir ?? false;
-  if (t.has("harvest") && madura(b)) {
+  // A planta do HarvestCraft tocada já se colheu sozinha e voltou ao broto: a Foice ainda tem de colher as vizinhas.
+  if (t.has("harvest") && (madura(b) || (area && SEMENTE_DE[id]))) {
     let n = 0;
     const alvos = area ? arredor(b) : [b];
     for (const c of alvos) if (madura(c) && colher(c)) n++;
@@ -322,7 +363,7 @@ export function acaoNoBloco(j: Player, t: Map<string, number>, b: Block, area: b
     }
   }
   // Brilho (TC3 glowing): se nada mais aconteceu, põe uma luz no bloco de ar do lado tocado (gasta 10).
-  if (t.has("glowing") && face) {
+  if (t.has("glowing") && face && (j.isSneaking || !temUso(b))) {
     const ar = b.offset(face);
     if (ar?.isAir && (trocar(ar, "minecraft:light_block_15") || trocar(ar, "minecraft:light_block"))) return 10;
   }

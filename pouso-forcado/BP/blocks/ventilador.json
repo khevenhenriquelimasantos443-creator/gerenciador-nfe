@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:ventilador": {}
+      "cl:ventilador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

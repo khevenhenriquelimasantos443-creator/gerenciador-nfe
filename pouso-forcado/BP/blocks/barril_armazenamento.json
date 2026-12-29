@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:barril_armazenamento": {}
+      "cl:barril_armazenamento": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

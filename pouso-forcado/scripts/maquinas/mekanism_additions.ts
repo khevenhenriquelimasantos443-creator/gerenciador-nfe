@@ -65,6 +65,8 @@ export function registrarMekanismAdditions(): void {
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const item = ev.itemStack?.typeId;
     if (!item?.startsWith("cl:balao_") || ev.target.typeId === BALAO) return;
+    // Só em bicho, como no mod: baú grande, tela de máquina, avião e barco também são entidades, e saíam voando.
+    if (ev.target.matches({ families: ["inanimate"] })) return;
     ev.cancel = true;
     const { player: j, target: alvo } = ev;
     system.run(() => {

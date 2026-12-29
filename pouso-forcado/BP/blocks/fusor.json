@@ -49,7 +49,10 @@
         ],
         "looping": true
       },
-      "cl:fusor": {}
+      "cl:fusor": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

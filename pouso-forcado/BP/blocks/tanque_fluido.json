@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_tanque_fluido": {}
+      "cl:eio_tanque_fluido": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

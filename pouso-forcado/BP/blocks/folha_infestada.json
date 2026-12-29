@@ -46,6 +46,9 @@
           "texture": "clv_folha_infestada",
           "render_method": "alpha_test"
         }
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
       }
     },
     "permutations": [

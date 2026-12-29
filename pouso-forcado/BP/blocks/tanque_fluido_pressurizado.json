@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:eio_tanque_fluido_pressurizado": {}
+      "cl:eio_tanque_fluido_pressurizado": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

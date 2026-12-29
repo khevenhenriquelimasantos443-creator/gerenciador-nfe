@@ -1,6 +1,8 @@
 import { BlockVolume, Dimension, DimensionRegistry, Entity, EntityInitializationCause, GameMode, ListBlockVolume, Vector3, system, world } from "@minecraft/server";
 import { aviso } from "../jogador/hud.js";
 import { rng, sementeDe, sementeDoMundo } from "../util/aleatorio.js";
+import { rochaCaida } from "../util/blocos.js";
+import { DO_ADDON } from "../util/nascer.js";
 import { intervalo, medir } from "../util/perfil.js";
 import { LUA } from "./oxigenio.js";
 
@@ -344,7 +346,7 @@ function meteoro(dim: Dimension, x0: number, z0: number, grande: boolean): void 
       const r = grande ? 2 : 0;
       for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) for (let dy = -r; dy <= 0; dy++) {
         if (Math.hypot(dx, dy, dz) > r + 0.3) continue;
-        dim.getBlock({ x: x + dx, y: chao.y - 1 + dy, z: z + dz })?.setType("cl:meteorito");
+        dim.getBlock({ x: x + dx, y: chao.y - 1 + dy, z: z + dz })?.setPermutation(rochaCaida());
       }
     } catch {
       // chunk descarregou
@@ -382,7 +384,7 @@ export function registrarLua(): void {
     if (cause !== EntityInitializationCause.Spawned || !entity.isValid || entity.dimension.id !== LUA) return;
     const tipo = entity.typeId;
     const novo = EVOLUIDO[tipo];
-    if (!novo && !SOMEM.has(tipo)) return;
+    if (!novo && (!SOMEM.has(tipo) || entity.hasTag(DO_ADDON))) return; // a galinha que o jogador trouxe na cápsula ou na mochila fica
     const { dimension: dim, location } = entity;
     entity.remove();
     if (novo) system.run(() => dim.spawnEntity(novo, location));

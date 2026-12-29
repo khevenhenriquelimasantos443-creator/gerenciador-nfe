@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:dinamo_stirling": {}
+      "cl:dinamo_stirling": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

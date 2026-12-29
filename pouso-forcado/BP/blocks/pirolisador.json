@@ -52,7 +52,10 @@
         ],
         "looping": true
       },
-      "cl:pirolisador": {}
+      "cl:pirolisador": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {

@@ -63,7 +63,7 @@ import { evaporador, registrarMekanism, separador } from "./maquinas/mekanism.js
 import { COMPONENTES_MK10, fabricaComp, infusor10, injecao10, purificacao10, registrarMekanism10, triturador10 } from "./maquinas/mekanism10.js";
 import { registrarMelhorias } from "./maquinas/mekanism_upgrades.js";
 import { registrarMekanismUtilidades, transmissorComp, utilComp } from "./maquinas/mekanism_utilidades.js";
-import { registrarMultiblocos } from "./maquinas/mekanism_multiblocos.js";
+import { pecaEstrutura, registrarMultiblocos } from "./maquinas/mekanism_multiblocos.js";
 import { nuclearComp, registrarNuclear } from "./maquinas/mekanism_nuclear.js";
 import { registrarRadiacao } from "./maquinas/mekanism_radiacao.js";
 import { estacaoComp, registrarEquipamentos } from "./maquinas/mekanism_equipamentos.js";
@@ -240,6 +240,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry: registro, custo
   blockComponentRegistry.registerCustomComponent("cl:mk_transmissor", transmissorComp);
   blockComponentRegistry.registerCustomComponent("cl:mk_util", utilComp);
   blockComponentRegistry.registerCustomComponent("cl:mk_nuclear", nuclearComp);
+  blockComponentRegistry.registerCustomComponent("cl:peca_estrutura", pecaEstrutura);
   blockComponentRegistry.registerCustomComponent("cl:mk_equip", estacaoComp);
   blockComponentRegistry.registerCustomComponent("cl:mk_qio", qioComp);
   blockComponentRegistry.registerCustomComponent("cl:caixa_entrega", caixaEntrega);

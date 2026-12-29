@@ -51,7 +51,10 @@
         ],
         "looping": true
       },
-      "cl:eio_vinculador_almas": {}
+      "cl:eio_vinculador_almas": {},
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      }
     },
     "permutations": [
       {
