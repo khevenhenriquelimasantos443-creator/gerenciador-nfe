@@ -17,7 +17,7 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 | 3. Receitas e progressão | **pronta** |
 | 4. Sobrevivência e missões | **pronta** |
 | 5. Máquinas, energia e armazenamento | **pronta**, menos a leitura de `scripts/utilidades/` |
-| 6. Veículos, Lua, mobs e mundo | falta |
+| 6. Veículos, Lua, mobs e mundo | **quase pronta**: faltam as tochas invertidas das vilas da Lua e da pirâmide (PF-262) e rodar os testes antigos da Lua |
 | 7. Scripts | falta |
 | 8. Arte, interface, textos e licenças | falta |
 | 9. Desempenho no celular | falta |
@@ -140,6 +140,17 @@ MineFactory, Chisel e áreas carregadas; (3) item cheio usado na bancada, receit
 | `mundo/relevo.ts` `registrarRelevo` | com dois jogadores longe, só o primeiro ganha a decoração do deserto |
 
 - Fase 7: PF-010 e a segunda cópia do pack (PF-002).
+
+## Fase 6: veículos, Lua, mobs e mundo
+
+- **30 erros corrigidos** (PF-232 a PF-261, em `RELATORIO_BUGS.md`): Baú do Tesouro que quebrava e levava o Núcleo de Salto, missões da Lua em ordem impossível, foguete duplicado
+  (sair no meio da viagem, dois jogadores), monstros da Lua sem limite, combustível das aeronaves, jetpack trocado no ar, chefe no Pacífico, vila pela metade.
+- **Testes novos** (passam na 26.30.5 e na 26.71.1): `foguete_regras`, `base_regras`, `lua_monstros`, `jetpack_troca`, `aeronave_combustivel`, `missao_vestida`; `lua_vila` ficou maior.
+- **Regra nova no validador:** missão de antes da Lua não pode pedir coisa que só há na Lua.
+- **Estruturas (102, por script):** todos os baús têm saque; nenhum bloco de desenvolvimento esquecido. **PF-262 (aberto):** as tochas de parede das 4 vilas da Lua e as tochas de
+  redstone da pirâmide do YUNG saíram com o lado trocado (`tools/gerar-templo-yung.py:326`) e caem no chão quando a estrutura é posta.
+- **Mundo pronto (`.mcworld`):** abre com os packs certos (IDs e versões iguais aos embutidos). Repetir na versão final.
+- **Prévia enviada ao dono em 29/12/2026:** marcada como 1.63.4 só para o celular aceitar a instalação por cima da 1.63.3. No repositório a versão continua 1.63.3; a final será 1.64.0.
 
 ## Achados
 

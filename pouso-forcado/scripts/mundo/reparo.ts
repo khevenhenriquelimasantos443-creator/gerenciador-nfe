@@ -2,9 +2,10 @@ import { Block, BlockCustomComponent, GameMode, Player, RawMessage, system, worl
 import { ActionFormData } from "@minecraft/server-ui";
 import { PROPS, SISTEMAS_NAVE } from "../config.js";
 import { nomeItem, receitasDaMontadora } from "../blocos/montadora.js";
-import { registrarAcao } from "../missoes/progresso.js";
+import { concluir, registrarAcao } from "../missoes/progresso.js";
 import { Acao } from "../missoes/lista.js";
 import { particula } from "../util/efeitos.js";
+import { abrirUmMenu } from "../util/menus.js";
 import { confirmarDecolagem, jaDecolou } from "./decolagem.js";
 
 /*
@@ -25,6 +26,8 @@ export function consertados(): Set<string> {
 export const naveConsertada = (): boolean => SISTEMAS_NAVE.every((s) => consertados().has(s.id));
 /** 1.6.1: a bobina de salto queimou; sem o Núcleo de Salto (da Lua) a nave não volta para casa. */
 export const nucleoInstalado = (): boolean => world.getDynamicProperty(PROPS.nucleoSalto) === true;
+/** 1.64.0: pronta mesmo: os 4 sistemas e a Bobina de Salto (o painel dizia "pronta para decolar" sem ela). */
+const navePronta = (): boolean => naveConsertada() && (nucleoInstalado() || jaDecolou());
 
 function instalarNucleo(jogador: Player): void {
   if (!criativo(jogador)) gastar(jogador, "cl:nucleo_salto", 1);
@@ -33,9 +36,10 @@ function instalarNucleo(jogador: Player): void {
   jogador.playSound("beacon.activate");
   jogador.dimension.playSound("random.levelup", jogador.location);
   particula(jogador.dimension, "cl:faisca", { x: jogador.location.x, y: jogador.location.y + 1.2, z: jogador.location.z });
+  const pronta = navePronta(); // faltando um sistema, a mensagem é só a da bobina
   for (const j of world.getPlayers()) {
-    j.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: "cl.nave.nucleo_instalado" }] });
-    j.onScreenDisplay.setTitle({ translate: "cl.nave.pronta_titulo" }, { subtitle: { translate: "cl.nave.pronta_subtitulo" }, fadeInDuration: 10, stayDuration: 100, fadeOutDuration: 20 });
+    j.sendMessage({ rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: pronta ? "cl.nave.nucleo_instalado" : "cl.nave.salto_ok" }] });
+    if (pronta) j.onScreenDisplay.setTitle({ translate: "cl.nave.pronta_titulo" }, { subtitle: { translate: "cl.nave.pronta_subtitulo" }, fadeInDuration: 10, stayDuration: 100, fadeOutDuration: 20 });
   }
 }
 
@@ -79,7 +83,7 @@ function instalar(jogador: Player, sis: Sistema): void {
   jogador.playSound("beacon.power", { volume: 0.6 });
   particula(jogador.dimension, "cl:faisca", { x: jogador.location.x, y: jogador.location.y + 1.2, z: jogador.location.z });
   jogador.dimension.playSound("random.levelup", jogador.location);
-  const pronta = naveConsertada();
+  const pronta = navePronta();
   for (const j of world.getPlayers()) {
     j.sendMessage({
       rawtext: [{ text: "§6[Diário de Bordo]§r " }, { translate: "cl.nave.instalado", with: { rawtext: [{ translate: `cl.nave.sistema.${sis.id}` }, { text: `${feitos.size}/${SISTEMAS_NAVE.length}` }] } }],
@@ -90,7 +94,8 @@ function instalar(jogador: Player, sis: Sistema): void {
   }
 }
 
-async function telaSistema(jogador: Player, sis: Sistema): Promise<void> {
+// 1.64.0: as duas telas levam o painel junto: ao "Voltar", o botão de decolar sumia.
+async function telaSistema(jogador: Player, sis: Sistema, painel?: Block): Promise<void> {
   const linhas: RawMessage[] = [{ translate: `cl.nave.desc.${sis.id}` }, { text: "\n\n" }, { translate: "cl.nave.precisa" }, { text: "\n" }];
   for (const { item, qtd } of sis.pecas) {
     const tem = quantos(jogador, item);
@@ -106,21 +111,33 @@ async function telaSistema(jogador: Player, sis: Sistema): Promise<void> {
     if (temTudo(jogador, sis) && !consertados().has(sis.id)) instalar(jogador, sis);
     return;
   }
-  return abrirPainel(jogador);
+  return abrirPainel(jogador, painel);
 }
 
-async function telaReceitas(jogador: Player): Promise<void> {
+async function telaReceitas(jogador: Player, painel?: Block): Promise<void> {
   await new ActionFormData()
     .title({ translate: "cl.montadora.titulo" })
     .body({ rawtext: [{ translate: "cl.montadora.como" }, { text: "\n\n" }, receitasDaMontadora()] })
     .button({ translate: "cl.diario.voltar" })
     .show(jogador);
-  return abrirPainel(jogador);
+  return abrirPainel(jogador, painel);
+}
+
+/**
+ * 1.64.0: o conserto vale para o mundo, mas a missão é de cada jogador: quem consertou antes de ela abrir, ou quem não foi quem instalou,
+ * nunca a completava. Abrir o painel conta o que já está feito. O Núcleo é um só: instalado, "ter o Núcleo" também vale.
+ */
+function contarFeitos(jogador: Player, feitos: ReadonlySet<string>): void {
+  for (const sis of SISTEMAS_NAVE) if (feitos.has(sis.id)) registrarAcao(jogador, `reparo_${sis.id}` as Acao);
+  if (!nucleoInstalado()) return;
+  concluir(jogador, "gc_nucleo"); // só se já estiver aberta
+  registrarAcao(jogador, "nucleo_salto");
 }
 
 async function abrirPainel(jogador: Player, painel?: Block): Promise<void> {
   const feitos = consertados();
-  const corpo: RawMessage[] = [{ translate: naveConsertada() ? "cl.nave.status_pronta" : "cl.nave.status" }, { text: "\n\n" }];
+  contarFeitos(jogador, feitos);
+  const corpo: RawMessage[] = [{ translate: navePronta() ? "cl.nave.status_pronta" : "cl.nave.status" }, { text: "\n\n" }];
   for (const sis of SISTEMAS_NAVE) {
     corpo.push({ text: feitos.has(sis.id) ? "§a[OK] §r" : "§c[--] §r" }, { translate: `cl.nave.sistema.${sis.id}` }, { text: "\n" });
   }
@@ -152,18 +169,14 @@ async function abrirPainel(jogador: Player, painel?: Block): Promise<void> {
     }
     sel--;
   }
-  if (sel < pendentes.length) return telaSistema(jogador, pendentes[sel]);
-  if (sel === pendentes.length) return telaReceitas(jogador);
+  if (sel < pendentes.length) return telaSistema(jogador, pendentes[sel], painel);
+  if (sel === pendentes.length) return telaReceitas(jogador, painel);
 }
 
 export const painelNave: BlockCustomComponent = {
   onPlayerInteract(e) {
     const jogador = e.player;
     if (!jogador) return;
-    system.run(() => {
-      abrirPainel(jogador, e.block).catch(() => {
-        // menu fechado no meio
-      });
-    });
+    system.run(() => abrirUmMenu(jogador, () => abrirPainel(jogador, e.block)));
   },
 };

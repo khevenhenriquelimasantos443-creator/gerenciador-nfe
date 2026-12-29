@@ -1,4 +1,4 @@
-import { ItemStack, Player, RawMessage, world } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, Player, RawMessage, world } from "@minecraft/server";
 import { PROPS } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { darAoJogador, Pilha } from "../util/inventario.js";
@@ -95,11 +95,30 @@ export function contarNoInventario(jogador: Player, item: string): number {
   return total;
 }
 
+const VESTIDOS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand] as const;
+/**
+ * 1.64.0: o que está vestido e na mão de trás também é do jogador: a missão "ter" da mochila, do traje ou da armadura não contava para quem já
+ * estava com a peça no corpo. Só para "ter": "entregar" e as mesas tiram da mochila.
+ */
+export function contarVestido(jogador: Player): Map<string, number> {
+  const contas = new Map<string, number>();
+  const corpo = jogador.getComponent("minecraft:equippable");
+  for (const s of VESTIDOS) {
+    const p = corpo?.getEquipment(s);
+    if (p) contas.set(p.typeId, (contas.get(p.typeId) ?? 0) + p.amount);
+  }
+  return contas;
+}
+
 /** Quanto da missão já foi feito (para mostrar no Diário). */
-export function feitoDe(jogador: Player, e: Estado, m: Missao, contas?: Map<string, number>): number {
+export function feitoDe(jogador: Player, e: Estado, m: Missao, contas?: Map<string, number>, vestido?: Map<string, number>): number {
   const obj: Objetivo = m.objetivo;
   if (feita(e, m.id)) return obj.qtd;
-  if (obj.tipo === "ter" || obj.tipo === "entregar") return Math.min(obj.qtd, contas ? (contas.get(obj.item) ?? 0) : contarNoInventario(jogador, obj.item));
+  if (obj.tipo === "entregar") return Math.min(obj.qtd, contas ? (contas.get(obj.item) ?? 0) : contarNoInventario(jogador, obj.item));
+  if (obj.tipo === "ter") {
+    const naMochila = contas ? (contas.get(obj.item) ?? 0) : contarNoInventario(jogador, obj.item);
+    return naMochila >= obj.qtd ? obj.qtd : Math.min(obj.qtd, naMochila + ((vestido ?? contarVestido(jogador)).get(obj.item) ?? 0));
+  }
   if (obj.tipo === "noites") return Math.min(obj.qtd, Math.max(0, world.getDay() - (e.d[m.id] ?? world.getDay())));
   return Math.min(obj.qtd, e.c[m.id] ?? 0);
 }
@@ -212,11 +231,14 @@ export function conferir(jogador: Player): void {
     salvar(jogador, e);
   }
   // 1.16.4: o inventário é lido uma vez para todas as missões "ter" abertas (antes, uma vez por missão).
-  let contas: Map<string, number> | undefined;
+  let contas: Map<string, number> | undefined, vestido: Map<string, number> | undefined;
   for (const m of lista) {
     if (m.objetivo.tipo !== "ter" && m.objetivo.tipo !== "noites") continue;
-    if (m.objetivo.tipo === "ter") contas ??= contarTudo(jogador);
-    if (feitoDe(jogador, e, m, contas) >= m.objetivo.qtd) concluir(jogador, m.id);
+    if (m.objetivo.tipo === "ter") {
+      contas ??= contarTudo(jogador);
+      vestido ??= contarVestido(jogador);
+    }
+    if (feitoDe(jogador, e, m, contas, vestido) >= m.objetivo.qtd) concluir(jogador, m.id);
   }
 }
 

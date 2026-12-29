@@ -2,8 +2,9 @@ import { BlockVolume, Dimension, Player, system, world } from "@minecraft/server
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { rng, sementeDe, sementeDoMundo } from "../util/aleatorio.js";
+import { entrouAgora } from "../util/entradas.js";
 import { intervalo } from "../util/perfil.js";
-import { alturaTerreno, areaComSuperficie, dimensaoLua, pedirSuperficie } from "./lua.js";
+import { alturaTerreno, areaComSuperficie, dimensaoLua, NATURAL_LUA, pedirSuperficie, terminarFundo } from "./lua.js";
 import { LUA } from "./oxigenio.js";
 import { VILA_LUA } from "./vila_lua_dados.js";
 
@@ -109,7 +110,8 @@ export function vilaPerto(x: number, z: number, folga: number): boolean {
 }
 
 // ---------- Estado (uma propriedade por lugar) ----------
-type Estado = { e: 0 | 1 | 2; a?: boolean }; // e: 0 nada, 1 feito, 2 cancelado; a: já avisado
+// e: 0 nada, 1 feito, 2 cancelado, 3 em obra (1.64.0: gravado antes de começar; se o mundo fechar no meio, a obra é refeita); a: já avisado
+type Estado = { e: 0 | 1 | 2 | 3; a?: boolean };
 const prop = (s: Sitio) => `cl:sitio_lua:${s.chave}`;
 function ler(s: Sitio): Estado {
   const v = world.getDynamicProperty(prop(s));
@@ -168,11 +170,6 @@ function chao(s: Sitio): number {
   return hs[Math.floor(hs.length / 2)];
 }
 
-// O que o terreno da Lua tem sozinho: o resto (no topo de uma coluna) foi posto por alguém.
-const NATURAL = new Set<string>([
-  "minecraft:air", "cl:solo_lunar", "cl:terra_lunar", "cl:rocha_lunar", "cl:basalto_lunar", "cl:ardosia_lunar", "minecraft:bedrock",
-  "minecraft:barrier", "cl:meteorito", "cl:minerio_cobre_lunar", "cl:minerio_estanho_lunar", "cl:minerio_queijo", "cl:minerio_safira_lunar",
-]);
 /** A área só tem terreno natural no topo (num mundo de antes da 1.55.0 o jogador pode ter construído ali). */
 function* soNatural(dim: Dimension, s: Sitio): Generator<void, boolean, void> {
   for (let cx = Math.floor(s.x1 / 16); cx <= Math.floor(s.x2 / 16); cx++)
@@ -180,7 +177,7 @@ function* soNatural(dim: Dimension, s: Sitio): Generator<void, boolean, void> {
       for (let x = Math.max(s.x1, cx * 16); x <= Math.min(s.x2, cx * 16 + 15); x += 2)
         for (let z = Math.max(s.z1, cz * 16); z <= Math.min(s.z2, cz * 16 + 15); z += 2) {
           const t = dim.getTopmostBlock({ x, z });
-          if (t && !NATURAL.has(t.typeId)) return false;
+          if (t && !NATURAL_LUA.has(t.typeId)) return false;
         }
       yield;
     }
@@ -190,6 +187,7 @@ function* soNatural(dim: Dimension, s: Sitio): Generator<void, boolean, void> {
 function* fazerVila(dim: Dimension, s: Sitio): Generator<void, void, void> {
   const d = VILA_LUA.vilas[s.v];
   const H = chao(s);
+  yield* terminarFundo(dim, s, H - d.centro[1]); // antes da vila: feito depois, enterrava o que ela tem de baixo num morro
   // Chão plano: tira o terreno de cima e preenche embaixo, um chunk de cada vez.
   for (let cx = Math.floor(s.x1 / 16); cx <= Math.floor(s.x2 / 16); cx++)
     for (let cz = Math.floor(s.z1 / 16); cz <= Math.floor(s.z2 / 16); cz++) {
@@ -217,14 +215,15 @@ function* fazerVila(dim: Dimension, s: Sitio): Generator<void, void, void> {
 }
 
 function* fazerRuina(dim: Dimension, s: Sitio): Generator<void, void, void> {
-  VILA_LUA.ruinas[s.v].forEach((p, n) => {
+  for (const [n, p] of VILA_LUA.ruinas[s.v].entries()) {
     const x = s.x + p.x, z = s.z + p.z;
     const H = Math.min(alturaTerreno(x, z), alturaTerreno(x + p.tam[0] - 1, z), alturaTerreno(x, z + p.tam[2] - 1), alturaTerreno(x + p.tam[0] - 1, z + p.tam[2] - 1));
     // As peças altas (16 de altura) ficam meio enterradas; as baixas, um pouco.
     const y = H - (p.tam[1] >= 10 ? 8 : 2);
+    yield* terminarFundo(dim, { x1: x, z1: z, x2: x + p.tam[0] - 1, z2: z + p.tam[2] - 1 }, y);
     world.structureManager.place(`cl:ruina_lua_${s.v}_${n}`, dim, { x, y, z });
-  });
-  yield;
+    yield;
+  }
 }
 
 function construir(dim: Dimension, s: Sitio): void {
@@ -232,10 +231,13 @@ function construir(dim: Dimension, s: Sitio): void {
   system.runJob(
     (function* () {
       try {
-        if (!s.chave.startsWith("teste") && !(yield* soNatural(dim, s))) {
+        const retomada = ler(s).e === 3; // o que há ali é a obra que parou no meio, não uma construção de alguém
+        if (!s.chave.startsWith("teste") && !retomada && !(yield* soNatural(dim, s))) {
           gravar(s, { ...ler(s), e: 2 }); // tem construção de alguém ali: fica sem
           return;
         }
+        gravar(s, { ...ler(s), e: 3 });
+        if (retomada) for (const a of dim.getEntities({ type: "cl:aldeao_lunar" })) if (dentro(s, a.location.x, a.location.z)) a.remove();
         yield* s.tipo === "vila" ? fazerVila(dim, s) : fazerRuina(dim, s);
         gravar(s, { ...ler(s), e: 1 });
         console.warn(`[Pouso Forçado] ${s.tipo === "vila" ? "Vila Lunar" : "Ruínas Lunares"} em ${s.x}, ${s.z}`);
@@ -270,8 +272,13 @@ export function registrarVilaLunar(): void {
         for (const s of sitiosPerto(tipo, x, z)) {
           const c = CFG[tipo];
           const d = Math.hypot(s.x - x, s.z - z);
-          if (d > c.aviso) continue;
-          const est = ler(s);
+          if (d > c.aviso) {
+            entrouAgora(j, s.chave, false);
+            continue;
+          }
+          let est = ler(s);
+          // 1.64.0: a obra parou no meio (o mundo fechou) e já há alguém dentro: fica como está, para não apagar o que é do jogador.
+          if (est.e === 3 && construindo !== s.chave && dentro(s, x, z, 6)) gravar(s, (est = { ...est, e: 1 }));
           if (est.e === 0 && construindo !== s.chave && dentro(s, x, z, 6)) {
             // pisou na área antes de ela existir: fica sem (não apaga o que o jogador fez)
             gravar(s, { ...est, e: 2 });
@@ -283,15 +290,16 @@ export function registrarVilaLunar(): void {
             avisar(j, s);
             gravar(s, { ...est, a: true });
           }
-          if (est.e === 0 && d <= c.preparar && d < dAlvo) {
+          if ((est.e === 0 || (est.e === 3 && construindo !== s.chave)) && d <= c.preparar && d < dAlvo) {
             alvo = s;
             dAlvo = d;
           }
-          if (est.e === 1 && d <= c.perto) {
+          // 1.64.0: cada chegada conta para a missão (o lugar visto antes de a missão abrir nunca contava); o aviso, só na primeira.
+          if (entrouAgora(j, s.chave, est.e === 1 && d <= c.perto)) {
+            registrarAcao(j, s.tipo === "vila" ? "vila_lua" : "ruinas_lua");
             const marca = `cl:viu_${s.chave}`;
             if (j.getDynamicProperty(marca) !== true) {
               j.setDynamicProperty(marca, true);
-              registrarAcao(j, s.tipo === "vila" ? "vila_lua" : "ruinas_lua");
               if (s.tipo === "vila") aviso(j, "cl.gc.vila_chegou", 6);
             }
           }

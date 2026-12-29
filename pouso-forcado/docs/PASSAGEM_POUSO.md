@@ -497,11 +497,14 @@ Estado: pronto. **[NÃO VERIFICADO]** dirigir aeronaves e voar de jetpack no cel
 ### 7.11 Lua (Galacticraft 5)
 
 - **Dimensão** `cl:lua`: `scripts/galacticraft/lua.ts` (`registrarDimensaoLua`, `alturaTerreno`, `pedirArea`). O terreno é feito por script, um chunk por vez. Chunk pronto = rocha-mãe em (x0, 0, z0). Testes: `lua`, `lua_voo`.
-- **Foguete:** `foguete.ts`. Tanque de 1.000 mB; sair da Terra gasta tudo, sair da Lua gasta 70%. Fica de pé só no meio da plataforma 3×3. Se o jogo fechar na viagem, o foguete volta ao inventário (`cl:viagem`). Testes: `compressor`, `viagem`.
+- **Foguete:** `foguete.ts`. Tanque de 1.000 mB; sair da Terra gasta tudo, sair da Lua gasta 70%. Fica de pé só no meio da plataforma 3×3. Se o jogo fechar na viagem, o foguete volta ao inventário (`cl:viagem`, com o combustível que ainda tinha). Desde a 1.64.0, o foguete em viagem leva a marca `cl:viajante` (o id de quem viaja; `emUso` em `maquinas.ts`): ninguém mais o lança, recolhe ou abastece, e o que sobra de uma viagem interrompida some. Se o destino não carregar em 60 s, a viagem é desfeita e o foguete volta com o tanque de antes. Testes: `compressor`, `viagem`, `foguete_regras`.
 - **Oxigênio:** `oxigenio.ts`. Tanques de 900, 1.800 e 2.700; gasta 1 a cada 9 ticks; precisa de máscara, equipamento e tanque; sem ar, 2 de dano a cada 100 ticks. Gravidade é imitada com Super Pulo III e Queda Lenta.
-- **Máquinas:** `maquinas.ts` (Compressor, Fabricador de Circuitos, Bancada da NASA, Carregador de Combustível, Coletor, Compressor e Distribuidor de Oxigênio). `PECAS_FOGUETE` está em `scripts/galacticraft/maquinas.ts:258`. Dados: `cl:queima:*`, `cl:o2:*`, `cl:comb:*`, `cl:raio:*`.
-- **Base lunar e chefe:** `base.ts` (`lerBase`). Fica a 160–240 blocos do primeiro pouso; a Bússola do Avião aponta. Masmorra em y=26; o Esqueleto Evoluído Gigante (150 de vida) solta a chave; o Baú do Tesouro dá o **Núcleo de Salto**. Dados: `cl:base_lua`, `cl:masmorra_lua:*`, `cl:viu_base`. Teste: `base`.
-- **Vila e ruínas:** `vila.ts`. Vila por 34×34 chunks (até 10 aldeões), ruína por 32×32. Trocas em `BP/trading/`. Dados: `cl:sitio_lua:*`, `cl:viu_*`. Teste: `lua_vila`.
+- **Máquinas:** `maquinas.ts` (Compressor, Fabricador de Circuitos, Bancada da NASA, Carregador de Combustível, Coletor, Compressor e Distribuidor de Oxigênio). `PECAS_FOGUETE` está em `scripts/galacticraft/maquinas.ts`. Dados: `cl:queima:*`, `cl:o2:*`, `cl:comb:*`, `cl:raio:*`.
+- **Base lunar e chefe:** `base.ts` (`lerBase`). Fica a 160–240 blocos do primeiro pouso; a Bússola do Avião aponta. Masmorra em y=26; o Esqueleto Evoluído Gigante (150 de vida) solta a chave; o Baú do Tesouro dá o **Núcleo de Salto**. Dados: `cl:base_lua`, `cl:masmorra_lua:*`, `cl:viu_base`. Testes: `base`, `base_regras`.
+  - Desde a 1.64.0: o Baú do Tesouro é **inquebrável** (no mod a dureza é 100.000). Na Base da história ele volta, fechado, enquanto o Núcleo não saiu (`nucleo: true` em `cl:base_lua`). Núcleo e chave não somem no chão. Chave perdida: outra aparece ao entrar na sala do chefe vencido (no mod o próprio chefe volta depois de 15 minutos). O dono de cada chefe é a masmorra mais perto dele. No Pacífico o jogo recusa o chefe: a sala avisa.
+- **Vila e ruínas:** `vila.ts`. Vila por 34×34 chunks (até 10 aldeões), ruína por 32×32. Trocas em `BP/trading/`. Dados: `cl:sitio_lua:*` (`e`: 0 nada, 1 feito, 2 cancelado, 3 em obra), `cl:viu_*`. Teste: `lua_vila`.
+- **Monstros:** o que o jogo faz nascer em `cl:lua` vira o evoluído (`lua.ts`). O jogo **não conta** no limite dele monstro posto por script: por isso o limite próprio de 10 evoluídos num raio de 72 blocos (`LOTACAO`). Sem ele, eram 200 vivos em 3 minutos. Testes: `lua_monstros`.
+- **Chegar a um lugar** (base, vila, ruína) conta para a missão a cada entrada (`util/entradas.ts`); `cl:viu_*` só cuida do aviso da primeira vez.
 - Estado: pronto. No jogo: vila, monstros, chefe e céu vistos pela vitrine; o céu perto do horizonte (corrigido na 1.63.3) **ainda não [NÃO VERIFICADO]**. A viagem normal, jogando do zero, também **[NÃO VERIFICADO]**.
 
 ### 7.12 Criaturas
@@ -705,7 +708,7 @@ Chave `cl:<tipo>:<dimensão>:x,y,z`, por `scripts/util/dados.ts`. Textos grandes
 | Robô Minerador | `dono`, `prog`, `ferr`, `comb`, `av` | `utilidades/robo.ts` | dono, programa, ferramenta, combustível e se é o avançado |
 | Robit | `mk_dono`, `mk_casa`, `mk_segue`, `mk_pega`, `mk_e` | `maquinas/mekanism_robit.ts` | dono, onde nasceu, se segue, se pega itens e a energia |
 | Aeronaves | `caldeira` | `utilidades/aeronaves.ts` | combustível e o que está queimando |
-| Foguete | `comb` | `galacticraft/foguete.ts` | combustível em mB |
+| Foguete | `comb`, `viajante` | `galacticraft/foguete.ts` | combustível em mB; o id de quem está viajando nele (só durante a viagem) |
 | Animais | `cruzou`, `ordenha` | `jogador/fome.ts`, `maquinas/mfr.ts` | tick do último cruzamento e da última ordenha |
 | Faraó | `chamou_tempestade` | `mundo/farao.ts` | só chama a tempestade uma vez |
 | Projéteis | `dano_extra`, `item` | `tinkers/extras_tc.ts`, `tinkers/armas.ts` | dano a mais da flecha; qual shuriken ou bola foi jogada |

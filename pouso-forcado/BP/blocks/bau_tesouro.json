@@ -43,12 +43,8 @@
           "render_method": "opaque"
         }
       },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 30
-      },
-      "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 1200
-      },
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
       "minecraft:map_color": "#c9ced3",
       "minecraft:loot": "loot_tables/cl/vazio.json",
       "cl:bau_tesouro": {},

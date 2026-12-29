@@ -112,6 +112,17 @@ export function tipoDoMundo(): "plano" | "normal" | undefined {
 // pronto = nada a fazer (já marcado ou não é mundo plano); decorado = trabalho feito; esperar = área ainda não carregada
 type Resultado = "pronto" | "decorado" | "esperar";
 
+/**
+ * 1.64.0: o chão em volta de (x, z) já é o definitivo? O foguete que volta da Lua espera por isso: uma duna ou um morro posto
+ * depois cobria o foguete pousado. Fora do mapa pronto, sempre: ali o relevo é do jogo.
+ */
+export function relevoPronto(x: number, z: number): boolean {
+  if (!chunkDaNave() || tipoDoMundo() !== "plano") return true;
+  const cx = Math.floor(x / 16), cz = Math.floor(z / 16);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (!vistos.has(`${cx + dx},${cz + dz}`)) return false;
+  return true;
+}
+
 /** A área da peça está toda em planície (sem duna)? */
 function areaPlana(x: number, z: number, tamanho: number, semente: number, nave: { x: number; z: number }): boolean {
   const m = Math.floor(tamanho / 2);
@@ -261,6 +272,7 @@ const OFFSETS: ReadonlyArray<[number, number]> = (() => {
 const ID_AREA = "cl_relevo";
 let area: { alvo: string; criadaEm: number; pronta: boolean } | undefined;
 let limpouAreas = false;
+let vez = 0; // 1.64.0: quem é olhado primeiro neste ciclo
 
 function fecharArea(): void {
   area = undefined;
@@ -319,8 +331,11 @@ export function registrarRelevo(): void {
     // A área atual já serviu (o chunk-alvo ficou pronto) ou demorou demais: fecha.
     if (area && (vistos.has(area.alvo) || system.currentTick - area.criadaEm > RELEVO.areaEsperaTicks)) fecharArea();
 
-    for (const jogador of world.getPlayers()) {
-      if (jogador.dimension.id !== "minecraft:overworld") continue;
+    // 1.64.0: cada ciclo começa por um jogador diferente. Começava sempre pelo mesmo, e enquanto ele andava os outros viam só o plano.
+    const jogadores = world.getPlayers().filter((j) => j.dimension.id === "minecraft:overworld");
+    vez++;
+    for (let k = 0; k < jogadores.length; k++) {
+      const jogador = jogadores[(vez + k) % jogadores.length];
       const l = jogador.location;
       const pcx = Math.floor(l.x / 16), pcz = Math.floor(l.z / 16);
       // 1.16.4: com tudo em volta já pronto e o jogador no mesmo chunk, não precisa olhar os 625 chunks de novo.

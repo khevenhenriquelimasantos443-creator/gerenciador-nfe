@@ -17,14 +17,17 @@ export default {
   fase: 27,
   mod: "Galacticraft",
   itens: [
-    { id: "nucleo_salto", pt: "Núcleo de Salto", en: "Jump Core", icone: "nucleo:#c08cff", pilha: 1, mod: "Pouso Forçado" },
-    { id: "chave_masmorra", pt: "Chave da Masmorra Tier 1", en: "Tier 1 Dungeon Key", icone: "chave:#f2c94c", pilha: 1 },
+    // 1.64.0: o Núcleo é único no mundo e a chave é uma por masmorra: no chão, nenhum dos dois some depois de 5 minutos.
+    { id: "nucleo_salto", pt: "Núcleo de Salto", en: "Jump Core", icone: "nucleo:#c08cff", pilha: 1, mod: "Pouso Forçado", comp: { "minecraft:should_despawn": false } },
+    { id: "chave_masmorra", pt: "Chave da Masmorra Tier 1", en: "Tier 1 Dungeon Key", icone: "chave:#f2c94c", pilha: 1, comp: { "minecraft:should_despawn": false } },
   ],
   blocos: [
     { id: "tijolo_lunar", pt: "Tijolo da Masmorra Lunar", en: "Moon Dungeon Brick", tipo: "cubo", cor: "#5c6066", padrao: "tijolos", dureza: 4, resistencia: 40 },
     {
       id: "bau_tesouro", pt: "Baú do Tesouro", en: "Treasure Chest", tipo: "maquina", luz: "amarelo", glifo: "caixa", comp: "cl:bau_tesouro", dureza: 30, resistencia: 1200,
       estados: { "cl:aberto": [false, true] }, loot: "loot_tables/cl/vazio.json",
+      // 1.64.0: inquebrável, como no Galacticraft (dureza 100.000): quebrado, ele não soltava nada e o Núcleo de Salto sumia.
+      extra: { "minecraft:destructible_by_mining": false, "minecraft:destructible_by_explosion": false },
     },
     {
       id: "distribuidor_oxigenio", pt: "Distribuidor de Bolha de Oxigênio", en: "Oxygen Bubble Distributor", tipo: "maquina", luz: "ciano", glifo: "circulo",
@@ -50,6 +53,8 @@ export default {
     "cl.gc.bau_trancado": ["Trancado. A Chave da Masmorra está com o guardião desta sala.", "Locked. The guardian of this room holds the Dungeon Key."],
     "cl.gc.bau_aberto": ["O Baú do Tesouro abriu:", "The Treasure Chest opened:"],
     "cl.gc.bau_aberto_2": ["o Núcleo de Salto!", "the Jump Core!"],
+    "cl.gc.chave_de_novo": ["A chave do guardião se perdeu: há outra no meio da sala.", "The guardian's key was lost: there is another one in the middle of the room."],
+    "cl.gc.chefe_pacifico": ["§eO guardião não aparece na dificuldade Pacífico. Mude para Fácil ou mais nas configurações do mundo.", "§eThe guardian does not appear on Peaceful. Switch to Easy or higher in the world settings."],
     "cl.gc.bau_vazio": ["O Baú do Tesouro já foi aberto.", "The Treasure Chest has already been opened."],
     "cl.gc.arremessado": ["O guardião te agarrou e te jogou longe!", "The guardian grabbed you and threw you away!"],
     "cl.nave.sistema.salto": ["Bobina de Salto", "Jump Coil"],

@@ -3451,8 +3451,16 @@ teste("lua_vila", 1900, (t) => {
   for (const [n, a, c] of [["t_vila", [X + 20, Z - 70], [X + 160, Z + 70]], ["t_ruina", [X - 110, Z - 40], [X - 20, Z + 50]], ["t_masm", [X - 445, Z - 8], [X - 428, Z + 8]]])
     try { lua.runCommand(`tickingarea add ${a[0]} 0 ${a[1]} ${c[0]} 0 ${c[1]} ${n} true`); } catch (e) { log(`lua_vila: ${n} ${e}`); }
   j.teleport({ x: X, y: 110, z: Z }, { dimension: lua });
-  let aldeoes = 0, estanho = 0, baus = 0;
+  let aldeoes = 0, estanho = 0, baus = 0, velhos = [];
+  // 1.64.0: como se o jogo tivesse fechado no meio da obra (e: 3, com aldeões já postos): ela recomeça sem deixar os de antes.
+  t.runAfterDelay(35, () => espiar(`world.setDynamicProperty("cl:sitio_lua:teste_vila", '{"e":3,"a":true}')`));
+  t.runAfterDelay(38, () => { velhos = [0, 2].map((k) => { try { return lua.spawnEntity("cl:aldeao_lunar", { x: X + 90 + k, y: 100, z: Z + 6 }); } catch (e) { log(`lua_vila: aldeão ${e}`); } }).filter(Boolean); });
   t.runAfterDelay(40, () => j.runCommand("scriptevent cl:teste_vila vila 0 90"));
+  let obra, sobraram;
+  t.runAfterDelay(630, () => {
+    sobraram = velhos.filter((e) => e.isValid).length;
+    espiar(`world.getDynamicProperty("cl:sitio_lua:teste_vila")`).then((v) => (obra = v));
+  });
   t.runAfterDelay(640, () => {
     aldeoes = lua.getEntities({ type: "cl:aldeao_lunar", location: { x: X + 90, y: 80, z: Z }, maxDistance: 120 }).length;
     for (let x = X + 80; x <= X + 100; x++) for (let z = Z - 10; z <= Z + 10; z++) {
@@ -3484,7 +3492,9 @@ teste("lua_vila", 1900, (t) => {
     try { bau = lua.getBlock({ x: bx - 41, y: 27, z: bz }); } catch {}
     log(`lua_vila: baú do tesouro=${bau?.typeId} ${bau?.permutation.getState("minecraft:cardinal_direction")}`);
     for (const n of ["t_vila", "t_ruina", "t_masm"]) try { lua.runCommand(`tickingarea remove ${n}`); } catch {}
-    t.assert(aldeoes >= 2, `só ${aldeoes} aldeões lunares na vila`);
+    log(`lua_vila: obra retomada: ${obra}, aldeões de antes=${velhos.length}, ficaram=${sobraram}`);
+    t.assert(velhos.length === 2 && sobraram === 0 && JSON.parse(obra).e === 1, `obra retomada: ${obra}, ficaram ${sobraram} de ${velhos.length} aldeões`);
+    t.assert(aldeoes >= 2 && aldeoes <= 10, `${aldeoes} aldeões lunares na vila`);
     t.assert(estanho >= 4, "sem a Decoração de Estanho no centro da vila");
     t.assert(baus >= 1, "ruínas sem baú");
     t.assert(bau?.typeId === "cl:bau_tesouro" && bau.permutation.getState("minecraft:cardinal_direction") === "east", "masmorra girada sem o baú do tesouro no lugar");
@@ -5858,5 +5868,306 @@ teste("bancada_cheia", 700, async (t) => {
   t.assert(`${r.jet}` === "0,1,120" && `${r.bateria}` === "0,1,3", `hidrogênio e carga: ${r.jet} / ${r.bateria}`);
   t.assert(JSON.stringify(r.pequena) === "[[true,1,0],[true,1,0],[false,0,1]]", `grade 2×2: ${JSON.stringify(r.pequena)}`);
   t.assert(`${r.nada}` === "false,false,false,false" && !r.mudou, `passou o conteúdo sem fabricar: ${r.nada} ${r.mudou}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0, Fase 6: veículos, Lua, mobs e mundo ----------
+// Um foguete em viagem é de uma pessoa só, e uma viagem interrompida não deixa dois foguetes nem perde o combustível.
+teste("foguete_regras", 700, async (t) => {
+  for (let x = 2; x <= 4; x++) for (let z = 2; z <= 4; z++) t.setBlockType("cl:plataforma_lancamento", { x, y: 1, z });
+  const dim = t.getDimension(), a = robo(t, { x: 6, y: 2, z: 3 }), b = t.spawnSimulatedPlayer({ x: 0, y: 2, z: 3 }, "Outro", GameMode.Survival), r = {};
+  const F = "cl:foguete", ITEM = "cl:foguete_t1", meio = t.worldLocation({ x: 3.5, y: 1.2, z: 3.5 }), achar = () => dim.getEntities({ type: F, location: meio, maxDistance: 8 });
+  const inv = (j) => j.getComponent("minecraft:inventory").container, prop = (e, k) => espiar(`world.getEntity("${e.id}").getDynamicProperty("${k}") ?? null`);
+  inv(a).setItem(0, new ItemStack(ITEM, 1));
+  await t.idle(20);
+  a.useItemInSlotOnBlock(0, { x: 3, y: 1, z: 3 }, Direction.Up);
+  await t.idle(10);
+  a.runCommand("scriptevent cl:teste_foguete");
+  await t.idle(5);
+  const [f] = achar();
+  r.marca = (await prop(f, "cl:viajante")) === a.id;
+  b.runCommand("scriptevent cl:teste_foguete");
+  await t.idle(5);
+  r.outro = await prop(b, "cl:viagem"); // o segundo jogador não entra na viagem
+  t.removeSimulatedPlayer(a); // sai do jogo na contagem
+  await t.idle(5);
+  r.sobrou = achar().length;
+  // Quem volta recebe o foguete com o combustível que ele ainda tinha, uma vez só.
+  await espiar(`(j.setDynamicProperty("cl:viagem", 640), M["galacticraft/foguete"].retomar(j), M["galacticraft/foguete"].retomar(j), 1)`, b);
+  let slot = 0; // o Diário entrou antes
+  while (slot < 9 && inv(b).getItem(slot)?.typeId !== ITEM) slot++;
+  r.voltou = [quantos(b, ITEM), await espiar(`j.getComponent("minecraft:inventory").container.getItem(${slot})?.getDynamicProperty("cl:comb") ?? null`, b), await prop(b, "cl:viagem")];
+  b.useItemInSlotOnBlock(slot, { x: 3, y: 1, z: 3 }, Direction.Up);
+  await t.idle(10);
+  const [g] = achar();
+  r.posto = [achar().length, await prop(g, "cl:comb"), quantos(b, ITEM)];
+  // Um foguete de uma viagem que não existe mais some quando o chunk dele carrega; o comum fica.
+  const c = { x: Math.floor(meio.x), y: Math.floor(meio.y), z: Math.floor(meio.z) }, cubo = [{ x: c.x - 1, y: c.y, z: c.z - 1 }, { x: c.x + 1, y: c.y + 3, z: c.z + 1 }];
+  r.carregou = [];
+  for (const marca of [`"ninguem"`, "undefined"]) {
+    await espiar(`(world.getEntity("${achar()[0].id}").setDynamicProperty("cl:viajante", ${marca}), 1)`);
+    world.structureManager.delete("teste:foguete");
+    world.structureManager.createFromWorld("teste:foguete", dim, ...cubo, { includeBlocks: false, includeEntities: true });
+    achar().forEach((e) => e.remove());
+    await t.idle(2);
+    world.structureManager.place("teste:foguete", dim, cubo[0]);
+    await t.idle(5);
+    r.carregou.push(achar().length);
+    if (!achar().length) dim.spawnEntity(F, meio);
+  }
+  world.structureManager.delete("teste:foguete");
+  achar().forEach((e) => e.remove());
+  // O Carregador passa por um foguete cheio e por um em viagem e abastece o que falta.
+  const L = { x: 5, y: 2, z: 3 };
+  t.setBlockType("cl:plataforma_lancamento", { x: 5, y: 2, z: 4 });
+  t.setBlockType("cl:bateria", { x: 6, y: 2, z: 3 });
+  t.getBlock({ x: 6, y: 2, z: 3 }).setPermutation(BlockPermutation.resolve("cl:bateria", { "cl:carga": 15 }));
+  t.setBlockType("cl:carregador_combustivel", L);
+  await espiar(porDado(t, "comb", L, 5000));
+  const fogs = [2.4, 1.6, 0.8].map((z) => dim.spawnEntity(F, t.worldLocation({ x: 5.5, y: 2, z })));
+  await espiar(`(world.getEntity("${fogs[0].id}").setDynamicProperty("cl:comb", 1000), world.getEntity("${fogs[1].id}").setDynamicProperty("cl:viajante", j.id), 1)`, b);
+  await t.idle(130);
+  r.tanques = [];
+  for (const x of fogs) r.tanques.push(await prop(x, "cl:comb"));
+  fogs.forEach((x) => x.remove());
+  log(`foguete_regras: ${JSON.stringify(r)}`);
+  t.assert(r.marca && r.outro === null, `dois jogadores no mesmo foguete: ${JSON.stringify(r)}`);
+  t.assert(r.sobrou === 0, "o foguete de quem saiu ficou na plataforma");
+  t.assert(`${r.voltou}` === "1,640,", `foguete devolvido: ${r.voltou}`);
+  t.assert(`${r.posto}` === "1,640,0", `foguete posto de novo: ${r.posto}`);
+  t.assert(`${r.carregou}` === "0,1", `foguete carregado com e sem a marca: ${r.carregou}`);
+  t.assert(r.tanques[0] === 1000 && r.tanques[1] === null && r.tanques[2] >= 200, `Carregador de Combustível: ${r.tanques}`);
+  t.succeed();
+});
+
+// A Base da história não tem beco sem saída: o Baú do Tesouro não quebra e volta, a chave perdida volta, um chefe só.
+teste("base_regras", 2200, async (t) => {
+  const j = robo(t, { x: 3, y: 2, z: 3 }), lua = world.getDimension("cl:lua"), sobre = world.getDimension("overworld"), inv = j.getComponent("minecraft:inventory").container, r = {};
+  const cx = 1006, cz = 0, BAU = { x: cx, y: 27, z: cz + 41 }, CHAVE = "cl:chave_masmorra", ir = (x, y, z) => j.teleport({ x: cx + x + 0.5, y, z: cz + z + 0.5 }, { dimension: lua });
+  const base = () => espiar(`JSON.parse(world.getDynamicProperty("cl:base_lua"))`), feitas = () => espiar(`M["missoes/progresso"].lerEstado(j).f`, j);
+  const chefes = () => lua.getEntities({ type: "cl:esqueleto_chefe" }), chaves = () => lua.getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("item").itemStack.typeId === CHAVE);
+  const bau = () => { const b = lua.getBlock(BAU); return `${b?.typeId.replace("cl:", "")} ${b?.permutation.getState("cl:aberto")}`; };
+  lua.runCommand("tickingarea add 940 0 -60 1060 0 80 lua_regras true");
+  sobre.runCommand("difficulty normal");
+  j.addEffect("resistance", 20000, { amplifier: 255 });
+  j.teleport({ x: 1000.5, y: 120, z: 0.5 }, { dimension: lua });
+  await t.idle(200);
+  // Já tinha visto a base antes de a missão abrir.
+  await espiar(`(j.setDynamicProperty("cl:viu_base", true), j.setDynamicProperty("cl:missoes", JSON.stringify({ v: 2, f: ["gc_lancar"], pl: [], c: {}, d: {}, e: [] })), 1)`, j);
+  j.runCommand("scriptevent cl:teste_base");
+  for (let k = 0; k < 40 && !(await base()).feita; k++) await t.idle(20);
+  await t.idle(45);
+  r.chegou = (await feitas()).includes("gc_base");
+  // O baú: picareta e explosão não quebram; tirado por comando, volta fechado.
+  ir(0, 27, 38);
+  await t.idle(5);
+  inv.setItem(0, new ItemStack("minecraft:netherite_pickaxe", 1));
+  j.selectedSlotIndex = 0;
+  j.breakBlock(t.relativeBlockLocation(BAU), Direction.North);
+  await t.idle(60);
+  j.stopBreakingBlock();
+  ir(0, 27, 0);
+  await t.idle(2);
+  lua.createExplosion({ x: BAU.x + 0.5, y: BAU.y + 0.5, z: BAU.z - 0.5 }, 4, { breaksBlocks: true });
+  await t.idle(1);
+  r.inteiro = bau();
+  lua.runCommand(`setblock ${BAU.x} ${BAU.y} ${BAU.z} air`);
+  await t.idle(45);
+  r.voltou = bau();
+  // Mundo de antes: chefe vencido e a chave perdida. Ela aparece ao entrar na sala, e uma vez só.
+  chefes().forEach((e) => e.remove());
+  await t.idle(5);
+  await espiar(`(world.setDynamicProperty("cl:base_lua", JSON.stringify({ ...JSON.parse(world.getDynamicProperty("cl:base_lua")), chefe: true })), 1)`);
+  const total = () => chaves().reduce((n, e) => n + e.getComponent("item").itemStack.amount, 0) + quantos(j, CHAVE);
+  const sala = async (n = 45) => { ir(0, 27, 34); await t.idle(n); };
+  const fora = async () => { ir(0, 27, 0); await t.idle(25); };
+  await sala();
+  r.chave = [total()];
+  chaves().forEach((e) => e.remove());
+  for (let k = 0; k < inv.size; k++) if (inv.getItem(k)?.typeId === CHAVE) inv.setItem(k, undefined);
+  await fora();
+  await sala();
+  r.chave.push(total());
+  // No Pacífico o chefe não nasce e a sala não fica marcada; na dificuldade normal ele acorda.
+  await fora();
+  await espiar(`(world.setDynamicProperty("cl:base_lua", JSON.stringify({ ...JSON.parse(world.getDynamicProperty("cl:base_lua")), chefe: undefined, salas: [] })), 1)`);
+  sobre.runCommand("difficulty peaceful");
+  await sala(60);
+  ir(30, 27, 0); // sala de monstros
+  await t.idle(45);
+  const b1 = await base();
+  r.pacifico = [chefes().length, b1.chefe ?? null, b1.salas.length];
+  sobre.runCommand("difficulty normal");
+  await fora();
+  await sala(65);
+  r.chefe = [chefes().length];
+  // O chefe levado para o corredor continua sendo o chefe da sala.
+  await fora();
+  chefes()[0]?.teleport({ x: cx + 0.5, y: 27, z: cz + 16.5 });
+  await sala(65);
+  r.chefe.push(chefes().length);
+  await espiar(`(j.setDynamicProperty("cl:missoes", JSON.stringify({ v: 2, f: ["gc_base", "gc_chefe"], pl: [], c: {}, d: {}, e: [] })), 1)`, j);
+  chefes()[0]?.kill();
+  await t.idle(30);
+  r.morto = [total(), (await base()).chefe, await espiar(`M["missoes/progresso"].lerEstado(j).c.gc_chefes ?? 0`, j)];
+  // Um segundo chefe (mundo de antes) não dá outra chave nem conta de novo.
+  const dois = lua.spawnEntity("cl:esqueleto_chefe", { x: cx + 0.5, y: 27, z: cz + 36.5 });
+  await t.idle(30);
+  dois.kill();
+  await t.idle(30);
+  r.morto.push(total(), await espiar(`M["missoes/progresso"].lerEstado(j).c.gc_chefes ?? 0`, j));
+  // Aberto, o baú guarda que o Núcleo saiu; daí em diante ele não volta mais.
+  chaves().forEach((e) => e.remove());
+  for (let k = 0; k < inv.size; k++) inv.setItem(k, undefined);
+  inv.setItem(0, new ItemStack(CHAVE, 1));
+  j.teleport({ x: cx + 0.5, y: 27, z: cz + 39.5 }, { dimension: lua, facingLocation: { x: BAU.x + 0.5, y: BAU.y + 0.5, z: BAU.z + 0.5 } });
+  await t.idle(20);
+  j.interactWithBlock(t.relativeBlockLocation(BAU), Direction.North);
+  await t.idle(20);
+  r.aberto = [quantos(j, "cl:nucleo_salto"), bau(), (await base()).nucleo ?? null];
+  lua.runCommand(`setblock ${BAU.x} ${BAU.y} ${BAU.z} air`);
+  await t.idle(45);
+  r.depois = bau();
+  lua.runCommand("tickingarea remove lua_regras");
+  j.teleport({ x: 3, y: 47, z: 3 }, { dimension: sobre });
+  log(`base_regras: ${JSON.stringify(r)}`);
+  t.assert(r.chegou, "chegar de novo à Base não contou para a missão");
+  t.assert(r.inteiro === "bau_tesouro false" && r.voltou === "bau_tesouro false", `Baú do Tesouro: ${r.inteiro} / tirado por comando: ${r.voltou}`);
+  t.assert(`${r.chave}` === "1,0", `chave perdida: ${r.chave}`);
+  t.assert(`${r.pacifico}` === "0,,0", `Pacífico: ${r.pacifico}`);
+  t.assert(`${r.chefe}` === "1,1", `chefes vivos: ${r.chefe}`);
+  t.assert(`${r.morto}` === "1,true,1,1,1", `chave, vencido e missão depois do 1º e do 2º chefe: ${r.morto}`);
+  t.assert(`${r.aberto}` === "1,bau_tesouro true,true" && r.depois === "minecraft:air undefined", `baú aberto: ${r.aberto} / depois: ${r.depois}`);
+  t.succeed();
+});
+
+// O jogo não conta os monstros postos por script: na Lua passavam de 200 em 3 minutos. E meteoro não cai em construção.
+teste("lua_monstros", 3400, async (t) => {
+  const lua = world.getDimension("cl:lua"), sobre = world.getDimension("overworld"), j = t.spawnSimulatedPlayer({ x: 3, y: 2, z: 3 }, "Astro", GameMode.Creative), r = { vivos: [] };
+  lua.runCommand("tickingarea add circle 2000 0 2000 4 lua_monstros true");
+  j.teleport({ x: 2000.5, y: 100, z: 2000.5 }, { dimension: lua });
+  for (const c of ["difficulty normal", "gamerule domobspawning true", "gamerule dodaylightcycle false", "time set midnight"]) sobre.runCommand(c);
+  let nasceram = 0;
+  const o = world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.isValid && entity.dimension.id === "cl:lua" && /_evoluid/.test(entity.typeId)) nasceram++; });
+  for (let k = 0; k < 12; k++) { await t.idle(200); r.vivos.push(lua.getEntities({ families: ["evoluido"] }).length); }
+  world.afterEvents.entitySpawn.unsubscribe(o);
+  r.nasceram = nasceram;
+  const lugar = () => espiar(`M["galacticraft/lua"].lugarDoMeteoro(world.getDimension("cl:lua"), 2000, 2000) ?? null`);
+  r.natural = 0;
+  for (let k = 0; k < 10; k++) if (await lugar()) r.natural++;
+  for (let x = -18; x <= 18; x += 6) for (let z = -18; z <= 18; z += 6) { const c = lua.getTopmostBlock({ x: 2000 + x, z: 2000 + z }); c?.above()?.setType("minecraft:oak_planks"); }
+  r.construido = 0;
+  for (let k = 0; k < 10; k++) if (await lugar()) r.construido++;
+  sobre.runCommand("gamerule dodaylightcycle true");
+  lua.runCommand("tickingarea remove lua_monstros");
+  log(`lua_monstros: ${JSON.stringify(r)}`);
+  t.assert(Math.max(...r.vivos) <= 20, `monstros vivos na Lua: ${r.vivos}`);
+  t.assert(Math.max(...r.vivos) >= 3 && nasceram > 3, `quase não nasceu monstro na Lua: ${r.vivos}`);
+  t.assert(r.natural >= 5 && r.construido === 0, `lugar para o meteoro: ${r.natural}/10 no natural, ${r.construido}/10 na construção`);
+  t.succeed();
+});
+
+// Trocar o jetpack por outro igual no ar: cada um fica com a carga dele.
+teste("jetpack_troca", 300, async (t) => {
+  const j = robo(t, { x: 3.5, y: 2, z: 3.5 }), corpo = j.getComponent("equippable"), r = {}, J = "cl:jetpack_ferro";
+  const vestir = (rf) => espiar(`(()=>{const i=new mc.ItemStack("${J}",1);M["maquinas/enderio9"].definirCarga(i,${rf});j.getComponent("minecraft:equippable").setEquipment("Chest",i)})()`, j);
+  const carga = () => espiar(`M["maquinas/enderio9"].cargaItem(j.getComponent("minecraft:equippable").getEquipment("Chest"))`, j);
+  await vestir(700000);
+  await t.idle(25);
+  j.runCommand("scriptevent cl:teste_jetpack voar 90");
+  await t.idle(30);
+  const cheio = corpo.getEquipment(EquipmentSlot.Chest);
+  r.cheio = await carga();
+  await vestir(60000);
+  await t.idle(45);
+  r.fraco = await carga();
+  corpo.setEquipment(EquipmentSlot.Chest, cheio);
+  await t.idle(45);
+  r.volta = await carga();
+  // Carregado no carregador com ele vestido e parado: vale a carga nova.
+  await vestir(500000);
+  await t.idle(45);
+  r.novo = await carga();
+  log(`jetpack_troca: ${JSON.stringify(r)}`);
+  t.assert(r.cheio > 650000 && r.cheio < 700000, `carga do cheio voando: ${r.cheio}`);
+  t.assert(r.fraco < 60000 && r.fraco > 50000, `o fraco, posto no ar, ficou com ${r.fraco} de 60.000`);
+  t.assert(r.volta <= r.cheio && r.volta > r.cheio - 12000, `o cheio voltou com ${r.volta} de ${r.cheio}`);
+  t.assert(r.novo <= 500000 && r.novo > 488000, `carga nova: ${r.novo}`);
+  t.succeed();
+});
+
+// A aeronave gasta o combustível que o mod diz (até a 1.63.3, 20 vezes menos), e o balde da lava volta uma vez só.
+teste("aeronave_combustivel", 900, async (t) => {
+  const j = robo(t, { x: 1.5, y: 2, z: 1.5 }), inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), r = {}, LAVA = "minecraft:lava_bucket", BALDE = "minecraft:bucket", Q = "cl:quadricoptero";
+  const nave = () => dim.getEntities({ type: Q, location: t.worldLocation({ x: 5.5, y: 3, z: 5.5 }), maxDistance: 60 })[0], caldeira = (e) => espiar(`JSON.parse(world.getEntity("${e.id}").getDynamicProperty("cl:caldeira"))`);
+  const por = async () => { j.teleport(t.worldLocation({ x: 2.5, y: 2, z: 2.5 })); await t.idle(10); inv.setItem(0, new ItemStack(Q, 1)); j.selectedSlotIndex = 0; j.lookAtBlock({ x: 5, y: 1, z: 5 }); j.useItemInSlotOnBlock(0, { x: 5, y: 1, z: 5 }, Direction.Up); await t.idle(15); return nave(); };
+  const abastecer = async (e, item, n = 1) => { inv.setItem(0, new ItemStack(item, n)); j.selectedSlotIndex = 0; await t.idle(1); await espiar(`(M["utilidades/aeronaves"].abastecer(j, world.getEntity("${e.id}"), j.getComponent("minecraft:inventory").container.getItem(0)), 1)`, j); };
+  const recolher = async (e) => { for (let k = 0; k < 3; k++) { j.teleport({ x: e.location.x - 1.5, y: e.location.y, z: e.location.z }, { facingLocation: e.location }); await t.idle(12); j.attackEntity(e); await t.idle(3); } };
+  const chao = (id) => dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 4, y: 3, z: 4 }), maxDistance: 70 }).filter((x) => x.getComponent("item").itemStack.typeId === id).length;
+  // Carvão: 200 ticks a 0,5 por tick.
+  let e = await por();
+  t.assert(!!e, "o quadricóptero não foi posto");
+  await abastecer(e, "minecraft:coal", 8);
+  r.posto = [await caldeira(e), quantos(j, "minecraft:coal")];
+  j.runCommand("scriptevent cl:teste_aeronave quadricoptero 200");
+  await t.idle(230);
+  const c = await caldeira(e);
+  r.gastou = 8 * 1600 - (c.n * 1600 + c.q);
+  for (let k = 0; k < 40 && !e.isOnGround; k++) await t.idle(5);
+  await recolher(e);
+  r.carvao = [quantos(j, Q), quantos(j, "minecraft:coal"), e.isValid];
+  // Lava: abastecer não devolve o balde; recolher devolve o balde cheio.
+  inv.clearAll();
+  e = await por();
+  await abastecer(e, LAVA);
+  r.lava = [quantos(j, LAVA), quantos(j, BALDE)];
+  await recolher(e);
+  r.devolvida = [quantos(j, Q), quantos(j, LAVA), quantos(j, BALDE) + chao(BALDE)];
+  // Queimou: volta o balde vazio, um só, e recolher não dá lava de novo.
+  inv.clearAll();
+  e = await por();
+  await abastecer(e, LAVA);
+  j.runCommand("scriptevent cl:teste_aeronave quadricoptero 40");
+  await t.idle(60);
+  r.queimando = await caldeira(e);
+  for (let k = 0; k < 40 && !e.isOnGround; k++) await t.idle(5);
+  await recolher(e);
+  await t.idle(5);
+  r.queimada = [quantos(j, Q), quantos(j, LAVA) + chao(LAVA), quantos(j, BALDE) + chao(BALDE)];
+  log(`aeronave_combustivel: ${JSON.stringify(r)}`);
+  t.assert(r.posto[0].n === 8 && r.posto[0].q === 0 && r.posto[1] === 0, `carvão na caldeira: ${JSON.stringify(r.posto)}`);
+  t.assert(r.gastou >= 75 && r.gastou <= 125, `em 200 ticks a 0,5 por tick gastou ${r.gastou}`);
+  t.assert(r.carvao[0] === 1 && r.carvao[1] === 7 && !r.carvao[2], `recolhido com carvão: ${r.carvao}`);
+  t.assert(`${r.lava}` === "0,0" && `${r.devolvida}` === "1,1,0", `lava: abastecer ${r.lava}, recolher ${r.devolvida}`);
+  t.assert(r.queimando.n === 0 && r.queimando.q > 19000 && `${r.queimada}` === "1,0,1", `lava queimada: ${JSON.stringify(r.queimando)}, recolhida ${r.queimada}`);
+  t.succeed();
+});
+
+// Missão "ter" conta a peça vestida, e abrir o painel da nave conta o que já foi consertado.
+teste("missao_vestida", 300, async (t) => {
+  const j = robo(t, { x: 2.5, y: 2, z: 2.5 }), inv = j.getComponent("minecraft:inventory").container, corpo = j.getComponent("equippable"), r = {};
+  const estado = (f) => espiar(`(j.setDynamicProperty("cl:missoes", JSON.stringify({ v: 2, f: ${JSON.stringify(f)}, pl: [], c: {}, d: {}, e: [] })), 1)`, j), tem = (id) => espiar(`M["missoes/progresso"].lerEstado(j).f.includes("${id}")`, j);
+  await t.idle(50); // o Diário já entrou na mochila
+  await estado(["gc_oxigenio"]);
+  await t.idle(60);
+  r.antes = await tem("gc_equipamento");
+  corpo.setEquipment(EquipmentSlot.Chest, new ItemStack("cl:equipamento_oxigenio", 1));
+  await t.idle(60);
+  r.vestido = await tem("gc_equipamento");
+  // Painel: Casco e Núcleo já instalados por outra pessoa.
+  const casco = await espiar(`M["missoes/lista"].MISSOES.find((m) => m.id === "casco").requer`);
+  await estado([...casco, "gc_chefe"]);
+  await espiar(`(world.setDynamicProperty("cl:reparos", "casco"), world.setDynamicProperty("cl:nucleo_salto", true), 1)`);
+  const P = { x: 4, y: 2, z: 2 };
+  t.setBlockType("cl:painel_nave", P);
+  inv.setItem(8, new ItemStack("minecraft:stick", 1));
+  j.selectedSlotIndex = 8;
+  j.lookAtBlock(P);
+  j.interactWithBlock(P, Direction.West);
+  await t.idle(20);
+  r.painel = [await tem("casco"), await tem("computador"), await tem("gc_nucleo"), await tem("gc_instalar")];
+  log(`missao_vestida: ${JSON.stringify(r)}`);
+  t.assert(!r.antes && r.vestido, `traje vestido: antes ${r.antes}, depois ${r.vestido}`);
+  t.assert(`${r.painel}` === "true,false,true,true", `painel (casco, computador, núcleo, instalar): ${r.painel}`);
   t.succeed();
 });

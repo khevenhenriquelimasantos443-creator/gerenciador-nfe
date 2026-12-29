@@ -139,6 +139,7 @@ export default {
     "cl.gc.chegando_lua_sub": ["Pouso na superfície", "Touching down"],
     "cl.gc.chegando_terra": ["§6De volta", "§6Back home"],
     "cl.gc.chegando_terra_sub": ["O deserto de sempre", "The same old desert"],
+    "cl.gc.foguete.em_uso": ["Este foguete já está em viagem.", "This rocket is already on a trip."],
     "cl.gc.recolhido": ["Foguete recolhido (com %s mB de combustível).", "Rocket picked up (with %s mB of fuel)."],
     "cl.gc.foguete_lore": ["§7Combustível: %s/1000 mB", "§7Fuel: %s/1000 mB"],
     "cl.capitulo.galacticraft.nome": ["Galacticraft", "Galacticraft"],

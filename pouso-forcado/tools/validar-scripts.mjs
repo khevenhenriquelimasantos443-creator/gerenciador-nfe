@@ -248,6 +248,18 @@ export async function validarScripts(ctx) {
     cor.set(id, 2);
   };
   for (const id of ids.keys()) visitar(id, []);
+  // Para chegar à Lua não se pode pedir o que só há lá: o foguete nunca sairia (foi assim da 1.41.0 à 1.63.3).
+  const ateALua = new Set();
+  const juntar = (id) => {
+    if (ateALua.has(id) || !ids.has(id)) return;
+    ateALua.add(id);
+    antes(ids.get(id)).forEach(juntar);
+  };
+  juntar("gc_lancar");
+  for (const id of ateALua) {
+    const o = ids.get(id).objetivo, alvo = o.item ?? o.bloco ?? o.familia ?? "";
+    if (/lunar|queijo|meteorito|evoluid/.test(alvo)) erro("missão de antes da Lua pede coisa que só há na Lua", `${id}: ${alvo}`);
+  }
   // Ação pedida por missão tem de ser contada em algum lugar do código.
   const codigo = fontes.filter(([a]) => !/missoes\/lista\.ts$/.test(a)).map(([, s]) => s.text).join("\n");
   for (const m of codigo.matchAll(/\bfog @s push (cl:\w+)/g)) nevoas.has(m[1]) ? (nevoas.get(m[1]).usado = true) : erro("névoa que não existe", `${m[1]} (comando fog no código)`);

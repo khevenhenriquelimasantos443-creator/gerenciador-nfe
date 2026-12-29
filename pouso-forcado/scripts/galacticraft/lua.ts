@@ -31,6 +31,11 @@ const VEIOS: ReadonlyArray<[string, number, number, number]> = [
   ["cl:minerio_safira_lunar", 2, 4, 30],
 ];
 const ROCHA = "cl:rocha_lunar", TERRA = "cl:terra_lunar", SOLO = "cl:solo_lunar", MATRIZ = "minecraft:bedrock";
+/** O que o terreno da Lua tem sozinho: qualquer outra coisa foi posta por alguém. */
+export const NATURAL_LUA: ReadonlySet<string> = new Set([
+  "minecraft:air", MATRIZ, "minecraft:barrier", SOLO, TERRA, ROCHA, "cl:basalto_lunar", "cl:ardosia_lunar", "cl:meteorito",
+  "cl:minerio_cobre_lunar", "cl:minerio_estanho_lunar", "cl:minerio_queijo", "cl:minerio_safira_lunar",
+]);
 
 export function registrarDimensaoLua(registro: DimensionRegistry): void {
   try {
@@ -254,11 +259,29 @@ let superficiePedida: { x1: number; z1: number; x2: number; z2: number } | undef
 export function pedirSuperficie(a: typeof superficiePedida): void {
   superficiePedida = a;
 }
-/** A superfície de todos os chunks da área já existe. */
+/** A superfície de todos os chunks da área já existe (e eles estão carregados: `estado` responde pela memória). */
 export function areaComSuperficie(dim: Dimension, a: { x1: number; z1: number; x2: number; z2: number }): boolean {
   for (let cx = Math.floor(a.x1 / 16); cx <= Math.floor(a.x2 / 16); cx++)
-    for (let cz = Math.floor(a.z1 / 16); cz <= Math.floor(a.z2 / 16); cz++) if ((estado(dim, cx, cz) ?? 0) < 1) return false;
+    for (let cz = Math.floor(a.z1 / 16); cz <= Math.floor(a.z2 / 16); cz++) if (!carregado(dim, cx * 16, cz * 16) || (estado(dim, cx, cz) ?? 0) < 1) return false;
   return true;
+}
+/**
+ * 1.64.0: faz já o fundo dos chunks da área em que ele chegaria à altura `piso`. O fundo enche tudo de rocha até 10 blocos abaixo do
+ * ponto mais baixo do chunk: num morro, isso cobria depois o andar de baixo de uma vila ou o baú de uma ruína.
+ */
+export function* terminarFundo(dim: Dimension, a: { x1: number; z1: number; x2: number; z2: number }, piso: number): Generator<void, void, void> {
+  const semente = sementeDoMundo();
+  for (let cx = Math.floor(a.x1 / 16); cx <= Math.floor(a.x2 / 16); cx++)
+    for (let cz = Math.floor(a.z1 / 16); cz <= Math.floor(a.z2 / 16); cz++) {
+      if (estado(dim, cx, cz) === 2 || alturas(semente, cx, cz).menor - LUA_GERACAO.terra - CASCA - 1 < piso) continue;
+      while (emCurso) yield; // um fundo de cada vez
+      emCurso = `${cx},${cz}`;
+      try {
+        yield* fazerFundo(dim, cx, cz, semente);
+      } finally {
+        emCurso = undefined;
+      }
+    }
 }
 function comecarFundo(dim: Dimension, cx: number, cz: number, semente: number): void {
   const chave = `${cx},${cz}`;
@@ -322,12 +345,25 @@ const SOMEM = new Set(["minecraft:slime", "minecraft:phantom", "minecraft:squid"
 // ---------- Meteoros ----------
 // Galacticraft (frequência 7 na Lua): a cada tick, 1 chance em 7.000 de um meteoro pequeno e 1 em 21.000 de um
 // grande para cada jogador, caindo a até 10 blocos dele. Explosão de força tamanho/3 + 2 e rocha de meteorito.
+// 1.64.0: como no planeta (mundo/extras.ts), só cai onde o terreno é todo natural 6 blocos em volta e 5 para baixo: abria cratera
+// no teto da base do jogador e trocava baú e máquina por rocha.
 const METEORO = { checar: 20, pequeno: 7000, grande: 21000 } as const;
-function meteoro(dim: Dimension, x0: number, z0: number, grande: boolean): void {
-  const x = Math.floor(x0 + Math.random() * 20 - 10), z = Math.floor(z0 + Math.random() * 20 - 10);
-  if (!dim.isChunkLoaded({ x, y: 0, z })) return;
-  const chao = dim.getTopmostBlock({ x, z });
-  if (!chao) return;
+export function lugarDoMeteoro(dim: Dimension, x0: number, z0: number): Vector3 | undefined {
+  for (let k = 0; k < 8; k++) {
+    const x = Math.floor(x0 + Math.random() * 20 - 10), z = Math.floor(z0 + Math.random() * 20 - 10);
+    try {
+      const chao = dim.isChunkLoaded({ x, y: 0, z }) ? dim.getTopmostBlock({ x, z }) : undefined;
+      if (!chao) continue;
+      const volta = new BlockVolume({ x: x - 6, y: chao.y - 5, z: z - 6 }, { x: x + 6, y: chao.y + 6, z: z + 6 });
+      if (!dim.containsBlock(volta, { excludeTypes: [...NATURAL_LUA] })) return { x, y: chao.y, z };
+    } catch {
+      // uma ponta caiu num chunk ainda não carregado: tenta outro lugar
+    }
+  }
+  return undefined;
+}
+function meteoro(dim: Dimension, chao: Vector3, grande: boolean): void {
+  const { x, z } = chao;
   const impacto = { x: x + 0.5, y: chao.y + 1, z: z + 0.5 };
   for (let k = 0; k <= 10; k++) {
     system.runTimeout(() => {
@@ -379,6 +415,12 @@ function cuidarCeu(): void {
   }
 }
 
+/**
+ * 1.64.0: o jogo não conta no limite dele os monstros postos por script, e na Lua eles nasciam sem parar: medido no servidor, em 3
+ * minutos de noite eram 200 vivos em volta de um jogador, contra 8 a 12 no planeta. Com este tanto por perto, o que nasceria some.
+ */
+const LOTACAO = { raio: 72, vivos: 10 } as const;
+
 export function registrarLua(): void {
   world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
     if (cause !== EntityInitializationCause.Spawned || !entity.isValid || entity.dimension.id !== LUA) return;
@@ -387,7 +429,10 @@ export function registrarLua(): void {
     if (!novo && (!SOMEM.has(tipo) || entity.hasTag(DO_ADDON))) return; // a galinha que o jogador trouxe na cápsula ou na mochila fica
     const { dimension: dim, location } = entity;
     entity.remove();
-    if (novo) system.run(() => dim.spawnEntity(novo, location));
+    if (!novo || dim.getEntities({ families: ["evoluido"], location, maxDistance: LOTACAO.raio }).length >= LOTACAO.vivos) return;
+    system.run(() => {
+      if (dim.isChunkLoaded(location)) dim.spawnEntity(novo, location);
+    });
   });
   intervalo("lua (céu)", cuidarCeu, 1);
   world.afterEvents.playerLeave.subscribe(({ playerId }) => {
@@ -404,8 +449,10 @@ export function registrarLua(): void {
       if (j.dimension.id !== LUA) continue;
       const grande = Math.random() < METEORO.checar / METEORO.grande;
       if (!grande && Math.random() >= METEORO.checar / METEORO.pequeno) continue;
+      const lugar = lugarDoMeteoro(j.dimension, j.location.x, j.location.z);
+      if (!lugar) continue;
       aviso(j, "cl.gc.meteoro", 2);
-      meteoro(j.dimension, j.location.x, j.location.z, grande);
+      meteoro(j.dimension, lugar, grande);
     }
   }, METEORO.checar);
   intervalo("lua (terreno)", () => {

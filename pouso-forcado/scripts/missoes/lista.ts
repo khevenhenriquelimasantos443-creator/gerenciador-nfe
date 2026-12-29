@@ -871,10 +871,7 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
     requer: ["bc_petroleo"],
     missoes: [
       { id: "gc_aluminio", objetivo: { tipo: "ter", item: "cl:lingote_aluminio", qtd: 8 }, recompensa: [{ item: "minecraft:redstone", quantidade: 8 }] },
-      // 1.41.0 (Galacticraft 5): a safira e o basalto da Lua.
-      { id: "gc5_safira", objetivo: { tipo: "ter", item: "cl:safira_lunar", qtd: 3 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
-      { id: "gc5_basalto", objetivo: { tipo: "colocar", bloco: "cl:tijolos_basalto_lunar", qtd: 8 }, recompensa: [{ item: "cl:rocha_lunar", quantidade: 32 }] },
-      { id: "gc_compressor", objetivo: { tipo: "colocar", bloco: "cl:compressor", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 8 }] },
+      { id: "gc_compressor", requer: ["gc_aluminio"], objetivo: { tipo: "colocar", bloco: "cl:compressor", qtd: 1 }, recompensa: [{ item: "minecraft:coal", quantidade: 8 }] },
       { id: "gc_placa", objetivo: { tipo: "acao", acao: "placa_reforcada", qtd: 2 }, recompensa: [{ item: "cl:lingote_aco", quantidade: 6 }] },
       { id: "gc_wafer", requer: ["gc_aluminio"], objetivo: { tipo: "ter", item: "cl:wafer_basico", qtd: 3 }, recompensa: [{ item: "cl:silicio", quantidade: 4 }] },
       { id: "gc_oxigenio", requer: ["gc_wafer", "gc_compressor"], objetivo: { tipo: "acao", acao: "encher_tanque", qtd: 1 }, recompensa: [{ item: "cl:lata_estanho", quantidade: 2 }] },
@@ -888,6 +885,10 @@ export const CAPITULOS: ReadonlyArray<Capitulo> = [
         escolha: [{ item: "cl:tanque_oxigenio_medio", quantidade: 1 }, { item: "cl:plataforma_lancamento", quantidade: 9 }],
       },
       { id: "gc_queijo", requer: ["gc_lancar"], objetivo: { tipo: "ter", item: "cl:coalhada_queijo", qtd: 8 }, recompensa: [{ item: "minecraft:golden_apple", quantidade: 1 }] },
+      // 1.41.0 (Galacticraft 5): a safira e o basalto da Lua. 1.64.0: só depois de chegar lá (estavam antes do Compressor, e o
+      // foguete esperava por coisas que só a Lua tem).
+      { id: "gc5_safira", requer: ["gc_lancar"], objetivo: { tipo: "ter", item: "cl:safira_lunar", qtd: 3 }, recompensa: [{ item: "minecraft:diamond", quantidade: 1 }] },
+      { id: "gc5_basalto", requer: ["gc5_safira"], objetivo: { tipo: "colocar", bloco: "cl:tijolos_basalto_lunar", qtd: 8 }, recompensa: [{ item: "cl:rocha_lunar", quantidade: 32 }] },
       { id: "gc_volta", requer: ["gc_lancar"], objetivo: { tipo: "acao", acao: "voltar_lua", qtd: 1 }, recompensa: [{ item: IDS.sacolaLendaria, quantidade: 1 }] },
       // 1.6.1: a Lua de verdade e o Núcleo de Salto.
       { id: "gc_bolha", requer: ["gc_oxigenio"], objetivo: { tipo: "colocar", bloco: "cl:distribuidor_oxigenio", qtd: 1 }, recompensa: [{ item: "cl:cilindro_oxigenio", quantidade: 4 }] },

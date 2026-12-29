@@ -123,6 +123,8 @@ for (const m of MOBS) {
   for (const g of Object.values(e.component_groups ?? {})) semSol(g);
   const fam = c["minecraft:type_family"]?.family ?? [];
   c["minecraft:type_family"] = { family: [...new Set([...fam, "evoluido", "lunar", m.id])] };
+  // 1.64.0: o filhote e o cavaleiro do zumbi trocam a família toda: sem isto, deixavam de ser "evoluído" (não contavam na missão).
+  for (const g of Object.values(e.component_groups ?? {})) if (g["minecraft:type_family"]) g["minecraft:type_family"].family.push("evoluido", "lunar", m.id);
   // Versão do formato que o jogo 26.30 aceita (o exemplo do enderman já vem num formato mais novo).
   bp.format_version = "1.26.0";
   if (c["minecraft:pushable_by_block"] || c["minecraft:pushable_by_entity"]) {

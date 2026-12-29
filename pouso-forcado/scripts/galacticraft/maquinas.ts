@@ -1,4 +1,4 @@
-import { Block, BlockCustomComponent, BlockVolume, ItemStack, Player, system } from "@minecraft/server";
+import { Block, BlockCustomComponent, BlockVolume, Entity, ItemStack, Player, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { FOLHAS } from "../config.js";
 import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
@@ -9,6 +9,7 @@ import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { limparAoQuebrar } from "../util/explosao.js";
 import { darAoJogador } from "../util/inventario.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, tirar } from "../util/maquina.js";
+import { abrirUmMenu } from "../util/menus.js";
 import { feito, maquina } from "../maquinas/thermal.js";
 import { bolhas, capacidadeTanque, gravarOxigenio, LUA, oxigenioDe } from "./oxigenio.js";
 
@@ -125,7 +126,8 @@ function coletorVizinho(b: Block): Block | undefined {
 }
 
 export const compressorOxigenio = maquina((b) => {
-  let o2 = ler<number>("o2", b, 0);
+  const antes = ler<number>("o2", b, 0);
+  let o2 = antes;
   const ent = entrada(b);
   // Puxa do Coletor encostado.
   const col = coletorVizinho(b);
@@ -138,11 +140,11 @@ export const compressorOxigenio = maquina((b) => {
     }
   }
   // Cilindro de Oxigênio do Mekanism: 1.000 de uma vez, devolve o cilindro vazio.
-  if (ent && o2 + OX.cilindro <= OX.compressorMax && tirar(ent, "cl:cilindro_oxigenio")) {
+  if (ent && o2 + OX.cilindro <= OX.compressorMax && cabe(b) && tirar(ent, "cl:cilindro_oxigenio")) {
     o2 += OX.cilindro;
     entregar(b, [new ItemStack("cl:cilindro_vazio", 1)]);
   }
-  gravar("o2", b, o2);
+  if (o2 !== antes) gravar("o2", b, o2); // 1.64.0: parado não grava nada
   if (!ent || o2 <= 0) return "parada";
   // Enche o primeiro tanque que não está cheio; cheio, desce para o baú de baixo.
   for (let s = 0; s < ent.size; s++) {
@@ -178,8 +180,8 @@ export const compressorOxigenio = maquina((b) => {
 // tanques ou cilindros no baú de cima. Este tick é de 20 ticks.
 const BOLHA = { max: 6000, gasto: 8 * 20, cresce: 0.2, encolhe: 2, raio: 10, puxar: 16 * 20, doTanque: 20 * 20 } as const;
 export const distribuidor = maquina((b) => {
-  let o2 = ler<number>("o2", b, 0);
-  let r = ler<number>("raio", b, 0);
+  const o2Antes = ler<number>("o2", b, 0), rAntes = ler<number>("raio", b, 0);
+  let o2 = o2Antes, r = rAntes;
   const col = coletorVizinho(b);
   if (col && o2 < BOLHA.max) {
     const tem = ler<number>("o2", col, 0);
@@ -190,7 +192,7 @@ export const distribuidor = maquina((b) => {
     }
   }
   const ent = entrada(b);
-  if (ent && o2 + OX.cilindro <= BOLHA.max && tirar(ent, "cl:cilindro_oxigenio")) {
+  if (ent && o2 + OX.cilindro <= BOLHA.max && cabe(b) && tirar(ent, "cl:cilindro_oxigenio")) {
     o2 += OX.cilindro;
     entregar(b, [new ItemStack("cl:cilindro_vazio", 1)]);
   }
@@ -210,8 +212,8 @@ export const distribuidor = maquina((b) => {
     o2 -= BOLHA.gasto;
     r = Math.min(BOLHA.raio, r + BOLHA.cresce);
   } else r = Math.max(0, r - BOLHA.encolhe);
-  gravar("o2", b, o2);
-  gravar("raio", b, r);
+  if (o2 !== o2Antes) gravar("o2", b, o2); // 1.64.0: só quando muda (este bloco roda a cada segundo)
+  if (r !== rAntes) gravar("raio", b, r);
   const chave = `${b.dimension.id}|${b.x},${b.y},${b.z}`;
   if (r >= 1) {
     bolhas.set(chave, { dim: b.dimension.id, x: b.x + 0.5, y: b.y + 0.5, z: b.z + 0.5, r, t: system.currentTick });
@@ -231,22 +233,24 @@ export const distribuidor = maquina((b) => {
 // ---------- Carregador de Combustível ----------
 export const COMBUSTIVEL = { carregadorMax: 12000, porTick: 2, foguete: 1000 } as const;
 export const combustivelDoFoguete = (f: { getDynamicProperty(k: string): unknown }): number => (f.getDynamicProperty("cl:comb") as number | undefined) ?? 0;
+/** 1.64.0: o foguete está numa viagem (foguete.ts): ninguém mais mexe nele. */
+export const emUso = (f: Entity): boolean => f.getDynamicProperty("cl:viajante") !== undefined;
 
 export const carregador = maquina((b) => {
   let mb = ler<number>("comb", b, 0);
   const ent = entrada(b);
-  if (ent && mb + 1000 <= COMBUSTIVEL.carregadorMax && tirar(ent, "cl:balde_combustivel")) {
+  if (ent && mb + 1000 <= COMBUSTIVEL.carregadorMax && cabe(b) && tirar(ent, "cl:balde_combustivel")) {
     mb += 1000;
     entregar(b, [new ItemStack("minecraft:bucket", 1)]);
+    gravar("comb", b, mb);
   }
-  gravar("comb", b, mb);
   if (mb <= 0) return "parada";
   const pad = [b.north(), b.south(), b.east(), b.west()].some((v) => v?.typeId === "cl:plataforma_lancamento");
   if (!pad) return "parada";
-  const foguete = b.dimension.getEntities({ type: "cl:foguete", location: b.center(), maxDistance: 3.5 })[0];
+  // 1.64.0: o primeiro que ainda não está cheio (olhava um só: com duas plataformas vizinhas, um cheio travava o outro).
+  const foguete = b.dimension.getEntities({ type: "cl:foguete", location: b.center(), maxDistance: 3.5 }).find((f) => !emUso(f) && combustivelDoFoguete(f) < COMBUSTIVEL.foguete);
   if (!foguete) return "parada";
   const tem = combustivelDoFoguete(foguete);
-  if (tem >= COMBUSTIVEL.foguete) return "parada";
   if (!gastarCE(b, 25)) return "sem_energia";
   const vai = Math.min(COMBUSTIVEL.porTick * 100, COMBUSTIVEL.foguete - tem, mb);
   foguete.setDynamicProperty("cl:comb", tem + vai);
@@ -287,7 +291,7 @@ async function abrirBancada(j: Player): Promise<void> {
 export const bancadaNasa: BlockCustomComponent = {
   onPlayerInteract(e) {
     const j = e.player;
-    if (j) system.run(() => void abrirBancada(j));
+    if (j) system.run(() => abrirUmMenu(j, () => abrirBancada(j)));
   },
 };
 

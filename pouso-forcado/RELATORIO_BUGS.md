@@ -189,3 +189,38 @@ Cada linha é um erro confirmado antes de corrigir. **Onde** é o arquivo e a li
 | PF-229 | baixa | `maquinas/farmers.ts:222` | Faca em trigo verde dava palha sem fim | Só no maduro | teste `cozinha_regras` |
 | PF-230 | baixa | `maquinas/farmers_novo.ts:119` | Cesto cheio regravava a lista inteira a cada segundo | Só grava se mudou | leitura |
 | PF-231 | baixa | `maquinas/mfr.ts:255` | O Triturador contava a morte de monstro que sobreviveu ao golpe | Conta quem morreu | teste `mfr_regras` |
+
+## Fase 6: veículos, Lua, mobs e mundo
+
+| ID | Gravidade | Onde (1.63.3) | O que acontecia e por quê | Correção | Verificação |
+|---|---|---|---|---|---|
+| PF-232 | **crítica** | `tools/dados/conteudo/f27.mjs:25`, `galacticraft/base.ts:373` | O Baú do Tesouro quebrava em 30 s com a mão (ou junto com a parede, na Marreta) e não soltava nada: sumia o único Núcleo de Salto e a nave nunca mais ia para casa | O baú é inquebrável, como no Galacticraft, e na Base da história volta fechado enquanto o Núcleo não saiu (conserta os mundos já afetados) | teste `base_regras` |
+| PF-233 | alta | `missoes/lista.ts:875` | Compressor, traje, foguete e Rumo à Lua só abriam depois de trazer safira e basalto da Lua: quem seguia o Diário nunca via as missões do foguete | Safira e basalto vêm depois da chegada. O validador acusa missão de antes da Lua que peça coisa de lá | script (`tools/validar.mjs`) |
+| PF-234 | alta | `galacticraft/foguete.ts:145-191`, `galacticraft/foguete.ts:269` | Sair do jogo na contagem, na subida ou na descida duplicava o foguete e o combustível | O foguete em viagem leva a marca de quem viaja; o que sobra de uma viagem interrompida some, e quem volta recebe um só, com o combustível que ainda tinha | teste `foguete_regras`; **testar no jogo** |
+| PF-235 | alta | `galacticraft/foguete.ts:145`, `galacticraft/foguete.ts:194` | Dois jogadores no mesmo foguete viravam dois foguetes | Em uso, ninguém mais o lança, recolhe ou abastece, e um aviso explica | teste `foguete_regras`; **testar no jogo** |
+| PF-236 | alta | `utilidades/aeronaves.ts:308-328` | Abastecer aeronave com lava devolvia o balde vazio na hora, e recolher devolvia o balde cheio: balde de graça a cada vez | Como no Immersive Aircraft, o balde vazio só volta quando a lava dele entra no motor | teste `aeronave_combustivel` |
+| PF-237 | alta | `galacticraft/lua.ts:383` | Os monstros da Lua nasciam sem limite: 200 vivos em volta de um jogador em 3 minutos (no planeta, 8 a 12), porque o jogo não conta os que o script põe | Limite próprio de 10 num raio de 72 blocos. Medido depois: 10 a 17 vivos | teste `lua_monstros` |
+| PF-238 | média | `mundo/reparo.ts:72-77` | As missões do conserto só contavam com a missão aberta, e só para quem instalou: consertar fora da ordem (ou com amigos) travava o capítulo final | Abrir o Painel da Nave conta o que já está feito | teste `missao_vestida` |
+| PF-239 | média | `galacticraft/base.ts:454`, `galacticraft/vila.ts:290` | Achar a Base, a Vila ou a Ruína antes de a missão abrir não contava nunca mais | Cada chegada conta; o aviso é que só aparece na primeira | teste `base_regras` |
+| PF-240 | média | `utilidades/jetpacks.ts:76-91` | Trocar no ar um jetpack vazio por outro igual cheio gravava a carga do vazio no cheio (e o contrário enchia de graça) | Cada um fica com a sua carga, menos o que gastou | teste `jetpack_troca` |
+| PF-241 | média | `galacticraft/base.ts:471-489` | Depois de reabrir o mundo, a morte do chefe de outra masmorra contava como a da Base da história: ela ficava sem chefe e a chave caía longe | O dono do chefe é a masmorra mais perto dele | leitura |
+| PF-242 | média | `galacticraft/lua.ts:323-353` | Meteoro da Lua abria cratera na base do jogador e trocava baú e máquina por rocha | Só cai onde o terreno é todo natural | teste `lua_monstros` |
+| PF-243 | média | `galacticraft/foguete.ts:270` | Cair da conexão na viagem e voltar logo deixava sem o foguete e sem gastar oxigênio | Entrar no mundo sempre encerra a viagem antiga e devolve o foguete | teste `foguete_regras` |
+| PF-244 | média | `utilidades/aeronaves.ts:57-81` | As aeronaves gastavam 20 vezes menos combustível do que a tela diz | O gasto fica na memória e é gravado a cada segundo; só reabastece com alguém a bordo, como no mod | teste `aeronave_combustivel` |
+| PF-245 | média | `mundo/relevo.ts:168` | Com dois jogadores longe um do outro, as dunas e os morros do mapa pronto só apareciam em volta do primeiro | Cada rodada começa por um jogador diferente | leitura |
+| PF-246 | média | `galacticraft/base.ts:320` | No Pacífico o jogo recusa o chefe: a sala dava erro a cada segundo e não dizia nada | Um aviso pede para sair do Pacífico, e a sala não é marcada como vencida | teste `base_regras` |
+| PF-247 | baixa | `mundo/reparo.ts:109-138` | Voltar das receitas no Painel da Nave tirava o botão de decolar, e a tela dizia que a nave estava pronta sem o Núcleo | O painel vai junto, e pronta quer dizer com o Núcleo | leitura; **testar no jogo** |
+| PF-248 | baixa | `galacticraft/base.ts:383-390` | Sair do mundo nos 10 s depois de chegar deixava a Lua sem a Base da história | A Base é sorteada também para quem já está lá | leitura |
+| PF-249 | baixa | `galacticraft/base.ts:482-488` | A chave do chefe sumia em 5 minutos no chão, e ele não voltava | Chave e Núcleo não somem no chão; chave perdida aparece de novo na sala | teste `base_regras` |
+| PF-250 | baixa | `galacticraft/base.ts:319-328` | O chefe levado para fora da sala nascia de novo: duas chaves e a missão contada duas vezes | Procura o chefe na masmorra toda; um segundo não dá chave nem conta | teste `base_regras` |
+| PF-251 | baixa | `galacticraft/lua.ts:209-213`, `galacticraft/vila.ts:190-227` | Num morro, o fundo do terreno, feito depois, cobria o andar de baixo da vila e o baú da ruína | O fundo daquela área é feito antes | leitura |
+| PF-252 | baixa | `galacticraft/vila.ts:230-250` | Fechar o mundo enquanto a vila era posta deixava ela pela metade para sempre | A obra recomeça | teste `lua_vila` |
+| PF-253 | baixa | `galacticraft/lua.ts:159-175` | A vila podia começar com a área ainda carregando e falhar | Exige a área carregada | leitura |
+| PF-254 | baixa | `galacticraft/maquinas.ts:245` | Com duas plataformas vizinhas, o Carregador de Combustível só via um foguete, mesmo cheio | Abastece o primeiro que falta | teste `foguete_regras` |
+| PF-255 | baixa | `galacticraft/foguete.ts:235` | Com o foguete na mão, baú, porta e máquina não abriam | O toque só é usado na plataforma | leitura; **testar no jogo** |
+| PF-256 | baixa | `missoes/progresso.ts:76` | A missão do traje não contava a peça vestida | O que está no corpo conta nas missões de ter | teste `missao_vestida` |
+| PF-257 | baixa | `galacticraft/foguete.ts:136-141` | Se o destino não carregasse em 60 s, a tela ficava presa na cena | A viagem é desfeita e o foguete volta com o tanque de antes | leitura |
+| PF-258 | baixa | `tools/gerar-evoluidos.mjs`, `BP/entities/zumbi_evoluido.json` | O filhote do Zumbi Evoluído e o cavaleiro não contavam na missão dos evoluídos | Ficam com as famílias do adulto | leitura |
+| PF-259 | baixa | `galacticraft/base.ts:393` | A área de carregamento da Base ficava aberta depois que todos saíam da Lua | Fecha quando não há ninguém lá | leitura |
+| PF-260 | baixa | `galacticraft/foguete.ts:136` | Na volta ao mapa pronto, as dunas nasciam depois do pouso e podiam cobrir o foguete | O pouso espera o terreno em volta | leitura |
+| PF-261 | baixa | `galacticraft/maquinas.ts:150-250` | Máquinas da Lua gravavam dados a cada ciclo sem mudar nada, e o balde vazio caía ao lado do baú cheio | Grava só quando muda, e espera haver lugar | leitura |

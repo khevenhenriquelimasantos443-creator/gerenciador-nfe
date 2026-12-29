@@ -2,7 +2,7 @@ import { ButtonState, Entity, GameMode, InputButton, ItemStack, Player, Vector3,
 import { intervalo } from "../util/perfil.js";
 import { DADOS_F36 } from "../conteudo/gerado.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { darAoJogador, gastarDaMao } from "../util/inventario.js";
+import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { toqueNovo } from "../util/toque.js";
 
 /*
@@ -18,6 +18,8 @@ import { toqueNovo } from "../util/toque.js";
  *   para frente anda.
  * - Caldeira: tocar a aeronave com um combustível de fornalha põe a pilha na caldeira (até 64); o motor gasta
  *   combustível × motor por tick (carvão: 1.600 ticks; o biplano gasta 1,25 por tick com o motor no máximo).
+ *   1.64.0: gastava 20 vezes menos (só 1 tick em 20 era gravado), e o balde de lava voltava vazio ao abastecer e cheio ao recolher:
+ *   agora, como no mod, o balde vazio só volta depois que a lava dele queima.
  * - Bater 3 vezes (vazia) recolhe a aeronave como item, devolvendo o combustível.
  * No Bedrock, agachar desmonta: por isso descer é olhando para baixo.
  */
@@ -53,30 +55,58 @@ const soma = (a: Vector3, b: Vector3) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z +
 const ponto = (a: Vector3, b: Vector3) => a.x * b.x + a.y * b.y + a.z * b.z;
 
 // ---------- Caldeira (propriedades dinâmicas da entidade) ----------
+// 1.64.0: a de quem está voando fica na memória e vai para a propriedade a cada segundo, ao mudar a pilha e ao pousar.
 type Caldeira = { id?: string; n: number; q: number };
+const caldeiras = new Map<string, { c: Caldeira; mudou: boolean }>();
 function caldeira(e: Entity): Caldeira {
+  const viva = caldeiras.get(e.id);
+  if (viva) return viva.c;
+  let c: Caldeira;
   try {
-    return JSON.parse((e.getDynamicProperty("cl:caldeira") as string) ?? "") as Caldeira;
+    c = JSON.parse((e.getDynamicProperty("cl:caldeira") as string) ?? "") as Caldeira;
   } catch {
-    return { n: 0, q: 0 };
+    c = { n: 0, q: 0 };
   }
+  if (ativos.has(e.id)) caldeiras.set(e.id, { c, mudou: false });
+  return c;
 }
-const gravarCaldeira = (e: Entity, c: Caldeira) => e.setDynamicProperty("cl:caldeira", JSON.stringify(c));
-/** Gasta combustível; reabastece da pilha enquanto a queima está abaixo de 1.000 (EngineVehicle.refuel). */
-function queimar(e: Entity, c: Caldeira, gasto: number): number {
+function gravarCaldeira(e: Entity, c: Caldeira): void {
+  e.setDynamicProperty("cl:caldeira", JSON.stringify(c));
+  if (ativos.has(e.id)) caldeiras.set(e.id, { c, mudou: false });
+}
+/** A aeronave saiu da lista das ativas: grava o que falta e solta a memória dela. */
+function parar(id: string, e?: Entity): void {
+  const viva = caldeiras.get(id);
+  if (viva?.mudou && e?.isValid) e.setDynamicProperty("cl:caldeira", JSON.stringify(viva.c));
+  caldeiras.delete(id);
+  ativos.delete(id);
+  estados.delete(id);
+}
+/** Gasta combustível; com alguém a bordo, reabastece da pilha enquanto a queima está abaixo de 1.000 (EngineVehicle.refuel). */
+function queimar(e: Entity, j: Player | undefined, gasto: number, aBordo: boolean): number {
+  const c = caldeira(e);
   let mudou = false;
-  while (c.q <= ALVO_COMBUSTIVEL && c.id && c.n > 0) {
+  while (aBordo && c.q <= ALVO_COMBUSTIVEL && c.id && c.n > 0) {
     c.q += QUEIMA[c.id] ?? 0;
     c.n--;
+    // O balde da lava que acabou de entrar no motor (EngineVehicle.refuel devolve o recipiente).
+    if (c.id === "minecraft:lava_bucket") {
+      if (j) darAoJogador(j, "minecraft:bucket", 1);
+      else e.dimension.spawnItem(new ItemStack("minecraft:bucket", 1), e.location);
+    }
     if (c.n <= 0) c.id = undefined;
     mudou = true;
   }
+  if (mudou) gravarCaldeira(e, c); // a pilha mudou: grava já, para um balde não voltar duas vezes
+  let queimou = false;
   while (gasto > 0 && c.q > 0 && (gasto >= 1 || Math.random() < gasto)) {
     c.q--;
     gasto--;
-    mudou = true;
+    queimou = true;
   }
-  if (mudou && system.currentTick % 20 === 0) gravarCaldeira(e, c);
+  const viva = caldeiras.get(e.id);
+  if (viva && queimou) viva.mudou = true;
+  if (viva?.mudou && system.currentTick % 20 === 0) gravarCaldeira(e, c);
   return c.q > 0 ? 1 : 0;
 }
 
@@ -145,9 +175,8 @@ function voar(e: Entity): void {
   } else st.alvo = 1;
   let uso = 1;
   if (s.combustivel > 0) {
-    const c = caldeira(e);
     const criativo = j?.getGameMode() === GameMode.Creative;
-    uso = criativo ? 1 : queimar(e, c, st.alvo * s.combustivel);
+    uso = criativo ? 1 : queimar(e, j, st.alvo * s.combustivel, tem);
     if (!uso && j && st.alvo > 0 && system.currentTick % 40 === 0) j.onScreenDisplay.setActionBar({ translate: "cl.ia.acabou" });
   }
   st.motor = passo(st.motor, st.alvo * (agua ? 0.1 : 1), s.reacao);
@@ -259,10 +288,7 @@ function voar(e: Entity): void {
     }
   }
   // Parado no chão e sem piloto: sai da lista (volta quando alguém monta).
-  if (!tem && chao && comp(st.v) < 0.01 && st.motor < 0.01) {
-    ativos.delete(e.id);
-    estados.delete(e.id);
-  }
+  if (!tem && chao && comp(st.v) < 0.01 && st.motor < 0.01) parar(e.id, e);
 }
 
 /** Quem montou numa aeronave: ela passa a voar (e mostra os controles). */
@@ -280,8 +306,7 @@ function tick(): void {
   if (system.currentTick % 10 === 0) for (const j of world.getPlayers()) montou(j);
   for (const [id, e] of ativos) {
     if (!e.isValid) {
-      ativos.delete(id);
-      estados.delete(id);
+      parar(id);
       continue;
     }
     voar(e);
@@ -296,7 +321,9 @@ function por(j: Player, item: ItemStack, p: Vector3): void {
   if (j.getGameMode() !== GameMode.Creative) gastarDaMao(j);
   ativos.set(e.id, e); // cai até o chão
 }
-function abastecer(j: Player, e: Entity, item: ItemStack): void {
+export function abastecer(j: Player, e: Entity, visto: ItemStack): void {
+  const item = itemNaMao(j); // a pilha de agora: dois toques seguidos não contam a mesma duas vezes
+  if (!e.isValid || !item || item.typeId !== visto.typeId) return;
   const s = TIPOS[e.typeId];
   const c = caldeira(e);
   if (c.id && c.id !== item.typeId) return void j.onScreenDisplay.setActionBar({ translate: "cl.ia.combustivel", with: { rawtext: [{ translate: `item.${e.typeId}.name` }, { text: String(c.n) }, { translate: new ItemStack(c.id).localizationKey }, { text: segundos(c, s) }] } });
@@ -305,16 +332,13 @@ function abastecer(j: Player, e: Entity, item: ItemStack): void {
   c.id = item.typeId;
   c.n += n;
   gravarCaldeira(e, c);
-  if (j.getGameMode() !== GameMode.Creative) {
-    gastarDaMao(j, n);
-    if (item.typeId === "minecraft:lava_bucket") darAoJogador(j, "minecraft:bucket", n);
-  }
+  if (j.getGameMode() !== GameMode.Creative) gastarDaMao(j, n);
   j.playSound("random.pop", { pitch: 0.7 });
   j.onScreenDisplay.setActionBar({ translate: "cl.ia.combustivel", with: { rawtext: [{ translate: `item.${e.typeId}.name` }, { text: String(c.n) }, { translate: item.localizationKey }, { text: segundos(c, s) }] } });
 }
 const segundos = (c: Caldeira, s: Stats) => String(Math.floor((c.q + (c.id ? (QUEIMA[c.id] ?? 0) * c.n : 0)) / Math.max(0.01, s.combustivel) / 20));
 function recolher(j: Player, e: Entity): void {
-  if (e.getComponent("minecraft:rideable")?.getRiders().length) return;
+  if (!e.isValid || e.getComponent("minecraft:rideable")?.getRiders().length) return;
   const b = batidas.get(e.id);
   const n = b && b.ate > system.currentTick ? b.n + 1 : 1;
   if (n < 3) {
@@ -326,8 +350,7 @@ function recolher(j: Player, e: Entity): void {
   const c = caldeira(e);
   if (j.getGameMode() !== GameMode.Creative) darAoJogador(j, e.typeId, 1);
   if (c.id && c.n > 0) darAoJogador(j, c.id, c.n);
-  ativos.delete(e.id);
-  estados.delete(e.id);
+  parar(e.id);
   e.remove();
 }
 

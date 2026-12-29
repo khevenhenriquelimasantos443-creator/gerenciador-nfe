@@ -14,7 +14,8 @@ import { registrarAcao } from "../missoes/progresso.js";
 type Tier = { tier: number; cap: number; gasto: number; sobe: number; acel: number; lado: number; ps: number; pd: number; pv: number; corr: number; corrSobe: number; corrGasto: number };
 const TIERS = DADOS_F52.jetpacks as unknown as Readonly<Record<string, Tier>>;
 const CRIATIVO = "cl:jetpack_criativo";
-type Estado = { id: string; rf: number; mudou: boolean; usou: number; pairar: boolean; agachou: boolean; ultimoAgacha: number };
+// noItem (1.64.0): a carga que o item tinha quando foi lido ou gravado pela última vez.
+type Estado = { id: string; rf: number; noItem: number; mudou: boolean; usou: number; pairar: boolean; agachou: boolean; ultimoAgacha: number };
 const voando = new Map<string, Estado>();
 const forcado = new Map<string, number>(); // teste: "pulo" segurado até este tick
 
@@ -27,6 +28,7 @@ function gravar(j: Player, e: Estado): void {
   if (i?.typeId !== e.id) return;
   definirCarga(i, e.rf);
   j.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Chest, i);
+  e.noItem = e.rf;
   e.mudou = false;
 }
 
@@ -82,10 +84,16 @@ export function registrarJetpacks(): void {
         continue;
       }
       if (!e || e.id !== i.typeId) {
-        voando.set(j.id, { id: i.typeId, rf: cargaItem(i), mudou: false, usou: 0, pairar: e?.pairar ?? true, agachou: false, ultimoAgacha: -99 });
+        voando.set(j.id, { id: i.typeId, rf: cargaItem(i), noItem: cargaItem(i), mudou: false, usou: 0, pairar: e?.pairar ?? true, agachou: false, ultimoAgacha: -99 });
         continue;
       }
-      if (!e.mudou && e.id !== CRIATIVO) e.rf = cargaItem(i); // carregou no carregador
+      // 1.64.0: o item não está como foi deixado: carregou no carregador ou é outro jetpack igual. Vale a carga dele, menos o que se
+      // gastou neste segundo (trocar um vazio por um cheio no ar gravava a carga de um no outro).
+      const agora = cargaItem(i);
+      if (e.id !== CRIATIVO && agora !== e.noItem) {
+        e.rf = Math.max(0, agora - (e.noItem - e.rf));
+        e.noItem = agora;
+      }
       gravar(j, e);
       if (system.currentTick - e.usou < 25 && !j.isOnGround) registrarAcao(j, "ij_voar");
     }

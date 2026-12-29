@@ -1,8 +1,9 @@
-import { BlockCustomComponent, BlockPermutation, BlockVolume, Dimension, EntityDamageCause, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { LinhaSaque } from "../config.js";
+import { BlockCustomComponent, BlockPermutation, BlockVolume, Difficulty, Dimension, EntityDamageCause, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { LinhaSaque, PROPS } from "../config.js";
 import { aviso, duasLinhas } from "../jogador/hud.js";
-import { registrarAcao } from "../missoes/progresso.js";
+import { contarNoInventario, registrarAcao } from "../missoes/progresso.js";
 import { sortearSaque } from "../util/aleatorio.js";
+import { entrouAgora } from "../util/entradas.js";
 import { criarBauCom, darAoJogador } from "../util/inventario.js";
 import { intervalo } from "../util/perfil.js";
 import { rng, sementeDe, sementeDoMundo } from "../util/aleatorio.js";
@@ -20,12 +21,15 @@ import { vilaPerto } from "./vila.js";
  * que abre o Baú do Tesouro com o Núcleo de Salto (o final novo, em scripts/mundo/reparo.ts).
  * A base é construída de uma vez, por fills, assim que o terreno em volta existe; desde a 1.17.0 isso começa quando
  * alguém chega a 160 blocos (uma área de carregamento segura os chunks dela), para estar pronta na chegada.
+ * 1.64.0: o Baú do Tesouro não quebra mais (no Galacticraft a dureza dele é 100.000) e, na base da história, ele é posto de volta
+ * enquanto o Núcleo não saiu: sem ele a nave não vai para casa. A chave perdida volta a aparecer na sala do chefe.
  */
 const PROP = "cl:base_lua";
 const Y0 = 26; // chão da masmorra
 const TIJOLO = "cl:tijolo_lunar", LUZ = "minecraft:glowstone";
 // chave: undefined na Base de Pesquisa (a da história); "rx,rz" nas outras masmorras (1.55.0). rot: 0 a 3 (quartos de volta).
-type Base = { x: number; z: number; sy?: number; feita?: boolean; chefe?: boolean; salas?: string[]; chave?: string; rot?: number; cancelada?: boolean; avisada?: boolean };
+// nucleo (1.64.0): o Núcleo de Salto já saiu do baú (só na da história).
+type Base = { x: number; z: number; sy?: number; feita?: boolean; chefe?: boolean; salas?: string[]; chave?: string; rot?: number; cancelada?: boolean; avisada?: boolean; nucleo?: boolean };
 type Sala = { id: string; dx: number; dz: number; r: number; altura: number; tipo: "monstros" | "baus" | "chefe" | "salao" };
 const SALAS: ReadonlyArray<Sala> = [
   { id: "salao", dx: 0, dz: 0, r: 4, altura: 5, tipo: "salao" },
@@ -34,6 +38,7 @@ const SALAS: ReadonlyArray<Sala> = [
   { id: "oeste", dx: -28, dz: 0, r: 4, altura: 5, tipo: "baus" },
   { id: "chefe", dx: 0, dz: 34, r: 8, altura: 8, tipo: "chefe" },
 ];
+const SALA_CHEFE = SALAS.find((s) => s.tipo === "chefe")!;
 // Corredores (3 de largura, 4 de altura) do salão até cada sala.
 const CORREDORES: ReadonlyArray<[number, number, number, number]> = [
   // x1, z1, x2, z2 (interior)
@@ -143,6 +148,13 @@ const centroSala = (b: Base, s: Sala): [number, number] => {
   return [b.x + dx, b.z + dz];
 };
 const FRENTE_BAU = ["north", "east", "south", "west"];
+/** Onde fica o Baú do Tesouro: no fundo da sala do chefe. */
+const lugarDoBau = (b: Base): Vector3 => {
+  const [dx, dz] = girar(0, SALA_CHEFE.dz + SALA_CHEFE.r - 1, b.rot);
+  return { x: b.x + dx, y: Y0 + 1, z: b.z + dz };
+};
+const bauFechado = (b: Base): BlockPermutation =>
+  BlockPermutation.resolve("cl:bau_tesouro", { "minecraft:cardinal_direction": FRENTE_BAU[b.rot ?? 0], "cl:aberto": false } as never);
 /** Para a Bússola do Avião, na Lua. */
 export const alvoBaseLua = (): { x: number; z: number } | undefined => {
   const b = lerBase();
@@ -232,11 +244,7 @@ function construir(dim: Dimension, b: Base): void {
     const [dx, dz] = girar(oeste.dx - 3, lado, b.rot);
     criarBauCom(dim, { x: cx + dx, y: Y0 + 1, z: cz + dz }, sortearSaque(SAQUE_BAU));
   }
-  const chefe = SALAS.find((s) => s.id === "chefe")!;
-  const [tx, tz] = girar(0, chefe.dz + chefe.r - 1, b.rot);
-  dim.getBlock({ x: cx + tx, y: Y0 + 1, z: cz + tz })?.setPermutation(
-    BlockPermutation.resolve("cl:bau_tesouro", { "minecraft:cardinal_direction": FRENTE_BAU[b.rot ?? 0], "cl:aberto": false }),
-  );
+  dim.getBlock(lugarDoBau(b))?.setPermutation(bauFechado(b));
   b.sy = sy;
   b.feita = true;
   b.salas = [];
@@ -311,17 +319,56 @@ const dentro = (p: Vector3, b: Base, s: Sala) => {
 };
 // De que masmorra é cada chefe vivo (para a chave cair na sala certa quando ele morre).
 const chefes = new Map<string, Base>();
+const mesma = (a: Base | undefined, b: Base): boolean => !!a && a.chave === b.chave;
+/** A masmorra pronta cuja sala do chefe está mais perto do ponto (até 64 blocos; a masmorra inteira cabe em 48). */
+function masmorraPerto(p: Vector3): Base | undefined {
+  let melhor: Base | undefined, d = 64;
+  for (const b of [lerBase(), lerExtra("teste"), ...extrasPerto(p.x, p.z)]) {
+    if (!b?.feita) continue;
+    const [x, z] = centroSala(b, SALA_CHEFE), dd = Math.hypot(p.x - x, p.z - z);
+    if (dd < d) {
+      melhor = b;
+      d = dd;
+    }
+  }
+  return melhor;
+}
+/**
+ * 1.64.0: de quem é este chefe. Depois de recarregar o mundo ninguém sabia, e a morte dele contava para a Base da história,
+ * às vezes a centenas de blocos dali.
+ */
+function donoDoChefe(id: string, p: Vector3): Base | undefined {
+  const b = chefes.get(id) ?? masmorraPerto(p);
+  if (b) chefes.set(id, b);
+  return b;
+}
+
+/** 1.64.0: chefe vencido, baú fechado e nenhuma chave por perto nem com ninguém na Lua: ela se perdeu (lava, vazio, sumiu no chão). */
+const chaveDada = new Map<string, number>(); // quando a última caiu nesta masmorra
+function devolverChave(dim: Dimension, b: Base): void {
+  if (system.currentTick - (chaveDada.get(b.chave ?? "") ?? -6000) < 6000) return;
+  const bau = dim.getBlock(lugarDoBau(b));
+  if (bau?.typeId !== "cl:bau_tesouro" || bau.permutation.getState("cl:aberto" as never)) return;
+  const [x, z] = centroSala(b, SALA_CHEFE), centro = { x: x + 0.5, y: Y0 + 1.5, z: z + 0.5 };
+  if (dim.getEntities({ type: "minecraft:item", location: centro, maxDistance: 24 }).some((e) => e.getComponent("minecraft:item")?.itemStack.typeId === "cl:chave_masmorra")) return;
+  if (dim.getPlayers().some((j) => contarNoInventario(j, "cl:chave_masmorra") > 0)) return;
+  chaveDada.set(b.chave ?? "", system.currentTick);
+  dim.spawnItem(new ItemStack("cl:chave_masmorra", 1), centro);
+  for (const j of dim.getPlayers({ location: centro, maxDistance: 30 })) aviso(j, "cl.gc.chave_de_novo", 5);
+}
 
 function acordarSala(dim: Dimension, b: Base, s: Sala): void {
   const [sx, sz] = centroSala(b, s);
   const centro = { x: sx + 0.5, y: Y0 + 1, z: sz + 0.5 };
+  // 1.64.0: no Pacífico o jogo recusa monstro (dava erro a cada segundo). Avisa, senão a sala parece quebrada.
+  if ((s.tipo === "chefe" ? !b.chefe : s.tipo === "monstros" && !b.salas?.includes(s.id)) && world.getDifficulty() === Difficulty.Peaceful) {
+    if (s.tipo === "chefe" && system.currentTick % 100 < 20) for (const j of dim.getPlayers({ location: centro, maxDistance: 30 })) aviso(j, "cl.gc.chefe_pacifico", 5);
+    return;
+  }
   if (s.tipo === "chefe") {
     if (b.chefe) return;
-    const vivo = dim.getEntities({ type: "cl:esqueleto_chefe", location: centro, maxDistance: s.r * 2 + 4 });
-    if (vivo.length) {
-      for (const e of vivo) chefes.set(e.id, b);
-      return;
-    }
+    // 1.64.0: procura na masmorra inteira. Se ele tinha saído da sala, nascia outro (duas chaves, a missão contava duas vezes).
+    if (dim.getEntities({ type: "cl:esqueleto_chefe", location: centro, maxDistance: 90 }).some((e) => mesma(donoDoChefe(e.id, e.location), b))) return;
     chefes.set(dim.spawnEntity("cl:esqueleto_chefe", centro).id, b);
     for (const p of dim.getPlayers({ location: centro, maxDistance: 30 })) p.onScreenDisplay.setTitle({ translate: "cl.gc.chefe_acordou" }, { subtitle: { translate: "cl.gc.chefe_acordou_sub" }, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 10 });
     dim.playSound("mob.wither.spawn", centro, { volume: 0.8, pitch: 1.4 });
@@ -340,6 +387,7 @@ function acordarSala(dim: Dimension, b: Base, s: Sala): void {
 const ultimoArremesso = new Map<string, number>();
 function arremessar(dim: Dimension): void {
   for (const chefe of dim.getEntities({ type: "cl:esqueleto_chefe" })) {
+    donoDoChefe(chefe.id, chefe.location);
     const t = ultimoArremesso.get(chefe.id) ?? -999;
     if (system.currentTick - t < 60) continue;
     const alvo = dim.getPlayers({ location: chefe.location, maxDistance: 3, closest: 1 })[0];
@@ -368,9 +416,12 @@ export const bauTesouro: BlockCustomComponent = {
       b.setPermutation(b.permutation.withState("cl:aberto" as never, true as never));
       // 1.55.0: o Núcleo de Salto só sai do baú da Base de Pesquisa (as outras masmorras dão só o saque).
       const h = lerBase();
-      const chefe = SALAS.find((s) => s.tipo === "chefe")!;
-      const daHistoria = !!h && b.x === h.x && b.z === h.z + chefe.dz + chefe.r - 1;
-      if (daHistoria) darAoJogador(j, "cl:nucleo_salto", 1);
+      const lugar = h && lugarDoBau(h);
+      const daHistoria = !!h && !!lugar && b.x === lugar.x && b.z === lugar.z;
+      if (daHistoria) {
+        gravarBase({ ...h, nucleo: true });
+        darAoJogador(j, "cl:nucleo_salto", 1);
+      }
       for (const p of sortearSaque(SAQUE_TESOURO)) darAoJogador(j, p.item, p.quantidade);
       j.playSound("random.chestopen");
       j.playSound("random.levelup");
@@ -378,6 +429,18 @@ export const bauTesouro: BlockCustomComponent = {
     });
   },
 };
+
+/**
+ * 1.64.0: o baú da história tem de estar lá até o Núcleo sair dele. Em mundos de antes, ele podia ter sido quebrado com a
+ * picareta (não soltava nada): some o único Núcleo de Salto e a nave nunca vai para casa. Volta fechado, no mesmo lugar.
+ */
+function guardarBau(dim: Dimension, b: Base): void {
+  if (b.chave || b.nucleo || world.getDynamicProperty(PROPS.nucleoSalto) === true) return;
+  const bloco = dim.getBlock(lugarDoBau(b));
+  if (bloco && bloco.typeId !== "cl:bau_tesouro") bloco.setPermutation(bauFechado(b));
+}
+
+const chegada = new Map<string, number>(); // desde quando cada um está na Lua
 
 export function registrarBase(): void {
   world.afterEvents.playerDimensionChange.subscribe(({ player, toDimension }) => {
@@ -390,11 +453,18 @@ export function registrarBase(): void {
   });
   intervalo("base lunar", () => {
     const naLua = world.getPlayers().filter((j) => j.dimension.id === LUA);
-    if (!naLua.length) return;
+    for (const id of chegada.keys()) if (!naLua.some((j) => j.id === id)) chegada.delete(id);
+    if (!naLua.length) return soltarArea(); // 1.64.0: todos saíram no meio da preparação: não segura chunk da Lua à toa
     const dim = dimensaoLua();
     // A Base de Pesquisa e as outras masmorras perto de alguém (cada uma uma vez).
     const bases = new Map<string, Base>();
-    const h = lerBase();
+    let h = lerBase();
+    // 1.64.0: quem fechou o jogo logo depois de pousar ficava sem a Base (e sem o sinal) até chegar à Lua outra vez.
+    for (const j of naLua) {
+      const desde = chegada.get(j.id);
+      if (desde === undefined) chegada.set(j.id, system.currentTick);
+      else if (!h && system.currentTick - desde > 240) avisarSinal(j, (h = escolherBase(j)));
+    }
     if (h) bases.set("historia", h);
     for (const j of naLua) for (const b of extrasPerto(j.location.x, j.location.z)) bases.set(b.chave!, b);
     const t = lerExtra("teste");
@@ -448,15 +518,31 @@ export function registrarBase(): void {
     }
     for (const b of bases.values()) {
       if (!b.feita) continue;
+      const qual = b.chave ?? "historia";
+      let olhou = false;
       for (const j of naLua) {
         const perto = Math.hypot(j.location.x - b.x, j.location.z - b.z);
-        if (perto > 80) continue;
-        if (!b.chave && perto <= 12 && j.getDynamicProperty("cl:viu_base") !== true) {
-          j.setDynamicProperty("cl:viu_base", true);
+        // 1.64.0: cada chegada conta para a missão (quem achou a base antes de a missão abrir nunca a completava); o aviso, só na primeira.
+        if (!b.chave && entrouAgora(j, "base", perto <= 12)) {
           registrarAcao(j, "base_lua");
-          aviso(j, "cl.gc.base_entrada", 6);
+          if (j.getDynamicProperty("cl:viu_base") !== true) {
+            j.setDynamicProperty("cl:viu_base", true);
+            aviso(j, "cl.gc.base_entrada", 6);
+          }
         }
-        for (const s of SALAS) if (dentro(j.location, b, s)) acordarSala(dim, b, s);
+        if (perto > 80) continue;
+        if (!olhou) guardarBau(dim, b);
+        olhou = true;
+        for (const s of SALAS) {
+          const la = dentro(j.location, b, s);
+          if (s.tipo === "chefe") {
+            // O chefe acorda na segunda olhada (1 s): ao entrar no mundo já dentro da sala, o que estava vivo ainda não carregou.
+            const entrou = entrouAgora(j, `sala:${qual}`, la);
+            if (entrou && b.chefe) devolverChave(dim, b);
+            if (entrou) continue;
+          }
+          if (la) acordarSala(dim, b, s);
+        }
       }
     }
     arremessar(dim);
@@ -472,25 +558,26 @@ export function registrarBase(): void {
     if (deadEntity.typeId !== "cl:esqueleto_chefe") return;
     // A chave sai pelo script, no meio da sala do chefe (depois da morte o jogo não deixa ler a posição dele, e
     // assim também não depende da regra de saque de monstros do mundo). A masmorra é a que acordou o chefe.
-    const daMasmorra = chefes.get(deadEntity.id);
+    const naLua = world.getPlayers().filter((j) => j.dimension.id === LUA);
+    let daMasmorra = chefes.get(deadEntity.id);
     chefes.delete(deadEntity.id);
-    const b = daMasmorra ? (daMasmorra.chave ? lerExtra(daMasmorra.chave) ?? daMasmorra : lerBase()) : lerBase();
-    const s = SALAS.find((x) => x.tipo === "chefe")!;
-    let sala: [number, number] | undefined;
-    if (b) {
-      sala = centroSala(b, s);
-      try {
-        dimensaoLua().spawnItem(new ItemStack("cl:chave_masmorra", 1), { x: sala[0] + 0.5, y: Y0 + 1.5, z: sala[1] + 0.5 });
-      } catch {
-        // sala fora do mundo carregado
-      }
-      b.chefe = true;
-      gravarBase(b);
+    ultimoArremesso.delete(deadEntity.id);
+    // 1.64.0: morreu antes de o laço o ver (1 s): vale a masmorra onde há alguém. Um chefe posto por comando longe de todas não mexe em nada.
+    for (const j of naLua) daMasmorra ??= masmorraPerto(j.location);
+    const b = daMasmorra && (daMasmorra.chave ? lerExtra(daMasmorra.chave) ?? daMasmorra : lerBase());
+    if (!b || b.chefe) return; // já vencido: um segundo chefe (mundos de antes) não dá outra chave nem conta de novo
+    const sala = centroSala(b, SALA_CHEFE);
+    try {
+      dimensaoLua().spawnItem(new ItemStack("cl:chave_masmorra", 1), { x: sala[0] + 0.5, y: Y0 + 1.5, z: sala[1] + 0.5 });
+      chaveDada.set(b.chave ?? "", system.currentTick);
+    } catch {
+      // sala fora do mundo carregado: a chave aparece quando alguém entrar nela (devolverChave)
     }
-    for (const j of world.getPlayers()) {
-      if (j.dimension.id !== LUA) continue;
+    b.chefe = true;
+    gravarBase(b);
+    for (const j of naLua) {
       j.sendMessage({ translate: "cl.gc.chefe_morto" });
-      if (!sala || Math.hypot(j.location.x - sala[0], j.location.z - sala[1]) <= 40) registrarAcao(j, "chefe_lua");
+      if (Math.hypot(j.location.x - sala[0], j.location.z - sala[1]) <= 40) registrarAcao(j, "chefe_lua");
     }
   });
 }

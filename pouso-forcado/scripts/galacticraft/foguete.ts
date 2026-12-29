@@ -3,9 +3,11 @@ import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { darAoJogador, gastarDaMao } from "../util/inventario.js";
+import { relevoPronto } from "../mundo/relevo.js";
+import { abrirUmMenu } from "../util/menus.js";
 import { toqueNovo } from "../util/toque.js";
-import { superficiePronta } from "./lua.js";
-import { COMBUSTIVEL, combustivelDoFoguete, itemFoguete } from "./maquinas.js";
+import { NATURAL_LUA, superficiePronta } from "./lua.js";
+import { COMBUSTIVEL, combustivelDoFoguete, emUso, itemFoguete } from "./maquinas.js";
 import { LUA, prontoParaLua, semRespirar } from "./oxigenio.js";
 
 /*
@@ -18,6 +20,9 @@ import { LUA, prontoParaLua, semRespirar } from "./oxigenio.js";
  * chão com o que sobrou de combustível; para voltar é preciso recolhê-lo e pôr numa plataforma de novo (leve
  * plataformas, um carregador, energia e combustível).
  * Se o jogo fechar no meio da viagem, o foguete volta para o inventário ao entrar de novo.
+ * 1.64.0: um foguete em viagem leva a marca "cl:viajante" (o id de quem viaja; maquinas.ts, emUso): ninguém mais o recolhe,
+ * lança ou abastece, e o que sobrar de uma viagem interrompida some (na hora, ou quando o chunk dele carregar), porque
+ * quem volta recebe o foguete como item. Antes ficavam os dois, e dois jogadores no mesmo foguete viravam dois foguetes.
  */
 const FOGUETE = "cl:foguete";
 const PLATAFORMA = "cl:plataforma_lancamento";
@@ -66,11 +71,16 @@ function sobrePlataforma(f: Entity): boolean {
 }
 
 // ---------- Viagem ----------
-const emViagem = new Set<string>();
+/** A viagem em curso de cada jogador: o foguete dela (o que sobe ou o que desce), de onde saiu e o combustível que tinha. */
+type Viagem = { foguete: Entity; dim: Dimension; lugar: Vector3; comb: number };
+const viagens = new Map<string, Viagem>();
+const segue = (j: Player, v: Viagem): boolean => j.isValid && viagens.get(j.id) === v;
 
 function terminarViagem(j: Player): void {
-  emViagem.delete(j.id);
+  const v = viagens.get(j.id);
+  viagens.delete(j.id);
   semRespirar.delete(j.id);
+  if (v?.foguete.isValid) v.foguete.setDynamicProperty("cl:viajante", undefined);
   if (!j.isValid) return;
   j.setDynamicProperty("cl:viagem", undefined);
   j.camera.clear();
@@ -78,7 +88,31 @@ function terminarViagem(j: Player): void {
   j.removeEffect("invisibility");
 }
 
-function pousar(j: Player, dim: Dimension, x: number, y: number, z: number, comb: number, paraLua: boolean): void {
+/** 1.64.0: o destino não carregou ou o pouso falhou: volta para onde estava, com o foguete e o combustível de antes. */
+function desfazer(j: Player, v: Viagem): void {
+  if (v.foguete.isValid) v.foguete.remove();
+  try {
+    j.teleport(v.lugar, { dimension: v.dim });
+  } catch (erro) {
+    console.warn(`[Pouso Forçado] viagem desfeita: ${erro}`);
+  }
+  terminarViagem(j);
+  darAoJogador(j, itemFoguete(v.comb));
+  aviso(j, { translate: "cl.gc.recolhido", with: [String(v.comb)] }, 5);
+}
+
+/** 1.64.0: quem saiu no meio de uma viagem e voltou: a cena acaba e o foguete vem para a mochila, com o combustível que ainda tinha. */
+export function retomar(j: Player): void {
+  const comb = j.getDynamicProperty("cl:viagem");
+  if (typeof comb !== "number") return;
+  const v = viagens.get(j.id);
+  if (v?.foguete.isValid) v.foguete.remove();
+  terminarViagem(j);
+  j.addEffect("slow_falling", 400, { showParticles: false }); // pode ter saído lá do alto
+  darAoJogador(j, itemFoguete(comb));
+}
+
+function pousar(j: Player, v: Viagem, dim: Dimension, x: number, y: number, z: number, comb: number, paraLua: boolean): void {
   const alvo = { x: x + 0.5, y, z: z + 0.5 };
   let lado;
   try {
@@ -91,7 +125,9 @@ function pousar(j: Player, dim: Dimension, x: number, y: number, z: number, comb
   j.camera.setCamera("minecraft:free", { location: mais(alvo, 9, 4, 9), facingLocation: mais(alvo, 0, 2, 0), easeOptions: { easeTime: DESCIDA / 20, easeType: EasingType.OutQuad } });
   j.camera.fade({ fadeTime: { fadeInTime: 0, holdTime: 0.3, fadeOutTime: 1.5 }, fadeColor: { red: 0, green: 0, blue: 0 } });
   const f = dim.spawnEntity(FOGUETE, mais(alvo, 0, 60, 0));
+  f.setDynamicProperty("cl:viajante", j.id);
   f.setDynamicProperty("cl:comb", comb);
+  v.foguete = f;
   for (let t = 1; t <= DESCIDA; t++) {
     system.runTimeout(() => {
       if (!f.isValid) return;
@@ -102,33 +138,31 @@ function pousar(j: Player, dim: Dimension, x: number, y: number, z: number, comb
     }, t);
   }
   system.runTimeout(() => {
+    if (!segue(j, v)) return;
     dim.playSound("random.explode", alvo, { volume: 1.5, pitch: 1.4 });
     terminarViagem(j);
-    if (!j.isValid) return;
     if (paraLua) titulo(j, { translate: "cl.gc.chegando_lua" }, { translate: "cl.gc.chegando_lua_sub" }, 60);
     else titulo(j, { translate: "cl.gc.chegando_terra" }, { translate: "cl.gc.chegando_terra_sub" }, 60);
     registrarAcao(j, paraLua ? "lua" : "voltar_lua");
   }, DESCIDA + 10);
 }
 
-function viajar(j: Player, paraLua: boolean, comb: number, x: number, z: number): void {
+function viajar(j: Player, v: Viagem, paraLua: boolean, comb: number, x: number, z: number): void {
   const destino = world.getDimension(paraLua ? LUA : "minecraft:overworld");
   const bx = Math.floor(x), bz = Math.floor(z);
   const espera = { x: bx + 0.5, y: ALTURA_ESPERA, z: bz + 0.5 };
   j.teleport(espera, { dimension: destino });
+  j.setDynamicProperty("cl:viagem", comb); // já gastou: quem sair daqui em diante volta com o que sobrou
   let tentativas = 0;
   const id = system.runInterval(() => {
     tentativas++;
-    if (!j.isValid) {
-      system.clearRun(id);
-      emViagem.delete(j.id);
-      return;
-    }
+    if (!segue(j, v)) return system.clearRun(id); // saiu do mundo: "playerLeave" já cuidou do resto
     // Segura a tela preta e o jogador lá em cima até o chão do destino existir.
     j.camera.fade({ fadeTime: { fadeInTime: 0, holdTime: 1, fadeOutTime: 0.2 }, fadeColor: { red: 0, green: 0, blue: 0 } });
     let topo;
     try {
-      const pronto = paraLua ? superficiePronta(destino, bx, bz) : destino.isChunkLoaded({ x: bx, y: 0, z: bz });
+      // 1.64.0: no mapa pronto, espera também as dunas e os morros em volta, que nasciam depois em cima do foguete pousado.
+      const pronto = paraLua ? superficiePronta(destino, bx, bz) : destino.isChunkLoaded({ x: bx, y: 0, z: bz }) && (tentativas > 60 || relevoPronto(bx, bz));
       topo = pronto ? destino.getTopmostBlock({ x: bx, z: bz }) : undefined;
     } catch {
       topo = undefined;
@@ -138,18 +172,27 @@ function viajar(j: Player, paraLua: boolean, comb: number, x: number, z: number)
       return;
     }
     system.clearRun(id);
-    pousar(j, destino, bx, topo ? topo.y + 1 : 80, bz, comb, paraLua);
+    try {
+      if (!topo) throw new Error("o destino não carregou");
+      pousar(j, v, destino, bx, topo.y + 1, bz, comb, paraLua);
+    } catch (erro) {
+      console.warn(`[Pouso Forçado] pouso do foguete: ${erro}`);
+      desfazer(j, v);
+    }
   }, 10);
 }
 
 function lancar(j: Player, f: Entity): void {
-  if (emViagem.has(j.id) || !f.isValid) return;
+  if (viagens.has(j.id) || !f.isValid) return;
+  if (emUso(f)) return aviso(j, "cl.gc.foguete.em_uso", 4);
   const dim = f.dimension;
   const paraLua = dim.id !== LUA;
   const comb = combustivelDoFoguete(f);
   const sobra = comb - custo(dim.id);
   if (sobra < 0) return;
-  emViagem.add(j.id);
+  const v: Viagem = { foguete: f, dim, lugar: { ...j.location }, comb };
+  viagens.set(j.id, v);
+  f.setDynamicProperty("cl:viajante", j.id);
   semRespirar.add(j.id);
   j.setDynamicProperty("cl:viagem", comb);
   const base = { ...f.location };
@@ -159,6 +202,7 @@ function lancar(j: Player, f: Entity): void {
   j.camera.setCamera("minecraft:free", { location: mais(base, 9, 3, 9), facingLocation: mais(base, 0, 2, 0), easeOptions: { easeTime: 1.5, easeType: EasingType.InOutSine } });
   for (let s = CONTAGEM; s >= 1; s--) {
     system.runTimeout(() => {
+      if (!segue(j, v)) return;
       titulo(j, { text: `§6${s}` }, { translate: "cl.gc.contagem" }, 14);
       dim.playSound("note.bass", base, { pitch: 0.5 + (CONTAGEM - s) * 0.08, volume: 1.5 });
       if (s <= 3) fogo(dim, base, false);
@@ -166,10 +210,11 @@ function lancar(j: Player, f: Entity): void {
   }
   const t0 = CONTAGEM * 20;
   system.runTimeout(() => {
+    if (!segue(j, v)) return;
     titulo(j, { translate: "cl.gc.decolando" }, undefined, 40);
     dim.playSound("random.explode", base, { volume: 3, pitch: 0.7 });
     dim.playSound("firework.launch", base, { volume: 3, pitch: 0.5 });
-    if (j.isValid) j.camera.setCamera("minecraft:free", { location: mais(base, 16, 30, 16), facingLocation: mais(base, 0, 110, 0), easeOptions: { easeTime: SUBIDA / 20, easeType: EasingType.InQuad } });
+    j.camera.setCamera("minecraft:free", { location: mais(base, 16, 30, 16), facingLocation: mais(base, 0, 110, 0), easeOptions: { easeTime: SUBIDA / 20, easeType: EasingType.InQuad } });
   }, t0);
   for (let t = 1; t <= SUBIDA; t++) {
     system.runTimeout(() => {
@@ -181,11 +226,17 @@ function lancar(j: Player, f: Entity): void {
     }, t0 + t);
   }
   system.runTimeout(() => {
-    if (j.isValid) j.camera.fade({ fadeTime: { fadeInTime: 1, holdTime: 2, fadeOutTime: 0.5 }, fadeColor: { red: 0, green: 0, blue: 0 } });
+    if (!segue(j, v)) return;
+    j.camera.fade({ fadeTime: { fadeInTime: 1, holdTime: 2, fadeOutTime: 0.5 }, fadeColor: { red: 0, green: 0, blue: 0 } });
     system.runTimeout(() => {
+      if (!segue(j, v)) return;
       if (f.isValid) f.remove();
-      if (j.isValid) viajar(j, paraLua, sobra, base.x, base.z);
-      else emViagem.delete(j.id);
+      try {
+        viajar(j, v, paraLua, sobra, base.x, base.z);
+      } catch (erro) {
+        console.warn(`[Pouso Forçado] viagem de foguete: ${erro}`);
+        desfazer(j, v);
+      }
     }, 25);
   }, t0 + SUBIDA);
 }
@@ -193,6 +244,7 @@ function lancar(j: Player, f: Entity): void {
 // ---------- Menu ----------
 function recolher(j: Player, f: Entity): void {
   if (!f.isValid) return;
+  if (emUso(f)) return aviso(j, "cl.gc.foguete.em_uso", 4);
   const comb = combustivelDoFoguete(f);
   f.remove();
   darAoJogador(j, itemFoguete(comb));
@@ -200,6 +252,8 @@ function recolher(j: Player, f: Entity): void {
 }
 
 async function menu(j: Player, f: Entity): Promise<void> {
+  if (!f.isValid) return;
+  if (emUso(f)) return aviso(j, "cl.gc.foguete.em_uso", 4);
   const comb = combustivelDoFoguete(f);
   const paraLua = f.dimension.id !== LUA;
   const gasto = custo(f.dimension.id);
@@ -226,7 +280,7 @@ async function menu(j: Player, f: Entity): Promise<void> {
   form.button({ translate: "cl.gc.foguete.fechar" });
   acoes.push(() => undefined);
   const r = await form.show(j);
-  if (r.canceled || r.selection === undefined || !f.isValid || emViagem.has(j.id)) return;
+  if (r.canceled || r.selection === undefined || !f.isValid || viagens.has(j.id)) return;
   await acoes[r.selection]();
 }
 
@@ -234,11 +288,14 @@ export function registrarFoguete(): void {
   // Pôr o foguete: só no meio de uma plataforma 3×3 (tocando em qualquer bloco dela).
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (ev.itemStack?.typeId !== ITEM || !toqueNovo(ev)) return;
-    ev.cancel = true;
     const { player: j, block: b } = ev;
+    // 1.64.0: fora da plataforma o toque segue normal (com o foguete na mão, baú, porta e máquina não abriam); no chão, fica o aviso.
+    const plataforma = b.typeId === PLATAFORMA;
+    if (plataforma) ev.cancel = true;
+    else if ((b.typeId.startsWith("cl:") && !NATURAL_LUA.has(b.typeId)) || b.getComponent("minecraft:inventory")) return;
     const comb = (ev.itemStack.getDynamicProperty("cl:comb") as number | undefined) ?? 0;
     system.run(() => {
-      const centro = b.typeId === PLATAFORMA ? centroDa(b.dimension, b.location) : undefined;
+      const centro = plataforma ? centroDa(b.dimension, b.location) : undefined;
       if (!centro) return aviso(j, "cl.gc.foguete.so_plataforma", 5);
       const p = { x: centro.x + 0.5, y: centro.y + 0.19, z: centro.z + 0.5 };
       if (b.dimension.getEntities({ type: FOGUETE, location: p, maxDistance: 1.5 }).length) return;
@@ -255,7 +312,7 @@ export function registrarFoguete(): void {
     const { player: j, target: f } = ev;
     if (system.currentTick - (ultimo.get(j.id) ?? -99) < 10) return;
     ultimo.set(j.id, system.currentTick);
-    system.run(() => void menu(j, f));
+    system.run(() => abrirUmMenu(j, () => menu(j, f)));
   });
   // Para os testes no servidor (só com cheats): /scriptevent cl:teste_foguete lança o foguete mais perto, cheio.
   system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: j }) => {
@@ -265,12 +322,20 @@ export function registrarFoguete(): void {
     f.setDynamicProperty("cl:comb", COMBUSTIVEL.foguete);
     lancar(j, f);
   });
-  // Jogo fechado no meio da viagem: o foguete volta, com o combustível de antes.
+  // Jogo fechado (ou conexão perdida) no meio da viagem: o foguete da cena some e, na volta, ele vem como item.
   world.afterEvents.playerSpawn.subscribe(({ player: j, initialSpawn }) => {
-    if (!initialSpawn || !j.isValid || emViagem.has(j.id)) return;
-    const comb = j.getDynamicProperty("cl:viagem");
-    if (typeof comb !== "number") return;
-    terminarViagem(j);
-    darAoJogador(j, itemFoguete(comb));
+    if (initialSpawn && j.isValid) retomar(j);
+  });
+  world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    const v = viagens.get(playerId);
+    if (!v) return;
+    viagens.delete(playerId);
+    semRespirar.delete(playerId);
+    if (v.foguete.isValid) v.foguete.remove();
+  });
+  world.afterEvents.entityLoad.subscribe(({ entity: f }) => {
+    if (f.typeId !== FOGUETE) return;
+    const dono = f.getDynamicProperty("cl:viajante");
+    if (typeof dono === "string" && viagens.get(dono)?.foguete.id !== f.id) f.remove();
   });
 }
