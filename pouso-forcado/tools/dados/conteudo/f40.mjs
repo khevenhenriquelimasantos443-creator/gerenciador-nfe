@@ -52,6 +52,8 @@ const TIPO_MAQ = {
   obelisco_climatico: { geometria: OBELISCO, extra: caixa([[-6, 0, -6], [12, 16, 12]]) },
 };
 const TICK = { obelisco_xp: 0, bau_vacuo: 20, vacuo_xp: 20, tanque_fluido: 100, tanque_fluido_pressurizado: 100, obelisco_climatico: 100 };
+// Quebrar leva o conteúdo no item, como no mod (levarNoItem em scripts/maquinas/enderio9.ts): sem o saque comum.
+const LEVA = new Set(["obelisco_xp", "tanque_fluido", "tanque_fluido_pressurizado", "dreno", "crisol_fermentacao", "motor_almas", "gerador_energizado"]);
 const LUZ = { motor_almas: "verde", gerador_energizado: "violeta", vinculador_almas: "violeta", fatiar_emendar: "vermelho", crisol_fermentacao: "verde",
   estacao_agricola: "verde", carregador_fio: "amarelo", carregador_sem_fio: "amarelo" };
 
@@ -95,6 +97,7 @@ export default {
       ...(TICK[m.id] === 0 ? {} : { comp: `cl:eio_${m.id}`, tick: TICK[m.id] ?? 100 }),
       ...(TICK[m.id] === 0 ? { comp: `cl:eio_${m.id}` } : {}),
       ...(TIPO_MAQ[m.id] ? { ...TIPO_MAQ[m.id], girar: false } : {}),
+      ...(LEVA.has(m.id) ? { loot: "loot_tables/cl/vazio.json" } : {}),
     })),
     conduto("conduto_energia_aprimorado", "Condutor de Energia Aprimorado", "Enhanced Energy Conduit", "#f0a23a"),
     conduto("conduto_energia_ender", "Condutor de Energia do Ender", "Ender Energy Conduit", "#a8e04a"),
@@ -148,7 +151,7 @@ export default {
     "cl.eio9.frasco_pegou": ["Alma guardada: %s.", "Soul captured: %s."],
     "cl.eio9.frasco_nao": ["Essa criatura não cabe no frasco.", "That creature doesn't fit in the vial."],
     "cl.eio9.funil": ["Funil de Impulso: passa o que está no baú de cima para o de baixo (16 RF por item).", "Impulse Hopper: moves what is in the chest above to the one below (16 RF per item)."],
-    "cl.eio9.carregador": ["Carregador com Fio: carrega cajados, Eletroímã e baterias do baú de cima e passa para o de baixo.", "Wired Charger: charges staffs, the Electromagnet and batteries from the chest above and moves them below."],
+    "cl.eio9.carregador": ["Carregador com Fio: carrega os itens com energia do baú de cima (cajados, Eletroímã, jetpacks...) e passa para o de baixo.", "Wired Charger: charges the energy items in the chest above (staffs, Electromagnet, jetpacks...) and moves them below."],
     "cl.eio9.carregador_sem_fio": ["Carregador Sem Fio: carrega os itens de energia de quem estiver a até %s blocos.", "Wireless Charger: charges the energy items of anyone within %s blocks."],
     "cl.eio9.obelisco_xp.titulo": ["Obelisco de XP", "XP Obelisk"],
     "cl.eio9.obelisco_xp.corpo": ["Guardado: %s pontos de XP (%s níveis). Você: nível %s.", "Stored: %s XP points (%s levels). You: level %s."],

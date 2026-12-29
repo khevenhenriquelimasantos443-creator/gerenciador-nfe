@@ -11,7 +11,8 @@ import { intervalo } from "../util/perfil.js";
 import { gerar } from "../util/rede.js";
 import { toqueNovo } from "../util/toque.js";
 import { feito, maquina } from "./thermal.js";
-import { quebrado } from "../util/explosao.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
 
 /*
  * BuildCraft (1.3.0). O petróleo imita um líquido (o Bedrock não tem fluido de add-on): bloco sem colisão,
@@ -145,7 +146,8 @@ export const motor = {
 
 // ---------- Pedreira ----------
 const ATRAS: Readonly<Record<string, [number, number]>> = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] };
-const PULA = new Set(["minecraft:air", "minecraft:bedrock", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", PETROLEO]);
+// 1.64.0: a marca do chunk pronto (ardósia reforçada em y -63, mundo/relevo.ts) fica: sem ela o relevo se refaria por cima da base.
+const PULA = new Set(["minecraft:air", "minecraft:bedrock", "minecraft:reinforced_deepslate", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", PETROLEO]);
 const SOLTA: Readonly<Record<string, [string, number]>> = {
   "minecraft:stone": ["minecraft:cobblestone", 1], "minecraft:deepslate": ["minecraft:cobbled_deepslate", 1], "minecraft:grass_block": ["minecraft:dirt", 1],
   "minecraft:coal_ore": ["minecraft:coal", 1], "minecraft:deepslate_coal_ore": ["minecraft:coal", 1],
@@ -157,6 +159,8 @@ const SOLTA: Readonly<Record<string, [string, number]>> = {
   "minecraft:diamond_ore": ["minecraft:diamond", 1], "minecraft:deepslate_diamond_ore": ["minecraft:diamond", 1],
   "minecraft:emerald_ore": ["minecraft:emerald", 1], "minecraft:deepslate_emerald_ore": ["minecraft:emerald", 1],
 };
+/** Baú, barril, fornalha, caixa de shulker...: a pedreira contorna (o que há dentro cairia no poço, e a shulker sairia vazia). */
+const temDentro = (b: Block): boolean => b.typeId.endsWith("shulker_box") || !!b.getComponent("minecraft:inventory");
 type Cursor = { a: number; c: number; y: number; fim?: boolean };
 function oQueSolta(id: string): ItemStack | undefined {
   const [item, n] = SOLTA[id] ?? [id, 1];
@@ -186,7 +190,7 @@ export const pedreira = {
       }
       if (!alvo) return;
       const id = alvo.typeId;
-      if (!PULA.has(id) && !id.startsWith("cl:")) {
+      if (!PULA.has(id) && !id.startsWith("cl:") && !temDentro(alvo)) {
         const item = oQueSolta(id);
         if (item && bau.emptySlotsCount === 0) return;
         if (!gastarCE(b, 25)) return;
@@ -256,10 +260,8 @@ export function registrarBuildcraft(): void {
   intervalo("petroleo", () => {
     for (const j of world.getPlayers()) cuidarNado(j);
   }, 4);
-  quebrado(({ block, brokenBlockPermutation }) => {
-    const id = brokenBlockPermutation.type.id;
-    if (id === "cl:pedreira" || id === "cl:motor_combustao") gravar(id === "cl:pedreira" ? "pedreira" : "motor", block, undefined);
-  });
+  limparAoQuebrar(["cl:pedreira"], ["pedreira"]);
+  levarNoItem(["cl:motor_combustao"], ["motor"], resumoDe("motor", "RF", 4000)); // 1.64.0: o combustível guardado vai no item
   registrarDetalhe(PETROLEO, () => ({ translate: "cl.bc2.petroleo" }));
   registrarDetalhe("cl:motor_combustao", (b) => ({ translate: "cl.olhar.combustivel", with: [rf(ler<number>("motor", b, 0))] }));
   registrarNoCatalogo(() => [

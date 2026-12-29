@@ -4,14 +4,17 @@ import { nomeDe } from "../catalogo/catalogo.js";
 import { DADOS_F66, DADOS_F68 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { blocoComoItem } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
+import { levarNoItem } from "../util/item_guarda.js";
+import { comum } from "../util/itens.js";
 import { entrada, gastarCE, inv, saida, tirar } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { registrarArmazem } from "../util/rede.js";
-import { destinosDaRede, moverItens, porNosDestinos, redeDe, registrarLigacao } from "./condutos.js";
+import { chaveDoInventario, descontar, destinosDaRede, moverItens, porNosDestinos, redeDe, registrarLigacao } from "./condutos.js";
 import { capacidadeDaPilha, cargaItem, definirCarga, registrarItemComEnergia } from "./enderio9.js";
 import { ehLiquidoMk, ehPonta, MB_CILINDRO, nomeQuimico, Ponta, pontaDe, registrarPonta } from "./mekanism_quimica.js";
-import { aceitarMelhorias, gastarMk, melhorias, rodarMk } from "./mekanism_upgrades.js";
+import { aceitarMelhorias, definirRaioAncora, gastarMk, melhorias, refazerAncora, rodarMk } from "./mekanism_upgrades.js";
 import { quebrado } from "../util/explosao.js";
 
 /*
@@ -29,6 +32,8 @@ import { quebrado } from "../util/explosao.js";
  *   (a mesma dimensão primeiro). Portátil: 1.000.000 J no item. Leitor Sísmico: 12.000 J, 250 J por leitura.
  * - Entrelaçador Quântico: por frequência, 1 espaço de item, energia de um Cubo Definitivo (256 MJ), fluido e químico
  *   dos tanques Definitivos.
+ * 1.64.0: a Bomba e o Plenificador levam no item o líquido do tanque (como no mod); o Minerador espera o pedaço do mundo
+ * carregar em vez de dar por minerado, e a Âncora dele carrega toda a área do raio.
  */
 type Taxa = readonly [string, readonly number[]];
 const D = DADOS_F68 as unknown as {
@@ -70,14 +75,14 @@ function moverFluido(b: Block, tipo: string, porTique: number): number {
   const ehRede = mesmaRede(tipo);
   // Fontes: o que está encostado neste e tem o que o cano leva; o resto encostado nele também recebe (um cano só já liga
   // a válvula a um tanque, como no mod).
-  const fontes: Array<{ k: string; p: Ponta }> = [];
+  const fontes: Ponta[] = [];
   const destinos: Ponta[] = [];
   const vistos = new Set<string>();
   for (const v of vizinhos(b)) {
     const p = !ehRede(v.typeId) ? pontaDe(v) : undefined;
     if (!p) continue;
     vistos.add(chaveB(v));
-    if (p.oferece().some(([q]) => serveQ(tipo, q))) fontes.push({ k: chaveB(v), p });
+    if (p.oferece().some(([q]) => serveQ(tipo, q))) fontes.push(p);
     else destinos.push(p);
   }
   if (!fontes.length) return 0;
@@ -95,11 +100,13 @@ function moverFluido(b: Block, tipo: string, porTique: number): number {
   if (!destinos.length) return 0;
   let falta = porTique * 20;
   const mexidas = new Set<Ponta>();
-  for (const { p: f } of fontes) {
+  for (const f of fontes) {
     for (const [q, tem] of f.oferece()) {
       if (!serveQ(tipo, q)) continue;
       let resta = tem;
       for (const d of destinos) {
+        // 1.64.0: outra Válvula do mesmo tanque: levava o líquido para ele mesmo e nada chegava ao destino.
+        if (d.chave !== undefined && d.chave === f.chave) continue;
         const n = Math.min(falta, resta, d.aceita(q));
         if (n <= 0) continue;
         f.mexer(q, -n);
@@ -196,11 +203,10 @@ function bomba(b: Block): void {
     const filtro = (melhorias(x).filtro ?? 0) > 0;
     const fonte = acharFonte(x, filtro && f.q === "heavy_water" ? "water" : f.q);
     if (!fonte) return "parada";
+    const q0 = fluidoDe(fonte)!, q = filtro && q0 === "water" ? "heavy_water" : q0;
+    if (f.mb > 0 && f.q && f.q !== q) return "parada"; // 1.64.0: antes de gastar (com água comum no tanque, o Filtro gastava à toa)
     if (!gastarMk(x, ce(D.energia.bomba * 19))) return "sem_energia";
-    const q0 = fluidoDe(fonte)!;
     if (!infinita(q0)) fonte.setType("minecraft:air");
-    const q = filtro && q0 === "water" ? "heavy_water" : q0;
-    if (f.mb > 0 && f.q && f.q !== q) return "parada";
     f.q = q;
     f.mb += q === "heavy_water" ? 10 : MB_CILINDRO;
     return "ok";
@@ -313,6 +319,9 @@ function posMi(b: Block, m: Mi, i: number): Vector3 {
   const resto = i % (lado * lado);
   return { x: b.x - m.r + (resto % lado), y: m.y1 - camada, z: b.z - m.r + Math.floor(resto / lado) };
 }
+// A Âncora do Minerador cobre o raio dele: quadrado de 2 × ceil(r / 16) + 1 chunks dentro de um círculo.
+const raioAncora = (b: Block) => Math.ceil(Math.ceil(ler<Mi>("mkm", b, novoMi()).r / 16) * Math.SQRT2);
+const ancoraRefeita = new Set<string>(); // as Âncoras de antes da 1.64.0 carregavam um chunk só: refaz uma vez por sessão
 function minerarUm(b: Block, m: Mi): "ok" | "parada" | "sem_energia" {
   if (!m.liga || m.fim || !m.filtros.length && !m.inv) return "parada";
   const destino = entrada(b);
@@ -328,11 +337,19 @@ function minerarUm(b: Block, m: Mi): "ok" | "parada" | "sem_energia" {
     } catch {
       alvo = undefined;
     }
-    if (!alvo || alvo.isAir || alvo.isLiquid || nunca(alvo.typeId) || inv(alvo) || !casa(m, alvo.typeId)) continue;
+    if (!alvo) {
+      // Pedaço do mundo descarregado: espera por ele (1.64.0: antes contava como minerado e o Minerador "terminava").
+      if (!ancoraRefeita.has(chaveB(b))) {
+        ancoraRefeita.add(chaveB(b));
+        refazerAncora(b);
+      }
+      return "parada";
+    }
+    if (alvo.isAir || alvo.isLiquid || nunca(alvo.typeId) || inv(alvo) || !casa(m, alvo.typeId)) continue;
     if (!gastarMk(b, energiaMinerador(m, dim.heightRange.max - dim.heightRange.min))) return "sem_energia";
     let pilhas: ItemStack[] = [];
     if (m.suave) {
-      const it = alvo.getItemStack(1, false);
+      const it = blocoComoItem(alvo);
       if (it) {
         pilhas = [it];
         alvo.setType("minecraft:air");
@@ -396,6 +413,7 @@ async function menuMinerador(j: Player, b: Block): Promise<void> {
   Object.assign(novo, { liga, r: raio, y0: Math.min(a, z), y1: Math.max(a, z), suave, inv: inverso, filtros: [...new Set(lista)] });
   if (mudou || liga && novo.fim) (novo.i = 0), (novo.fim = false);
   gravar("mkm", b, novo);
+  if (mudou) refazerAncora(b);
 }
 
 // ======================= Carregador de Chão =======================
@@ -431,16 +449,18 @@ const chaveFreq = (nome: string, privada: boolean, j: Player) => (privada ? `${j
 const nomeFreq = (k: string) => k.slice(k.indexOf("|") + 1);
 const podeUsar = (k: string, j: Player) => k.startsWith("*|") || k.startsWith(`${j.id}|`);
 async function menuFrequencia(j: Player, b: Block, tipo: string, corpo: RawMessage): Promise<string | undefined | null> {
-  const atual = ler<Freq | undefined>(tipo, b, undefined);
+  const atual = ler<Freq | undefined>(tipo, b, undefined), aparelho = b.typeId;
   const r = await new ModalFormData()
     .title({ translate: "cl.mkl.freq.titulo" })
     .label(corpo)
     .textField({ translate: "cl.mkl.freq.nome" }, "Base", { defaultValue: atual ? atual.nome : "" })
     .toggle({ translate: "cl.mkl.freq.privada" }, { defaultValue: !!atual && !atual.k.startsWith("*|") })
     .show(j);
-  if (r.canceled || !r.formValues || !b.isValid) return null;
+  if (r.canceled || !r.formValues || !b.isValid || b.typeId !== aparelho) return null;
   const [nome, privada] = r.formValues.filter((x) => x !== undefined) as [string, boolean];
   const n = nome.trim().slice(0, 24);
+  // 1.64.0: só confirmar não muda nada (outro jogador tirava o aparelho da frequência privada do dono).
+  if (atual && n === atual.nome && privada === !atual.k.startsWith("*|")) return null;
   return n ? chaveFreq(n, privada, j) : undefined;
 }
 
@@ -471,8 +491,6 @@ const freqQe = (b: Block): Qe | undefined => {
   if (!f) return undefined;
   return (qes()[f.k] ??= { e: 0 });
 };
-const simples = (i: ItemStack) =>
-  !i.nameTag && !i.getLore().length && !i.getDynamicPropertyIds().length && !i.getComponent("minecraft:enchantable")?.getEnchantments().length && !i.getComponent("minecraft:durability")?.damage;
 function entrelacador(b: Block): void {
   const q = freqQe(b);
   if (!q) return;
@@ -482,7 +500,7 @@ function entrelacador(b: Block): void {
   if (ent)
     for (let s = 0; s < ent.size; s++) {
       const it = ent.getItem(s);
-      if (!it || !simples(it) || (q.item && q.item.t !== it.typeId)) continue;
+      if (!it || (q.item && q.item.t !== it.typeId) || !comum(it)) continue; // só tipo e quantidade: o resto se perderia
       const cabeN = it.maxAmount - (q.item?.n ?? 0);
       const n = Math.min(cabeN, it.amount);
       if (n <= 0) break;
@@ -508,6 +526,7 @@ registrarPonta(["cl:entrelacador_quantico"], (b) => {
   const q = freqQe(b);
   if (!q) return undefined;
   return {
+    chave: `qe|${ler<Freq | undefined>("mk_qe", b, undefined)?.k}`,
     oferece: () => [...(q.fl && q.fl.mb > 0 ? [[q.fl.q, q.fl.mb] as [string, number]] : []), ...(q.ch && q.ch.mb > 0 ? [[q.ch.q, q.ch.mb] as [string, number]] : [])],
     aceita: (x) => {
       const t = ehLiquidoMk(x) ? q.fl : q.ch;
@@ -553,7 +572,7 @@ function classificador(b: Block): void {
   if (!origem || !fr) return;
   let destinos: Container[] = [];
   if (ehTransportador(fr.typeId)) {
-    destinos = destinosDaRede(fr, ehTransportador, new Set([chaveB(tras!)]));
+    destinos = destinosDaRede(fr, ehTransportador, new Set([chaveDoInventario(tras!)]));
   } else {
     const c = inv(fr);
     if (c) destinos = [c];
@@ -570,8 +589,7 @@ function classificador(b: Block): void {
     const resto = porNosDestinos(parte, destinos);
     const foi = n - (resto?.amount ?? 0);
     if (!foi) continue;
-    if (it.amount > foi) (it.amount -= foi), origem.setItem(s, it);
-    else origem.setItem(s, undefined);
+    descontar(origem, s, foi);
     acao(b, "mk_transportador");
     return;
   }
@@ -587,7 +605,7 @@ async function menuClassificador(j: Player, b: Block): Promise<void> {
     .toggle({ translate: "cl.mkl.classificador.um" }, { defaultValue: !!so.um })
     .toggle({ translate: "cl.mkl.classificador.mao" }, { defaultValue: false })
     .show(j);
-  if (r.canceled || !r.formValues || !b.isValid) return;
+  if (r.canceled || !r.formValues || !b.isValid || b.typeId !== "cl:classificador_logistico") return;
   const [txt, def, um, porMao] = r.formValues.filter((x) => x !== undefined) as [string, boolean, boolean, boolean];
   const lista = txt.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => (x.includes(":") ? x : `minecraft:${x}`));
   if (porMao && mao) lista.push(mao.typeId);
@@ -691,12 +709,21 @@ function temMoldura(dim: Dimension, p: Vector3): boolean {
 }
 const custoTp = (de: Pos, para: Pos) =>
   1000 + 10 * Math.hypot(de.x - para.x, de.y - para.y, de.z - para.z) * (de.d === para.d ? 1 : 0) + (de.d === para.d ? 0 : 10000);
+/** O aparelho ainda está lá? (Num pedaço descarregado, vale o que está anotado.) */
+function existeTp(p: Pos): boolean {
+  try {
+    const b = world.getDimension(p.d).getBlock(p);
+    return !b || b.typeId === TP;
+  } catch {
+    return true;
+  }
+}
 /** O Teletransportador mais perto da frequência (a mesma dimensão primeiro), menos o próprio. */
 function destinoTp(k: string, de: Pos): Pos | undefined {
   let melhor: Pos | undefined;
   for (const s of lerTps()[k] ?? []) {
     const p = posDe(s);
-    if (p.d === de.d && p.x === de.x && p.y === de.y && p.z === de.z) continue;
+    if (p.d === de.d && p.x === de.x && p.y === de.y && p.z === de.z || !existeTp(p)) continue;
     if (!melhor) melhor = p;
     else if (melhor.d !== de.d && p.d === de.d) melhor = p;
     else if (p.d === melhor.d && Math.hypot(p.x - de.x, p.y - de.y, p.z - de.z) < Math.hypot(melhor.x - de.x, melhor.y - de.y, melhor.z - de.z)) melhor = p;
@@ -779,7 +806,7 @@ function estadoMi(b: Block): RawMessage {
 }
 async function trocarFrequencia(j: Player, b: Block, tipo: "mk_qe" | "mk_tp", corpo: RawMessage): Promise<void> {
   const nova = await menuFrequencia(j, b, tipo, corpo);
-  if (nova === null || !b.isValid) return;
+  if (nova === null) return;
   const antiga = ler<Freq | undefined>(tipo, b, undefined);
   gravar(tipo, b, nova ? { k: nova, nome: nomeFreq(nova), dono: j.id } : undefined);
   if (tipo === "mk_tp") indexarTp(b, antiga?.k, nova);
@@ -830,7 +857,22 @@ export function registrarMekanismUtilidades(): void {
       q.e = Math.max(0, Math.min(CAP_E_QE, q.e + delta));
       marcarQe();
     },
+    chave: (b) => {
+      const f = ler<Freq | undefined>("mk_qe", b, undefined);
+      return f && `qe|${f.k}`; // dois Entrelaçadores da mesma frequência na mesma rede são a mesma energia
+    },
   });
+  // 1.64.0: sair do mundo no segundo em que algo passou não perde nem repete o que passou.
+  system.beforeEvents.shutdown.subscribe(() => {
+    if (salvarQe) gravarGrande(PROP_QE, qes());
+  });
+  definirRaioAncora("cl:minerador_digital", raioAncora);
+  const doTanque = (c: Readonly<Record<string, unknown>>, t: string): RawMessage | undefined => {
+    const f = c[t] as Fl | undefined;
+    return f?.q && f.mb > 0 ? { rawtext: [{ text: "§7" }, fluidoTexto(f)] } : undefined;
+  };
+  levarNoItem(["cl:bomba_eletrica"], ["mkb"], (c) => doTanque(c, "mkb"));
+  levarNoItem(["cl:plenificador_fluidico"], ["mkpl"], (c) => doTanque(c, "mkpl"));
   // Com o que cada transmissor liga.
   const ids = Object.keys(D.transmissores);
   registrarLigacao(ids, (b, v) => {
@@ -867,7 +909,8 @@ export function registrarMekanismUtilidades(): void {
     const id = p.type.id;
     if (!TICK[id] && !D.transmissores[id]) return;
     if (id === TP) indexarTp(b, lerEm<Freq | undefined>("mk_tp", b.dimension, b.location, undefined)?.k);
-    for (const t of ["mkb", "mkpl", "mkm", "mkm_n", "mk_qe", "mk_tp", "mks"]) gravarEm(t, b.dimension, b.location, undefined);
+    for (const t of ["mkm", "mkm_n", "mk_qe", "mk_tp", "mks"]) gravarEm(t, b.dimension, b.location, undefined);
+    ancoraRefeita.delete(chaveB(b));
   });
   // Teste no servidor: scriptevent cl:teste_mkl <ver|freq <nome>|minerar <filtro>|modo> <x y z>.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {

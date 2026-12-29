@@ -27,7 +27,7 @@ export default {
   fase: 41,
   mod: "Mekanism",
   itens: D.itens.map((i) => ({ id: i.id, pt: i.pt, en: i.en, icone: icone(i.id), ...MK })),
-  blocos: D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: LUZ[m.id] ?? "azul", glifo: "engrenagem", comp: `cl:mk10_${m.id}`, tick: 100, ...MK })),
+  blocos: D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: LUZ[m.id] ?? "azul", glifo: "engrenagem", comp: `cl:mk10_${m.id}`, tick: 100, ...(m.id === "compressor_osmio" ? { loot: "loot_tables/cl/vazio.json" } : {}), ...MK })), // o Compressor leva o ósmio no item (1.64.0)
   receitas: D.receitas,
   dados: {
     // 1.63.2: o Hohlraum do Mekanism Generators (4 pós de ouro + 10 mB de carbono), que tinha ficado sem receita.

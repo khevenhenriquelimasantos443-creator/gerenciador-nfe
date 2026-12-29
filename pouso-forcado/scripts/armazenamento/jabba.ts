@@ -53,7 +53,13 @@ function guardar(bloco: Block, b: Barril, p: ItemStack): number {
   return n;
 }
 
-const ultimoToque = new Map<string, number>();
+const ultimoToque = new Map<string, { onde: string; tick: number }>();
+/** O segundo toque seguido no mesmo barril? */
+function duploToque(j: Player, b: Block): boolean {
+  const onde = `${b.dimension.id}|${b.x},${b.y},${b.z}`, antes = ultimoToque.get(j.id);
+  ultimoToque.set(j.id, { onde, tick: system.currentTick });
+  return antes?.onde === onde && system.currentTick - antes.tick < 12;
+}
 
 function tocar(j: Player, bloco: Block): void {
   const b = ler<Barril>(T, bloco, vazio());
@@ -74,20 +80,18 @@ function tocar(j: Player, bloco: Block): void {
     return instalar(j, bloco, b, id);
   }
   if (id === "cl:chave_barril") return tirarUpgrade(j, bloco, b);
-  if (!mao) return info(j, b);
-  if (!simples(mao)) return aviso(j, "cl.jb.nao_guarda");
-  if (b.id && b.id !== id) return aviso(j, "cl.jb.outro_item");
-  // Dois toques seguidos: guarda todos iguais da mochila.
-  const agora = system.currentTick;
-  const duplo = agora - (ultimoToque.get(j.id) ?? -100) < 12;
-  ultimoToque.set(j.id, agora);
+  // Dois toques seguidos: guarda todos iguais da mochila. 1.64.0: também quando o primeiro já esvaziou a mão (o normal).
+  const duplo = duploToque(j, bloco), quer = mao ? id : b.id;
+  if (!quer || (!mao && !duplo)) return info(j, b);
+  if (mao && !simples(mao)) return aviso(j, "cl.jb.nao_guarda");
+  if (b.id && b.id !== quer) return aviso(j, "cl.jb.outro_item");
   let total = 0;
   const inv = j.getComponent("minecraft:inventory")?.container;
   if (!inv) return;
   const slots = duplo ? [...Array(inv.size).keys()] : [j.selectedSlotIndex];
   for (const s of slots) {
     const p = inv.getItem(s);
-    if (!p || p.typeId !== id || !simples(p)) continue;
+    if (!p || p.typeId !== quer || !simples(p)) continue;
     const n = guardar(bloco, b, p);
     if (n <= 0) break;
     total += n;
@@ -97,7 +101,7 @@ function tocar(j: Player, bloco: Block): void {
       inv.setItem(s, p);
     }
   }
-  if (total === 0) return aviso(j, "cl.jb.cheio");
+  if (total === 0) return mao ? aviso(j, "cl.jb.cheio") : info(j, b);
   j.playSound("random.pop", { pitch: 0.8 });
   info(j, b);
   if (b.qtd >= 1000) registrarAcao(j, "barril_mil");

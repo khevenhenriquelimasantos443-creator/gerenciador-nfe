@@ -4,6 +4,7 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravarJson, lerJson } from "../util/dados.js";
 import { avisarErro } from "../util/erros.js";
+import { quebrado } from "../util/explosao.js";
 import { carregarItem, esquecerItem, ItemSalvo, salvarItem } from "../util/itens.js";
 import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
 
@@ -19,11 +20,11 @@ const ENT = "cl:bau_grande";
 const TAMANHO = { ...(DADOS_F51.baus as Readonly<Record<string, number>>), ...(DADOS_F53.armarios as Readonly<Record<string, number>>),
   ...(DADOS_F66.baus as Readonly<Record<string, number>>), ...(DADOS_F70.baus as Readonly<Record<string, number>>) } as Readonly<Record<string, number>>;
 const P_DONO = "cl:dono";
-/** Barril Pessoal de outro jogador? (avisa) */
+/** Barril Pessoal de outro jogador? (avisa; 1.64.0: no tick seguinte, porque dentro do evento "antes" o aviso dava erro e o barril abria) */
 function alheio(j: Player, m: Entity): boolean {
   const dono = m.getDynamicProperty(P_DONO) as string | undefined;
   if (!dono || dono === j.id) return false;
-  aviso(j, "cl.mkq.pessoal", 3);
+  system.run(() => aviso(j, "cl.mkq.pessoal", 3));
   return true;
 }
 const MELHORIAS = DADOS_F51.melhoriasBau as unknown as Readonly<Record<string, readonly [string, string]>>;
@@ -93,7 +94,10 @@ function entidadeEm(dim: Dimension, b: { x: number; y: number; z: number }): Ent
 /** Põe a entidade do baú (se ainda não tem) com o conteúdo dado. */
 function garantirEntidade(b: Block, tudo?: Slots, nome?: string): Entity | undefined {
   const ja = entidadeEm(b.dimension, b);
-  if (ja) return ja;
+  if (ja) {
+    if (tudo?.some(Boolean)) soltarTudo(tudo, b.dimension, centro(b)); // 1.64.0: já havia um baú aqui (o bloco dele tinha sumido)
+    return ja;
+  }
   let m: Entity;
   try {
     m = b.dimension.spawnEntity(ENT, centro(b));
@@ -279,12 +283,12 @@ export function registrarBausGrandes(): void {
     const j = damagingEntity;
     system.run(() => hitEntity.isValid && !alheio(j, hitEntity) && recolher(j, hitEntity));
   });
-  // Bloco quebrado por outro jeito (explosão, comando): solta tudo.
-  world.afterEvents.blockExplode.subscribe(({ block, explodedBlockPermutation }) => {
-    if (!ehBau(explodedBlockPermutation.type.id)) return;
-    const m = entidadeEm(block.dimension, block);
+  // Bloco quebrado por outro jeito (explosão, máquina, comando): solta tudo.
+  quebrado(({ block, dimension, brokenBlockPermutation }) => {
+    if (!ehBau(brokenBlockPermutation.type.id)) return;
+    const m = entidadeEm(dimension, block);
     if (!m) return;
-    soltarTudo(conteudo(m), block.dimension, centro(block));
+    soltarTudo(conteudo(m), dimension, centro(block));
     m.getComponent("minecraft:inventory")?.container?.clearAll();
     m.remove();
   });

@@ -1,5 +1,6 @@
-import { ItemStack, world } from "@minecraft/server";
-import { gravarJson, lerJson } from "./dados.js";
+import { Dimension, GameMode, ItemStack, RawMessage, system, Vector3, world } from "@minecraft/server";
+import { gravarEm, gravarJson, lerEm, lerJson } from "./dados.js";
+import { quebrado } from "./explosao.js";
 
 /*
  * 1.32.0: item que leva coisa dentro (baú grande, gaveta). O Bedrock só aceita propriedade em item que não empilha;
@@ -7,7 +8,7 @@ import { gravarJson, lerJson } from "./dados.js";
  * descrição diferente não se juntam). Pôr o bloco lê e apaga.
  */
 const MARCA = "§8#";
-export function guardarNoItem(item: ItemStack, dados: unknown, resumo: string): void {
+export function guardarNoItem(item: ItemStack, dados: unknown, resumo: string | RawMessage): void {
   const cod = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
   gravarJson(world, `cl:guarda:${cod}`, dados);
   item.setLore([resumo, `${MARCA}${cod}`]);
@@ -29,4 +30,69 @@ export function lerCodigo<T>(linha: string | undefined, apagar = true): T | unde
   const v = lerJson<T | undefined>(world, chave, undefined);
   if (apagar) gravarJson(world, chave, undefined);
   return v;
+}
+
+/*
+ * 1.64.0: máquina que guarda líquido, alma, combustível ou XP leva tudo no item, como nos mods (Ender IO, Thermal, Powah!):
+ * quebrar solta o bloco com o conteúdo, e pôr de novo devolve. O bloco não pode ter o saque comum (loot vazio nos dados do
+ * bloco): quem solta o item é este arquivo. Antes o conteúdo sumia, e o próximo bloco posto no lugar nascia com ele.
+ */
+type Conteudo = Readonly<Record<string, unknown>>;
+type Opcoes = {
+  /** Mexe no conteúdo antes de ele ir (o que é radioativo não vai no item: vaza no lugar). */
+  antes?: (c: Conteudo, dim: Dimension, p: Vector3) => void;
+  /** Lê o formato que o item levava antes da 1.64.0. */
+  velho?: (c: Conteudo) => Conteudo;
+  /** No criativo, cheio também cai (como a caixa de shulker). */
+  criativo?: boolean;
+};
+type Leva = Opcoes & { tipos: readonly string[]; resumo: (c: Conteudo) => string | RawMessage | undefined };
+const leva = new Map<string, Leva>();
+const naMao = new Map<string, { cod?: string; tick: number }>();
+/**
+ * `tipos`: os dados do bloco (util/dados.ts) que vão no item. `resumo`: o que aparece na descrição; undefined = não há nada
+ * que valha guardar.
+ */
+export function levarNoItem(ids: Iterable<string>, tipos: readonly string[], resumo: Leva["resumo"], opcoes: Opcoes = {}): void {
+  if (!leva.size) ligar();
+  for (const id of ids) leva.set(id, { ...opcoes, tipos, resumo });
+}
+/** Para os que guardam um número: "§7<n> <unidade>", ou nada se está vazio. */
+export const resumoDe = (tipo: string, unidade: string, vezes = 1): Leva["resumo"] => (c) => {
+  const n = Math.floor(((c[tipo] as number | undefined) ?? 0) * vezes);
+  return n > 0 ? `§7${n.toLocaleString("pt-BR")} ${unidade}` : undefined;
+};
+/** Os blocos que levam o conteúdo no item (o teste confere que nenhum deles também cai pelo saque comum). */
+export const blocosQueLevam = (): string[] => [...leva.keys()];
+function ligar(): void {
+  quebrado(({ player, block, dimension, brokenBlockPermutation }) => {
+    const id = brokenBlockPermutation.type.id, l = leva.get(id);
+    if (!l) return;
+    const c: Record<string, unknown> = {};
+    for (const t of l.tipos) {
+      const v = lerEm<unknown>(t, dimension, block.location, undefined);
+      if (v === undefined) continue;
+      c[t] = v;
+      gravarEm(t, dimension, block.location, undefined);
+    }
+    l.antes?.(c, dimension, block.location);
+    const resumo = l.resumo(c);
+    if (player.getGameMode() === GameMode.Creative && !(l.criativo && resumo)) return;
+    const item = new ItemStack(id, 1);
+    if (resumo) guardarNoItem(item, c, resumo);
+    dimension.spawnItem(item, block.center());
+  });
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (ev.itemStack && leva.has(ev.itemStack.typeId)) naMao.set(ev.player.id, { cod: codigoDoItem(ev.itemStack), tick: system.currentTick });
+  });
+  world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+    const l = leva.get(block.typeId);
+    if (!l) return;
+    const p = naMao.get(player.id);
+    naMao.delete(player.id);
+    const lido = p && system.currentTick - p.tick <= 3 ? lerCodigo<Conteudo>(p.cod) : undefined;
+    const c = lido && l.velho ? l.velho(lido) : lido;
+    // O que ficou de um bloco antigo (mundos de antes da 1.64.0) sai: o bloco nasce só com o que o item trouxe.
+    for (const t of l.tipos) gravarEm(t, block.dimension, block.location, c?.[t]);
+  });
 }

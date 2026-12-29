@@ -11,9 +11,12 @@ import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { rf } from "../util/energia.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { maoDe } from "../util/jogadores.js";
-import { cabe, contar, entrada, entregar, gastarCE, primeiro, saida, tirar } from "../util/maquina.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { cabe, contar, entrada, entregar, gastarCE, primeiro, quantoCabe, saida, tirar } from "../util/maquina.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
+import { redeAceita } from "../util/rede.js";
 import { adubar, bloco, madura, quebrar, recolher, SEMENTES } from "./mfr.js";
 import { gerador } from "./mekanism_extra.js";
 import { feito, maquina } from "./thermal.js";
@@ -25,6 +28,8 @@ import { feito, maquina } from "./thermal.js";
  * Onde o mod guarda a alma dentro do item (Motor de Almas, Gerador Energizado), aqui se toca a máquina colocada com
  * o Frasco de Alma: o Bedrock não passa dados de item para bloco pela receita.
  * Fluidos viram baldes de 1.000 mB (o Bedrock não tem fluido de add-on).
+ * 1.64.0: como no mod, quebrar o Tanque, o Dreno, o Crisol, o Motor de Almas, o Gerador Energizado e o Obelisco de XP leva o
+ * que há dentro no item (util/item_guarda.ts); antes o fluido, a alma e o XP guardados sumiam.
  */
 type Ing = string | readonly string[];
 type Alma = { entra: string; alma: string; sai: readonly [string, number]; ce: number; xp: number };
@@ -112,7 +117,13 @@ const perto = (b: Block, d: number): Player | undefined => b.dimension.getPlayer
 // ---------- Frasco de Alma ----------
 const PROP_ALMA = "alma";
 const PROP_MONSTRO = "alma_m";
-const NAO_CABE = new Set(["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian", "cl:ceu_lua"]);
+const NAO_CABE = new Set(["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian", "cl:ceu_lua", "cl:farao", "cl:esqueleto_chefe", "cl:robit"]);
+/**
+ * O frasco guarda só a espécie. 1.64.0: baú grande, mochila, mesa do Tinkers, robô e aeronave são entidades e sumiam com
+ * tudo dentro; agora nada disso (família "inanimate") nem bicho com baú cabe no frasco.
+ */
+const cabeNoFrasco = (e: Entity): boolean =>
+  !NAO_CABE.has(e.typeId) && e.hasComponent("minecraft:health") && !e.hasComponent("minecraft:is_chested") && !e.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate");
 /** As almas guardadas num baú: [slot, entidade, é monstro]. */
 function frascos(c: Container): { slot: number; alma: string; monstro: boolean }[] {
   const r: { slot: number; alma: string; monstro: boolean }[] = [];
@@ -135,7 +146,7 @@ const ehMonstro = (e: Entity): boolean => !!e.getComponent("minecraft:type_famil
 function capturar(j: Player, alvo: Entity): void {
   if (!alvo.isValid) return;
   const id = alvo.typeId;
-  if (NAO_CABE.has(id) || !alvo.getComponent("minecraft:health")) return aviso(j, "cl.eio9.frasco_nao", 3);
+  if (!cabeNoFrasco(alvo)) return aviso(j, "cl.eio9.frasco_nao", 3);
   const cheio = frascoCheio(id, ehMonstro(alvo));
   if (j.getGameMode() !== GameMode.Creative) gastarDaMao(j);
   darAoJogador(j, cheio);
@@ -147,7 +158,8 @@ function capturar(j: Player, alvo: Entity): void {
 
 // ---------- Vinculador de Almas ----------
 // As receitas que no mod põem a alma num bloco (motor, gerador, módulo, estação) aqui são o toque com o frasco.
-const ALMAS = D.almas.filter((a) => !["solar", "fazenda", "motor", "gerador"].includes(a.alma));
+// 1.64.0: a do Gerador Energizado também (entrava e saía o mesmo item: a alma e o XP iam embora sem nada em troca).
+const ALMAS = D.almas.filter((a) => !["solar", "fazenda", "motor", "gerador"].includes(a.alma) && (a.entra !== a.sai[0] || a.entra === `${NS}:gerador_quebrado`));
 const almaServe = (a: Alma, alma: string, monstro: boolean) =>
   a.alma === "qualquer" || a.alma === alma || (a.alma === "monstro" && monstro) || (a.alma === "animal" && !monstro);
 export const vinculador = maquina((b) => {
@@ -233,12 +245,12 @@ export const crisol = maquina((b) => {
 const nomeFluido = (id?: string) => (id ? { translate: new ItemStack(id).localizationKey } : { translate: "cl.eio9.vazio" });
 
 // ---------- Motor de Almas ----------
-type Motor = { alma?: string; mb: number };
+type Motor = { alma?: string; monstro?: boolean; mb: number };
 const MAX_MOTOR = 4000;
 export const motor = gerador((b) => {
   const m = ler<Motor>("eio_motor", b, { mb: 0 });
   const tipo = m.alma ? D.motor[m.alma] : undefined;
-  if (!tipo) return 0;
+  if (!tipo || !redeAceita(b)) return 0; // a rede cheia não gasta fluido
   if (m.mb + 1000 <= MAX_MOTOR) {
     const c = entrada(b);
     if (c && tirar(c, tipo.fluido)) {
@@ -257,27 +269,33 @@ const motorComToque: BlockCustomComponent = {
     const j = e.player;
     if (!j) return;
     const m = ler<Motor>("eio_motor", e.block, { mb: 0 });
-    if (porAlma(j, e.block, "eio_motor", (a) => D.motor[a] !== undefined)) return registrarAcao(j, "motor_almas");
+    // Trocar a alma: o fluido só continua se a nova usar o mesmo.
+    const pos = porAlma(j, e.block, "eio_motor", (a) => D.motor[a] !== undefined, (a) => (m.alma && D.motor[m.alma]?.fluido !== D.motor[a]?.fluido ? { mb: 0 } : {}));
+    if (pos !== undefined) return pos ? registrarAcao(j, "motor_almas") : undefined;
     if (!m.alma) return aviso(j, "cl.eio9.motor_sem_alma", 5);
     const tipo = D.motor[m.alma];
     aviso(j, { translate: "cl.eio9.motor", with: { rawtext: [nomeEntidade(m.alma), { text: rf((100 / tipo.ticksPorMb) * tipo.rfPorMb / 4000) + "/5 s" }, { text: String(Math.round(m.mb)) }, nomeFluido(tipo.fluido)] } }, 6);
   },
 };
-/** Toque com Frasco de Alma (ou Gerador Quebrado com alma) numa máquina de alma: grava a alma no bloco. */
-function porAlma(j: Player, b: Block, chave: string, serve: (alma: string) => boolean): boolean {
+/**
+ * Toque com Frasco de Alma (ou Gerador Quebrado com alma) numa máquina de alma: grava a alma no bloco. Devolve true se pôs,
+ * false se a alma não serve e undefined se o que está na mão não é alma. `muda`: o que mais muda nos dados do bloco.
+ */
+function porAlma(j: Player, b: Block, chave: string, serve: (alma: string) => boolean, muda: (alma: string) => object = () => ({})): boolean | undefined {
   const mao = itemNaMao(j);
-  if (mao?.typeId !== `${NS}:frasco_alma_cheio` && mao?.typeId !== `${NS}:gerador_quebrado`) return false;
+  if (mao?.typeId !== `${NS}:frasco_alma_cheio` && mao?.typeId !== `${NS}:gerador_quebrado`) return undefined;
   const alma = mao.getDynamicProperty(PROP_ALMA) as string | undefined;
-  if (!alma) return false;
-  if (!serve(alma)) {
-    aviso(j, "cl.eio9.alma_ruim", 3);
-    return true;
+  if (!alma) return undefined;
+  const d = ler<{ alma?: string; monstro?: boolean }>(chave, b, {});
+  if (!serve(alma) || d.alma === alma) {
+    aviso(j, d.alma === alma ? { translate: "cl.eio9.alma_posta", with: { rawtext: [nomeEntidade(alma)] } } : "cl.eio9.alma_ruim", 3);
+    return false;
   }
-  const d = ler<Record<string, unknown>>(chave, b, {});
-  gravar(chave, b, { ...d, alma });
+  gravar(chave, b, { ...d, ...muda(alma), alma, monstro: mao.getDynamicProperty(PROP_MONSTRO) !== false });
   if (j.getGameMode() !== GameMode.Creative) {
     gastarDaMao(j);
     if (mao.typeId === `${NS}:frasco_alma_cheio`) darAoJogador(j, `${NS}:frasco_alma`);
+    if (d.alma) darAoJogador(j, frascoCheio(d.alma, d.monstro !== false)); // 1.64.0: a alma antiga volta (sumia)
   }
   aviso(j, { translate: "cl.eio9.alma_posta", with: { rawtext: [nomeEntidade(alma)] } }, 3);
   b.dimension.playSound("mob.zombie.unfect", b.center(), { volume: 0.5 });
@@ -285,7 +303,7 @@ function porAlma(j: Player, b: Block, chave: string, serve: (alma: string) => bo
 }
 
 // ---------- Gerador de Monstros Energizado ----------
-type Spawner = { alma?: string; rf: number };
+type Spawner = { alma?: string; monstro?: boolean; rf: number };
 const GERADO = "cl_eio_gerado";
 const custoDe = (alma: string) => D.gerador.custo[alma] ?? D.gerador.custoPadrao;
 const geradorEnergizado: BlockCustomComponent = {
@@ -301,18 +319,22 @@ const geradorEnergizado: BlockCustomComponent = {
     if (g.rf >= custoDe(g.alma)) {
       const ja = b.dimension.getEntities({ type: g.alma, location: b.center(), maxDistance: 8 }).length;
       if (ja < D.gerador.quantidade + D.gerador.maxPerto * 2) {
+        let nasceram = 0;
         for (let k = 0; k < D.gerador.quantidade; k++) {
           const p = { x: b.x + 0.5 + (Math.random() * 8 - 4), y: b.y + 1, z: b.z + 0.5 + (Math.random() * 8 - 4) };
           const lugar = bloco(b.dimension, p);
           if (!lugar?.isAir || !lugar.above()?.isAir) continue;
           try {
             nascerDoAddon(b.dimension, g.alma, p).addTag(GERADO); // 1.64.0: a regra do dia apagava os da superfície
+            nasceram++;
           } catch {
             // criatura que não nasce nesta dimensão
           }
         }
-        b.dimension.spawnParticle("minecraft:mobflame_single", b.center());
-        g.rf = 0;
+        if (nasceram) {
+          b.dimension.spawnParticle("minecraft:mobflame_single", b.center());
+          g.rf = 0; // sem lugar em volta, a energia espera
+        }
       }
     }
     gravar("eio_gerador", b, g);
@@ -320,7 +342,8 @@ const geradorEnergizado: BlockCustomComponent = {
   onPlayerInteract(e) {
     const j = e.player;
     if (!j) return;
-    if (porAlma(j, e.block, "eio_gerador", (a) => !NAO_CABE.has(a))) return registrarAcao(j, "gerador_alma");
+    const pos = porAlma(j, e.block, "eio_gerador", (a) => !NAO_CABE.has(a));
+    if (pos !== undefined) return pos ? registrarAcao(j, "gerador_alma") : undefined;
     const g = ler<Spawner>("eio_gerador", e.block, { rf: 0 });
     if (!g.alma) return aviso(j, "cl.eio9.gerador_sem_alma", 5);
     aviso(j, { translate: "cl.eio9.gerador", with: { rawtext: [nomeEntidade(g.alma), { text: `${g.rf.toLocaleString("pt-BR")} RF` }, { text: `${custoDe(g.alma).toLocaleString("pt-BR")} RF` }, { text: String(D.gerador.quantidade) }] } }, 6);
@@ -334,12 +357,11 @@ export const funilImpulso = maquina((b) => {
   let n = 0;
   for (let s = 0; s < de.size && n < 64; s++) {
     const p = de.getItem(s);
-    if (!p) continue;
-    if (!gastarCE(b, Math.max(1, Math.round((p.amount * 16) / 40)))) return n ? "ok" : "sem_energia";
-    const sobra = para.addItem(p);
-    de.setItem(s, sobra);
-    n += p.amount - (sobra?.amount ?? 0);
-    if (sobra) break;
+    const vai = p ? quantoCabe(para, p) : 0; // 1.64.0: só paga o que cabe (cheio, gastava energia à toa)
+    if (!p || !vai) continue;
+    if (!gastarCE(b, Math.max(1, Math.round((vai * 16) / 40)))) return n ? "ok" : "sem_energia";
+    de.setItem(s, para.addItem(p));
+    n += vai;
   }
   if (!n) return "parada";
   feito(b);
@@ -361,8 +383,9 @@ export const carregadorFio = maquina((b) => {
       entregar(b, [p]);
       continue;
     }
-    if (!gastarCE(b, Math.round(CARREGA / 40))) return "sem_energia";
-    definirCarga(p, cargaItem(p) + CARREGA);
+    const poe = Math.min(CARREGA, cap - cargaItem(p)); // a última carga só paga o que falta
+    if (!gastarCE(b, Math.max(1, Math.round(poe / 40)))) return "sem_energia";
+    definirCarga(p, cargaItem(p) + poe);
     c.setItem(s, p);
     feito(b, "random.orb");
     return "ok";
@@ -380,8 +403,9 @@ export const carregadorSemFio = maquina((b) => {
     const peito = eq?.getEquipment(EquipmentSlot.Chest);
     const capP = peito ? capacidadeDaPilha(peito) : undefined;
     if (peito && capP && cargaItem(peito) < capP) {
-      if (!gastarCE(b, Math.round(CARREGA_SF / 40))) return n ? "ok" : "sem_energia";
-      definirCarga(peito, cargaItem(peito) + CARREGA_SF);
+      const poe = Math.min(CARREGA_SF, capP - cargaItem(peito));
+      if (!gastarCE(b, Math.max(1, Math.round(poe / 40)))) return n ? "ok" : "sem_energia";
+      definirCarga(peito, cargaItem(peito) + poe);
       eq!.setEquipment(EquipmentSlot.Chest, peito);
       n++;
       continue;
@@ -390,8 +414,9 @@ export const carregadorSemFio = maquina((b) => {
       const p = inv.getItem(s);
       const cap = p ? capacidadeDaPilha(p) : undefined;
       if (!p || !cap || cargaItem(p) >= cap) continue;
-      if (!gastarCE(b, Math.round(CARREGA_SF / 40))) return n ? "ok" : "sem_energia";
-      definirCarga(p, cargaItem(p) + CARREGA_SF);
+      const poe = Math.min(CARREGA_SF, cap - cargaItem(p));
+      if (!gastarCE(b, Math.max(1, Math.round(poe / 40)))) return n ? "ok" : "sem_energia";
+      definirCarga(p, cargaItem(p) + poe);
       inv.setItem(s, p);
       n++;
       break;
@@ -424,7 +449,7 @@ async function obeliscoXp(j: Player, b: Block): Promise<void> {
   const botoes = ["xp_guardar1", "xp_guardar10", "xp_guardar_tudo", "xp_tirar1", "xp_tirar10", "xp_tirar_tudo"];
   for (const k of botoes) f.button({ translate: `cl.eio9.${k}` });
   const r = await f.show(j);
-  if (r.canceled || r.selection === undefined || !b.isValid) return;
+  if (r.canceled || r.selection === undefined || !j.isValid || !b.isValid || b.typeId !== `${NS}:obelisco_xp`) return;
   const total = j.getTotalXp();
   const agora = ler<number>("eio_xp", b, 0);
   const k = botoes[r.selection];
@@ -465,13 +490,18 @@ const bauVacuo: BlockCustomComponent = {
     const b = e.block;
     const destino = saida(b);
     if (!destino) return;
+    let ficou = 0;
     for (const it of b.dimension.getEntities({ type: "minecraft:item", location: b.center(), maxDistance: 6 })) {
       const p = it.getComponent("minecraft:item")?.itemStack;
       if (!p) continue;
-      const sobra = destino.addItem(p);
-      if (sobra && sobra.amount === p.amount) break;
+      if (!quantoCabe(destino, p)) {
+        if (++ficou >= 8) break; // baú cheio: outro item pode caber, mas sem conferir uma pilha de coisas por segundo
+        continue;
+      }
+      const onde = { ...it.location }; // antes de tirar: a entidade removida não responde mais, e a sobra sumia
       it.remove();
-      if (sobra) b.dimension.spawnItem(sobra, it.location);
+      const sobra = destino.addItem(p);
+      if (sobra) b.dimension.spawnItem(sobra, onde);
     }
   },
   onPlayerInteract(e) {
@@ -899,13 +929,18 @@ export function registrarEnderIO9(): void {
       return;
     }
     if (id === `${NS}:eletroima`) {
-      const on = !i.getDynamicProperty("eio_on");
+      // Ligado no item mas fora da lista (veio de outro jogador): este toque liga.
+      const on = !(i.getDynamicProperty("eio_on") && IMAS.has(j.id));
       i.setDynamicProperty("eio_on", on);
       if (cargaItem(i) === 0 && !i.getLore().length) definirCarga(i, 0);
       j.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, i);
       if (on) IMAS.add(j.id);
       aviso(j, { translate: "cl.eio9.eletroima", with: { rawtext: [{ translate: on ? "cl.eio9.ligado" : "cl.eio9.desligou" }] } }, 2);
     }
+  });
+  // 1.64.0: quem entra no mundo com um Eletroímã ligado continua com ele ligado.
+  world.afterEvents.playerSpawn.subscribe(({ player: j, initialSpawn }) => {
+    if (initialSpawn) IMAS.add(j.id); // o primeiro ciclo tira da lista quem não tem um ligado
   });
   intervalo("eio_ima", () => IMAS.size && eletroima(), 10);
   // Enderios: 30% de chance de levar o jogador para um lugar a até 16 blocos.
@@ -926,6 +961,31 @@ export function registrarEnderIO9(): void {
     e.dimension.spawnItem(new ItemStack(c[1], 1), e.location);
     registrarAcao(j, "cabeca_ender");
   });
+  // O que cada máquina leva no item quando é quebrada.
+  const mB = (n: number, f?: string) => ({ rawtext: [{ text: `§7${n.toLocaleString("pt-BR")} mB ` }, nomeFluido(f)] });
+  levarNoItem(Object.keys(CAP_TANQUE), ["eio_tanque"], (c) => {
+    const t = c.eio_tanque as Fluido | undefined;
+    return t && t.mb > 0 ? mB(t.mb, t.f) : undefined;
+  });
+  levarNoItem([`${NS}:dreno`], ["eio_dreno"], (c) => {
+    const t = c.eio_dreno as Fluido | undefined;
+    return t && t.mb > 0 ? mB(t.mb, t.f) : undefined;
+  });
+  levarNoItem([`${NS}:crisol_fermentacao`], ["eio_cuba"], (c) => {
+    const t = c.eio_cuba as Tanques | undefined;
+    if (!t || t.mbE + t.mbS <= 0) return undefined;
+    return { rawtext: [...(t.mbE > 0 ? mB(t.mbE, t.ent).rawtext : []), ...(t.mbE > 0 && t.mbS > 0 ? [{ text: " " }] : []), ...(t.mbS > 0 ? mB(t.mbS, t.sai).rawtext : [])] };
+  });
+  levarNoItem([`${NS}:motor_almas`], ["eio_motor"], (c) => {
+    const m = c.eio_motor as Motor | undefined;
+    return m?.alma ? { rawtext: [{ text: "§7" }, nomeEntidade(m.alma)] } : undefined;
+  });
+  levarNoItem([`${NS}:gerador_energizado`], ["eio_gerador"], (c) => {
+    const g = c.eio_gerador as Spawner | undefined;
+    return g?.alma ? { rawtext: [{ text: "§7" }, nomeEntidade(g.alma)] } : undefined;
+  });
+  levarNoItem([`${NS}:obelisco_xp`], ["eio_xp"], resumoDe("eio_xp", "XP"));
+  limparAoQuebrar([`${NS}:estacao_agricola`], ["eio_fazenda"]);
   registrarDetalhe(Object.keys(CAP_TANQUE), (b) => {
     const t = ler<Fluido>("eio_tanque", b, { mb: 0 });
     return { rawtext: [{ text: `§7${t.mb.toLocaleString("pt-BR")} mB ` }, nomeFluido(t.f)] };

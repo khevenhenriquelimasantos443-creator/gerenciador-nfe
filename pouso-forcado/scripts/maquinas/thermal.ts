@@ -8,6 +8,7 @@ import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { particula } from "../util/efeitos.js";
 import { rf, rfPorTick } from "../util/energia.js";
 import { gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, saida, tirar } from "../util/maquina.js";
 import { CELULAS, capacidadeDe, cargaDe, gerar } from "../util/rede.js";
 
@@ -139,7 +140,8 @@ export const precipitador = maquina((b) => {
 export const dinamo: BlockCustomComponent = {
   onTick(e) {
     const b = e.block;
-    let comb = ler<number>("dinamo", b, 0);
+    const antes = ler<number>("dinamo", b, 0);
+    let comb = antes;
     const ent = entrada(b);
     if (ent && comb < THERMAL.dinamo.max - 144) {
       const p = primeiro(ent, (id) => THERMAL.dinamo.combustivel[id] !== undefined);
@@ -153,7 +155,7 @@ export const dinamo: BlockCustomComponent = {
       if (g > 0) particula(b.dimension, "cl:energia", { x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 });
       comb -= g;
     }
-    gravar("dinamo", b, comb);
+    if (comb !== antes) gravar("dinamo", b, comb || undefined);
   },
   onPlayerInteract(e) {
     const j = e.player;
@@ -178,6 +180,7 @@ export const celulaEnergia: BlockCustomComponent = {
 };
 
 export function registrarThermal(): void {
+  levarNoItem(["cl:dinamo_redstone"], ["dinamo"], resumoDe("dinamo", "RF", 4000)); // 1.64.0: o combustível vai no item, como no mod
   registrarDetalhe(Object.keys(CELULAS), (b) => ({
     translate: "cl.olhar.energia",
     with: [rf(cargaDe(b)), rf(capacidadeDe(b))],

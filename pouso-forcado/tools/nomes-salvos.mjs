@@ -72,7 +72,7 @@ export function nomesDoCodigo(raiz = RAIZ) {
     // cl:corpo:<id>, cl:mk_qio:<freq>#0...: o que vem depois do nome é variável. Texto grande vai em pedaços (#0, #1, #n).
     let n = nome.replace(/#.*$/, "").replace(/\*+/g, "*").replace(/^(cl:vitrine_y)\d+$/, "$1*");
     if (!/^cl:\w+:\*:\*,\*,\*$/.test(n)) n = n.replace(/^(cl:\w+):.*$/, "$1:*");
-    if (n.startsWith("*")) return; // montado por util/dados.ts: contado em por_bloco
+    if (n.startsWith("*") || n.startsWith("cl:*")) return; // montado por util/dados.ts: contado em por_bloco
     if (grupo === "por_bloco" && n.startsWith("cl:")) grupo = "propriedades"; // lista do mundo inteiro, em pedaços
     if (grupo === "marcas" && n.startsWith("minecraft:")) return; // etiqueta de item do jogo
     (saida[grupo][n] ??= new Set()).add(rel(s));

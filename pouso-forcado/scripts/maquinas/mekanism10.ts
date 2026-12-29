@@ -4,8 +4,10 @@ import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { DADOS_F41, DADOS_F67 } from "../conteudo/gerado.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { levarNoItem } from "../util/item_guarda.js";
 import { cabe, contar, entrada, entregar, tirar } from "../util/maquina.js";
 import { TRITURADOR } from "./mekanism_extra.js";
+import { textoQuimicos } from "./mekanism_quimica.js";
 import { aceitarMelhorias, gastarMk, melhorias, quimicoMk, registrarNiveis, rodarMk, textoMelhorias } from "./mekanism_upgrades.js";
 import { maquina } from "./thermal.js";
 
@@ -15,6 +17,7 @@ import { maquina } from "./thermal.js";
  * Baú de cima = entrada, baú de baixo = saída, energia da rede, um ciclo de 5 s por operação (como no pack).
  * Gás e infusão ficam guardados na máquina: o cilindro vale 1.000 mB (devolve o cilindro vazio) e os itens valem o
  * que o mod diz (sílex = 10 mB de oxigênio, lingote de ósmio = 200, redstone = 10 de infusão, carvão = 10...).
+ * 1.64.0: a máquina quebrada leva no item o que tem guardado (como no mod).
  */
 type Simples = { entra: string[]; qtd: number; sai: [string, number]; extra?: [string, number, number] | []; qtdExtra?: number };
 type Quimico = { entra: string[]; qtd: number; sai: [string, number]; quimico: string; quantidade: number; porTick: boolean };
@@ -187,7 +190,13 @@ export const COMPONENTES_MK10: Readonly<Record<string, BlockCustomComponent>> = 
   "cl:mk10_serraria_precisao": serraria,
 };
 
+const COM_QUIMICA = new Set(["cl:camara_purificacao", "cl:camara_injecao", "cl:compressor_osmio", "cl:infusor_metalurgico"]);
+
 export function registrarMekanism10(): void {
+  levarNoItem([...COM_QUIMICA, ...Object.keys(FABRICAS).filter((id) => COM_QUIMICA.has(FABRICAS[id][0]))], ["mk10_q"], (c) => {
+    const t = textoQuimicos((c.mk10_q ?? {}) as Record<string, number>);
+    return t && { rawtext: [{ text: "§7" }, t] };
+  });
   // WAILA: o químico guardado e as melhorias (máquinas e fábricas).
   registrarDetalhe([...Object.keys(PROCS), ...Object.keys(FABRICAS)], (b) => {
     const t = ler<Record<string, number>>("mk10_q", b, {});

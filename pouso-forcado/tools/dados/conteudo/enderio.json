@@ -4243,6 +4243,30 @@
   },
   {
    "entra": [
+    "cl:estanho_bruto"
+   ],
+   "sai": [
+    [
+     "cl:po_estanho",
+     1,
+     1
+    ],
+    [
+     "cl:po_estanho",
+     1,
+     0.8
+    ],
+    [
+     "cl:po_cobre",
+     1,
+     0.2
+    ]
+   ],
+   "rf": 2400,
+   "bonus": "multiply_output"
+  },
+  {
+   "entra": [
     "minecraft:red_tulip"
    ],
    "sai": [
@@ -4506,6 +4530,16 @@
     "cl:minerio_estanho_lunar"
    ],
    "sai": [
+    [
+     "cl:estanho_bruto",
+     1,
+     1
+    ],
+    [
+     "cl:estanho_bruto",
+     1,
+     0.33
+    ],
     [
      "minecraft:cobblestone",
      1,

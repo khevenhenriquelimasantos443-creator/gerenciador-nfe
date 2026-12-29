@@ -5,14 +5,14 @@ import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { gastarCE } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { CELULAS, definirPares } from "../util/rede.js";
+import { CELULAS, definirPares, redeMudou } from "../util/rede.js";
 import { quebrado } from "../util/explosao.js";
 
 /*
  * 1.2.0, energia e PneumaticCraft:
  * - Células de Energia guardam a carga ao serem quebradas (como no Thermal): o bloco não solta nada
  *   pelo jogo; o script solta a célula com a carga escrita no item ("Carga: N E") e, ao colocar de volta,
- *   a célula nasce com essa carga. Explodida, também solta com a carga.
+ *   a célula nasce com essa carga. Explodida ou tirada por uma máquina, também solta com a carga.
  * - Tesseract: frequência de 1 a 999 (0 = desligado). A rede de energia pula de um Tesseract para os
  *   outros da mesma frequência (util/rede.ts). Índice no mundo: "cl:tesseratos" = { freq: ["dim|x,y,z"] }.
  * - Torre de Defesa (ideia do projeto): a cada 1 s, atira no monstro mais perto até 12 blocos,
@@ -26,12 +26,12 @@ const COMPRIME: Readonly<Record<string, string>> = { "minecraft:iron_ingot": "cl
 const PERDA = 0.2;
 
 // ---------- Células ----------
-function itemCelula(id: string, carga: number): ItemStack {
+export function itemCelula(id: string, carga: number): ItemStack {
   const i = new ItemStack(id, 1);
   if (carga > 0) i.setLore([`§7Carga: ${Math.floor(carga)} E`]);
   return i;
 }
-const cargaDoItem = (i: ItemStack | undefined): number => {
+export const cargaDoItem = (i: ItemStack | undefined): number => {
   const m = i?.getLore().join(" ").match(LORE_CARGA);
   return m ? Number(m[1] ?? m[2]) : 0;
 };
@@ -79,6 +79,7 @@ function mudarFrequencia(dim: Dimension, p: Vector3, antiga: number, nova: numbe
   if (antiga && !idx[antiga].length) delete idx[antiga];
   if (nova) idx[nova] = [...new Set([...(idx[nova] ?? []), aqui])];
   gravarIndice(idx);
+  redeMudou(); // quem usa a energia procura as baterias de novo
 }
 
 function pares(b: Block): Block[] {
@@ -108,8 +109,9 @@ async function menuTesseract(j: Player, b: Block): Promise<void> {
     .show(j);
   if (r.canceled || !r.formValues || !b.isValid || b.typeId !== "cl:tesseract") return;
   const nova = Math.max(0, Math.min(999, Math.floor(Number(r.formValues[0]) || 0)));
+  const atual = freqDe(b); // outro jogador pode ter mudado com o menu aberto (1.64.0: o Tesseract ficava em duas frequências)
   gravar("tesseract", b, nova || undefined);
-  mudarFrequencia(b.dimension, b, antiga, nova);
+  mudarFrequencia(b.dimension, b, atual, nova);
   const ligados = pares(b).length;
   aviso(j, { translate: "cl.te.tesseract_ok", with: [String(nova), String(ligados)] }, 5);
   if (nova && ligados) registrarAcao(j, "tesseract");
@@ -148,6 +150,7 @@ export const torreDefesa: BlockCustomComponent = {
 };
 
 // ---------- Ferro comprimido por explosão ----------
+const naFila = new Set<string>(); // itens que outra explosão deste mesmo tick já vai comprimir (1.64.0: duas TNT dobravam o ferro)
 function registrarExplosao(): void {
   world.beforeEvents.explosion.subscribe((ev) => {
     const centro = ev.source?.location ?? ev.getImpactedBlocks()[0]?.location;
@@ -155,25 +158,22 @@ function registrarExplosao(): void {
     const achados: { id: string; local: Vector3; tipo: string; qtd: number }[] = [];
     for (const e of ev.dimension.getEntities({ type: "minecraft:item", location: centro, maxDistance: 5 })) {
       const pilha = e.getComponent("minecraft:item")?.itemStack;
-      if (pilha && COMPRIME[pilha.typeId]) achados.push({ id: e.id, local: { ...e.location }, tipo: pilha.typeId, qtd: pilha.amount });
+      if (!pilha || !COMPRIME[pilha.typeId] || naFila.has(e.id)) continue;
+      naFila.add(e.id);
+      achados.push({ id: e.id, local: { ...e.location }, tipo: pilha.typeId, qtd: pilha.amount });
     }
-    // Células na explosão: guarda a carga para soltar o item depois.
-    const celulas = ev.getImpactedBlocks().filter((b) => CELULAS[b.typeId] !== undefined).map((b) => ({ id: b.typeId, local: { x: b.x, y: b.y, z: b.z } }));
-    if (!achados.length && !celulas.length) return;
+    // 1.64.0: as células explodidas são soltas pelo quebrado() acima; aqui caía uma segunda, igual.
+    if (!achados.length) return;
     const dim = ev.dimension;
     system.run(() => {
       for (const a of achados) {
+        naFila.delete(a.id);
         const velho = world.getEntity(a.id);
-        if (velho?.isValid) velho.remove();
+        if (velho?.isValid) velho.remove(); // a própria explosão costuma destruir o item antes
         let n = 0;
         for (let k = 0; k < a.qtd; k++) if (Math.random() >= PERDA) n++;
         if (n) dim.spawnItem(new ItemStack(COMPRIME[a.tipo], n), a.local);
         for (const j of dim.getPlayers({ location: a.local, maxDistance: 24 })) for (let k = 0; k < n; k++) registrarAcao(j, "ferro_comprimido");
-      }
-      for (const c of celulas) {
-        const carga = lerEm<number>("celula", dim, c.local, 0);
-        gravarEm("celula", dim, c.local, undefined);
-        dim.spawnItem(itemCelula(c.id, carga), { x: c.local.x + 0.5, y: c.local.y + 0.5, z: c.local.z + 0.5 });
       }
     });
   });

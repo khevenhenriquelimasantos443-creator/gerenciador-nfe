@@ -42,6 +42,8 @@ const AGUAS: Readonly<Record<string, [string, string]>> = {
   // 1.52.0: água pesada (Bomba com Melhoria de Filtro) → deutério + oxigênio (Mekanism Generators).
   "cl:balde_agua_pesada": ["oxigenio", "minecraft:bucket"],
 };
+/** O gás leve: a água pesada dá deutério, as outras, hidrogênio. */
+const leve = (agua: string) => (agua === "cl:balde_agua_pesada" ? "cl:cilindro_deuterio" : CIL("hidrogenio"));
 export const separador = maquina((b) => {
   const ent = entrada(b);
   const agua = ent && primeiro(ent, (id) => AGUAS[id] !== undefined);
@@ -50,7 +52,7 @@ export const separador = maquina((b) => {
   const [gas, volta] = AGUAS[agua.typeId];
   tirar(ent, agua.typeId);
   tirar(ent, VAZIO, 2);
-  entregar(b, [new ItemStack(agua.typeId === "cl:balde_agua_pesada" ? "cl:cilindro_deuterio" : CIL("hidrogenio"), 1), new ItemStack(CIL(gas), 1), new ItemStack(volta, 1)]);
+  entregar(b, [new ItemStack(leve(agua.typeId), 1), new ItemStack(CIL(gas), 1), new ItemStack(volta, 1)]);
   feito(b, "bubble.pop");
   const j = quemPerto(b);
   if (j) registrarAcao(j, "eletrolise");
@@ -70,7 +72,7 @@ export const evaporador = maquina((b) => {
   } else if (tirar(ent, "cl:balde_salmoura")) {
     entregar(b, [new ItemStack("cl:po_litio", 1), new ItemStack("minecraft:bucket", 1)]);
   } else if (tirar(ent, "cl:agua_impropria")) {
-    entregar(b, [new ItemStack("cl:sal", 1)]);
+    entregar(b, [new ItemStack("cl:sal", 1), new ItemStack("minecraft:bowl", 1)]); // 1.64.0: a tigela volta
   } else return "parada";
   feito(b, "random.fizz");
   return "ok";
@@ -201,7 +203,7 @@ export function registrarMekanism(): void {
     const m = (id: string) => ({ maquina: { translate: `tile.${id}.name` }, maquinaId: id });
     // 1.21.0: a purificação, a injeção e o infusor são os do Mekanism 10 (mekanism10.ts registra as receitas).
     for (const [de, [gas, volta]] of Object.entries(AGUAS))
-      r.push({ ...m("cl:separador_eletrolitico"), entradas: [{ item: de, qtd: 1 }, { item: VAZIO, qtd: 2 }], saidas: [{ item: CIL("hidrogenio"), qtd: 1 }, { item: CIL(gas), qtd: 1 }, { item: volta, qtd: 1 }] });
+      r.push({ ...m("cl:separador_eletrolitico"), entradas: [{ item: de, qtd: 1 }, { item: VAZIO, qtd: 2 }], saidas: [{ item: leve(de), qtd: 1 }, { item: CIL(gas), qtd: 1 }, { item: volta, qtd: 1 }] });
     r.push({ ...m("cl:evaporador"), entradas: [{ item: "minecraft:water_bucket", qtd: 1 }], saidas: [{ item: "cl:balde_salmoura", qtd: 1 }, { item: "cl:sal", qtd: 1, chance: 0.5 }] });
     r.push({ ...m("cl:evaporador"), entradas: [{ item: "cl:balde_salmoura", qtd: 1 }], saidas: [{ item: "cl:po_litio", qtd: 1 }, { item: "minecraft:bucket", qtd: 1 }] });
     return r;

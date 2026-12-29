@@ -46,7 +46,7 @@ export function rodarMk(b: Block, proc: (b: Block) => Status, processos = 1, som
   MULT_E = Math.pow(10, ((u.velocidade ?? 0) - (u.energia ?? 0)) / 8);
   MULT_Q = Math.pow(10, ((u.velocidade ?? 0) - (u.quimica ?? 0)) / 8);
   let credito = ler<number>("mk_cred", b, 0) + vel * processos;
-  const vezes = Math.min(64, Math.floor(credito));
+  const vezes = Math.min(90, Math.floor(credito)); // 9 operações × 10 (1.64.0: o teto era 64 e cortava a Elite e a Definitiva)
   credito -= vezes;
   let s: Status = "parada", fez = 0;
   try {
@@ -79,6 +79,28 @@ export function textoMelhorias(b: Block): RawMessage | undefined {
 function areaAncora(b: { x: number; y: number; z: number }) {
   return `mkanc_${b.x}_${b.y}_${b.z}`.replace(/-/g, "m");
 }
+// Raio da Âncora, em chunks: o da máquina; o Minerador Digital precisa de todo o raio de mineração (como no mod).
+const raioDaAncora = new Map<string, (b: Block) => number>();
+export const definirRaioAncora = (id: string, raio: (b: Block) => number): void => void raioDaAncora.set(id, raio);
+function ligarAncora(b: Block): void {
+  const raio = Math.max(0, Math.min(4, raioDaAncora.get(b.typeId)?.(b) ?? 0));
+  b.dimension.runCommand(`tickingarea add circle ${b.x} ${b.y} ${b.z} ${raio} ${areaAncora(b)}`);
+}
+/** A área mudou de tamanho: refaz a Âncora desta máquina (se tiver). */
+export function refazerAncora(b: Block): void {
+  if (!melhorias(b).ancora) return;
+  try {
+    b.dimension.runCommand(`tickingarea remove ${areaAncora(b)}`);
+  } catch {
+    // não existia
+  }
+  try {
+    ligarAncora(b);
+  } catch {
+    const j = b.dimension.getPlayers({ location: b.center(), maxDistance: 16, closest: 1 })[0];
+    if (j) aviso(j, "cl.mku.ancora_cheia", 4);
+  }
+}
 function instalar(j: Player, b: Block, id: string): boolean {
   const [k, max] = MELHORIAS[id];
   if (!ACEITA.get(b.typeId)?.has(k)) {
@@ -92,7 +114,7 @@ function instalar(j: Player, b: Block, id: string): boolean {
   }
   if (k === "ancora") {
     try {
-      b.dimension.runCommand(`tickingarea add circle ${b.x} ${b.y} ${b.z} 0 ${areaAncora(b)}`);
+      ligarAncora(b);
     } catch {
       aviso(j, "cl.mku.ancora_cheia", 4);
       return false;
@@ -153,6 +175,7 @@ function subirNivel(j: Player, b: Block, instalador: string): boolean {
   return true;
 }
 
+const naMao = (j: Player, id: string) => j.getComponent("minecraft:inventory")?.container?.getItem(j.selectedSlotIndex)?.typeId === id;
 function gastarDaMao(j: Player): void {
   if (j.getGameMode() === GameMode.Creative) return;
   const inv = j.getComponent("minecraft:inventory")?.container;
@@ -171,11 +194,11 @@ export function registrarMelhorias(): void {
     if (MELHORIAS[id] && ACEITA.has(ev.block.typeId)) {
       ev.cancel = true;
       const j = ev.player, b = ev.block;
-      system.run(() => b.isValid && instalar(j, b, id) && gastarDaMao(j));
+      system.run(() => b.isValid && naMao(j, id) && instalar(j, b, id) && gastarDaMao(j));
     } else if (INSTALADOR[id] !== undefined && FABRICA_DE[ev.block.typeId]) {
       ev.cancel = true;
       const j = ev.player, b = ev.block;
-      system.run(() => b.isValid && subirNivel(j, b, id) && gastarDaMao(j));
+      system.run(() => b.isValid && naMao(j, id) && subirNivel(j, b, id) && gastarDaMao(j));
     }
   });
   // Quebrar a máquina devolve as melhorias (e solta a âncora).

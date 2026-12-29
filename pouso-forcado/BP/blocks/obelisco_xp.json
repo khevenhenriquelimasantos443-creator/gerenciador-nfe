@@ -38,6 +38,7 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#c9ced3",
+      "minecraft:loot": "loot_tables/cl/vazio.json",
       "cl:eio_obelisco_xp": {},
       "minecraft:light_dampening": 0,
       "minecraft:collision_box": {

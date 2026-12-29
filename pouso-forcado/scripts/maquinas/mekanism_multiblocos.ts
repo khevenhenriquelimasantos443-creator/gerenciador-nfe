@@ -1,11 +1,12 @@
-import { Block, Dimension, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
+import { Block, BlockTypes, Dimension, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravarEm, gravarGrande, lerEm, lerGrande } from "../util/dados.js";
+import { gastarDaMao } from "../util/inventario.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { consumir, gerar, registrarArmazem } from "../util/rede.js";
+import { gerarPor, registrarArmazem, retirar } from "../util/rede.js";
 import { CHEIO_MK, ehLiquidoMk, MB_CILINDRO, nomeQuimico, Ponta, RECIPIENTE_MK, registrarPonta } from "./mekanism_quimica.js";
 import { soltarQuimicos } from "./mekanism_radiacao.js";
 import { quebrado } from "../util/explosao.js";
@@ -24,7 +25,10 @@ import { quebrado } from "../util/explosao.js";
  *   10 J ÷ 28 × mín(pás, bobinas × 4); condensadores devolvem até 64.000 mB/t de água.
  * - Reator de Fusão: 5×5×5; acende com Hohlraum + 400 MJ de laser na Matriz de Foco; cada mB/t de injeção dá 10 MJ × 0,05.
  * O formato é conferido ao pôr um bloco dele (ou ao tocar) e guardado no mundo; o ciclo é de 1 s. Dados por estrutura em
- * "cl:mk_mb" (o conteúdo fica se quebrar e montar igual de novo).
+ * "cl:mk_mb" (o conteúdo fica se quebrar e montar de novo).
+ * 1.64.0: como no mod, aumentar, diminuir ou juntar estruturas mantém o conteúdo, até o que cabe na nova (sumia tudo); o Rotor
+ * quebrado solta as pás (sumiam); a Turbina com a energia cheia para de gastar vapor; o SPS junta a energia aos poucos (com um
+ * Provedor Básico ele nunca funcionava); a Matriz de Indução respeita o limite dos Provedores.
  */
 type V = { x: number; y: number; z: number };
 type Mb = { t: string; d: string; a: V; b: V; ok: boolean; n: Record<string, number>; s: Record<string, any>; portas: V[] };
@@ -49,6 +53,8 @@ const PROV = DADOS_F69.provedores as unknown as Record<string, number>;
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const J = (j: number) => (j >= 1e12 ? `${(j / 1e12).toFixed(2)} TJ` : j >= 1e9 ? `${(j / 1e9).toFixed(2)} GJ` : j >= 1e6 ? `${(j / 1e6).toFixed(2)} MJ` : j >= 1e3 ? `${(j / 1e3).toFixed(1)} kJ` : `${Math.round(j)} J`);
 const E_J = 10000; // 1 E da rede = 10.000 J
+/** Energia que a Turbina guarda por bloco de volume (16 MJ) e a do Reator de Fusão (1 GJ), em E. */
+const GUARDA_TURBINA = 16000000 / E_J, GUARDA_FUSAO = 1000000000 / E_J;
 const vol = (m: Mb) => (m.b.x - m.a.x - 1) * (m.b.y - m.a.y - 1) * (m.b.z - m.a.z - 1);
 const area = (m: Mb) => (m.b.x - m.a.x - 1) * (m.b.z - m.a.z - 1);
 const tot = (m: Mb) => (m.b.x - m.a.x + 1) * (m.b.y - m.a.y + 1) * (m.b.z - m.a.z + 1);
@@ -184,18 +190,21 @@ const DEFS: Record<string, Def> = {
       const bobinas: Block[] = [];
       for (const p of m.portas)
         for (const v of vizinhos(dim, p)) if (v.typeId === "cl:bobina_supercarregada") bobinas.push(v);
-      if (!bobinas.length || !(m.s.polonio > 0) || (m.s.antimateria ?? 0) >= 1000) return;
-      // 10 mB de polônio por passo = 10.000.000 J = 1.000 E; até 10 passos por segundo.
-      for (let k = 0; k < 10 && m.s.polonio >= 10; k++) {
-        if (!consumir(bobinas[k % bobinas.length], 1000)) break;
-        m.s.polonio -= 10;
-        m.s.prog = (m.s.prog ?? 0) + 10;
-        if (m.s.prog >= 1000) {
-          m.s.prog -= 1000;
-          m.s.antimateria = Math.min(1000, (m.s.antimateria ?? 0) + 1);
-        }
-        sujar();
+      if (!bobinas.length || !(m.s.polonio >= 1) || (m.s.antimateria ?? 0) >= 1000) return;
+      // 1 mB de polônio = 1.000.000 J = 100 E; até 100 mB por segundo. A energia que não dá 1 mB fica para o próximo ciclo.
+      const max = Math.min(100, Math.floor(m.s.polonio));
+      let e = m.s.eb ?? 0;
+      for (const b of bobinas) if (e < max * 100) e += retirar(b, max * 100 - e);
+      const mb = Math.min(max, Math.floor(e / 100));
+      if (e === (m.s.eb ?? 0) && mb <= 0) return;
+      m.s.eb = e - mb * 100;
+      m.s.polonio -= mb;
+      m.s.prog = (m.s.prog ?? 0) + mb;
+      if (m.s.prog >= 1000) {
+        m.s.prog -= 1000;
+        m.s.antimateria = Math.min(1000, (m.s.antimateria ?? 0) + 1);
       }
+      sujar();
     },
     ponta: (m) => juntar(campo(m, "polonio", "polonium", 64000, true, false), campo(m, "antimateria", "antimatter", 1000, false, true)),
     info: (m) => ({ translate: "cl.mkn.sps", with: [fmt(m.s.polonio ?? 0), fmt(m.s.antimateria ?? 0)] }),
@@ -294,8 +303,10 @@ const DEFS: Record<string, Def> = {
     },
     tick: (m, dim) => {
       const disp = m.n["cl:dispersor_pressao"] ?? 0, vents = m.n["cl:ventilacao_turbina"] ?? 0, bob = m.n["cl:bobina_eletromagnetica"] ?? 0;
-      const fluxo = Math.min((m.s.vapor ?? 0) / 20, (m.s.baixo ?? 0) * disp * 1280, vents * 32000);
-      const mult = (10 / 28) * Math.min(m.s.pas ?? 0, bob * 4);
+      const mult = (10 / 28) * Math.min(m.s.pas ?? 0, bob * 4), guarda = tot(m) * GUARDA_TURBINA;
+      if ((m.s.eAcc ?? 0) >= 1) entregarEnergia(m, dim, guarda);
+      const cabe = ((guarda - (m.s.eAcc ?? 0)) * E_J) / Math.max(1e-9, mult) / 20; // energia cheia: o vapor espera
+      const fluxo = Math.max(0, Math.min((m.s.vapor ?? 0) / 20, (m.s.baixo ?? 0) * disp * 1280, vents * 32000, cabe));
       m.s.fluxo = fluxo;
       m.s.gera = fluxo * mult;
       if (fluxo <= 0 || mult <= 0) return;
@@ -303,7 +314,7 @@ const DEFS: Record<string, Def> = {
       const cond = m.n["cl:condensador_saturante"] ?? 0;
       m.s.agua = Math.min(1000000, (m.s.agua ?? 0) + Math.min(fluxo, cond * 64000) * 20);
       m.s.eAcc = (m.s.eAcc ?? 0) + (fluxo * mult * 20) / E_J;
-      entregarEnergia(m, dim);
+      entregarEnergia(m, dim, guarda);
       sujar();
       const j = perto(dim, m);
       if (j) registrarAcao(j, "mk_turbina");
@@ -343,7 +354,7 @@ const DEFS: Record<string, Def> = {
         m.s.agua -= vapor;
         m.s.vapor = (m.s.vapor ?? 0) + vapor;
       }
-      entregarEnergia(m, dim);
+      entregarEnergia(m, dim, GUARDA_FUSAO);
       sujar();
     },
     ponta: (m) => juntar(campo(m, "deu", "deuterium", 64000, true, false), campo(m, "tri", "tritium", 64000, true, false), campo(m, "dt", "fusion_fuel", 64000, true, false),
@@ -392,13 +403,14 @@ export function estruturaEm(dim: Dimension, p: V): Mb | undefined {
   for (const m of Object.values(estruturas())) if (m.ok && m.d === dim.id && dentroDe(m, p)) return m;
   return undefined;
 }
-const idEm = (dim: Dimension, p: V): string => {
+const blocoEm = (dim: Dimension, p: V): Block | undefined => {
   try {
-    return dim.getBlock(p)?.typeId ?? "";
+    return dim.getBlock(p);
   } catch {
-    return "";
+    return undefined; // descarregado ou fora do mundo
   }
 };
+const idEm = (dim: Dimension, p: V): string => blocoEm(dim, p)?.typeId ?? "";
 function vizinhos(dim: Dimension, p: V): Block[] {
   const r: Block[] = [];
   for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
@@ -428,6 +440,34 @@ function camadaCheia(m: Mb, dim: Dimension, id: string): number | undefined {
 }
 
 // ---------- Formação ----------
+// O conteúdo de cada tipo: campo do estado → campo que diz qual químico é ("" = sempre o mesmo).
+const CONTEUDO: Readonly<Record<string, string>> = {
+  mb: "q", e: "", ent: "ent_q", sai: "sai_q", agua: "", vapor: "", polonio: "", antimateria: "", prog: "", comb: "", res: "", deu: "", tri: "", dt: "", eAcc: "", eb: "",
+};
+/** Junta o conteúdo de várias estruturas: soma o que é igual; químico diferente fica com o que tem mais. */
+function herdar(lista: Record<string, any>[]): Record<string, any> {
+  if (lista.length < 2) return { ...lista[0] };
+  const s: Record<string, any> = Object.assign({}, ...lista);
+  for (const [n, q] of Object.entries(CONTEUDO)) {
+    const com = lista.filter((x) => x[n] > 0).sort((x, y) => y[n] - x[n]);
+    if (!com.length) continue;
+    if (q) s[q] = com[0][q];
+    s[n] = com.filter((x) => !q || x[q] === com[0][q]).reduce((t, x) => t + x[n], 0);
+  }
+  return s;
+}
+/** O que passa da capacidade nova se perde (como no mod). A energia da Matriz fica: tirar uma Célula para trocar não a apaga. */
+function cortar(m: Mb): void {
+  const s = m.s, no = (n: string, cap: number) => {
+    if (s[n] > cap) s[n] = cap;
+  };
+  const n = (m.n["cl:conjunto_combustivel_fissao"] ?? 0) * 8000;
+  if (m.t === "tanque" && s.q) no("mb", vol(m) * (ehLiquidoMk(s.q) ? 350000 : 16000000));
+  if (m.t === "evaporacao") no("ent", (m.b.y - m.a.y + 1) * 64000);
+  if (m.t === "caldeira") no("agua", capsCaldeira(m).agua), no("vapor", capsCaldeira(m).vapor);
+  if (m.t === "fissao") no("comb", n), no("res", n), no("agua", tot(m) * 100000), no("vapor", tot(m) * 1000000);
+  if (m.t === "turbina") no("vapor", (s.baixo ?? 0) * 64000);
+}
 const TODOS_QUADRO = new Set(Object.values(DEFS).flatMap((d) => [...d.quadro]));
 const TODOS_DENTRO = new Set(Object.values(DEFS).flatMap((d) => [...d.dentro]));
 function formar(dim: Dimension, ini: V, j?: Player): Mb | undefined {
@@ -472,12 +512,15 @@ function formar(dim: Dimension, ini: V, j?: Player): Mb | undefined {
           if (!erro && i && i !== "minecraft:air") m.n[i] = (m.n[i] ?? 0) + 1;
         }
     if (erro) continue;
-    const k = chaveMb(t, dim.id, a);
-    const antes = estruturas()[k];
-    if (antes && antes.b.x === b.x && antes.b.y === b.y && antes.b.z === b.z) m.s = antes.s; // monta de novo com o conteúdo de antes
+    // O conteúdo das estruturas desmontadas que ocupavam este lugar (a mesma, menor, maior, ou duas que viraram uma).
+    const velhas = Object.entries(estruturas()).filter(([, v]) => v.t === t && v.d === dim.id && (!v.ok || dentroDe(v, ini)) &&
+      v.a.x <= b.x && v.b.x >= a.x && v.a.y <= b.y && v.b.y >= a.y && v.a.z <= b.z && v.b.z >= a.z);
+    m.s = herdar(velhas.map(([, v]) => v.s));
     erro = def.validar?.(m, dim);
     if (erro) continue;
-    estruturas()[k] = m;
+    for (const [k] of velhas) delete estruturas()[k];
+    cortar(m);
+    estruturas()[chaveMb(t, dim.id, a)] = m;
     sujar(true);
     if (j) {
       aviso(j, { translate: "cl.mkn.forma_ok", with: { rawtext: [{ translate: def.nome }, { text: String(w) }, { text: String(h) }, { text: String(d) }] } }, 4);
@@ -491,17 +534,11 @@ function formar(dim: Dimension, ini: V, j?: Player): Mb | undefined {
 }
 
 // ---------- Energia, derretimento, calor e laser ----------
-function entregarEnergia(m: Mb, dim: Dimension): void {
-  const n = Math.floor(m.s.eAcc ?? 0);
-  if (n <= 0 || !m.portas.length) return;
-  for (const p of m.portas) {
-    const b = dim.getBlock(p);
-    if (!b) continue;
-    const foi = gerar(b, n);
-    m.s.eAcc -= foi;
-    if (foi) break;
-  }
-  m.s.eAcc = Math.min(m.s.eAcc, 1000); // o que não coube some (o mod guarda num buffer pequeno)
+/** Manda pelas portas a energia que a estrutura guarda (até `guarda`; o que passa disso se perde). */
+function entregarEnergia(m: Mb, dim: Dimension, guarda: number): void {
+  const n = Math.floor(m.s.eAcc ?? 0), portas = DEFS[m.t].portas;
+  if (n > 0) m.s.eAcc -= gerarPor(m.portas.map((p) => blocoEm(dim, p)).filter((b): b is Block => !!b && portas.has(b.typeId)), n);
+  m.s.eAcc = Math.min(m.s.eAcc ?? 0, guarda);
 }
 function derreter(m: Mb, dim: Dimension): void {
   const c = { x: (m.a.x + m.b.x) / 2 + 0.5, y: (m.a.y + m.b.y) / 2, z: (m.a.z + m.b.z) / 2 + 0.5 };
@@ -585,20 +622,28 @@ function usarRecipiente(j: Player, m: Mb, mao: ItemStack): boolean {
 export function registrarMultiblocos(): void {
   registrarPonta([...new Set(Object.values(DEFS).flatMap((d) => [...d.portas]))], (b) => {
     const m = estruturaEm(b.dimension, b);
-    return m ? DEFS[m.t].ponta?.(m) : undefined;
+    const p = m && DEFS[m.t].ponta?.(m);
+    return p && { ...p, chave: chaveMb(m.t, m.d, m.a) };
   });
+  // Os Provedores limitam quanto entra e quanto sai por segundo; todas as portas dão na mesma energia.
+  const limite = (m: Mb): number => (soma(m, PROV) * 20) / E_J;
   registrarArmazem(["cl:porta_inducao"], {
-    carga: (b) => {
-      const m = estruturaEm(b.dimension, b);
-      if (!m) return 0;
-      const limite = (soma(m, PROV) * 20) / E_J;
-      return Math.max(0, Math.min(m.s.e ?? 0, limite - (m.s.saiu ?? 0)));
-    },
+    carga: (b) => estruturaEm(b.dimension, b)?.s.e ?? 0,
     capacidade: (b) => {
       const m = estruturaEm(b.dimension, b);
-      if (!m) return 0;
-      const limite = (soma(m, PROV) * 20) / E_J;
-      return Math.min(soma(m, CEL) / E_J, (m.s.e ?? 0) + Math.max(0, limite - (m.s.entrou ?? 0)));
+      return m ? soma(m, CEL) / E_J : 0;
+    },
+    sai: (b) => {
+      const m = estruturaEm(b.dimension, b);
+      return m ? Math.min(m.s.e ?? 0, limite(m) - (m.s.saiu ?? 0)) : 0;
+    },
+    entra: (b) => {
+      const m = estruturaEm(b.dimension, b);
+      return m ? Math.min(soma(m, CEL) / E_J - (m.s.e ?? 0), limite(m) - (m.s.entrou ?? 0)) : 0;
+    },
+    chave: (b) => {
+      const m = estruturaEm(b.dimension, b);
+      return m && chaveMb(m.t, m.d, m.a);
     },
     mudar: (b, delta) => {
       const m = estruturaEm(b.dimension, b);
@@ -625,6 +670,7 @@ export function registrarMultiblocos(): void {
     }
     if (passo % 5 === 0) salvar();
   }, 20);
+  system.beforeEvents.shutdown.subscribe(salvar); // sair do mundo não perde os últimos segundos
   // Pôr um bloco: tenta formar (ou desfaz a que mudou).
   world.afterEvents.playerPlaceBlock.subscribe(({ player: j, block: b }) => {
     const antiga = estruturaEm(b.dimension, b);
@@ -640,7 +686,12 @@ export function registrarMultiblocos(): void {
     });
   });
   // Quebrar: a estrutura desfaz (o conteúdo fica guardado para quando montar igual de novo).
-  quebrado(({ block: b }) => {
+  quebrado(({ player: j, block: b, dimension, brokenBlockPermutation }) => {
+    if (brokenBlockPermutation.type.id === "cl:rotor_turbina") {
+      const n = lerEm<number>("mkr", dimension, b.location, 0);
+      gravarEm("mkr", dimension, b.location, undefined);
+      if (n > 0 && j.getGameMode() !== GameMode.Creative) dimension.spawnItem(new ItemStack("cl:pa_turbina_mk", n), b.center());
+    }
     const m = estruturaEm(b.dimension, b);
     if (!m) return;
     m.ok = false;
@@ -653,7 +704,8 @@ export function registrarMultiblocos(): void {
     const b = ev.block;
     if (!ev.isFirstEvent || (!TODOS_QUADRO.has(b.typeId) && b.typeId !== "cl:rotor_turbina")) return;
     const j = ev.player, mao = ev.itemStack;
-    if (mao && (TODOS_QUADRO.has(mao.typeId) || TODOS_DENTRO.has(mao.typeId))) return; // pondo mais blocos
+    // Com um bloco na mão (mais peças, um cano, um cabo, um aquecedor), o toque põe o bloco. 1.64.0: antes só as peças.
+    if (mao && BlockTypes.get(mao.typeId)) return;
     ev.cancel = true;
     const dim = b.dimension, p = { x: b.x, y: b.y, z: b.z }, id = b.typeId;
     system.run(() => {
@@ -676,9 +728,9 @@ export function registrarMultiblocos(): void {
       if (!m) m = formar(dim, p, j);
       if (!m) return;
       if (id === "cl:controlador_fusao" && mao?.typeId === "cl:hohlraum") {
+        if (!m.s.hohl) gastarDaMao(j); // 1.64.0: o segundo Hohlraum era gasto à toa
         m.s.hohl = true;
         sujar(true);
-        if (j.getGameMode() !== GameMode.Creative) j.getComponent("minecraft:inventory")?.container?.setItem(j.selectedSlotIndex, undefined);
         return aviso(j, "cl.mkn.hohlraum", 5);
       }
       if (mao && DEFS[m.t].portas.has(id) && usarRecipiente(j, m, mao)) return;

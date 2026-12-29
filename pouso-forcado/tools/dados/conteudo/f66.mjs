@@ -30,7 +30,7 @@ export default {
     ...D.cilindros.map((c) => ({ id: c.id, pt: c.pt, en: c.en, icone: `garrafa:${c.cor}`, pilha: 16, ...MK })),
   ],
   blocos: [
-    ...D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: CORES_LUZ[m.id], glifo: "gota", comp: "cl:mk_quimica", tick: 100, ...MK, extra: modelo(m.modelo) })),
+    ...D.maquinas.map((m) => ({ id: m.id, pt: m.pt, en: m.en, tipo: "maquina", luz: CORES_LUZ[m.id], glifo: "gota", comp: "cl:mk_quimica", tick: 100, loot: "loot_tables/cl/vazio.json", ...MK, extra: modelo(m.modelo) })),
     ...D.tanques.map((t) => ({ id: t.id, pt: t.pt, en: t.en, tipo: "cubo", cor: "#9aa3ab", dureza: 2, girar: false, comp: "cl:mk_tanque", tick: 20,
       loot: "loot_tables/empty.json", ...MK, extra: modelo(t.modelo) })),
     { id: "tanque_dinamico", pt: D.blocos[0].pt, en: D.blocos[0].en, tipo: "cubo", cor: "#7a8a96", dureza: 3.5, girar: false, ...MK },

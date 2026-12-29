@@ -113,7 +113,7 @@ TAGS = {
     "c:ores/diamond": ["minecraft:diamond_ore", "minecraft:deepslate_diamond_ore"], "c:ores/emerald": ["minecraft:emerald_ore", "minecraft:deepslate_emerald_ore"],
     "c:ores/lapis": ["minecraft:lapis_ore", "minecraft:deepslate_lapis_ore"], "c:ores/redstone": ["minecraft:redstone_ore", "minecraft:deepslate_redstone_ore"],
     "c:ores/quartz": "minecraft:quartz_ore", "c:raw_materials/iron": "minecraft:raw_iron", "c:raw_materials/gold": "minecraft:raw_gold",
-    "c:raw_materials/copper": "minecraft:raw_copper", "c:cobblestones": "minecraft:cobblestone", "c:cobblestones/normal": "minecraft:cobblestone",
+    "c:raw_materials/copper": "minecraft:raw_copper", "c:raw_materials/tin": "cl:estanho_bruto", "c:cobblestones": "minecraft:cobblestone", "c:cobblestones/normal": "minecraft:cobblestone",
     "c:cobblestones/deepslate": "minecraft:cobbled_deepslate", "c:sandstone/blocks": "minecraft:sandstone", "c:storage_blocks/bone_meal": "minecraft:bone_block",
     "minecraft:leaves": "minecraft:oak_leaves", "minecraft:small_flowers": "minecraft:dandelion", "c:crops": ["minecraft:wheat", "minecraft:carrot", "minecraft:potato", "minecraft:beetroot"],
     "c:seeds": ["minecraft:wheat_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds", "minecraft:beetroot_seeds"],

@@ -1,17 +1,19 @@
-import { Block, BlockCustomComponent, BlockVolume, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, BlockVolume, Entity, GameMode, ItemStack, Player, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { DADOS_F39 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { gravar, ler, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
+import { gravar, gravarEm, ler, lerEm, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
 import { rf, rfPorTick } from "../util/energia.js";
-import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
-import { contar, entrada, entregar, gastarCE, primeiro, saida, tirar } from "../util/maquina.js";
-import { consumir, gerar, registrarArmazem } from "../util/rede.js";
+import { darAoJogador, emPilhas, gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { contar, entrada, entregar, gastarCE, primeiro, produzir, saida, tirar } from "../util/maquina.js";
+import { gerar, redeAceita, registrarArmazem, retirar } from "../util/rede.js";
 import { toqueNovo } from "../util/toque.js";
-import { ceuAberto, produzir, solAlto } from "./mekanism_extra.js";
-import { quebrado } from "../util/explosao.js";
+import { cargaDoItem, itemCelula } from "./energia_extra.js";
+import { ceuAberto, solAlto } from "./mekanism_extra.js";
+import { limparAoQuebrar, quebrado, semAviso } from "../util/explosao.js";
 
 /*
  * Powah! (1.18.0), com os números do código do mod (owmii/Powah): 7 níveis de cada gerador, célula e cabo.
@@ -25,6 +27,8 @@ import { quebrado } from "../util/explosao.js";
  * - Orbe Energizador: até 6 itens dentro; as Hastes Energizadoras a até 4 blocos, ligadas à energia, mandam RF para
  *   ele no ritmo do nível delas (10 a 3.000 RF/t) até a receita ficar pronta (aço energizado, cristais).
  * Os geradores rodam a cada 5 s (o ciclo da rede); o Orbe, a cada segundo.
+ * 1.64.0: com a rede cheia nada é queimado (antes o combustível ia embora sem guardar energia); quebrar o Furnator, o
+ * Magmator e o Termogerador leva o que têm dentro no item, e o Orbe solta os itens.
  */
 const D = DADOS_F39;
 const nivelDe = (id: string): number => D.niveis.indexOf(id.slice(id.lastIndexOf("_") + 1) as never);
@@ -46,13 +50,12 @@ const agora = (b: Block): string => {
   const n = ultimo.get(chave(b)) ?? 0;
   return n > 0 ? rfPorTick(n) : "—";
 };
-/** Gera `n` E (fração guardada entre os ciclos); devolve se pôde (há bateria ou célula com espaço). */
-function gerarAgora(b: Block, n: number): boolean {
+/** Gera `n` E (a fração fica guardada entre os ciclos); devolve quanto a rede aproveitou (0 = cheia ou sem bateria). */
+function gerarAgora(b: Block, n: number): number {
   ultimo.set(chave(b), n);
-  if (n <= 0) return false;
-  const foi = produzir(b, n);
-  return foi > 0 || n < 1;
+  return produzir(b, n);
 }
+const redondo = (n: number): number | undefined => Math.round(n * 1e6) / 1e6 || undefined; // para gravar (0 = nada)
 function creditar(b: Block, acao: "pw_termo"): void {
   const j = b.dimension.getPlayers({ location: b.center(), maxDistance: 16, closest: 1 })[0];
   if (j) registrarAcao(j, acao);
@@ -68,19 +71,20 @@ function geradorDeCombustivel(tipo: "furnator" | "magmator"): BlockCustomCompone
     onTick(e) {
       const b = e.block;
       const quer = ritmo[nivelDe(b.typeId)] ?? 0;
-      let guardado = ler<number>("pw_comb", b, 0);
-      if (guardado < quer) {
-        const ent = entrada(b);
-        const c = ent && primeiro(ent, (id) => valor(id) > 0);
-        if (c && ent) {
-          tirar(ent, c.typeId);
-          if (c.typeId === "minecraft:lava_bucket") entregar(b, [new ItemStack("minecraft:bucket", 1)]);
-          guardado += valor(c.typeId);
-        }
+      const antes = ler<number>("pw_comb", b, 0);
+      let guardado = antes;
+      const ent = guardado < quer && redeAceita(b) ? entrada(b) : undefined;
+      // 1.64.0: quantos combustíveis o nível pedir (o Nitro queima 10 carvões por ciclo; antes entrava só 1).
+      while (ent && guardado < quer) {
+        const c = primeiro(ent, (id) => valor(id) > 0);
+        if (!c) break;
+        const n = Math.min(c.amount, Math.ceil((quer - guardado) / valor(c.typeId)));
+        if (!tirar(ent, c.typeId, n)) break;
+        if (c.typeId === "minecraft:lava_bucket") entregar(b, emPilhas("minecraft:bucket", n));
+        guardado += n * valor(c.typeId);
       }
-      const n = Math.min(quer, guardado);
-      if (gerarAgora(b, n)) guardado -= n;
-      gravar("pw_comb", b, guardado);
+      guardado -= gerarAgora(b, Math.min(quer, guardado));
+      if (guardado !== antes) gravar("pw_comb", b, redondo(guardado));
     },
     onPlayerInteract(e) {
       const b = e.block, j = e.player;
@@ -120,11 +124,11 @@ export const termogerador: BlockCustomComponent = {
     }
     const infinita = fonteDeAgua(b);
     const n = calor > 0 && (infinita || agua >= 100) ? ((D.termogerador[nivelDe(b.typeId)] ?? 0) * calor) / 1000 : 0;
-    if (gerarAgora(b, n)) {
+    if (gerarAgora(b, n) > 0) {
       if (!infinita) agua -= 100;
       creditar(b, "pw_termo");
     }
-    gravar("pw_agua", b, agua);
+    gravar("pw_agua", b, agua || undefined);
   },
   onPlayerInteract(e) {
     const b = e.block, j = e.player;
@@ -156,6 +160,8 @@ const RECEITAS = D.energizar as ReadonlyArray<{ entradas: readonly string[]; e: 
 const HASTES = D.niveis.map((n) => `cl:haste_energizadora_${n}`);
 const igual = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 const receitaDe = (itens: readonly string[]) => RECEITAS.find((r) => igual(r.entradas, itens));
+// Só o que alguma receita usa entra no Orbe: ele guarda só o nome do item, e uma ferramenta encantada voltava nova (1.64.0).
+const INGREDIENTES = new Set(RECEITAS.flatMap((r) => r.entradas));
 const lerOrbe = (b: Block): Orbe => ler<Orbe>("pw_orbe", b, { itens: [], e: 0 });
 function hastesPerto(b: Block): Block[] {
   const r = D.alcanceOrbe;
@@ -180,7 +186,7 @@ export const orbe: BlockCustomComponent = {
     if (!r) return;
     let ganho = 0;
     for (const h of hastesPerto(b)) {
-      const porSegundo = D.hastes[nivelDe(h.typeId)] ?? 0;
+      const porSegundo = Math.min(D.hastes[nivelDe(h.typeId)] ?? 0, r.e - o.e - ganho); // a última parcela só paga o que falta
       if (porSegundo > 0 && gastarCE(h, Math.max(1, Math.round(porSegundo * 100)))) {
         ganho += porSegundo;
         b.dimension.spawnParticle("minecraft:basic_crit_particle", { x: h.x + 0.5, y: h.y + 0.9, z: h.z + 0.5 });
@@ -211,7 +217,7 @@ export const orbe: BlockCustomComponent = {
       } else aviso(j, "cl.pw.orbe_pronto", 3);
       return;
     }
-    if (mao && o.itens.length < 6) {
+    if (mao && o.itens.length < 6 && INGREDIENTES.has(mao.typeId)) {
       o.itens.push(mao.typeId);
       gastarDaMao(j);
       o.e = 0;
@@ -254,13 +260,6 @@ export function registrarPowah(): void {
 // =====================================================================================================================
 const nivelNome = (id: string) => id.slice(id.lastIndexOf("_") + 1);
 
-/** Tira da rede até `max` E (inteiros, o que houver). */
-function tirarDaRede(b: Block, max: number): number {
-  let n = 0;
-  while (n + 1 <= max && consumir(b, 1)) n++;
-  return n;
-}
-
 // ---------- Baterias (itens com energia guardada) ----------
 const ehBateria = (id: string | undefined): boolean => !!id?.startsWith("cl:bateria_pw_");
 const capBateria = (i: ItemStack): number => D.bateria[nivelDe(i.typeId)] ?? 0;
@@ -280,7 +279,9 @@ export const funil: BlockCustomComponent = {
     for (let s = 0; s < c.size && falta > 0.001; s++) {
       const i = c.getItem(s);
       if (!i || !ehBateria(i.typeId)) continue;
-      const veio = tirarDaRede(b, Math.min(falta, capBateria(i) - cargaBateria(i)));
+      const cabe = capBateria(i) - cargaBateria(i);
+      if (cabe < 1) continue; // cheia: carrega a próxima
+      const veio = retirar(b, Math.min(falta, cabe));
       if (!veio) return;
       carregarBateria(i, cargaBateria(i) + veio);
       c.setItem(s, i);
@@ -330,7 +331,9 @@ export const transmissor: BlockCustomComponent = {
     for (let s = 0; s < inv.size && falta > 0.001; s++) {
       const i = inv.getItem(s);
       if (!i || !ehBateria(i.typeId)) continue;
-      const veio = tirarDaRede(b, Math.min(falta, capBateria(i) - cargaBateria(i)));
+      const cabe = capBateria(i) - cargaBateria(i);
+      if (cabe < 1) continue; // cheia: carrega a próxima
+      const veio = retirar(b, Math.min(falta, cabe));
       if (!veio) return;
       carregarBateria(i, cargaBateria(i) + veio);
       inv.setItem(s, i);
@@ -376,12 +379,20 @@ const salvarCanais = () => {
 type Ender = { dono: string; canal: number; cells?: string[] };
 const lerEnder = (b: Block): Ender | undefined => ler<Ender | undefined>("pw_ender", b, undefined);
 const chaveCanal = (x: Ender) => `${x.dono}|${x.canal}`;
+const canalEm = (x: Ender): Canal => (lerCanais()[chaveCanal(x)] ??= { e: 0, cap: 0 });
 const canalDe = (b: Block): Canal => {
   const x = lerEnder(b);
-  if (!x) return { e: 0, cap: 0 };
-  const c = lerCanais();
-  return (c[chaveCanal(x)] ??= { e: 0, cap: 0 });
+  return x ? canalEm(x) : { e: 0, cap: 0 };
 };
+/** Tira do canal a capacidade destas células, com a energia que deixa de caber nele. Devolve essa energia. */
+function tirarCelulas(x: Ender, cells: readonly string[]): number {
+  const c = canalEm(x);
+  c.cap = Math.max(0, c.cap - cells.reduce((s, id) => s + (CAP_CELULA[id] ?? 0), 0));
+  const vai = Math.max(0, c.e - c.cap);
+  c.e -= vai;
+  salvarCanais();
+  return vai;
+}
 const ENDER = D.niveis.flatMap((n) => [`cl:celula_ender_${n}`, `cl:portao_ender_${n}`]);
 const CAP_CELULA: Readonly<Record<string, number>> = D.celulas;
 export const ender: BlockCustomComponent = {
@@ -392,13 +403,21 @@ export const ender: BlockCustomComponent = {
     const mao = itemNaMao(j);
     const ehCelula = b.typeId.startsWith("cl:celula_ender_");
     if (ehCelula && mao && CAP_CELULA[mao.typeId]) {
-      const c = lerCanais();
-      (c[chaveCanal(x)] ??= { e: 0, cap: 0 }).cap += CAP_CELULA[mao.typeId];
+      const c = canalEm(x);
+      c.cap += CAP_CELULA[mao.typeId];
+      c.e = Math.min(c.cap, c.e + cargaDoItem(mao)); // 1.64.0: a carga da célula entra junto
       x.cells = [...(x.cells ?? []), mao.typeId];
       gastarDaMao(j);
       salvarCanais();
     } else if (!mao) {
+      // 1.64.0: as células postas aqui mudam de canal com o bloco (antes a capacidade ficava no canal velho para sempre).
+      const cells = x.cells ?? [], vai = cells.length ? tirarCelulas(x, cells) : 0;
       x.canal = (x.canal + 1) % (D.enderCanais[nivelDe(b.typeId)] ?? 1);
+      if (cells.length) {
+        const c = canalEm(x);
+        c.cap += cells.reduce((s, id) => s + (CAP_CELULA[id] ?? 0), 0);
+        c.e += vai;
+      }
       registrarAcao(j, "ender_canal");
     }
     gravar("pw_ender", b, x);
@@ -441,20 +460,25 @@ function montarReator(j: Player, b: Block): void {
   gravar("pw_reator", b, { ...REATOR0 });
   aviso(j, "cl.pw.reator_montado", 3);
 }
-function demolirReator(dim: Block["dimension"], nucleo: { x: number; y: number; z: number }, id: string): void {
-  const b = dim.getBlock(nucleo);
-  const r = b ? ler<Reator | undefined>("pw_reator", b, undefined) : undefined;
-  let n = 0;
+/** Um bloco do reator foi quebrado: tira os outros e solta tudo. 1.64.0: os dados saem junto (a uraninita voltava outra vez). */
+function demolirReator(dim: Block["dimension"], nucleo: Vector3, id: string): void {
+  const r = lerEm<Reator | undefined>("pw_reator", dim, nucleo, undefined);
+  gravarEm("pw_reator", dim, nucleo, undefined);
+  let n = 1; // o que foi quebrado
   for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy <= 3; dy++) for (let dz = -1; dz <= 1; dz++) {
-    const pb = dim.getBlock({ x: nucleo.x + dx, y: nucleo.y + dy, z: nucleo.z + dz });
-    if (pb?.typeId === id) {
-      pb.setType("minecraft:air");
-      n++;
-    }
+    const p = { x: nucleo.x + dx, y: nucleo.y + dy, z: nucleo.z + dz };
+    const dono = lerEm<Vector3 | undefined>("pw_nucleo", dim, p, undefined);
+    const ehNucleo = !dx && !dy && !dz;
+    if (!ehNucleo && !(dono && dono.x === nucleo.x && dono.y === nucleo.y && dono.z === nucleo.z)) continue; // de outro reator
+    gravarEm("pw_nucleo", dim, p, undefined);
+    const pb = dim.getBlock(p);
+    if (pb?.typeId !== id) continue;
+    semAviso(pb);
+    pb.setType("minecraft:air");
+    n++;
   }
   const centro = { x: nucleo.x + 0.5, y: nucleo.y + 1, z: nucleo.z + 0.5 };
-  dim.spawnItem(new ItemStack(id, Math.min(64, n + 1)), centro);
-  if (n + 1 > 64) dim.spawnItem(new ItemStack(id, n + 1 - 64), centro);
+  dim.spawnItem(new ItemStack(id, n), centro); // até 36
   const ur = Math.floor((r?.combustivel ?? 0) / 100);
   if (ur > 0) dim.spawnItem(new ItemStack("cl:uraninita", ur), centro);
 }
@@ -500,13 +524,15 @@ export const reator: BlockCustomComponent = {
     const calc = (r.temp / 1000) * 0.98 / 2 * (temRed ? 1.4 : 1);
     const porTick = (1 - calc) * Math.floor(r.combustivel / 100) * (D.reator[k] ?? 0) * (temCarb ? 1.2 : 1) * (temRed ? 1.4 : 1);
     const n = (porTick * 20) / 4000;
-    if (r.combustivel > 0 && gerarAgora(b, n)) {
-      r.combustivel = Math.max(0, r.combustivel - 20 * (1 + k * 0.25) * calc);
-      if (temCarb) r.carbono = Math.max(0, r.carbono - 20);
-      if (temRed) r.redstone = Math.max(0, r.redstone - 0.5);
-      if (r.frio > 0 && r.agua) r.frio = Math.max(0, r.frio - 0.5);
+    const usou = r.combustivel > 0 && n > 0 ? produzir(b, n) / n : 0; // a rede cheia não gasta combustível
+    if (usou > 0) {
+      r.combustivel = Math.max(0, r.combustivel - 20 * (1 + k * 0.25) * calc * usou);
+      if (temCarb) r.carbono = Math.max(0, r.carbono - 20 * usou);
+      if (temRed) r.redstone = Math.max(0, r.redstone - 0.5 * usou);
+      if (r.frio > 0 && r.agua) r.frio = Math.max(0, r.frio - 0.5 * usou);
       creditarAcao(b, "pw_reator");
-    } else ultimo.set(chave(b), 0);
+    }
+    ultimo.set(chave(b), n * usou * 5); // o reator roda a cada segundo; a tela conta por ciclo de 5 s
     if (r.combustivel <= 0) r.base = 0;
     gravar("pw_reator", b, r);
   },
@@ -533,40 +559,82 @@ function creditarAcao(b: Block, acao: "bateria" | "pw_reator"): void {
 }
 
 // ---------- Itens: cartões, pérolas, lente, bola de neve carregada, chave e livro ----------
-const ZUMBIS = new Set(["minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager_v2", "minecraft:zombie_villager"]);
-const ENDERS = new Set(["minecraft:enderman", "minecraft:endermite"]);
+const ZUMBIS = new Set(["minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager_v2", "minecraft:zombie_villager", "cl:zumbi_evoluido"]);
+const ENDERS = new Set(["minecraft:enderman", "minecraft:endermite", "cl:enderman_bebe", "cl:enderman_evoluido"]);
 const bolas = new Set<string>();
+/** O que o item vira quando é usado neste bicho (undefined = nada). */
+function vira(item: string | undefined, alvo: string): string | undefined {
+  if (item === "cl:perola_aerea" && ZUMBIS.has(alvo)) return "cl:perola_aerea_jogador";
+  if (item === "cl:painel_fotoeletrico" && ENDERS.has(alvo)) return "cl:lente_ender";
+  if (item === "cl:cartao_vinculo" && ENDERS.has(alvo)) return "cl:cartao_vinculo_dimensional";
+  return undefined;
+}
+function converter(j: Player, alvo: Entity): void {
+  const i = j.isValid && alvo.isValid ? itemNaMao(j) : undefined;
+  const novo = vira(i?.typeId, alvo.typeId);
+  if (!i || !novo) return;
+  const dono = i.getDynamicProperty("pw_dono") as string | undefined, nome = i.getDynamicProperty("pw_nome") as string | undefined;
+  gastarDaMao(j);
+  const dado = new ItemStack(novo, 1);
+  if (dono && novo === "cl:cartao_vinculo_dimensional") {
+    dado.setDynamicProperty("pw_dono", dono);
+    dado.setDynamicProperty("pw_nome", nome ?? "?");
+    dado.setLore([`§7${nome ?? "?"}`]);
+  }
+  darAoJogador(j, dado);
+  alvo.dimension.playSound("mob.endermen.death", alvo.location, { volume: 0.5 });
+  alvo.remove();
+}
 
 export function registrarPowahCompleto(): void {
   registrarArmazem(ENDER, {
     carga: (b) => canalDe(b).e,
     capacidade: (b) => canalDe(b).cap,
     mudar: (b, delta) => {
-      canalDe(b).e = Math.max(0, canalDe(b).e + delta);
+      const c = canalDe(b);
+      c.e = Math.max(0, Math.min(c.cap, c.e + delta));
       salvarCanais();
     },
+    // Células e portões no mesmo canal são a mesma energia: contam uma vez (1.64.0).
+    chave: (b) => {
+      const x = lerEnder(b);
+      return x && `pw|${chaveCanal(x)}`;
+    },
   });
+  const niveis = (tipo: string) => D.niveis.map((n) => `cl:${tipo}_${n}`);
+  levarNoItem([...niveis("furnator"), ...niveis("magmator")], ["pw_comb"], resumoDe("pw_comb", "RF", 4000));
+  levarNoItem(niveis("termogerador"), ["pw_agua"], resumoDe("pw_agua", "mB"));
+  limparAoQuebrar(ENDER, ["pw_ender"]);
+  limparAoQuebrar(niveis("transmissor"), ["pw_vinculo"]);
   world.afterEvents.playerPlaceBlock.subscribe(({ player: j, block: b }) => {
     if (ENDER.includes(b.typeId)) gravar("pw_ender", b, { dono: j.id, canal: 0 });
-    else if (b.typeId.startsWith("cl:reator_") && b.permutation.getState("cl:parte" as never) !== true) montarReator(j, b);
+    else if (D.niveis.some((n) => b.typeId === `cl:reator_${n}`) && b.permutation.getState("cl:parte" as never) !== true) {
+      gravar("pw_reator", b, undefined); // o que sobrou de um reator antigo no lugar (mundos de antes da 1.64.0)
+      montarReator(j, b);
+    }
   });
   quebrado(({ block: b, brokenBlockPermutation: p }) => {
     const id = p.type.id;
-    if (id.startsWith("cl:reator_")) {
-      const n = p.getState("cl:parte" as never) === true ? ler<{ x: number; y: number; z: number } | undefined>("pw_nucleo", b, undefined) : { x: b.x, y: b.y, z: b.z };
+    if (D.niveis.some((n) => id === `cl:reator_${n}`)) {
+      const n = p.getState("cl:parte" as never) === true ? ler<Vector3 | undefined>("pw_nucleo", b, undefined) : { x: b.x, y: b.y, z: b.z };
       if (n) demolirReator(b.dimension, n, id);
       else b.dimension.spawnItem(new ItemStack(id, 1), b.center());
     } else if (id.startsWith("cl:celula_ender_")) {
       const x = lerEnder(b);
       if (x?.cells?.length) {
-        const c = lerCanais()[chaveCanal(x)];
+        // As células de dentro saem com a energia que deixa de caber no canal.
+        let sobra = tirarCelulas(x, x.cells);
         for (const cel of x.cells) {
-          if (c) c.cap = Math.max(0, c.cap - (CAP_CELULA[cel] ?? 0));
-          b.dimension.spawnItem(new ItemStack(cel, 1), b.center());
+          const carga = Math.floor(Math.min(sobra, CAP_CELULA[cel] ?? 0));
+          sobra -= carga;
+          b.dimension.spawnItem(itemCelula(cel, carga), b.center());
         }
-        if (c) c.e = Math.min(c.e, c.cap);
-        salvarCanais();
       }
+    } else if (id === "cl:orbe_energizador") {
+      const o = lerOrbe(b);
+      gravar("pw_orbe", b, undefined);
+      for (const i of o.itens) b.dimension.spawnItem(new ItemStack(i, 1), b.center());
+      if (o.saida) for (const i of emPilhas(o.saida[0], o.saida[1])) b.dimension.spawnItem(i, b.center());
     }
   });
   world.afterEvents.itemUse.subscribe(({ itemStack: i, source: j }) => {
@@ -607,24 +675,16 @@ export function registrarPowahCompleto(): void {
   };
   world.afterEvents.projectileHitBlock.subscribe((ev) => raio(ev.projectile.id, ev.dimension, ev.location));
   world.afterEvents.projectileHitEntity.subscribe((ev) => raio(ev.projectile.id, ev.dimension, ev.location));
-  world.afterEvents.playerInteractWithEntity.subscribe(({ player: j, target, itemStack: i }) => {
-    if (!i) return;
-    let novo: string | undefined;
-    if (i.typeId === "cl:perola_aerea" && ZUMBIS.has(target.typeId)) novo = "cl:perola_aerea_jogador";
-    else if (i.typeId === "cl:painel_fotoeletrico" && ENDERS.has(target.typeId)) novo = "cl:lente_ender";
-    else if (i.typeId === "cl:cartao_vinculo" && ENDERS.has(target.typeId)) novo = "cl:cartao_vinculo_dimensional";
-    if (!novo) return;
-    const dono = i.getDynamicProperty("pw_dono") as string | undefined, nome = i.getDynamicProperty("pw_nome") as string | undefined;
-    gastarDaMao(j);
-    const dado = new ItemStack(novo, 1);
-    if (dono && novo === "cl:cartao_vinculo_dimensional") {
-      dado.setDynamicProperty("pw_dono", dono);
-      dado.setDynamicProperty("pw_nome", nome ?? "?");
-      dado.setLore([`§7${nome ?? "?"}`]);
-    }
-    darAoJogador(j, dado);
-    target.dimension.playSound("mob.endermen.death", target.location, { volume: 0.5 });
-    target.remove();
+  // Pérola Aérea num zumbi, Painel Fotoelétrico e Cartão de Vínculo num enderman. 1.64.0: o evento "depois" só vem quando a
+  // interação dá certo, e monstro não tem interação: agora vale o "antes" e, no celular (tocar num monstro bate nele), a batida.
+  world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    if (!vira(ev.itemStack?.typeId, ev.target.typeId)) return;
+    ev.cancel = true;
+    const { player: j, target } = ev;
+    system.run(() => converter(j, target));
+  });
+  world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: j, hitEntity }) => {
+    if (j instanceof Player && hitEntity.isValid) converter(j, hitEntity);
   });
   // Chave do Powah: gira as máquinas do mod.
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {

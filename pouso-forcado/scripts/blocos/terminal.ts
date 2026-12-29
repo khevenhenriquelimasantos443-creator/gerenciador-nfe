@@ -1,9 +1,12 @@
 import { Block, BlockCustomComponent, GameMode, ItemStack, Player, RawMessage, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { nomeDe } from "../catalogo/catalogo.js";
 import { ARMAZENAMENTO, IDS } from "../config.js";
 import { aviso } from "../jogador/hud.js";
 import { particula } from "../util/efeitos.js";
 import { Inventario, inventariosDe, tiposVirtuais } from "../armazenamento/virtual.js";
+import { chaveDoInventario } from "../util/bau_duplo.js";
+import { abrirUmMenu } from "../util/menus.js";
 import { coletarNaRede, consumir, procurarNaRede } from "../util/rede.js";
 import { menuFabricar, temMontador } from "../armazenamento/autocraft.js";
 
@@ -20,15 +23,13 @@ import { menuFabricar, temMontador } from "../armazenamento/autocraft.js";
  */
 type Linha = { id: string; total: number; nome: RawMessage };
 
-const chave = (b: Block) => `${b.x},${b.y},${b.z}`;
-
-/** Os inventários da rede. Baú duplo conta uma vez só (as duas metades dão o mesmo inventário). */
+/** Os inventários da rede. Baú duplo conta uma vez só (as duas metades dão o mesmo inventário; 1.64.0: util/bau_duplo.ts). */
 function conteineres(terminal: Block): Inventario[] {
   const tipos: ReadonlyArray<string> = [...ARMAZENAMENTO.conteineres, ...tiposVirtuais()];
   const controlador = procurarNaRede(terminal, (b) => b.typeId === "cl:controlador_me");
   const max = ARMAZENAMENTO.maxConteineres * (controlador ? 2 : 1);
   const blocos = coletarNaRede(terminal, (b) => tipos.includes(b.typeId), max, ARMAZENAMENTO.maxBlocos);
-  const vistos = new Set(blocos.map(chave));
+  const vistos = new Set<string>();
   const lista: Inventario[] = [];
   for (const b of blocos) {
     const virtuais = inventariosDe(b);
@@ -37,14 +38,9 @@ function conteineres(terminal: Block): Inventario[] {
       continue;
     }
     const inv = b.getComponent("minecraft:inventory")?.container;
-    if (!inv) continue;
-    if (inv.size > 27) {
-      // Metade de um baú duplo: só a metade de menor (x, z) entra.
-      const par = [b.north(), b.south(), b.east(), b.west()].find(
-        (v) => v?.typeId === b.typeId && (v.getComponent("minecraft:inventory")?.container?.size ?? 0) > 27,
-      );
-      if (par && vistos.has(chave(par)) && (par.x < b.x || (par.x === b.x && par.z < b.z))) continue;
-    }
+    const k = inv && chaveDoInventario(b);
+    if (!k || vistos.has(k)) continue;
+    vistos.add(k);
     lista.push(inv);
   }
   return lista;
@@ -53,6 +49,14 @@ function conteineres(terminal: Block): Inventario[] {
 function estoque(lista: Inventario[]): Linha[] {
   const porId = new Map<string, Linha>();
   for (const inv of lista) {
+    if (inv.totais) {
+      for (const [id, total] of inv.totais()) {
+        const linha = porId.get(id);
+        if (linha) linha.total += total;
+        else porId.set(id, { id, total, nome: nomeDe(id) });
+      }
+      continue;
+    }
     for (let s = 0; s < inv.size; s++) {
       const p = inv.getItem(s);
       if (!p) continue;
@@ -71,6 +75,7 @@ function retirar(jogador: Player, lista: Inventario[], id: string, qtd: number):
   let falta = qtd;
   for (const inv of lista) {
     for (let s = 0; s < inv.size && falta > 0; s++) {
+      if (inv.tipoEm && inv.tipoEm(s) !== id) continue;
       const p = inv.getItem(s);
       if (p?.typeId !== id) continue;
       const parte = p.clone();
@@ -119,6 +124,7 @@ async function escolherQuantidade(jogador: Player, terminal: Block, linha: Linha
   const r = await form.show(jogador);
   if (r.canceled || r.selection === undefined) return;
   if (r.selection > opcoes.length) return abrir(jogador, terminal, "", 0, false);
+  if (sumiu(jogador, terminal)) return;
   const qtd = r.selection < opcoes.length ? opcoes[r.selection] : linha.total;
   const passou = retirar(jogador, listar(jogador, terminal), linha.id, qtd);
   aviso(jogador, { translate: passou < qtd ? "cl.terminal.mochila_cheia" : "cl.terminal.retirado", with: { rawtext: [{ text: String(passou) }, linha.nome] } });
@@ -138,22 +144,20 @@ async function procurar(jogador: Player, terminal: Block): Promise<void> {
 // Quem abre por outro bloco (Baú ME) vê só os inventários dele.
 const fonteDe = new Map<string, () => Inventario[]>();
 const listar = (jogador: Player, terminal: Block) => fonteDe.get(jogador.id)?.() ?? conteineres(terminal);
+/** O Terminal foi quebrado (ou descarregou) com o menu aberto? */
+const sumiu = (jogador: Player, terminal: Block) => !fonteDe.has(jogador.id) && (!terminal.isValid || terminal.typeId !== IDS.terminal);
 
 async function abrir(jogador: Player, terminal: Block, filtro: string, pagina: number, cobrar: boolean): Promise<void> {
   const proprio = fonteDe.has(jogador.id);
-  if (!proprio && (!terminal.isValid || terminal.typeId !== IDS.terminal)) return;
+  if (sumiu(jogador, terminal)) return;
   const lista = listar(jogador, terminal);
   if (lista.length === 0) {
     aviso(jogador, "cl.terminal.sem_baus", 5);
     return;
   }
-  if (cobrar && jogador.getGameMode() !== GameMode.Creative) {
-    for (let i = 0; i < ARMAZENAMENTO.energiaPorUso; i++) {
-      if (!consumir(terminal)) {
-        aviso(jogador, "cl.terminal.sem_energia", 5);
-        return;
-      }
-    }
+  if (cobrar && jogador.getGameMode() !== GameMode.Creative && !consumir(terminal, ARMAZENAMENTO.energiaPorUso)) {
+    aviso(jogador, "cl.terminal.sem_energia", 5);
+    return;
   }
   if (cobrar) {
     particula(terminal.dimension, "cl:energia", { x: terminal.x + 0.5, y: terminal.y + 1, z: terminal.z + 0.5 });
@@ -184,8 +188,9 @@ async function abrir(jogador: Player, terminal: Block, filtro: string, pagina: n
 
   const r = await form.show(jogador);
   if (r.canceled || r.selection === undefined) return;
+  if (sumiu(jogador, terminal)) return;
   if (r.selection === 0) {
-    const n = guardarMochila(jogador, lista);
+    const n = guardarMochila(jogador, listar(jogador, terminal)); // 1.64.0: a rede de agora, não a de quando o menu abriu
     aviso(jogador, { translate: "cl.terminal.guardado", with: [String(n)] });
     return abrir(jogador, terminal, filtro, 0, false);
   }
@@ -201,11 +206,7 @@ export const terminal: BlockCustomComponent = {
     const jogador = e.player;
     if (!jogador) return;
     const bloco = e.block;
-    system.run(() => {
-      abrir(jogador, bloco, "", 0, true).catch(() => {
-        // menu fechado no meio (jogador saiu)
-      });
-    });
+    system.run(() => abrirUmMenu(jogador, () => abrir(jogador, bloco, "", 0, true))); // 1.64.0: tocar várias vezes cobrava várias vezes
   },
 };
 

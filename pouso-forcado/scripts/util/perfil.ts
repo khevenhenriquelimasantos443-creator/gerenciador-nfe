@@ -32,11 +32,17 @@ export function medir<T>(nome: string, fn: () => T, bloco?: string): T {
 /** system.runInterval que entra na medição. */
 export const intervalo = (nome: string, fn: () => void, ticks: number): number => system.runInterval(() => medir(nome, fn), ticks);
 
-/** Componente de bloco cujo onTick entra na medição (com a contagem de blocos ativos). */
+const medidos = new WeakSet<BlockCustomComponent>();
+/** Componente de bloco cujo tick entra na medição (com a contagem de blocos ativos). Quem já entrou com um nome fica com ele. */
 export function comPerfil(nome: string, comp: BlockCustomComponent): BlockCustomComponent {
-  const onTick = comp.onTick;
-  if (!onTick) return comp;
-  return { ...comp, onTick: (e, p) => medir(nome, () => onTick(e, p), `${e.block.x},${e.block.y},${e.block.z}`) };
+  const { onTick, onRandomTick } = comp;
+  if (medidos.has(comp) || (!onTick && !onRandomTick)) return comp;
+  const onde = (b: { x: number; y: number; z: number }) => `${b.x},${b.y},${b.z}`;
+  const novo: BlockCustomComponent = { ...comp };
+  if (onTick) novo.onTick = (e, p) => medir(nome, () => onTick(e, p), onde(e.block));
+  if (onRandomTick) novo.onRandomTick = (e, p) => medir(nome, () => onRandomTick(e, p), onde(e.block));
+  medidos.add(novo);
+  return novo;
 }
 
 /** Linhas do relatório: do minuto passado (ou do atual, se ainda não fechou um). */

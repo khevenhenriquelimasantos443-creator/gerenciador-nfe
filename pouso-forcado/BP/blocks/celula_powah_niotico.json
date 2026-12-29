@@ -21,7 +21,8 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 6
       },
-      "minecraft:map_color": "#13eed2"
+      "minecraft:map_color": "#13eed2",
+      "minecraft:loot": "loot_tables/cl/vazio.json"
     }
   }
 }

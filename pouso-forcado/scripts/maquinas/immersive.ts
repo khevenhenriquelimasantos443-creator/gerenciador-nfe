@@ -6,7 +6,7 @@ import { gravar, ler } from "../util/dados.js";
 import { darAoJogador, gastarDaMao, gastarFerramenta } from "../util/inventario.js";
 import { toqueNovo } from "../util/toque.js";
 import { gerador } from "./mekanism_extra.js";
-import { quebrado } from "../util/explosao.js";
+import { quebrado, semAviso } from "../util/explosao.js";
 
 /*
  * Immersive Engineering (1.13.0), com os números do código do IE 1.20.1:
@@ -42,15 +42,24 @@ const criativo = (j: Player) => j.getGameMode() === GameMode.Creative;
 const pct = (p: number, t: number) => ({ text: String(t > 0 ? Math.floor((p / t) * 100) : 0) });
 
 // ---------- Estrutura 3×3×3 ----------
-function cuboCompleto(dim: Dimension, c: Vector3, tijolo: string, boca?: Vector3): boolean {
+/** O cubo está inteiro? undefined = um pedaço está num chunk descarregado: não dá para saber. */
+function cuboCompleto(dim: Dimension, c: Vector3, tijolo: string, boca?: Vector3): boolean | undefined {
+  let tudo = true;
   for (let x = -1; x <= 1; x++)
     for (let y = -1; y <= 1; y++)
       for (let z = -1; z <= 1; z++) {
         const p = { x: c.x + x, y: c.y + y, z: c.z + z };
         if (boca && p.x === boca.x && p.y === boca.y && p.z === boca.z) continue;
-        if (dim.getBlock(p)?.typeId !== tijolo) return false;
+        let b: Block | undefined;
+        try {
+          b = dim.getBlock(p);
+        } catch {
+          b = undefined; // descarregado
+        }
+        if (!b) tudo = false;
+        else if (b.typeId !== tijolo) return false;
       }
-  return true;
+  return tudo || undefined;
 }
 /** Bater com o Martelo no meio de um lado: vira a boca do forno virada para fora. */
 function formar(j: Player, b: Block): boolean {
@@ -70,10 +79,11 @@ function formar(j: Player, b: Block): boolean {
   aviso(j, { translate: "cl.ie.estrutura", with: { rawtext: [{ translate: `tile.${f.tijolo}.name` }] } }, 4);
   return true;
 }
+/** 1.64.0: só está quebrado se um bloco carregado não for o tijolo (na divisa de dois chunks, o forno se desfazia sozinho). */
 function inteiro(b: Block): boolean {
   const f = DE_BOCA[b.typeId];
   const c = ler<Vector3 | undefined>("forno_centro", b, undefined);
-  return !!f && !!c && cuboCompleto(b.dimension, c, f.tijolo, b);
+  return !!f && !!c && cuboCompleto(b.dimension, c, f.tijolo, b) !== false;
 }
 
 // ---------- Forno de Coque ----------
@@ -91,6 +101,7 @@ function desfazer(b: Block): void {
   gravar("coque", b, undefined);
   gravar("alto", b, undefined);
   gravar("forno_centro", b, undefined);
+  semAviso(b); // a boca volta a ser tijolo: já soltou tudo
   b.setType(f.tijolo);
 }
 const cabeEm = (s: Pilha | undefined, id: string, n: number) => !s || (s.id === id && s.n + n <= 64);
@@ -367,12 +378,14 @@ export function registrarImmersive(): void {
     const { player: j, block: b } = ev;
     system.run(() => formar(j, b));
   });
-  quebrado(({ block: b, brokenBlockPermutation: p }) => {
+  quebrado(({ player: j, block: b, brokenBlockPermutation: p }) => {
     const id = p.type.id;
     if (id === MOINHO || id === RODA) {
       tirarRotor(b.dimension, b.location);
       potencia.delete(chave(b));
+      const n = id === MOINHO ? velas(b) : 0; // 1.64.0: as velas presas nele voltam (sumiam)
       gravar("velas", b, undefined);
+      if (n > 0 && !criativo(j)) b.dimension.spawnItem(new ItemStack("cl:vela_lona", n), b.center());
       return;
     }
     // A boca quebrada devolve o tijolo e o que tinha dentro.

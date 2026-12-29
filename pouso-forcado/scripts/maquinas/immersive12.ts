@@ -3,8 +3,11 @@ import { DADOS_F57 } from "../conteudo/gerado.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import type { Acao } from "../missoes/lista.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
-import { cabe, contar, entrada, entregar, gastarCE, saida, tirar } from "../util/maquina.js";
-import { cargaDe, gerar } from "../util/rede.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { idParaReceita } from "../util/inventario.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { cabe, contar, entrada, entregar, gastarCE, produzir, saida, tirar } from "../util/maquina.js";
+import { cargaDe, redeAceita } from "../util/rede.js";
 
 /*
  * 1.38.0: as máquinas novas do Immersive Engineering 12.4, em bloco único (baú de entrada em cima, de saída embaixo,
@@ -17,6 +20,8 @@ import { cargaDe, gerar } from "../util/rede.js";
  * - Gerador a Diesel: 4.096 RF/t; o balde de biodiesel queima 250 ticks e o de creosoto 20 (o balde volta vazio).
  * - Gerador Termelétrico: em cada eixo com blocos dos dois lados, √(|T1 − T2|)/2 RF/t.
  * - Campânula de Jardim: semente e solo no baú (não gastam); 8 RF/t; colhe no tempo de cada planta.
+ * 1.64.0: os geradores juntam a fração de E (a bateria só recebe E inteiros), o Diesel não gasta balde com a rede cheia, e a
+ * Refinaria e a Campânula não gastam energia com a saída cheia.
  */
 type Prensa = { molde: string; entrada: string[]; qtd: number; saida: string; n: number; rf: number };
 type Tritura = { entrada: string[]; saida: string; n: number; extras: [string, number][]; rf: number };
@@ -103,7 +108,8 @@ export const serrariaIe: BlockCustomComponent = {
 
 // ---------- Espremedor e Fermentador (tanque e baldes) ----------
 function tanqueComBaldes(b: Block, chave: string, balde: string, receitas: Record<string, number>, rf: number, devolve: (id: string) => string | null = () => null): void {
-  let mb = ler<number>(chave, b, 0);
+  const antes = ler<number>(chave, b, 0);
+  let mb = antes;
   const c = entrada(b);
   if (!c) return;
   if (mb + 250 <= TANQUE)
@@ -123,7 +129,7 @@ function tanqueComBaldes(b: Block, chave: string, balde: string, receitas: Recor
     entregar(b, [new ItemStack(balde, 1)]);
     mb -= 1000;
   }
-  gravar(chave, b, mb);
+  if (mb !== antes) gravar(chave, b, mb || undefined);
 }
 const FERMENTA: Record<string, number> = Object.fromEntries(Object.entries(D.fermentador).map(([k, v]) => [k, v[0]]));
 export const espremedorIe: BlockCustomComponent = {
@@ -144,12 +150,13 @@ export const refinariaIe: BlockCustomComponent = {
     const c = entrada(b);
     if (!c || !contar(c, "cl:po_salitre") || !contar(c, "cl:balde_oleo_vegetal") || !contar(c, "cl:balde_etanol")) return;
     // 20 operações por segundo (uma por tick), 80 RF cada.
-    if (!gastarCE(b, CE(D.refinaria.rf * 20))) return;
-    const prog = ler<number>("ie_refino", b, 0) + 20;
-    if (prog < OPS_REFINO || !cabe(b)) {
-      gravar("ie_refino", b, Math.min(prog, OPS_REFINO));
-      return;
+    let prog = ler<number>("ie_refino", b, 0);
+    if (prog < OPS_REFINO) {
+      if (!gastarCE(b, CE(D.refinaria.rf * 20))) return;
+      prog = Math.min(prog + 20, OPS_REFINO);
+      gravar("ie_refino", b, prog);
     }
+    if (prog < OPS_REFINO || !cabe(b)) return; // pronto e sem lugar: espera sem gastar
     tirar(c, "cl:balde_oleo_vegetal", 1);
     tirar(c, "cl:balde_etanol", 1);
     entregar(b, [new ItemStack("cl:balde_biodiesel", 1), new ItemStack("cl:balde_biodiesel", 1)]); // o balde não empilha
@@ -160,6 +167,7 @@ export const refinariaIe: BlockCustomComponent = {
 // ---------- Gerador a Diesel ----------
 export const geradorDiesel: BlockCustomComponent = {
   onTick({ block: b }) {
+    if (!redeAceita(b)) return; // rede cheia: espera sem queimar
     let queima = ler<number>("ie_queima", b, 0);
     if (queima <= 0) {
       const c = entrada(b);
@@ -170,9 +178,9 @@ export const geradorDiesel: BlockCustomComponent = {
       queima = D.combustivel[comb];
       if (comb === "cl:balde_biodiesel") avisar(b, "ie12_diesel");
     }
-    const t = Math.min(20, queima);
-    if (gerar(b, (DIESEL_RF * t) / 4000) <= 0) return; // rede cheia: espera sem queimar
-    gravar("ie_queima", b, queima - t);
+    const t = Math.min(20, queima), n = (DIESEL_RF * t) / 4000;
+    const foi = produzir(b, n);
+    gravar("ie_queima", b, Math.max(0, Math.round((queima - (t * foi) / n) * 100) / 100) || undefined);
   },
 };
 
@@ -192,34 +200,47 @@ export function rfTermo(b: Block): number {
 export const geradorTermeletrico: BlockCustomComponent = {
   onTick({ block: b }) {
     const rf = rfTermo(b);
-    gravar("ie_termo", b, rf || undefined);
-    if (rf > 0 && gerar(b, (rf * 20) / 4000) > 0) avisar(b, "ie12_termo");
+    if (rf !== ler<number>("ie_termo", b, 0)) gravar("ie_termo", b, rf || undefined);
+    if (rf > 0 && produzir(b, (rf * 20) / 4000) > 0) avisar(b, "ie12_termo");
   },
 };
 
 // ---------- Campânula de Jardim ----------
-const CAMPANULA = new Map(D.campanula.map((p) => [p.semente, p]));
+/** A primeira planta com a semente E o solo no baú (1.64.0: uma semente sem o solo dela travava as outras). */
+function plantaDe(b: Block): Planta | undefined {
+  const c = entrada(b);
+  if (!c) return undefined;
+  const tem = new Set<string>();
+  for (let s = 0; s < c.size; s++) {
+    const it = c.getItem(s);
+    if (it) tem.add(idParaReceita(it));
+  }
+  return D.campanula.find((p) => tem.has(p.semente) && p.solo.some((s) => tem.has(s)));
+}
 export const campanula: BlockCustomComponent = {
   onTick({ block: b }) {
-    const a = achar(b, CAMPANULA);
-    const c = entrada(b);
-    if (!a || !c || !a[1].solo.some((s) => contar(c, s) > 0)) {
-      gravar("ie_cresce", b, undefined);
-      return;
+    const a = plantaDe(b);
+    if (!a) return gravar("ie_cresce", b, undefined);
+    let prog = ler<number>("ie_cresce", b, 0);
+    if (prog < a.tempo) {
+      if (!gastarCE(b, CE(8 * 20))) return;
+      prog = Math.min(prog + 20, a.tempo);
+      gravar("ie_cresce", b, prog);
     }
-    if (!gastarCE(b, CE(8 * 20))) return;
-    const prog = ler<number>("ie_cresce", b, 0) + 20;
-    if (prog < a[1].tempo || !cabe(b)) {
-      gravar("ie_cresce", b, Math.min(prog, a[1].tempo));
-      return;
-    }
+    if (prog < a.tempo || !cabe(b)) return; // madura e sem lugar: espera sem gastar
     gravar("ie_cresce", b, 0);
-    entregar(b, a[1].saidas.filter(([, , chance]) => Math.random() < chance).map(([id, n]) => pilha(id, n)).filter((x): x is ItemStack => !!x));
+    entregar(b, a.saidas.filter(([, , chance]) => Math.random() < chance).map(([id, n]) => pilha(id, n)).filter((x): x is ItemStack => !!x));
     avisar(b, "ie12_campanula");
   },
 };
 
 export function registrarImmersive12(): void {
+  levarNoItem(["cl:espremedor_ie"], ["ie_oleo"], resumoDe("ie_oleo", "mB")); // 1.64.0: o tanque vai no item
+  levarNoItem(["cl:fermentador"], ["ie_etanol"], resumoDe("ie_etanol", "mB"));
+  limparAoQuebrar(["cl:refinaria_ie"], ["ie_refino"]);
+  limparAoQuebrar(["cl:gerador_diesel"], ["ie_queima"]);
+  limparAoQuebrar(["cl:gerador_termeletrico"], ["ie_termo"]);
+  limparAoQuebrar(["cl:campanula"], ["ie_cresce"]);
   registrarDetalhe("cl:espremedor_ie", (b) => ({ translate: "cl.ie12.tanque", with: { rawtext: [{ translate: "cl.ie12.oleo" }, { text: String(ler<number>("ie_oleo", b, 0)) }] } }));
   registrarDetalhe("cl:fermentador", (b) => ({ translate: "cl.ie12.tanque", with: { rawtext: [{ translate: "cl.ie12.etanol" }, { text: String(ler<number>("ie_etanol", b, 0)) }] } }));
   registrarDetalhe("cl:gerador_diesel", (b) => ({ translate: "cl.ie12.diesel", with: [String(ler<number>("ie_queima", b, 0))] }));

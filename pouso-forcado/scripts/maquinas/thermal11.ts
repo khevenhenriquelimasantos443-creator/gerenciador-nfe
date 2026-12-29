@@ -3,8 +3,10 @@ import { DADOS_F61 } from "../conteudo/gerado.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import type { Acao } from "../missoes/lista.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
-import { cabe, contar, entrada, entregar, gastarCE, saida, tirar } from "../util/maquina.js";
-import { gerar } from "../util/rede.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { cabe, contar, entrada, entregar, gastarCE, produzir, saida, tirar } from "../util/maquina.js";
+import { redeAceita } from "../util/rede.js";
 
 /*
  * 1.42.0: Thermal Expansion 11 (números em tools/dados/thermal11.json, do código do mod).
@@ -13,6 +15,8 @@ import { gerar } from "../util/rede.js";
  *   encantado vira livro): energia = (Σ custo mínimo de cada encantamento + n(n+1)/2) × 8.000, com o custo mínimo do
  *   jogo (1 + 10 por nível acima do 1º).
  * - Máquinas a 20 RF/t (400 RF por segundo): a operação termina quando a energia da receita foi gasta.
+ * 1.64.0: 800 RF são 0,2 E, e a bateria só recebe E inteiros: os dínamos nunca carregavam uma bateria. Agora a fração se
+ * junta no dínamo (produzir). O combustível que sobra e o creosoto vão no item quando a máquina é quebrada.
  */
 type Insol = { entrada: string; saidas: [string, number][]; energia: number };
 type Piro = { entrada: string[]; saidas: [string, number][]; creosoto: number; energia: number };
@@ -50,7 +54,7 @@ function dinamo(combustivel: (it: ItemStack) => Queima | undefined, acao?: Acao)
     onTick({ block: b }) {
       let rf = ler<number>("th_rf", b, 0);
       if (rf <= 0) {
-        const c = entrada(b);
+        const c = redeAceita(b) ? entrada(b) : undefined; // rede cheia: o combustível espera no baú
         if (!c) return;
         for (let s = 0; s < c.size; s++) {
           const it = c.getItem(s);
@@ -67,10 +71,9 @@ function dinamo(combustivel: (it: ItemStack) => Queima | undefined, acao?: Acao)
         }
         if (rf <= 0) return;
       }
-      const guardou = gerar(b, Math.min(RF_CICLO, rf) / 4000);
-      if (guardou <= 0) return gravar("th_rf", b, rf);
-      gravar("th_rf", b, Math.max(0, rf - guardou * 4000));
-      avisar(b, "th11_dinamo");
+      const usou = produzir(b, Math.min(RF_CICLO, rf) / 4000) * 4000;
+      gravar("th_rf", b, Math.max(0, Math.round((rf - usou) * 100) / 100) || undefined);
+      if (usou > 0) avisar(b, "th11_dinamo");
     },
   };
 }
@@ -100,10 +103,8 @@ export const dinamoDesencantamento = dinamo((it) => {
 // ---------- Insolador e Pirolisador ----------
 function progresso<T>(b: Block, achar: () => [string, T] | undefined, energia: (r: T) => number, pronto: (id: string, r: T) => boolean): void {
   const a = achar();
-  if (!a || !cabe(b)) {
-    gravar("th_prog", b, undefined);
-    return;
-  }
+  if (!a) return gravar("th_prog", b, undefined);
+  if (!cabe(b)) return; // 1.64.0: saída cheia, espera com a energia que já foi paga (antes ela se perdia)
   const alvo = energia(a[1]);
   const p = ler<{ id: string; rf: number } | undefined>("th_prog", b, undefined);
   const rf = p?.id === a[0] ? p.rf : 0;
@@ -140,7 +141,8 @@ export const insolador: BlockCustomComponent = {
 const TANQUE = 10000;
 export const pirolisador: BlockCustomComponent = {
   onTick({ block: b }) {
-    let mb = ler<number>("th_creosoto", b, 0);
+    const antes = ler<number>("th_creosoto", b, 0);
+    let mb = antes;
     if (mb + 250 <= TANQUE)
       progresso(b, () => primeiroCom(b, PIRO), (r) => r.energia, (id, r) => {
         const c = entrada(b);
@@ -156,12 +158,16 @@ export const pirolisador: BlockCustomComponent = {
       entregar(b, [new ItemStack("cl:balde_creosoto", 1)]);
       mb -= 1000;
     }
-    gravar("th_creosoto", b, mb);
+    if (mb !== antes) gravar("th_creosoto", b, mb || undefined);
   },
 };
 
+const DINAMOS = ["cl:dinamo_stirling", "cl:dinamo_magmatico", "cl:dinamo_lapidario", "cl:dinamo_gourmand", "cl:dinamo_desencantamento"];
 export function registrarThermal11(): void {
-  registrarDetalhe(["cl:dinamo_stirling", "cl:dinamo_magmatico", "cl:dinamo_lapidario", "cl:dinamo_gourmand", "cl:dinamo_desencantamento"], (b) => ({
+  levarNoItem(DINAMOS, ["th_rf"], resumoDe("th_rf", "RF"));
+  levarNoItem(["cl:pirolisador"], ["th_creosoto"], resumoDe("th_creosoto", "mB"));
+  limparAoQuebrar(["cl:insolador", "cl:pirolisador"], ["th_prog"]);
+  registrarDetalhe(DINAMOS, (b) => ({
     translate: "cl.th11.dinamo", with: [String(Math.round(ler<number>("th_rf", b, 0)))],
   }));
   registrarDetalhe("cl:pirolisador", (b) => ({ translate: "cl.th11.creosoto", with: [String(ler<number>("th_creosoto", b, 0))] }));

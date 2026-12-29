@@ -26,8 +26,9 @@ const CABO = {
 };
 const caixa = ([o, t]) => ({ "minecraft:collision_box": { origin: o, size: t }, "minecraft:selection_box": { origin: o, size: t } });
 
-const maquina = (tipo, comp, pt, en, luz, glifo) =>
-  NIVEIS.map(([n, npt, nen], k) => ({ id: `${tipo}_${n}`, pt: `${pt} ${npt}`, en: `${nen} ${en}`, tipo: "maquina", luz, glifo, comp, tick: 100, ...PW, nivel: k }));
+// `leva`: quebrar solta o bloco com o combustível ou a água dentro (util/item_guarda.ts), então o saque comum fica vazio.
+const maquina = (tipo, comp, pt, en, luz, glifo, leva) =>
+  NIVEIS.map(([n, npt, nen], k) => ({ id: `${tipo}_${n}`, pt: `${pt} ${npt}`, en: `${nen} ${en}`, tipo: "maquina", luz, glifo, comp, tick: 100, ...(leva ? { loot: "loot_tables/cl/vazio.json" } : {}), ...PW, nivel: k }));
 
 export default {
   fase: 39,
@@ -62,11 +63,11 @@ export default {
     { id: "livro_powah", pt: "Livro do Powah", en: "Powah Book", icone: "placa:#3a6aa8", pilha: 1, ...PW },
   ],
   blocos: [
-    ...maquina("furnator", "cl:pw_furnator", "Furnator", "Furnator", "laranja", "chama"),
-    ...maquina("magmator", "cl:pw_magmator", "Magmator", "Magmator", "vermelho", "chama"),
-    ...maquina("termogerador", "cl:pw_termogerador", "Termogerador", "Thermo Generator", "laranja", "raio"),
+    ...maquina("furnator", "cl:pw_furnator", "Furnator", "Furnator", "laranja", "chama", true),
+    ...maquina("magmator", "cl:pw_magmator", "Magmator", "Magmator", "vermelho", "chama", true),
+    ...maquina("termogerador", "cl:pw_termogerador", "Termogerador", "Thermo Generator", "laranja", "raio", true),
     ...maquina("painel_solar", "cl:pw_solar", "Painel Solar", "Solar Panel", "amarelo", "circulo"),
-    ...NIVEIS.map(([n, npt, nen], k) => ({ id: `celula_powah_${n}`, pt: `Célula de Energia ${fem(npt)} (Powah)`, en: `${nen} Energy Cell (Powah)`, tipo: "cubo", cor: COR[k], padrao: "rebitado", dureza: 2, girar: false, ...PW })),
+    ...NIVEIS.map(([n, npt, nen], k) => ({ id: `celula_powah_${n}`, pt: `Célula de Energia ${fem(npt)} (Powah)`, en: `${nen} Energy Cell (Powah)`, tipo: "cubo", cor: COR[k], padrao: "rebitado", dureza: 2, girar: false, loot: "loot_tables/cl/vazio.json", ...PW })),
     ...NIVEIS.map(([n, npt, nen], k) => ({
       id: `cabo_powah_${n}`, pt: `Cabo de Energia ${npt}`, en: `${nen} Energy Cable`, tipo: "cubo", cor: COR[k], padrao: "metal", dureza: 0.5, girar: false, ...PW,
       estados: Object.fromEntries(Object.values(LIGACOES).map((e) => [e, [false, true]])),

@@ -3,7 +3,7 @@ import { espacosDe } from "../maquinas/espacos.js";
 import { vizinhos } from "./blocos.js";
 import { gravar, ler } from "./dados.js";
 import { idParaReceita } from "./inventario.js";
-import { consumir } from "./rede.js";
+import { gerar, retirar } from "./rede.js";
 
 /*
  * Ajudas das máquinas das Fases 17+ (Thermal Expansion, MineFactory, AutoPackager...):
@@ -57,6 +57,17 @@ export function tirar(c: Container, id: string, qtd = 1): boolean {
   return true;
 }
 
+/** Quantos itens desta pilha cabem no inventário. */
+export function quantoCabe(c: Container, p: ItemStack): number {
+  let n = 0;
+  for (let s = 0; s < c.size && n < p.amount; s++) {
+    const i = c.getItem(s);
+    if (!i) n += p.maxAmount;
+    else if (i.typeId === p.typeId && i.amount < i.maxAmount && i.isStackableWith(p)) n += i.maxAmount - i.amount;
+  }
+  return Math.min(n, p.amount);
+}
+
 /** O primeiro item do inventário que satisfaz `serve`. */
 export function primeiro(c: Container, serve: (id: string) => boolean): ItemStack | undefined {
   for (let s = 0; s < c.size; s++) {
@@ -80,16 +91,32 @@ export function cabe(b: Block, destino: Container | undefined = saida(b)): boole
   return !destino || destino.emptySlotsCount > 0;
 }
 
-/** Gasta `ce` centésimos de E (tira 1 E da rede quando o troco acaba). */
+/**
+ * Gasta `ce` centésimos de E. O troco do E tirado da rede fica guardado na máquina; sem o bastante, o que veio também fica
+ * (nada se perde) e a máquina tenta de novo no próximo ciclo. 1.64.0: pede tudo de uma vez (antes, uma busca por E: um
+ * reator ou minerador que gasta centenas de E andava centenas de vezes pela rede no mesmo tick).
+ */
 export function gastarCE(b: Block, ce: number): boolean {
-  let troco = ler<number>("ce", b, 0);
-  while (troco < ce) {
-    if (!consumir(b)) {
-      gravar("ce", b, troco);
-      return false;
-    }
-    troco += 100;
-  }
-  gravar("ce", b, troco - ce);
-  return true;
+  const antes = ler<number>("ce", b, 0);
+  let troco = antes;
+  if (troco < ce) troco += 100 * retirar(b, Math.ceil((ce - troco) / 100));
+  const deu = troco >= ce;
+  if (deu) troco -= ce;
+  if (troco !== antes) gravar("ce", b, troco || undefined);
+  return deu;
+}
+
+/**
+ * Manda para a rede o que um gerador fez no ciclo, com fração: a rede (e a bateria, de unidades inteiras) recebe só E
+ * inteiros, e o que sobra fica no gerador ("resto"), até o equivalente a um ciclo. Devolve quanto da produção foi
+ * aproveitado (0 = rede cheia): quem guarda o combustível em E desconta só isso.
+ */
+export function produzir(b: Block, porCiclo: number): number {
+  const antes = ler<number>("resto", b, 0), n = Math.max(0, porCiclo);
+  if (antes + n <= 0) return 0;
+  const total = antes + n, inteiro = Math.floor(total + 1e-9);
+  const foi = inteiro > 0 ? gerar(b, inteiro) : 0;
+  const resto = Math.round(Math.min(Math.max(0, total - foi), Math.max(1, n, antes)) * 1e6) / 1e6;
+  if (resto !== antes) gravar("resto", b, resto || undefined);
+  return Math.max(0, foi + resto - antes);
 }

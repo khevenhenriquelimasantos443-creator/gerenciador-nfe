@@ -4,6 +4,7 @@ import { BLOCOS_ENERGIA, BLOCOS_ITENS, BLOCOS_MENU } from "../conteudo/energia.j
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { rf } from "../util/energia.js";
+import { quebrado } from "../util/explosao.js";
 import { intervalo } from "../util/perfil.js";
 import { energiaDaRede } from "../util/rede.js";
 import { FORA } from "./fora_tela.js";
@@ -163,8 +164,7 @@ function desmontar(m: Entity): void {
       if (i && !ehGui(i.typeId)) m.dimension.spawnItem(i, m.location);
     }
   c?.clearAll();
-  vistas.delete(m.id);
-  mostrando.delete(m.id);
+  for (const mapa of [vistas, mostrando, saidas, textoStatus, escondidoAte]) mapa.delete(m.id);
   m.remove();
 }
 
@@ -255,17 +255,9 @@ export function registrarEspacos(): void {
     if (!COM.has(block.typeId) || !garantirEspacos(block)) return;
     aviso(player, "cl.esp.dica", 5);
   });
-  // Quebrou a máquina (com ferramenta a entidade está escondida e o bloco quebra normal): solta os espaços.
-  world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => {
+  // A máquina saiu, de qualquer jeito (com ferramenta a entidade está escondida e o bloco quebra normal): solta os espaços.
+  quebrado(({ block, brokenBlockPermutation }) => {
     if (!COM.has(brokenBlockPermutation.type.id)) return;
-    const k = chave(block);
-    const id = porBloco.get(k);
-    const m = id ? world.getEntity(id) : block.dimension.getEntities({ type: ENT, location: centro(block), maxDistance: 0.6 })[0];
-    porBloco.delete(k);
-    if (m?.isValid) desmontar(m);
-  });
-  world.afterEvents.blockExplode.subscribe(({ block, explodedBlockPermutation }) => {
-    if (!COM.has(explodedBlockPermutation.type.id)) return;
     porBloco.delete(chave(block));
     for (const m of block.dimension.getEntities({ type: ENT, location: centro(block), maxDistance: 0.6 })) desmontar(m);
   });
@@ -292,7 +284,8 @@ export function registrarEspacos(): void {
       for (const m of j.dimension.getEntities({ type: ENT, location: j.location, maxDistance: 8 })) {
         if (vistasAgora.has(m.id)) continue;
         const b = blocoDe(m);
-        if (!b || !COM.has(b.typeId)) {
+        if (!b) continue; // 1.64.0: chunk ainda descarregado não é máquina que saiu
+        if (!COM.has(b.typeId)) {
           desmontar(m);
           continue;
         }
@@ -302,9 +295,11 @@ export function registrarEspacos(): void {
         const txt = status(b);
         if (textoStatus.get(m.id) !== txt) {
           textoStatus.set(m.id, txt);
-          const i = new ItemStack("cl:gui_status", 1);
+          const i = new ItemStack("cl:gui_status", 1), c = m.getComponent("minecraft:inventory")?.container;
           i.nameTag = txt;
-          m.getComponent("minecraft:inventory")?.container?.setItem(STATUS, i);
+          const la = c?.getItem(STATUS);
+          if (la) devolver(m, la); // 1.64.0: um item do jogador posto ali sumia se o estado mudasse no mesmo instante
+          c?.setItem(STATUS, i);
         }
       }
     ativas = [...vistasAgora.values()];

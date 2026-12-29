@@ -36,7 +36,8 @@ export default {
     },
     maq("bomba", "Bomba", "Pump", "laranja", "gota"),
     maq("refinaria", "Refinaria", "Refinery", "amarelo", "chama"),
-    maq("motor_combustao", "Motor a Combustão", "Combustion Engine", "laranja", "engrenagem"),
+    // 1.64.0: quebrar leva o combustível no item (levarNoItem, scripts/util/item_guarda.ts): sem o saque comum.
+    { ...maq("motor_combustao", "Motor a Combustão", "Combustion Engine", "laranja", "engrenagem"), loot: "loot_tables/cl/vazio.json" },
     maq("pedreira", "Pedreira", "Quarry", "amarelo", "serra", { tick: 40 }),
     {
       id: "tumulo", pt: "Túmulo", en: "Grave", tipo: "cubo", cor: "#8c8c8c", padrao: "rachado", comp: "cl:tumulo", dureza: 2, resistencia: 1200, loot: "loot_tables/cl/vazio.json", menu: "none", ...OB,

@@ -2,16 +2,17 @@ import { Block, BlockCustomComponent, EntityDamageCause, GameMode, ItemStack, Pl
 import { ModalFormData } from "@minecraft/server-ui";
 import { DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
+import { blocoComoItem } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
-import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
+import { codigoDoItem, guardarNoItem, lerCodigo, levarNoItem } from "../util/item_guarda.js";
 import { entrada, gastarCE, tirar } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { registrarLigacao } from "./condutos.js";
-import { ehLiquidoMk, nomeQuimico, registrarPonta } from "./mekanism_quimica.js";
+import { ehLiquidoMk, MAQUINAS_QUIMICAS, nomeQuimico, registrarPonta, resumoQuimica } from "./mekanism_quimica.js";
 import { darCalor, laserEm, recebeCalor } from "./mekanism_multiblocos.js";
 import { RADIOATIVO, soltarQuimicos } from "./mekanism_radiacao.js";
 import { feito } from "./thermal.js";
-import { quebrado } from "../util/explosao.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
 
 /*
  * Máquinas da parte 4 (1.52.0), números do Mekanism 10.7.19 (1 cE = 100 J):
@@ -23,6 +24,8 @@ import { quebrado } from "../util/explosao.js";
  *   tudo quando passa do limite. Feixe Trator: como o amplificador, mas o que ele quebra vai para o baú de cima.
  * - Estabilizador Dimensional: mantém o chunk carregado (5.000 J/t). Barril de Resíduos Radioativos: 512.000 mB de um
  *   químico radioativo, que decai 1 mB por segundo; quebrado, leva o conteúdo.
+ * 1.64.0: as máquinas químicas levam no item o que têm dentro (menos o radioativo, que vaza no lugar) e os Amplificadores, a
+ *   energia, como no mod.
  */
 const ce = (j: number) => j / 100;
 const COND = DADOS_F69.condutores as unknown as Record<string, number>;
@@ -79,6 +82,7 @@ function lenha(b: Block): void {
       const t = it ? QUEIMA[it.typeId] : undefined;
       if (!it || !t) continue;
       tirar(c, it.typeId);
+      if (it.typeId === "minecraft:lava_bucket") c.addItem(new ItemStack("minecraft:bucket", 1)); // 1.64.0: o balde volta
       resta = t;
       break;
     }
@@ -145,14 +149,13 @@ function feixe(b: Block, joules: number, coleta?: Block): void {
       return;
     }
     gravar("mklq", alvo, undefined);
-    if (coleta) {
+    // O que guarda coisas (baú, shulker, máquina) não vai para o Feixe Trator: quebra no lugar e solta tudo (1.64.0).
+    const it = coleta && blocoComoItem(alvo);
+    if (it) {
       const c = entrada(coleta);
-      const it = alvo.getItemStack(1, false);
       alvo.setType("minecraft:air");
-      if (it) {
-        const sobra = c ? c.addItem(it) : it; // addItem devolve undefined quando coube tudo (1.64.0: o item saía em dobro)
-        if (sobra) dim.spawnItem(sobra, coleta.center());
-      }
+      const sobra = c ? c.addItem(it) : it; // addItem devolve undefined quando coube tudo (1.64.0: o item saía em dobro)
+      if (sobra) dim.spawnItem(sobra, coleta.center());
     } else dim.runCommand(`setblock ${p.x} ${p.y} ${p.z} air destroy`);
     return;
   }
@@ -241,9 +244,9 @@ const texto = (b: Block): RawMessage | undefined => {
   return undefined;
 };
 async function menuNumero(j: Player, b: Block, chave: string, titulo: string, rotulo: string, padrao: number, escala: number): Promise<void> {
-  const atual = ler<number>(chave, b, padrao) / escala;
+  const atual = ler<number>(chave, b, padrao) / escala, tipo = b.typeId;
   const r = await new ModalFormData().title({ translate: titulo }).textField({ translate: rotulo }, String(padrao / escala), { defaultValue: String(atual) }).show(j);
-  if (r.canceled || !r.formValues || !b.isValid) return;
+  if (r.canceled || !r.formValues || !b.isValid || b.typeId !== tipo) return;
   const v = Number(String(r.formValues.find((x) => x !== undefined)).replace(",", "."));
   if (v >= 0) gravar(chave, b, Math.round(v * escala));
 }
@@ -267,7 +270,20 @@ export function registrarNuclear(): void {
   registrarDetalhe(Object.keys(TICK), (b) => texto(b));
   // Condutores Termodinâmicos ligam em condutores, aquecedores e nos multiblocos que recebem calor.
   registrarLigacao(Object.keys(COND), (_b, v) => ehCondutor(v.typeId) || AQUECEDORES.has(v.typeId) || recebeCalor(v));
-  // Barril quebrado leva o conteúdo; posto, devolve. Máquinas químicas quebradas soltam o que tinham de radioativo.
+  // Máquinas químicas: o radioativo vaza no lugar; o resto (químicos, líquidos e recipientes vazios) vai no item.
+  levarNoItem(MAQUINAS_QUIMICAS, ["mkq"], (c) => resumoQuimica(c.mkq as never), {
+    antes: (c, dim, p) => {
+      const t = (c.mkq as { t?: Record<string, number> } | undefined)?.t;
+      if (!t) return;
+      soltarQuimicos(dim, p, t);
+      for (const q of Object.keys(t)) if (RADIOATIVO[q]) delete t[q];
+    },
+  });
+  levarNoItem(RECEBEM, ["mkla", "mklt"], (c) => ((c.mkla as number | undefined) ? `§7${J(c.mkla as number)}` : undefined));
+  limparAoQuebrar(["cl:aquecedor_resistivo"], ["mkah"]);
+  limparAoQuebrar(["cl:aquecedor_lenha"], ["mkal"]);
+  limparAoQuebrar(["cl:estabilizador_dimensional"], ["mkes"]);
+  // Barril quebrado leva o conteúdo; posto, devolve.
   quebrado(({ player, block, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;
     if (id === "cl:barril_residuos_radioativos") {
@@ -278,11 +294,6 @@ export function registrarNuclear(): void {
       if (t.q && t.mb > 0) guardarNoItem(item, t, `§7${t.mb.toLocaleString("pt-BR")} mB`);
       block.dimension.spawnItem(item, block.center());
       return;
-    }
-    const q = lerEm<{ t?: Record<string, number> } | undefined>("mkq", block.dimension, block.location, undefined);
-    if (q?.t) {
-      soltarQuimicos(block.dimension, block.location, q.t);
-      gravarEm("mkq", block.dimension, block.location, undefined);
     }
     if (id === "cl:estabilizador_dimensional") {
       try {

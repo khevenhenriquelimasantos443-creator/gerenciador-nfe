@@ -1,4 +1,5 @@
 import { Container, Dimension, GameMode, ItemStack, Player, Vector3 } from "@minecraft/server";
+import { codigoDoItem } from "./item_guarda.js";
 
 const BALDE = "minecraft:bucket";
 const BALDE_AGUA = "minecraft:water_bucket";
@@ -48,9 +49,10 @@ export function temBaldeVazio(container: Container | undefined): boolean {
 /**
  * O ID de um item para as receitas das máquinas. A garrafa de água e todas as poções do jogo têm o mesmo ID
  * (minecraft:potion) e só o componente diz qual é: poção com efeito devolve "", porque não serve de água (1.64.0).
+ * Bloco do add-on com conteúdo dentro (tanque, baú grande, gaveta...) também: a máquina gastaria o conteúdo junto.
  */
 export function idParaReceita(item: ItemStack): string {
-  if (item.typeId !== "minecraft:potion") return item.typeId;
+  if (item.typeId !== "minecraft:potion") return item.typeId.startsWith("cl:") && codigoDoItem(item) ? "" : item.typeId;
   const pocao = item.getComponent("minecraft:potion");
   return pocao && pocao.potionEffectType.id.replace("minecraft:", "").toLowerCase() !== "water" ? "" : item.typeId;
 }

@@ -21,11 +21,13 @@ const PT = { melhoria_quimica: "Melhoria Química", melhoria_silenciador: "Melho
   instalador_nivel_definitivo: "Instalador de Nível Definitivo" };
 const missao = (id, pt, en, dpt, den) => ({ [`cl.missao.${id}.titulo`]: [pt, en], [`cl.missao.${id}.desc`]: [dpt, den] });
 
+const QUIMICA = new Set(["camara_purificacao", "camara_injecao", "compressor_osmio", "infusor_metalurgico"]);
 export default {
   fase: 67,
   mod: "Mekanism",
   itens: D.itens.map((i) => ({ id: i.id, pt: PT[i.id] ?? i.pt, en: i.en, icone: "chip:#3a8a3a", pilha: i.id.startsWith("melhoria_") ? 8 : 64, ...MK })),
-  blocos: D.fabricas.map((f) => ({ id: f.id, pt: nomeFabrica(f), en: f.en, tipo: "maquina", luz: "azul", glifo: "engrenagem", comp: "cl:mk_fabrica", tick: 100, ...MK, extra: modelo(f.modelo) })),
+  // 1.64.0: as que guardam química vão com ela no item (o script solta; mekanism10.ts).
+  blocos: D.fabricas.map((f) => ({ ...(QUIMICA.has(f.base) ? { loot: "loot_tables/cl/vazio.json" } : {}), id: f.id, pt: nomeFabrica(f), en: f.en, tipo: "maquina", luz: "azul", glifo: "engrenagem", comp: "cl:mk_fabrica", tick: 100, ...MK, extra: modelo(f.modelo) })),
   receitas: D.receitas,
   textos: {
     "cl.mku.instalou": ["%s instalada (%s).", "%s installed (%s)."],

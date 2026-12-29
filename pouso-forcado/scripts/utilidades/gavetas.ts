@@ -6,7 +6,9 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravarEm, lerEm, registrarDetalhe } from "../util/dados.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
+import { darAoJogador } from "../util/inventario.js";
+import { levarNoItem } from "../util/item_guarda.js";
+import { comum } from "../util/itens.js";
 
 /*
  * 1.32.0: Storage Drawers 13.2 (o mais novo). Cada gaveta guarda muito de um item só (1×1: 32 pilhas; 1×2: 2 × 16;
@@ -115,8 +117,6 @@ function pontoDaVisao(j: Player, b: Block): { face: Direction; p: Vector3 } | un
 }
 
 // ---------- Guardar e tirar ----------
-const simples = (i: ItemStack) =>
-  !i.nameTag && !i.getLore().length && !i.getDynamicPropertyIds().length && !i.getComponent("minecraft:enchantable")?.getEnchantments().length && !i.getComponent("minecraft:durability")?.damage;
 /** Quanto da pilha `i` (quantidade `qtd`) cabe na gaveta; põe e devolve quanto entrou (o Vazio aceita tudo). */
 function por(b: Block, g: Gav, k: number, id: string, qtd: number): number {
   if (ehCompacta(b.typeId)) {
@@ -177,7 +177,7 @@ function porTudoDaMochila(j: Player, b: Block, g: Gav, k?: number): number {
   let total = 0;
   for (let s = 0; s < inv.size; s++) {
     const it = inv.getItem(s);
-    if (!it || !simples(it)) continue;
+    if (!it || !comum(it)) continue;
     let alvo: number | undefined;
     if (ehCompacta(b.typeId)) alvo = g.c && cadeiaDe(it.typeId)?.[cadeiaDe(it.typeId)!.length - 1][0] === g.c ? 0 : undefined;
     else alvo = (k !== undefined ? [k] : g.s.map((_, x) => x)).find((x) => g.s[x]?.t === it.typeId);
@@ -227,7 +227,7 @@ function tocar(j: Player, b: Block, face: Direction, p: Vector3): void {
     if (n) (gravar(b, g), j.playSound("random.pop", { volume: 0.4 }), contar(j, n));
     return;
   }
-  if (!simples(mao)) return aviso(j, "cl.gaveta.especial", 2);
+  if (!comum(mao)) return aviso(j, "cl.gaveta.especial", 2);
   if (ehCompacta(b.typeId) && !cadeiaDe(mao.typeId)) return aviso(j, "cl.gaveta.nao_compacta", 3);
   const entrou = por(b, g, k, mao.typeId, mao.amount);
   let total = entrou;
@@ -288,7 +288,7 @@ async function menu(j: Player, b: Block): Promise<void> {
   const passou = agora.s.some((s) => s && s.n > capacidade(b.typeId, agora, s.t));
   if (passou) return aviso(j, "cl.gaveta.cheia", 2);
   gravar(b, agora);
-  j.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(u, 1));
+  darAoJogador(j, u, 1); // 1.64.0: com a mochila cheia a melhoria sumia
 }
 
 // ---------- Controlador: a rede é o que está encostado (gavetas e acabamento) ----------
@@ -317,7 +317,8 @@ function rede(b: Block, max = 256): Block[] {
   return achadas;
 }
 function controlador(j: Player, b: Block): void {
-  const gavetas = rede(b).map((x) => ({ b: x, g: ler(x) }));
+  // 1.64.0: como no mod, as que têm a Melhoria de Vazio ficam por último: antes a primeira da rede apagava o que cabia nas outras.
+  const gavetas = rede(b).map((x) => ({ b: x, g: ler(x) })).sort((x, y) => Number(temVazio(x.g)) - Number(temVazio(y.g)));
   const inv = j.getComponent("minecraft:inventory")?.container;
   if (!inv || !gavetas.length) return;
   const mao = inv.getItem(j.selectedSlotIndex);
@@ -326,7 +327,7 @@ function controlador(j: Player, b: Block): void {
   let total = 0;
   for (const s of slots) {
     const it = inv.getItem(s);
-    if (!it || !simples(it)) continue;
+    if (!it || !comum(it)) continue;
     let resto = it.amount;
     for (const { b: gb, g } of gavetas) {
       if (!resto) break;
@@ -341,9 +342,8 @@ function controlador(j: Player, b: Block): void {
     // Com o item na mão, o que sobrou vai para a primeira gaveta vazia.
     if (mao && resto)
       for (const { b: gb, g } of gavetas) {
-        if (ehCompacta(gb.typeId) || !resto) continue;
-        const k = g.s.findIndex((x) => !x);
-        if (k >= 0) resto -= Math.min(resto, por(gb, g, k, it.typeId, resto));
+        if (ehCompacta(gb.typeId)) continue;
+        for (let k = 0; k < g.s.length && resto; k++) if (!g.s[k]) resto -= Math.min(resto, por(gb, g, k, it.typeId, resto));
       }
     total += it.amount - resto;
     if (resto === it.amount) continue;
@@ -371,7 +371,6 @@ export const gavetaComp: BlockCustomComponent = {
   },
 };
 
-const pendente = new Map<string, { cod: string; tick: number }>();
 export function registrarGavetas(): void {
   registrarDetalhe(Object.keys(DEF).map((x) => `cl:${x}`), (b) => {
     const g = ler(b);
@@ -385,63 +384,18 @@ export function registrarGavetas(): void {
     if (!(damagingEntity instanceof Player) || !ehGaveta(hitBlock.typeId)) return;
     bater(damagingEntity, hitBlock);
   });
-  // Quebrar: a gaveta vira item com tudo dentro.
-  world.beforeEvents.playerBreakBlock.subscribe((ev) => {
-    const b = ev.block;
-    if (!ehGaveta(b.typeId)) return;
-    const g = lerEm<Gav>(T, b.dimension, b.location, { s: [] });
-    if (!g.s.some(Boolean) && !g.up?.length && !g.trava) return; // vazia: quebra normal
-    ev.cancel = true;
-    const tipo = b.typeId, dim = b.dimension, onde = { x: b.x, y: b.y, z: b.z };
-    system.run(() => {
-      const bloco = dim.getBlock(onde);
-      if (!bloco || bloco.typeId !== tipo) return;
-      const item = new ItemStack(tipo, 1);
-      const n = g.s.reduce((s, x) => s + (x?.n ?? 0), 0);
-      guardarNoItem(item, g, `§7${n}`);
-      gravarEm(T, dim, onde, undefined);
-      bloco.setType("minecraft:air");
-      dim.spawnItem(item, { x: onde.x + 0.5, y: onde.y + 0.3, z: onde.z + 0.5 });
-    });
-  });
-  // Explosão: o bloco some sem passar pelo caminho acima. Igual a quebrar à mão: cai uma gaveta com tudo dentro
-  // (soltar os itens um a um perderia o que passa de 64 pilhas e criaria milhares de entidades).
-  world.afterEvents.blockExplode.subscribe(({ block, explodedBlockPermutation: perm, dimension: dim }) => {
-    const tipo = perm.type.id;
-    if (!ehGaveta(tipo)) return;
-    const onde = { x: block.x, y: block.y, z: block.z };
-    const g = lerEm<Gav>(T, dim, onde, { s: [] });
-    gravarEm(T, dim, onde, undefined);
-    if (!g.s.some(Boolean) && !g.up?.length && !g.trava) return; // vazia: some como qualquer bloco
-    const item = new ItemStack(tipo, 1);
-    guardarNoItem(item, g, `§7${g.s.reduce((n, x) => n + (x?.n ?? 0), 0)}`);
-    const centro = { x: onde.x + 0.5, y: onde.y + 0.3, z: onde.z + 0.5 };
-    dim.spawnItem(item, centro);
-    // O jogo também solta o saque normal do bloco explodido (às vezes, por sorteio): uma gaveta vazia, que duplicaria a gaveta.
-    // Some com ela no tique seguinte; a que leva o conteúdo tem a descrição com o código e fica.
-    system.run(() => {
-      try {
-        for (const e of dim.getEntities({ type: "minecraft:item", location: centro, maxDistance: 2 })) {
-          const it = e.getComponent("minecraft:item")?.itemStack;
-          if (it?.typeId === tipo && it.getLore().length === 0) return e.remove();
-        }
-      } catch {
-        // chunk descarregado: o saque fica
-      }
-    });
-  });
-  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
-    const i = ev.itemStack;
-    if (!i || !ehGaveta(i.typeId)) return;
-    const cod = codigoDoItem(i);
-    if (cod) pendente.set(ev.player.id, { cod, tick: system.currentTick });
-  });
+  // Quebrar (à mão, por explosão ou por máquina): a gaveta vira item com tudo dentro. Soltar os itens um a um perderia o que
+  // passa de 64 pilhas e criaria milhares de entidades. Antes da 1.64.0 o item levava a gaveta direto, sem dizer o tipo do dado.
+  levarNoItem(
+    Object.keys(DEF).map((x) => `cl:${x}`),
+    [T],
+    (c) => {
+      const g = c[T] as Gav | undefined;
+      return g && (g.s.some(Boolean) || g.up?.length || g.trava) ? `§7${g.s.reduce((s, x) => s + (x?.n ?? 0), 0)}` : undefined;
+    },
+    { criativo: true, velho: (c) => (c.s ? { [T]: c } : c) },
+  );
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
-    if (!ehGaveta(block.typeId)) return;
-    const p = pendente.get(player.id);
-    pendente.delete(player.id);
-    const g = p && system.currentTick - p.tick <= 3 ? lerCodigo<Gav>(p.cod) : undefined;
-    if (g) gravarEm(T, block.dimension, block.location, g);
     if (block.typeId === "cl:gaveta_compactadora") registrarAcao(player, "sd_compacta");
   });
   // Teste no servidor (o jogador simulado não dá o ponto do toque): scriptevent cl:teste_gaveta <por|tirar|controlador> x y z k

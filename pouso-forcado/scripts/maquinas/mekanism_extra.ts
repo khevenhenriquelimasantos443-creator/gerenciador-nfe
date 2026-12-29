@@ -4,8 +4,9 @@ import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { LUA } from "../galacticraft/oxigenio.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
 import { rfPorTick } from "../util/energia.js";
-import { cabe, entrada, entregar, gastarCE, primeiro, tirar } from "../util/maquina.js";
-import { gerar } from "../util/rede.js";
+import { cabe, entrada, entregar, gastarCE, primeiro, produzir, tirar } from "../util/maquina.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { redeAceita } from "../util/rede.js";
 import { feito, maquina } from "./thermal.js";
 
 /*
@@ -17,7 +18,8 @@ import { feito, maquina } from "./thermal.js";
  *   y 24 até 480 J/t em y 255; na Lua não venta).
  * - Mekanism Tools: as ferramentas e armaduras têm durabilidade e dano no JSON; aqui o desgaste (o jogo não gasta
  *   ferramenta de add-on sozinho), a Inquebrável e a enxada arando a terra.
- * Os geradores guardam a fração de E que sobra entre os ciclos ("resto").
+ * Os geradores guardam a fração de E que sobra entre os ciclos ("resto"). 1.64.0: com a rede cheia, os que queimam
+ * combustível esperam, como no Mekanism (antes ele ia embora sem guardar energia).
  */
 const POR_J = 1 / 100; // E por ciclo de 5 s para cada J/t
 const quemPerto = (b: Block): Player | undefined => b.dimension.getPlayers({ location: b.center(), maxDistance: 16, closest: 1 })[0];
@@ -45,15 +47,6 @@ export const triturador = maquina((b) => {
 }, "cl.mk.triturador");
 
 // ---------- Geradores ----------
-export function produzir(b: Block, porCiclo: number): number {
-  if (porCiclo <= 0) return 0;
-  const total = ler<number>("resto", b, 0) + porCiclo;
-  const inteiro = Math.floor(total);
-  const foi = inteiro > 0 ? gerar(b, inteiro) : 0;
-  // Sem bateria com espaço, a fração não acumula sem fim.
-  gravar("resto", b, foi < inteiro ? Math.min(total - foi, 1) : total - foi);
-  return foi;
-}
 const ultimo = new Map<string, number>(); // E/ciclo do último tick, para o toque e o WAILA
 const chave = (b: Block) => `${b.dimension.id}|${b.x},${b.y},${b.z}`;
 /** Componente de gerador: calcular() dá os E deste ciclo; nominal() (painéis) entra no toque como "rende X". */
@@ -94,8 +87,9 @@ const LAVAS = new Set(["minecraft:lava", "minecraft:flowing_lava"]);
 export const geradorCalor = gerador((b) => {
   let lava = 0;
   for (const v of [b.north(), b.south(), b.east(), b.west(), b.above(), b.below()]) if (v && LAVAS.has(v.typeId)) lava++;
-  let ciclos = ler<number>("queima", b, 0);
-  if (ciclos <= 0) {
+  const cabeNaRede = redeAceita(b);
+  let ciclos = cabeNaRede ? ler<number>("queima", b, 0) : 0;
+  if (cabeNaRede && ciclos <= 0) {
     const ent = entrada(b);
     const c = ent && primeiro(ent, (id) => queimaDe(id) > 0);
     if (c && ent) {
@@ -117,6 +111,7 @@ export const geradorSolarAvancado = gerador((b) => (solAlto() && ceuAberto(b) ? 
 
 export const geradorBio = gerador((b) => {
   // Um biocombustível dura 200 ticks = 2 ciclos de 350 J/t.
+  if (!redeAceita(b)) return 0;
   let ciclos = ler<number>("queima", b, 0);
   if (ciclos <= 0) {
     const ent = entrada(b);
@@ -128,7 +123,7 @@ export const geradorBio = gerador((b) => {
 }, "cl.mk.gerador_bio", true);
 
 export const geradorGas = gerador((b) => {
-  const ent = entrada(b);
+  const ent = redeAceita(b) ? entrada(b) : undefined;
   if (!ent || !tirar(ent, "cl:cilindro_hidrogenio")) return 0;
   entregar(b, [new ItemStack("cl:cilindro_vazio", 1)]);
   return 1;
@@ -165,6 +160,7 @@ function desgastar(j: Player, pontos: number): void {
 const TERRA = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:grass_path", "minecraft:coarse_dirt"]);
 
 export function registrarMekanismExtra(): void {
+  limparAoQuebrar(["cl:gerador_calor", "cl:gerador_bio"], ["queima"]);
   world.afterEvents.playerBreakBlock.subscribe(({ player, itemStackBeforeBreak }) => {
     if (!itemStackBeforeBreak?.hasTag("cl:mk_ferramenta")) return;
     desgastar(player, itemStackBeforeBreak.hasTag("minecraft:is_sword") ? 2 : 1);

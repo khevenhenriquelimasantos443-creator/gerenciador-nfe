@@ -1,4 +1,4 @@
-import { Block, BlockCustomComponent, Dimension, ItemStack, Player, RawMessage, Vector3, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, Dimension, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ENERGIA, REATOR, TURBINA } from "../config.js";
 import { deixarVapor, portaDeTurbina } from "./turbina.js";
@@ -7,12 +7,12 @@ import { creditar } from "../blocos/energia.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { definirEstado, lerEstado, vizinhos } from "../util/blocos.js";
-import { gravar, gravarEm, ler, registrarDetalhe } from "../util/dados.js";
+import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { rf } from "../util/energia.js";
-import { gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { emPilhas, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { cabe, contar, entrada, entregar, gastarCE, inv, primeiro, tirar } from "../util/maquina.js";
-import { gerar } from "../util/rede.js";
+import { gerarPor } from "../util/rede.js";
 import { quebrado } from "../util/explosao.js";
 
 /*
@@ -26,6 +26,9 @@ import { quebrado } from "../util/explosao.js";
  * Combustível: Lingotes de Yellorium ou Blutônio nas Portas de Acesso (toque ou baú encostado);
  * a cianita sai em lingotes no baú encostado na porta.
  * O Controlador e a Tomada não têm receita: só se acham nas cidades abandonadas (como no Crash Landing).
+ * 1.64.0: quebrar o Controlador devolve o combustível e a cianita em lingotes (sumiam); quebrar qualquer bloco da caixa,
+ * também o moderador, desmonta o reator, e a cada minuto ele confere de novo se está inteiro; com um pedaço num chunk
+ * descarregado, espera; dois Controladores na mesma caixa são um reator só.
  */
 type Reator = {
   ok: boolean; min: Vector3; max: Vector3; barras: number; mod: number; colunas: Vector3[];
@@ -43,13 +46,16 @@ function bloco(dim: Dimension, p: Vector3): Block | undefined {
   }
 }
 
-function validar(c: Block): { r?: Reator; erro?: string } {
+/** `longe`: um pedaço está num chunk descarregado, não dá para saber. `dono`: o Controlador que vale nesta caixa. */
+function validar(c: Block): { r?: Reator; erro?: string; longe?: boolean; dono?: Vector3 } {
   const fila = [c.location], vistos = new Set<string>(), partes: Vector3[] = [];
+  let longe = false;
   while (fila.length && partes.length < 6 * REATOR.ladoMax * REATOR.ladoMax) {
     const p = fila.shift()!;
     if (vistos.has(k3(p))) continue;
     vistos.add(k3(p));
     const b = bloco(c.dimension, p);
+    if (!b) longe = true;
     if (!b || !CASCA.has(b.typeId)) continue;
     partes.push(p);
     for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) fila.push({ x: p.x + dx, y: p.y + dy, z: p.z + dz });
@@ -57,17 +63,20 @@ function validar(c: Block): { r?: Reator; erro?: string } {
   const min = { x: Math.min(...partes.map((p) => p.x)), y: Math.min(...partes.map((p) => p.y)), z: Math.min(...partes.map((p) => p.z)) };
   const max = { x: Math.max(...partes.map((p) => p.x)), y: Math.max(...partes.map((p) => p.y)), z: Math.max(...partes.map((p) => p.z)) };
   const tam = [max.x - min.x + 1, max.y - min.y + 1, max.z - min.z + 1];
+  if (longe) return { erro: "tamanho", longe };
   if (tam.some((t) => t < REATOR.ladoMin || t > REATOR.ladoMax)) return { erro: "tamanho" };
   const r: Reator = { ...vazio(), min, max };
+  let dono: Vector3 | undefined;
   let somaMod = 0, nMod = 0;
   for (let x = min.x; x <= max.x; x++) for (let y = min.y; y <= max.y; y++) for (let z = min.z; z <= max.z; z++) {
     const planos = Number(x === min.x || x === max.x) + Number(y === min.y || y === max.y) + Number(z === min.z || z === max.z);
-    const b = bloco(c.dimension, { x, y, z });
-    const id = b?.typeId ?? "";
+    const id = bloco(c.dimension, { x, y, z })?.typeId;
+    if (id === undefined) return { erro: "dentro", longe: true };
     if (planos >= 2) {
       if (id !== "cl:carcaca_reator") return { erro: "bordas" };
     } else if (planos === 1) {
       if (!CASCA.has(id) || (id === "cl:barra_controle" && y !== max.y)) return { erro: "faces" };
+      if (id === "cl:controlador_reator") dono ??= { x, y, z };
       if (id === "cl:porta_acesso_reator") r.portas.push({ x, y, z });
       if (id === "cl:tomada_energia") r.tomadas.push({ x, y, z });
       if (id === "cl:porta_refrigeracao") r.refri.push({ x, y, z });
@@ -90,7 +99,7 @@ function validar(c: Block): { r?: Reator; erro?: string } {
   if (r.barras === 0) return { erro: "sem_barra" };
   r.mod = nMod ? somaMod / nMod / REATOR.moderador["minecraft:air"] : 1;
   r.ok = true;
-  return { r };
+  return { r, dono };
 }
 
 const lerR = (c: Block) => ler<Reator>("reator", c, vazio());
@@ -104,9 +113,45 @@ function insercao(dim: Dimension, r: Reator): number {
   return soma / r.colunas.length / 10;
 }
 
-function ciclo(c: Block): void {
+// Os reatores que estão rodando: controlador → caixa e quando foi conferido.
+const vivos = new Map<string, { dim: string; c: Vector3; min: Vector3; max: Vector3; em: number }>();
+const CONFERE = 1200; // ticks
+const chaveC = (c: Block) => `${c.dimension.id}|${k3(c.location)}`;
+function vivo(c: Block, r: Reator): void {
+  vivos.set(chaveC(c), { dim: c.dimension.id, c: { ...c.location }, min: r.min, max: r.max, em: system.currentTick });
+}
+const comConteudo = (novo: Reator, antes: Reator): Reator =>
+  ({ ...novo, comb: antes.comb, cian: antes.cian, ligado: antes.ligado, ultimo: antes.ultimo, agua: antes.agua, acum: antes.acum, resto: antes.resto });
+/** Segundo Controlador na mesma caixa: o combustível dele passa para o primeiro, que é quem vale. */
+function passarAoDono(c: Block, dono: Block, novo: Reator): void {
+  const daqui = lerR(c), la = lerR(dono);
+  gravar("reator", dono, { ...comConteudo(novo, la.ok ? la : { ...la, ligado: daqui.ligado }), comb: la.comb + daqui.comb, cian: la.cian + daqui.cian });
+  gravar("reator", c, undefined);
+}
+/** O reator como está agora, ou nada se não dá para rodar neste ciclo. */
+function conferido(c: Block): Reator | undefined {
   const r = lerR(c);
-  if (!r.ok) return;
+  if (!r.ok) return undefined;
+  const v = vivos.get(chaveC(c));
+  if (v && system.currentTick - v.em < CONFERE) return [v.min.x, v.max.x].every((x) => [v.min.z, v.max.z].every((z) => bloco(c.dimension, { x, y: c.y, z }))) ? r : undefined;
+  const nova = validar(c);
+  if (nova.longe) return undefined; // um pedaço está descarregado
+  vivos.delete(chaveC(c));
+  if (!nova.r) {
+    gravar("reator", c, { ...r, ok: false });
+    return undefined;
+  }
+  const dono = nova.dono && k3(nova.dono) !== k3(c.location) ? bloco(c.dimension, nova.dono) : undefined;
+  if (dono) {
+    passarAoDono(c, dono, nova.r);
+    return undefined;
+  }
+  vivo(c, nova.r);
+  return comConteudo(nova.r, r);
+}
+function ciclo(c: Block): void {
+  const r = conferido(c);
+  if (!r) return;
   const dim = c.dimension;
   // Combustível pelas portas (baú encostado do lado de fora); cianita volta para o baú.
   for (const p of r.portas) {
@@ -128,8 +173,9 @@ function ciclo(c: Block): void {
     }
   }
   r.ultimo = 0;
-  if (r.ligado && r.comb > 0) {
-    const ins = insercao(dim, r);
+  const ins = insercao(dim, r);
+  // Com as barras todas inseridas nada queima (1.64.0: e a água da refrigeração não é gasta).
+  if (r.ligado && r.comb > 0 && ins < 1) {
     const queima = Math.min(r.comb, r.barras * REATOR.consumo * (1 - ins));
     let e = r.barras * REATOR.base * r.mod * (1 - ins) * (queima / Math.max(1e-9, r.barras * REATOR.consumo * (1 - ins)));
     // Refrigeração: 1 balde de água a cada REATOR.refrigeracaoCiclos dobra a energia.
@@ -171,12 +217,7 @@ function ciclo(c: Block): void {
     r.cian += queima;
     const inteiro = Math.floor(e + (r.resto ?? 0)); // o que sobra de fração fica para o próximo ciclo
     r.resto = e + (r.resto ?? 0) - inteiro;
-    let saiu = 0;
-    for (const p of r.tomadas) {
-      const t = bloco(dim, p);
-      if (t) saiu += gerar(t, Math.ceil((inteiro - saiu) / Math.max(1, r.tomadas.length)));
-      if (saiu >= inteiro) break;
-    }
+    const saiu = gerarPor(r.tomadas.map((p) => bloco(dim, p)).filter((b): b is Block => b?.typeId === "cl:tomada_energia"), inteiro);
     r.ultimo = e;
     // Missão: 1 a cada 10 E que saíram.
     r.acum = (r.acum ?? 0) + saiu;
@@ -189,9 +230,16 @@ function ciclo(c: Block): void {
   gravar("reator", c, r);
 }
 
+/** O Controlador ainda está lá? (Pode ter sido quebrado com a tela aberta.) */
+const ehControlador = (c: Block): boolean => c.isValid && c.typeId === "cl:controlador_reator";
 async function menu(j: Player, c: Block): Promise<void> {
   const v = validar(c);
   const antes = lerR(c);
+  const dono = v.r && v.dono && k3(v.dono) !== k3(c.location) ? bloco(c.dimension, v.dono) : undefined;
+  if (v.r && dono) {
+    passarAoDono(c, dono, v.r);
+    return menu(j, dono); // segundo Controlador da mesma caixa: abre a tela do primeiro
+  }
   if (!v.r) {
     gravar("reator", c, { ...antes, ok: false });
     const res = await new ActionFormData()
@@ -200,11 +248,12 @@ async function menu(j: Player, c: Block): Promise<void> {
       .button({ translate: "cl.br.verificar" })
       .button({ translate: "cl.br.fechar" })
       .show(j);
-    if (res.selection === 0) return menu(j, c);
+    if (res.selection === 0 && ehControlador(c)) return menu(j, c);
     return;
   }
-  const r: Reator = { ...v.r, comb: antes.comb, cian: antes.cian, ligado: antes.ligado, ultimo: antes.ultimo, agua: antes.agua };
+  const r = comConteudo(v.r, antes);
   gravar("reator", c, r);
+  vivo(c, r);
   registrarAcao(j, "reator");
   const l = (a: number, b: number) => String(b - a + 1);
   const corpo: RawMessage[] = [
@@ -220,7 +269,7 @@ async function menu(j: Player, c: Block): Promise<void> {
     .button({ translate: r.ligado ? "cl.br.desligar" : "cl.br.ligar" })
     .button({ translate: "cl.br.fechar" })
     .show(j);
-  if (res.selection === 0) {
+  if (res.selection === 0 && ehControlador(c)) {
     const agora = lerR(c);
     agora.ligado = !agora.ligado;
     gravar("reator", c, agora);
@@ -274,14 +323,15 @@ const indice = () => JSON.parse((world.getDynamicProperty("cl:reatores") as stri
 export const portaRefrigeracao: BlockCustomComponent = { onPlayerInteract: (e) => e.player && aviso(e.player, "cl.br.refrigeracao", 6) };
 export const tomada: BlockCustomComponent = { onPlayerInteract: (e) => e.player && aviso(e.player, "cl.br.tomada", 6) };
 
+// 1.36.0 (Extreme Reactors): 2 lingotes + 1 cianita: blutônio → ludicrita → ridiculita → inanita.
+const ESCADA = [["cl:lingote_ridiculita", "cl:lingote_inanita"], ["cl:lingote_ludicrita", "cl:lingote_ridiculita"], ["cl:lingote_blutonio", "cl:lingote_ludicrita"]] as const;
 export const reprocessador: BlockCustomComponent = {
   onTick(e) {
     const b = e.block;
     const ent = entrada(b);
     if (!ent || !cabe(b)) return;
-    // 1.36.0 (Extreme Reactors): 2 lingotes + 1 cianita: blutônio → ludicrita → ridiculita → inanita.
-    for (const [de, para] of [["cl:lingote_inanita", ""], ["cl:lingote_ridiculita", "cl:lingote_inanita"], ["cl:lingote_ludicrita", "cl:lingote_ridiculita"], ["cl:lingote_blutonio", "cl:lingote_ludicrita"]] as const) {
-      if (!para || contar(ent, de) < 2 || contar(ent, "cl:lingote_cianita") < 1) continue;
+    for (const [de, para] of ESCADA) {
+      if (contar(ent, de) < 2 || contar(ent, "cl:lingote_cianita") < 1) continue;
       if (!gastarCE(b, REATOR.reprocessadorCE * 4)) return;
       tirar(ent, de, 2);
       tirar(ent, "cl:lingote_cianita", 1);
@@ -305,13 +355,25 @@ export function registrarReator(): void {
     if (block.typeId !== "cl:controlador_reator") return;
     world.setDynamicProperty("cl:reatores", JSON.stringify([...indice(), `${block.dimension.id}:${k3(block.location)}`]));
   });
-  quebrado(({ block, brokenBlockPermutation }) => {
+  quebrado(({ player, block, dimension, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;
+    // Qualquer bloco da caixa (também os moderadores, que são blocos do jogo) desmonta o reator.
+    for (const [k, v] of vivos) {
+      const { x, y, z } = block;
+      if (v.dim !== dimension.id || x < v.min.x || x > v.max.x || y < v.min.y || y > v.max.y || z < v.min.z || z > v.max.z) continue;
+      vivos.delete(k);
+      const c = bloco(dimension, v.c);
+      if (c?.typeId === "cl:controlador_reator") gravar("reator", c, { ...lerR(c), ok: false });
+    }
     if (!CASCA.has(id) && id !== "cl:barra_combustivel") return;
     if (id === "cl:controlador_reator") {
       const k = `${block.dimension.id}:${k3(block.location)}`;
       world.setDynamicProperty("cl:reatores", JSON.stringify(indice().filter((x) => x !== k)));
-      gravarEm("reator", block.dimension, block.location, undefined);
+      const r = lerEm<Reator>("reator", dimension, block.location, vazio());
+      gravarEm("reator", dimension, block.location, undefined);
+      if (player.getGameMode() === GameMode.Creative) return;
+      for (const [item, mb] of [["cl:lingote_yellorium", r.comb], ["cl:lingote_cianita", r.cian]] as const)
+        for (const p of emPilhas(item, Math.floor(mb / 1000))) dimension.spawnItem(p, block.center());
       return;
     }
     // Desmonta o reator que tinha esta peça (o combustível fica guardado no controlador).
@@ -336,6 +398,11 @@ export function registrarReator(): void {
       maquina: { translate: "tile.cl:reprocessador_cianita.name" }, maquinaId: "cl:reprocessador_cianita",
       entradas: [{ item: "cl:lingote_cianita", qtd: 2 }, { item: "minecraft:water_bucket", qtd: 1 }], saidas: [{ item: "cl:lingote_blutonio", qtd: 1 }],
     },
+    // 1.64.0: a escada até a inanita não aparecia no Catálogo.
+    ...ESCADA.map(([de, para]) => ({
+      maquina: { translate: "tile.cl:reprocessador_cianita.name" }, maquinaId: "cl:reprocessador_cianita",
+      entradas: [{ item: de, qtd: 2 }, { item: "cl:lingote_cianita", qtd: 1 }], saidas: [{ item: para, qtd: 1 }],
+    })),
     {
       maquina: { translate: "tile.cl:controlador_reator.name" }, maquinaId: "cl:controlador_reator",
       entradas: [{ item: "cl:lingote_yellorium", qtd: 1 }], saidas: [{ item: "cl:lingote_cianita", qtd: 1 }], nota: { translate: "cl.br.porta" },

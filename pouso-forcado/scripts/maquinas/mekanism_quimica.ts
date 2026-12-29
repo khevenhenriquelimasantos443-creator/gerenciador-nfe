@@ -1,5 +1,5 @@
 import { Block, BlockCustomComponent, Container, GameMode, ItemStack, Player, RawMessage, system, world } from "@minecraft/server";
-import { registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
+import { nomeDe, registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { DADOS_F66, DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
@@ -21,7 +21,11 @@ import { quebrado } from "../util/explosao.js";
  * - Câmara de Reação Pressurizada: item + água + química → item e/ou química, uma receita por ciclo; energia = (5 J/t +
  *   a da receita) × a duração dela.
  * Tanques de Químico/Fluido: cheios no baú de cima esvaziam no tanque; vazios no baú de cima saem cheios embaixo. Quebrado
- * (sobrevivência), o tanque vira item com o conteúdo na descrição; posto de novo, volta com ele.
+ * (sobrevivência), o tanque vira item com o conteúdo na descrição; posto de novo, volta com ele. 1.64.0: as máquinas também
+ * (mekanism_nuclear.ts, que solta no lugar o que for radioativo).
+ * 1.64.0: no mod, a entrada e a saída são tanques separados. O químico que a mesma máquina faz e gasta (Trióxido de Enxofre no
+ * Infusor; oxigênio, hidrogênio e etileno na Câmara de Reação) só sai na parte que ela fez (`f`): antes 9 de cada 10
+ * cilindros postos para gastar voltavam cheios para o baú de baixo.
  */
 type Q = readonly [string, number];
 type R = { entra?: string[]; qtd?: number; entra_q?: Q[]; agua?: number; sai?: [string, number]; sai_q?: Q; ticks?: number; energia?: number; gas?: string; liquido?: string };
@@ -50,12 +54,27 @@ const ehLiquido = (q: string) => LIQUIDOS[q] !== undefined;
 const vazioDe = (q: string) => (ehLiquido(q) ? BALDE : VAZIO);
 const nomeQ = (q: string): RawMessage => ({ translate: `cl.mkq.q.${q}` });
 
-type Estado = { t: Record<string, number>; v: number; b: number; modo?: "gas" | "liquido" };
+type Estado = { t: Record<string, number>; v: number; b: number; modo?: "gas" | "liquido"; f?: Record<string, number> };
 const novo = (): Estado => ({ t: {}, v: 0, b: 0 });
 const tem = (e: Estado, q: string) => e.t[q] ?? 0;
 function mexer(e: Estado, q: string, mb: number): void {
   e.t[q] = tem(e, q) + mb;
   if (e.t[q] <= 0) delete e.t[q];
+  if (!e.f || e.f[q] === undefined) return;
+  e.f[q] = Math.min(e.f[q], tem(e, q)); // gasta primeiro o que veio de fora
+  if (e.f[q] <= 0) delete e.f[q];
+  if (!Object.keys(e.f).length) delete e.f;
+}
+/** A máquina fez `mb` de `q`; `dois` = os que ela também gasta. */
+function fez(e: Estado, q: string, mb: number, dois: ReadonlySet<string>): void {
+  mexer(e, q, mb);
+  if (dois.has(q)) e.f = { ...e.f, [q]: (e.f?.[q] ?? 0) + mb };
+}
+/** Quanto de `q` pode sair da máquina. */
+const pronto = (e: Estado, q: string, usa: ReadonlySet<string>) => (usa.has(q) ? Math.min(tem(e, q), e.f?.[q] ?? 0) : tem(e, q));
+function tirarPronto(e: Estado, q: string, mb: number): void {
+  if (e.f?.[q] !== undefined) e.f[q] -= mb;
+  mexer(e, q, -mb);
 }
 
 /** Recipiente vazio: fica guardado (até 8 de cada) ou sai embaixo. */
@@ -77,17 +96,17 @@ function abastecer(b: Block, ent: Container, e: Estado, usa: ReadonlySet<string>
   }
 }
 /** Enche recipientes com o que a máquina produziu (1.000 mB cada). */
-function encher(b: Block, ent: Container, e: Estado, faz: ReadonlySet<string>): boolean {
+function encher(b: Block, ent: Container, e: Estado, faz: ReadonlySet<string>, usa: ReadonlySet<string>): boolean {
   let fez = false;
   for (const q of faz) {
     const cheio = RECIPIENTE.get(q);
     if (!cheio) continue;
-    for (let n = 0; n < 4 && tem(e, q) >= MB && cabe(b); n++) {
+    for (let n = 0; n < 4 && pronto(e, q, usa) >= MB && cabe(b); n++) {
       const vz = vazioDe(q);
       if (vz === VAZIO && e.v > 0) e.v--;
       else if (vz === BALDE && e.b > 0) e.b--;
       else if (!tirar(ent, vz)) break;
-      mexer(e, q, -MB);
+      tirarPronto(e, q, MB);
       entregar(b, [new ItemStack(cheio, 1)]);
       fez = true;
     }
@@ -104,10 +123,15 @@ const indice = (lista: R[]) => {
 };
 const entradasQ = (lista: R[]) => new Set(lista.flatMap((r) => [...(r.entra_q ?? []).map(([q]) => q), ...(r.agua ? ["water"] : [])]));
 const saidasQ = (lista: R[]) => new Set(lista.flatMap((r) => (r.sai_q ? [r.sai_q[0]] : [])));
+/** Os que a máquina faz e também gasta. */
+function osDois(lista: R[]): Set<string> {
+  const usa = entradasQ(lista);
+  return new Set([...saidasQ(lista)].filter((q) => usa.has(q)));
+}
 
 /** Uma operação por ciclo, com item na entrada (Oxidador, Dissolução, Reação). */
 function porItem(lista: R[], ce: (r: R) => number) {
-  const idx = indice(lista);
+  const idx = indice(lista), dois = osDois(lista);
   return (b: Block, ent: Container, e: Estado): Status => {
     for (let s = 0; s < ent.size; s++) {
       const p = ent.getItem(s);
@@ -121,7 +145,7 @@ function porItem(lista: R[], ce: (r: R) => number) {
         tirar(ent, p.typeId, r.qtd ?? 1);
         for (const [q, mb] of r.entra_q ?? []) mexer(e, q, -mb);
         if (r.agua) mexer(e, "water", -r.agua);
-        if (r.sai_q) mexer(e, r.sai_q[0], r.sai_q[1]);
+        if (r.sai_q) fez(e, r.sai_q[0], r.sai_q[1], dois);
         if (r.sai) entregar(b, [new ItemStack(r.sai[0], r.sai[1])]);
         return "ok";
       }
@@ -143,6 +167,7 @@ function cristalizar(b: Block, _ent: Container, e: Estado): Status {
 }
 /** Por tique no mod (Lavador, Infusor, Centrífuga, Ativador): até 100 operações por ciclo. ce 0 = sem energia (Ativador Solar). */
 function fluxo(lista: R[], ce: number) {
+  const dois = osDois(lista);
   return (_b: Block, _ent: Container, e: Estado): Status => {
     for (const r of lista) {
       const ent = [...(r.entra_q ?? []), ...(r.agua ? [["water", r.agua] as Q] : [])];
@@ -152,15 +177,17 @@ function fluxo(lista: R[], ce: number) {
       if (n <= 0) continue;
       if (ce > 0 && !gastarMk(_b, ce)) return "sem_energia";
       for (const [q, mb] of ent) mexer(e, q, -mb * n);
-      if (r.sai_q) mexer(e, r.sai_q[0], r.sai_q[1] * n);
+      if (r.sai_q) fez(e, r.sai_q[0], r.sai_q[1] * n, dois);
       return "ok";
     }
     return "parada";
   };
 }
+// 1.64.0: a salmoura não tem gás no pack; "salmoura → salmoura" gastava energia sem fim e parava a água ⇄ vapor.
+const ROTATIVO = PROC.rotary.filter((r) => r.gas !== r.liquido);
 /** Condensentrador Rotativo: líquido ⇄ gás (o modo troca com toque agachado). */
 function rotativo(b: Block, _ent: Container, e: Estado): Status {
-  for (const r of PROC.rotary) {
+  for (const r of ROTATIVO) {
     const [de, para] = e.modo === "liquido" ? [r.gas!, r.liquido!] : [r.liquido!, r.gas!];
     const n = Math.min(FLUXO, tem(e, de), CAP - tem(e, para));
     if (n <= 0) continue;
@@ -174,7 +201,12 @@ function rotativo(b: Block, _ent: Container, e: Estado): Status {
 const ceReacao = (r: R) => Math.max(1, Math.round(((D.ce.reaction + (r.energia ?? 0)) * (r.ticks ?? 100)) / 2.5 / 40));
 type Maq = { faz: (b: Block, ent: Container, e: Estado) => Status; usa: (e: Estado) => ReadonlySet<string>; sai: (e: Estado) => ReadonlySet<string>; som: string };
 const fixo = (s: ReadonlySet<string>) => () => s;
-const ROT_GAS = new Set(PROC.rotary.map((r) => r.gas!)), ROT_LIQ = new Set(PROC.rotary.map((r) => r.liquido!));
+const ROT_GAS = new Set(ROTATIVO.map((r) => r.gas!)), ROT_LIQ = new Set(ROTATIVO.map((r) => r.liquido!));
+const ROT_TODOS = new Set(PROC.rotary.flatMap((r) => [r.gas!, r.liquido!])); // a salmoura que já estava dentro continua saindo
+const rotSai = (e: Estado): ReadonlySet<string> => {
+  const usa = e.modo === "liquido" ? ROT_GAS : ROT_LIQ;
+  return new Set([...ROT_TODOS].filter((q) => !usa.has(q)));
+};
 // ---------- Parte 4 (1.52.0) ----------
 const PROC4 = PROC as Record<string, R[]>;
 /** Ativador de Nêutrons Solar: só de dia, com o céu aberto em cima (não gasta energia). */
@@ -200,22 +232,30 @@ const NUTRICAO: Readonly<Record<string, number>> = Object.fromEntries(Object.ent
   glow_berries: 2, dried_kelp: 1, beef: 3, porkchop: 3, chicken: 2, mutton: 2, rabbit: 3, cod: 2, salmon: 2, mushroom_stew: 6, rabbit_stew: 10,
   beetroot_soup: 6, honey_bottle: 6,
 }).map(([k, v]) => [`minecraft:${k}`, v]));
+// O recipiente que sobra das comidas do jogo; o das do add-on vem no componente de comida.
+const RECIPIENTE_DE: Readonly<Record<string, string>> = { "minecraft:mushroom_stew": "minecraft:bowl", "minecraft:rabbit_stew": "minecraft:bowl",
+  "minecraft:beetroot_soup": "minecraft:bowl", "minecraft:honey_bottle": "minecraft:glass_bottle" };
 function liquidificar(b: Block, ent: Container, e: Estado): Status {
   for (let s = 0; s < ent.size; s++) {
     const p = ent.getItem(s);
-    let fome: number | undefined;
+    if (!p) continue;
+    let fome: number | undefined, sobra: string | undefined;
     try {
-      fome = p?.getComponent("minecraft:food")?.nutrition;
+      const comida = p.getComponent("minecraft:food");
+      fome = comida?.nutrition;
+      sobra = comida?.usingConvertsTo;
     } catch {
       fome = undefined;
     }
-    fome ??= p ? NUTRICAO[p.typeId] : undefined;
-    if (!p || !fome) continue;
+    fome ??= NUTRICAO[p.typeId];
+    if (!fome) continue;
+    sobra ||= RECIPIENTE_DE[p.typeId]; // 1.64.0: a tigela e a garrafa voltam (como no mod)
     const mb = fome * 50;
-    if (tem(e, "nutritional_paste") + mb > CAP) return "parada";
+    if (tem(e, "nutritional_paste") + mb > CAP || (sobra && !cabe(b))) return "parada";
     if (!gastarMk(b, D.ce.oxidizing)) return "sem_energia";
     tirar(ent, p.typeId);
     mexer(e, "nutritional_paste", mb);
+    if (sobra) entregar(b, [new ItemStack(sobra, 1)]);
     return "ok";
   }
   return "parada";
@@ -232,7 +272,7 @@ const MAQ: Readonly<Record<string, Maq>> = {
   "cl:cristalizador_quimico": { faz: cristalizar, usa: fixo(entradasQ(PROC.crystallizing)), sai: fixo(new Set()), som: "random.orb" },
   "cl:infusor_quimico": { faz: fluxo(PROC.chemical_infusing, D.ce.chemical_infusing), usa: fixo(entradasQ(PROC.chemical_infusing)), sai: fixo(saidasQ(PROC.chemical_infusing)), som: "bubble.pop" },
   "cl:condensentrador_rotativo": {
-    faz: rotativo, usa: (e) => (e.modo === "liquido" ? ROT_GAS : ROT_LIQ), sai: (e) => (e.modo === "liquido" ? ROT_LIQ : ROT_GAS), som: "random.fizz",
+    faz: rotativo, usa: (e) => (e.modo === "liquido" ? ROT_GAS : ROT_LIQ), sai: rotSai, som: "random.fizz",
   },
   "cl:camara_reacao_pressurizada": { faz: porItem(PROC.reaction, ceReacao), usa: fixo(entradasQ(PROC.reaction)), sai: fixo(saidasQ(PROC.reaction)), som: "random.fizz" },
 };
@@ -245,7 +285,7 @@ const base = maquina((b) => {
   abastecer(b, ent, e, m.usa(e));
   // Melhorias (parte 2): a Velocidade repete a operação (ou o fluxo de 100) no mesmo ciclo.
   const s = rodarMk(b, (x) => m.faz(x, ent, e), 1, m.som);
-  const encheu = encher(b, ent, e, m.sai(e));
+  const encheu = encher(b, ent, e, m.sai(e), m.usa(e));
   gravar("mkq", b, e);
   return s === "parada" && encheu ? "ok" : s;
 }, "cl.mkq.dica");
@@ -319,6 +359,8 @@ export type Ponta = {
   aceita(q: string): number;
   mexer(q: string, mb: number): void;
   gravar(): void;
+  /** Pontas com a mesma chave são o mesmo tanque (Válvulas de um multibloco, Entrelaçadores da mesma frequência). */
+  chave?: string;
 };
 const PONTAS = new Map<string, (b: Block) => Ponta | undefined>();
 export function registrarPonta(ids: readonly string[], fn: (b: Block) => Ponta | undefined): void {
@@ -333,9 +375,12 @@ registrarPonta(Object.keys(MAQ), (b) => {
   const m = MAQ[b.typeId];
   const e = ler<Estado>("mkq", b, novo());
   return {
-    oferece: () => [...m.sai(e)].filter((q) => tem(e, q) > 0).map((q) => [q, tem(e, q)]),
+    oferece: () => {
+      const usa = m.usa(e);
+      return [...m.sai(e)].map((q): [string, number] => [q, pronto(e, q, usa)]).filter(([, mb]) => mb > 0);
+    },
     aceita: (q) => (m.usa(e).has(q) ? Math.max(0, CAP - tem(e, q)) : 0),
-    mexer: (q, mb) => mexer(e, q, mb),
+    mexer: (q, mb) => (mb < 0 ? tirarPronto(e, q, -mb) : mexer(e, q, mb)),
     gravar: () => gravar("mkq", b, e),
   };
 });
@@ -358,13 +403,26 @@ registrarPonta(Object.keys(D.tanques), (b) => {
   };
 });
 
+/** "1.000 mB Oxigênio, 200 mB ..." */
+export function textoQuimicos(t: Readonly<Record<string, number>>): RawMessage | undefined {
+  const partes = Object.entries(t).filter(([, mb]) => mb > 0);
+  if (!partes.length) return undefined;
+  return { rawtext: partes.flatMap(([q, mb], k) => [{ text: `${k ? ", " : ""}${mb} mB ` }, nomeQ(q)]) };
+}
+/** As máquinas químicas e o que a descrição do item diz do que elas levam dentro (dado "mkq"). */
+export const MAQUINAS_QUIMICAS: readonly string[] = Object.keys(MAQ);
+export function resumoQuimica(e: Estado | undefined): RawMessage | undefined {
+  if (!e) return undefined;
+  const partes: RawMessage[] = [];
+  const q = textoQuimicos(e.t);
+  if (q) partes.push(q);
+  for (const [n, id] of [[e.v, VAZIO], [e.b, BALDE]] as const) if (n > 0) partes.push({ rawtext: [{ text: `${n}× ` }, nomeDe(id)] });
+  return partes.length ? { rawtext: [{ text: "§7" }, ...partes.flatMap((x, k) => (k ? [{ text: ", " }, x] : [x]))] } : undefined;
+}
+
 const pendente = new Map<string, { cod?: string; tick: number }>();
 export function registrarMekanismQuimica(): void {
-  const resumo = (e: Estado): RawMessage | undefined => {
-    const partes = Object.entries(e.t).filter(([, mb]) => mb > 0);
-    if (!partes.length) return undefined;
-    return { rawtext: partes.flatMap(([q, mb], k) => [{ text: `${k ? ", " : ""}${mb} mB ` }, nomeQ(q)]) };
-  };
+  const resumo = (e: Estado): RawMessage | undefined => textoQuimicos(e.t);
   registrarDetalhe(Object.keys(MAQ), (b) => {
     const q = resumo(ler<Estado>("mkq", b, novo())), u = textoMelhorias(b);
     return q && u ? { rawtext: [q, { text: " | " }, u] } : q ?? u;
@@ -435,7 +493,7 @@ export function registrarMekanismQuimica(): void {
     for (const x of PROC4.activating ?? []) add("cl:ativador_neutrons_solar", x);
     for (const x of PROC4.nucleosynthesizing ?? []) add("cl:nucleossintetizador", x);
     r.push({ ...m("cl:liquidificador_nutricional"), entradas: [{ item: "minecraft:bread", qtd: 1 }], saidas: [{ item: cil("nutritional_paste"), qtd: 1 }], nota: quim(NUTRICAO["minecraft:bread"] * 50, "nutritional_paste") });
-    for (const x of PROC.rotary) r.push({ ...m("cl:condensentrador_rotativo"), entradas: [{ item: cil(x.liquido!), qtd: 1 }], saidas: [{ item: cil(x.gas!), qtd: 1 }], nota: { text: "⇄" } });
+    for (const x of ROTATIVO) r.push({ ...m("cl:condensentrador_rotativo"), entradas: [{ item: cil(x.liquido!), qtd: 1 }], saidas: [{ item: cil(x.gas!), qtd: 1 }], nota: { text: "⇄" } });
     return r;
   });
 }

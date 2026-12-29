@@ -26,9 +26,10 @@ export default {
   mod: "Thermal Expansion",
   itens: [],
   blocos: [
-    ...DINAMOS.map(([id, pt, en, luz, glifo]) => maq(id, pt, en, luz, glifo)),
+    // 1.64.0: como no mod, quebrar leva o combustível e o creosoto no item (levarNoItem, scripts/util/item_guarda.ts): sem o saque comum.
+    ...DINAMOS.map(([id, pt, en, luz, glifo]) => ({ ...maq(id, pt, en, luz, glifo), loot: "loot_tables/cl/vazio.json" })),
     maq("insolador", "Insolador Fitogênico", "Phytogenic Insolator", "verde", "folha"),
-    maq("pirolisador", "Pirolisador", "Pyrolyzer", "vermelho", "chama"),
+    { ...maq("pirolisador", "Pirolisador", "Pyrolyzer", "vermelho", "chama"), loot: "loot_tables/cl/vazio.json" },
   ],
   receitas: [
     ...DINAMOS.map(([id, , , , , g]) => ({ id, tipo: "shaped", padrao: [" C ", "IGI", "IRI"], chave: { C: "cl:bobina_fio_cobre", I: "minecraft:iron_ingot", G: g, R: "minecraft:redstone" }, resultado: `cl:${id}` })),

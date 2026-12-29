@@ -74,7 +74,9 @@ import { registrarMissoes } from "./missoes/diario.js";
 import { registrarHordaNoturna } from "./mundo/horda_noturna.js";
 import { registrarNatural } from "./mundo/natural.js";
 import { registrarRelevo } from "./mundo/relevo.js";
+import { registroCompleto } from "./util/componentes.js";
 import { comPerfil, registrarPerfil } from "./util/perfil.js";
+import { registrarRede } from "./util/rede.js";
 import { bancadaNasa, carregador as carregadorCombustivel, coletor, compressor as compressorGC, compressorEletrico, compressorOxigenio, distribuidor, fabricador, registrarMaquinasGC } from "./galacticraft/maquinas.js";
 import { registrarDimensaoLua, registrarLua } from "./galacticraft/lua.js";
 import { registrarOxigenio } from "./galacticraft/oxigenio.js";
@@ -127,7 +129,7 @@ let outraCopia = false;
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
   if (outraCopia) player.sendMessage({ translate: "cl.duas_versoes", with: [VERSAO] });
 });
-system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry, dimensionRegistry }) => {
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry: registro, customCommandRegistry, dimensionRegistry }) => {
   try {
     registrarComandos(customCommandRegistry);
   } catch (e) {
@@ -137,6 +139,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
     return;
   }
   registrarDimensaoLua(dimensionRegistry); // 1.6.0: a Lua do Galacticraft
+  const blockComponentRegistry = registroCompleto(registro); // 1.64.0: aviso de quebra e medição em todos
   blockComponentRegistry.registerCustomComponent("cl:elevador", componenteElevador); // 1.16.4: onStepOn
   // 1.18.0: Powah!
   blockComponentRegistry.registerCustomComponent("cl:pw_furnator", comPerfil("powah: furnator", furnatorPw));
@@ -326,6 +329,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
 });
 
 registrarPerfil();
+registrarRede();
 registrarBoasVindas();
 registrarFerramentasVanilla();
 registrarJogadores();

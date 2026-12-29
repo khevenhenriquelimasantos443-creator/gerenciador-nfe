@@ -37,7 +37,7 @@ try {
       "const sinal = () => ({ subscribe: () => {} });",
       "const eventos = new Proxy({}, { get: () => sinal() });",
       'export const world = new Proxy({ afterEvents: eventos, beforeEvents: eventos }, { get: (t, p) => (p in t ? t[p] : () => { throw new Error("o mundo foi lido enquanto o script carregava: world." + String(p) + "()"); }) });',
-      "export const system = { runInterval: () => 0, runTimeout: () => 0, run: () => 0, currentTick: 0, afterEvents: eventos, beforeEvents: { startup: { subscribe() {} } } };",
+      "export const system = { runInterval: () => 0, runTimeout: () => 0, run: () => 0, currentTick: 0, afterEvents: eventos, beforeEvents: eventos };",
       ...falsos,
     ].join("\n"),
   );

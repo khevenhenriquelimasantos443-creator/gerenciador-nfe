@@ -27,6 +27,7 @@ const HAZMAT = { mascara_hazmat: ["slot.armor.head", "armor_head"], jaleco_hazma
 const LOOT = { minerio_uranio: "uranio", minerio_uranio_profundo: "uranio", minerio_osmio: "osmio", minerio_osmio_profundo: "osmio", minerio_estanho: "estanho",
   minerio_estanho_profundo: "estanho" };
 const QUIMICA = new Set(["centrifuga_isotopica", "ativador_neutrons_solar", "nucleossintetizador", "liquidificador_nutricional"]);
+const LEVA = new Set(["barril_residuos_radioativos", "amplificador_laser", "feixe_trator_laser"]);
 const TICK = { aquecedor_resistivo: 20, aquecedor_lenha: 20, laser_mk: 20, amplificador_laser: 20, feixe_trator_laser: 20, estabilizador_dimensional: 100,
   barril_residuos_radioativos: 20 };
 const LUZ = { centrifuga_isotopica: "verde", ativador_neutrons_solar: "amarelo", nucleossintetizador: "violeta", liquidificador_nutricional: "laranja",
@@ -68,6 +69,7 @@ export default {
     ...D.maquinas.map((m) => ({
       id: m.id, pt: PT[m.id] ?? m.pt, en: m.en, tipo: "maquina", luz: LUZ[m.id], glifo: "engrenagem", ...MK,
       ...(QUIMICA.has(m.id) ? { comp: "cl:mk_quimica", tick: 100 } : { comp: "cl:mk_nuclear", tick: TICK[m.id] ?? 20 }),
+      ...(QUIMICA.has(m.id) || LEVA.has(m.id) ? { loot: "loot_tables/cl/vazio.json" } : {}), // o script solta com o conteúdo (1.64.0)
       ...(m.modelo ? { extra: modelo(m.modelo) } : {}),
     })),
     ...D.condutores.map(condutor),

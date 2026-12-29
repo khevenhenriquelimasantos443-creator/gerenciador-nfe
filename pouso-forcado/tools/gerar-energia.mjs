@@ -1,13 +1,13 @@
 // Lista os blocos que usam ou guardam energia (para os cabos ligarem o braço neles).
 // Segue cada componente registrado em scripts/main.ts até o código dele e procura gasto, geração ou armazenamento de
-// energia (gastarCE, gastarMk, consumir, gerar, registrarArmazem), também nas funções que o componente chama.
+// energia (gastarCE, gastarMk, consumir, retirar, gerar, produzir, registrarArmazem), também nas funções que o componente chama.
 // Saída: scripts/conteudo/energia.ts (BLOCOS_ENERGIA). Roda no build, antes do tsc.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ENERGIA = /\b(gastarCE|gastarMk|consumir|gerar|registrarArmazem)\s*\(/;
+const ENERGIA = /\b(gastarCE|gastarMk|consumir|retirar|gerar|gerarPor|produzir|registrarArmazem)\s*\(/;
 // Ajustes por bloco, onde o componente cuida de vários blocos e só alguns têm porta de energia (como no mod):
 // - turbina e reator (Extreme Reactors): só as tomadas dão energia; carcaça, rotor, vidro e controlador não ligam;
 // - Mekanism: o alarme, o classificador logístico, o aquecedor a lenha, o barril de resíduos e o ativador solar

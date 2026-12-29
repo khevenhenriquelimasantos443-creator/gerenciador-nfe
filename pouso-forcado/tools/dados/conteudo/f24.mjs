@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const MK10 = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "mekanism.json"), "utf8"));
 const NOVAS_MK = new Set(MK10.receitas.map((r) => r.resultado));
 const renomeadoMk = (x) => (MK10.renomear[x.id] ? { ...x, pt: MK10.renomear[x.id][0], en: MK10.renomear[x.id][1] } : x);
+const LEVA = { loot: "loot_tables/cl/vazio.json" }; // 1.64.0: leva no item o que guarda (o script solta)
 const maq = (id, pt, en, luz, glifo, extra = {}) => ({ id, pt, en, tipo: "maquina", luz, glifo, comp: `cl:${id}`, tick: 100, ...extra });
 const CILINDROS = [
   ["vazio", "Cilindro de Gás Vazio", "Empty Gas Tank", "#9aa3ab"],
@@ -39,9 +40,9 @@ const BASE = {
     maq("separador_eletrolitico", "Separador Eletrolítico", "Electrolytic Separator", "azul", "gota"),
     maq("evaporador", "Evaporador Térmico", "Thermal Evaporation Controller", "amarelo", "floco", { tick: 200 }),
     // O Infusor Químico passou para a Fase 66 (1.49.0, Mekanism completo): modelo do mod e as receitas do 10.7.
-    maq("camara_purificacao", "Câmara de Purificação", "Purification Chamber", "azul", "cristal"),
-    maq("camara_injecao", "Câmara de Injeção Química", "Chemical Injection Chamber", "verde", "cristal"),
-    maq("infusor_metalurgico", "Infusor Metalúrgico", "Metallurgic Infuser", "vermelho", "engrenagem"),
+    maq("camara_purificacao", "Câmara de Purificação", "Purification Chamber", "azul", "cristal", LEVA),
+    maq("camara_injecao", "Câmara de Injeção Química", "Chemical Injection Chamber", "verde", "cristal", LEVA),
+    maq("infusor_metalurgico", "Infusor Metalúrgico", "Metallurgic Infuser", "vermelho", "engrenagem", LEVA),
     ...CUBOS.map(([id, pt, en, luz]) => ({ id: `cubo_energia_${id}`, pt: `Cubo de Energia ${pt}`, en: `${en} Energy Cube`, tipo: "maquina", luz: cor[luz] ?? luz, glifo: "raio", comp: "cl:celula_energia", girar: false, loot: "loot_tables/cl/vazio.json" })),
   ],
   receitas: [

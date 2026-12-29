@@ -35,8 +35,9 @@ export default {
     maq("prensa_metal", "Prensa de Metal", "Metal Press", "laranja", "caixa"),
     maq("triturador_ie", "Triturador", "Crusher", "laranja", "engrenagem"),
     maq("serraria_ie", "Serraria", "Sawmill", "laranja", "serra"),
-    maq("espremedor_ie", "Espremedor", "Squeezer", "amarelo", "gota"),
-    maq("fermentador", "Fermentador", "Fermenter", "amarelo", "folha"),
+    // 1.64.0: quebrar leva o tanque no item (levarNoItem, scripts/util/item_guarda.ts): sem o saque comum.
+    { ...maq("espremedor_ie", "Espremedor", "Squeezer", "amarelo", "gota"), loot: "loot_tables/cl/vazio.json" },
+    { ...maq("fermentador", "Fermentador", "Fermenter", "amarelo", "folha"), loot: "loot_tables/cl/vazio.json" },
     maq("refinaria_ie", "Refinaria", "Refinery", "amarelo", "gota"),
     maq("gerador_diesel", "Gerador a Diesel", "Diesel Generator", "vermelho", "chama"),
     maq("gerador_termeletrico", "Gerador Termelétrico", "Thermoelectric Generator", "vermelho", "raio"),

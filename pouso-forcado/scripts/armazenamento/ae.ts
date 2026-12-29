@@ -189,14 +189,17 @@ function encherCelulaAgua(j: Player, b: Block): void {
   const cel = inv?.getItem(j.selectedSlotIndex);
   if (!inv || cel?.typeId !== "cl:celula_agua") return;
   const agua = (cel.getDynamicProperty("agua") as number | undefined) ?? 0;
+  const livre = AE.aguaMax - agua; // 1.64.0: com a célula cheia, a água do condensador (e a do chão) fica onde está
   let ganho = 0;
-  if (b.typeId === "cl:condensador_agua" && lerEstado<boolean>(b, "cl:cheio")) {
+  if (livre <= 0) {
+    // nada a encher: só mostra quanto tem
+  } else if (b.typeId === "cl:condensador_agua" && lerEstado<boolean>(b, "cl:cheio")) {
     definirEstado(b, "cl:cheio", false);
     ganho = 3;
   } else if (b.typeId === "cl:condensador_avancado") {
-    const n = lerEstado<number>(b, "cl:nivel");
+    const nivel = lerEstado<number>(b, "cl:nivel"), n = Math.min(nivel, Math.ceil(livre / 3));
     if (n > 0) {
-      definirEstado(b, "cl:nivel", 0);
+      definirEstado(b, "cl:nivel", nivel - n);
       ganho = 3 * n;
     }
   } else if (b.typeId === "minecraft:water") {

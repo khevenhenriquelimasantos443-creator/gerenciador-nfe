@@ -59,7 +59,8 @@ export default {
   ],
   blocos: [
     ...BAUS.map(([id, pt, en, , cor, dureza, resistencia]) => ({ id, pt, en, tipo: "cubo", cor, padrao: "liso", dureza, resistencia, comp: "cl:bau_grande", ...IC })),
-    ...GAVETAS.map(([id, pt, en]) => ({ id, pt, en, tipo: "cubo", cor: "#8a6a3e", padrao: "liso", dureza: 3, comp: "cl:gaveta", ...SD })),
+    // Sem saque próprio: quem solta a gaveta (com tudo dentro) é o script (util/item_guarda.ts, 1.64.0).
+    ...GAVETAS.map(([id, pt, en]) => ({ id, pt, en, tipo: "cubo", cor: "#8a6a3e", padrao: "liso", dureza: 3, comp: "cl:gaveta", loot: "loot_tables/cl/vazio.json", ...SD })),
     { id: "controlador_gavetas", pt: "Controlador de Gavetas", en: "Drawer Controller", tipo: "cubo", cor: "#8a8a8a", padrao: "liso", dureza: 3.5, comp: "cl:gaveta", ...SD },
     { id: "acabamento_gaveta", pt: "Acabamento de Gaveta", en: "Drawer Trim", tipo: "cubo", cor: "#8a6a3e", padrao: "liso", dureza: 2, ...SD },
   ],

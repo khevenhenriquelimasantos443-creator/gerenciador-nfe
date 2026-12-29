@@ -1,4 +1,5 @@
 import { Block, BlockCustomComponent, Container, ItemStack, world } from "@minecraft/server";
+import { chaveDoInventario } from "../util/bau_duplo.js";
 import { IDS } from "../config.js";
 import { DADOS_F39, DADOS_F68 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
@@ -16,6 +17,8 @@ import { quebrado } from "../util/explosao.js";
  * As ligações (braços do modelo) mudam quando um bloco é posto ou quebrado do lado e, para os cabos de energia, também
  *   na primeira vez da sessão que a energia passa por eles (conserta os cabos de mundos antigos).
  * Custo: cada conduto que tira faz uma busca de até 64 condutos por segundo.
+ * 1.64.0: as duas metades de um baú duplo são o mesmo inventário (util/bau_duplo.ts). Um conduto tirando de uma metade e outro
+ * encostado na outra apagava 4 itens por segundo.
  */
 const ENERGIA = "cl:conduto_energia";
 const ITEM = "cl:conduto_item";
@@ -89,9 +92,20 @@ export function inventariosEncostados(b: Block, ehRede: (id: string) => boolean 
   for (const [, passo] of LADOS) {
     const v = ao(b, passo);
     const c = v && !ehRede(v.typeId) ? inv(v) : undefined;
-    if (v && c) r.push({ c, k: chave(v) });
+    const k = v && c && chaveDoInventario(v);
+    if (k && !r.some((x) => x.k === k)) r.push({ c, k });
   }
   return r;
+}
+export { chaveDoInventario };
+/** Tira `n` itens já entregues do espaço `s`. Relê o espaço: o destino pode ter mexido no mesmo inventário. */
+export function descontar(c: Container, s: number, n: number): void {
+  const p = c.getItem(s);
+  if (!p) return;
+  if (p.amount > n) {
+    p.amount -= n;
+    c.setItem(s, p);
+  } else c.setItem(s, undefined);
 }
 const extrai = (c: Block) => c.permutation.getState("cl:extrai" as never) === true;
 /** Os inventários encostados nos condutos da rede que não tiram (destinos), sem os de `proibidos`. */
@@ -133,10 +147,7 @@ export function moverItens(b: Block, ehRede: (id: string) => boolean, quantos: n
       const movidos = n - (resto?.amount ?? 0);
       if (!movidos) continue;
       falta -= movidos;
-      if (pilha.amount > movidos) {
-        pilha.amount -= movidos;
-        c.setItem(s, pilha);
-      } else c.setItem(s, undefined);
+      descontar(c, s, movidos);
     }
   }
   return quantos - falta;

@@ -27,6 +27,13 @@ const semDado = (id) => (id === "minecraft:potion:0" ? "minecraft:potion" : id);
 const ingrediente = (v) => (typeof v === "string" ? semDado(v) : v.item ?? (v.tag ? `#${v.tag}` : "?"));
 // 1.63.2: a receita que devolve o balde vazio tem uma lista de resultados; o produto é o primeiro.
 const produto = (r) => (Array.isArray(r) ? r[0] : r);
+// 1.64.0: e os outros são o que volta (a fabricação automática devolve o balde como a bancada).
+function volta(r) {
+  if (!Array.isArray(r) || r.length < 2) return {};
+  const soma = new Map();
+  for (const v of r.slice(1)) soma.set(ingrediente(v), (soma.get(ingrediente(v)) ?? 0) + (v.count ?? 1));
+  return { volta: [...soma].map(([item, qtd]) => ({ item, qtd })) };
+}
 const receitas = [];
 for (const rel of arquivos("BP/recipes")) {
   const j = lerJson(rel);
@@ -36,7 +43,7 @@ for (const rel of arquivos("BP/recipes")) {
   const estacoes = r.tags ?? [];
   if (tipo === "minecraft:recipe_shaped") {
     const chaves = Object.fromEntries(Object.entries(r.key).map(([k, v]) => [k, ingrediente(v)]));
-    receitas.push({ tipo: "bancada", id, resultado: ingrediente(produto(r.result)), qtd: produto(r.result).count ?? 1, grade: r.pattern, chaves, estacoes });
+    receitas.push({ tipo: "bancada", id, resultado: ingrediente(produto(r.result)), qtd: produto(r.result).count ?? 1, grade: r.pattern, chaves, ...volta(r.result), estacoes });
   } else if (tipo === "minecraft:recipe_shapeless") {
     const soma = new Map();
     for (const v of r.ingredients) soma.set(ingrediente(v), (soma.get(ingrediente(v)) ?? 0) + (v.count ?? 1));
@@ -312,6 +319,7 @@ export type ReceitaJson = {
   grade?: ReadonlyArray<string>;
   chaves?: Readonly<Record<string, string>>;
   ingredientes?: ReadonlyArray<{ item: string; qtd: number }>;
+  volta?: ReadonlyArray<{ item: string; qtd: number }>;
   estacoes: ReadonlyArray<string>;
 };
 export type InfoItem = { pt: string; en: string; icone?: string };

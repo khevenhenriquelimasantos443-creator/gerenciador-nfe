@@ -9,7 +9,8 @@ import { gravar, ler, registrarDetalhe, lerGrande, gravarGrande } from "../util/
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, tirar } from "../util/maquina.js";
 import { agora, ceuAberto, gerador, solAlto } from "./mekanism_extra.js";
 import { feito, maquina } from "./thermal.js";
-import { quebrado } from "../util/explosao.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
+import { redeAceita } from "../util/rede.js";
 
 /*
  * Ender IO (1.8.0; 1.20.0: atualizado para o Ender IO 9, o mais novo, com as receitas e os números de
@@ -90,6 +91,7 @@ export const moinhoSag = maquina((b) => {
 // ---------- Gerador Stirling e módulos ----------
 const POR_RFT = 1 / 40; // E por ciclo de 5 s para cada RF/t
 export const stirling = gerador((b) => {
+  if (!redeAceita(b)) return 0; // 1.64.0: a rede cheia não queima combustível
   let ticks = ler<number>("queima_t", b, 0);
   if (ticks <= 0) {
     // Mundo de antes da 1.20.0: os ciclos guardados viram ticks.
@@ -134,10 +136,11 @@ async function viajar(j: Player, b: Block): Promise<void> {
   const f = new ActionFormData().title({ translate: "cl.eio.ancora.titulo" }).body({ translate: "cl.eio.ancora.corpo" });
   for (const { a, dist } of perto) f.button({ translate: "cl.eio.ancora.item", with: [String(a.x), String(a.y), String(a.z), String(dist)] });
   const r = await f.show(j);
-  if (r.canceled || r.selection === undefined) return;
+  if (r.canceled || r.selection === undefined || !j.isValid) return;
   const alvo = perto[r.selection].a;
-  const bloco = b.dimension.getBlock({ x: alvo.x, y: alvo.y, z: alvo.z });
-  if (bloco?.typeId !== "cl:ancora_viagem") {
+  const bloco = world.getDimension(alvo.d).getBlock({ x: alvo.x, y: alvo.y, z: alvo.z });
+  // 1.64.0: chunk descarregado (até 96 blocos pode acontecer) não é âncora quebrada: antes ela saía da lista para sempre.
+  if (bloco && bloco.typeId !== "cl:ancora_viagem") {
     gravarAncoras(lerAncoras().filter((a) => !(a.d === alvo.d && a.x === alvo.x && a.y === alvo.y && a.z === alvo.z)));
     return aviso(j, "cl.eio.ancora.nenhuma", 4);
   }
@@ -153,6 +156,8 @@ export const ancora: BlockCustomComponent = {
 };
 
 export function registrarEnderIO(): void {
+  limparAoQuebrar(["cl:gerador_stirling"], ["queima_t", "queima"]);
+  limparAoQuebrar(["cl:moinho_sag"], ["esfera"]);
   world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
     if (block.typeId !== "cl:ancora_viagem") return;
     gravarAncoras([...lerAncoras().filter((a) => !mesma(a, block)), { d: block.dimension.id, x: block.x, y: block.y, z: block.z }]);

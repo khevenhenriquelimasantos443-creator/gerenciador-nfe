@@ -4,9 +4,11 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import type { Acao } from "../missoes/lista.js";
 import { gravar, ler, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
-import { entrada, entregar, gastarCE } from "../util/maquina.js";
+import { limparAoQuebrar } from "../util/explosao.js";
+import { comum } from "../util/itens.js";
+import { entrada, entregar, gastarCE, produzir } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { gerar } from "../util/rede.js";
+import { redeAceita } from "../util/rede.js";
 
 /*
  * 1.43.0: BuildCraft 8 (números do código do mod, em MJ; 1 MJ = 10 RF; 1 E = 4.000 RF; o gasto é em cE = 40 RF).
@@ -18,6 +20,7 @@ import { gerar } from "../util/rede.js";
  * - Comporta: um balde por segundo enche o buraco mais fundo embaixo dela (busca até 64 blocos).
  * - Enchedor: a área entre os Marcos (até 64 blocos); até 8 blocos por segundo; quebrar custa como minerar, pôr custa
  *   distância × 10 MJ (SnapshotBuilder).
+ * 1.64.0: os motores juntam a fração de E (a bateria só recebe E inteiros e nunca carregava com eles).
  */
 const MJ_CE = 10 / 40; // 1 MJ = 10 RF = 0,25 cE
 const QUEIMA: Readonly<Record<string, number>> = {
@@ -33,7 +36,8 @@ const DUREZA: Readonly<Record<string, number>> = {
 };
 const dureza = (id: string) => DUREZA[id] ?? (id.includes("ore") ? 3 : 1.5);
 const custoQuebrar = (id: string) => 16 * (dureza(id) + 1) * 2; // MJ
-const INQUEBRAVEIS = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:command_block", "minecraft:structure_block", "cl:painel_nave", "cl:bau_tesouro"]);
+// A ardósia reforçada em y -63 é a marca do chunk pronto (mundo/relevo.ts): sem ela o relevo se refaria por cima da base.
+const INQUEBRAVEIS = new Set(["minecraft:bedrock", "minecraft:reinforced_deepslate", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:command_block", "minecraft:structure_block", "cl:painel_nave", "cl:bau_tesouro"]);
 
 function ligado(b: Block): boolean {
   if ((b.getRedstonePower() ?? 0) > 0) return true;
@@ -50,7 +54,7 @@ function avisar(b: Block, acao: Acao): void {
 // ---------- Motores ----------
 export const motorRedstone: BlockCustomComponent = {
   onTick({ block: b }) {
-    if (ligado(b)) gerar(b, (0.05 * 20 * 10) / 4000);
+    if (ligado(b)) produzir(b, (0.05 * 20 * 10) / 4000);
   },
 };
 export const motorStirling: BlockCustomComponent = {
@@ -58,7 +62,7 @@ export const motorStirling: BlockCustomComponent = {
     if (!ligado(b)) return;
     let queima = ler<number>("bc_queima", b, 0);
     if (queima <= 0) {
-      const c = entrada(b);
+      const c = redeAceita(b) ? entrada(b) : undefined; // rede cheia: o combustível espera no baú
       if (!c) return;
       for (let s = 0; s < c.size && queima <= 0; s++) {
         const it = c.getItem(s);
@@ -73,10 +77,10 @@ export const motorStirling: BlockCustomComponent = {
       }
       if (queima <= 0) return;
     }
-    const t = Math.min(20, queima);
-    if (gerar(b, (1 * t * 10) / 4000) <= 0) return gravar("bc_queima", b, queima);
-    gravar("bc_queima", b, queima - t);
-    avisar(b, "bc8_motor");
+    const t = Math.min(20, queima), n = (1 * t * 10) / 4000;
+    const foi = produzir(b, n);
+    gravar("bc_queima", b, Math.max(0, Math.round(queima - (t * foi) / n)) || undefined);
+    if (foi > 0) avisar(b, "bc8_motor");
   },
 };
 
@@ -99,9 +103,11 @@ export const pocoMineracao: BlockCustomComponent = {
       for (const e of dimension.getEntities({ type: "minecraft:item", location: onde, maxDistance: 1.5 })) {
         const it = e.getComponent("minecraft:item")?.itemStack;
         if (!it) continue;
-        const sobra = entrada(bloco)?.addItem(it);
-        if (sobra === undefined) e.remove();
-        else e.teleport({ x: x + 0.5, y: y + 1.2, z: z + 0.5 });
+        // 1.64.0: sem baú em cima o item era apagado, e com o baú quase cheio a parte que coube também ficava no chão.
+        const bau = entrada(bloco);
+        e.remove();
+        const sobra = bau ? bau.addItem(it) : it;
+        if (sobra) dimension.spawnItem(sobra, { x: x + 0.5, y: y + 1.2, z: z + 0.5 });
       }
     }, 2);
     const conta = ler<number>("bc_cavados", b, 0) + 1;
@@ -208,7 +214,7 @@ function blocoDoBau(b: Block): [number, BlockPermutation] | undefined {
   if (!c) return undefined;
   for (let s = 0; s < c.size; s++) {
     const it = c.getItem(s);
-    if (!it) continue;
+    if (!it || !comum(it)) continue; // 1.64.0: item com conteúdo, carga ou nome não vira bloco vazio
     try {
       return [s, BlockPermutation.resolve(it.typeId)];
     } catch {
@@ -283,6 +289,9 @@ export function comecarObra(j: Player | undefined, b: Block, p: Padrao): boolean
 }
 
 export function registrarBuildcraft8(): void {
+  limparAoQuebrar(["cl:motor_stirling"], ["bc_queima"]);
+  limparAoQuebrar(["cl:poco_mineracao"], ["bc_prof", "bc_cavados"]);
+  limparAoQuebrar(["cl:enchedor"], ["bc_obra"]);
   registrarDetalhe("cl:motor_stirling", (b) => ({ translate: "cl.bc8.motor", with: [String(ler<number>("bc_queima", b, 0))] }));
   registrarDetalhe("cl:poco_mineracao", (b) => ({ translate: "cl.bc8.poco", with: [String(ler<number>("bc_prof", b, 1))] }));
   registrarDetalhe("cl:enchedor", (b) => {

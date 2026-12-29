@@ -6,8 +6,8 @@ import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { rf } from "../util/energia.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { gerar } from "../util/rede.js";
-import { quebrado } from "../util/explosao.js";
+import { gerarPor } from "../util/rede.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
 
 /*
  * 1.36.0: a turbina do Extreme Reactors 2.4 (fórmula fechada, sem simular a rotação). Montagem conferida ao tocar no
@@ -16,8 +16,14 @@ import { quebrado } from "../util/explosao.js";
  * lista TURBINA.bobinas) encostadas no eixo e ar. A cada 5 s: pega o vapor que o reator deixou nas Portas de Fluido
  * (até 25 mB/t por pá), RF = vapor × 10 × eficiência média das bobinas × bônus (as bobinas precisam ser pelo menos
  * metade das pás para a eficiência inteira); a energia sai pelas Tomadas.
+ * 1.64.0: quebrar qualquer bloco dela a desmonta na hora, e a cada minuto ela confere de novo se está inteira (antes, uma
+ * turbina desmontada continuava gerando); com um pedaço num chunk descarregado, espera; dois Controladores na mesma caixa são
+ * uma turbina só; a fração de E que sobra vai para o próximo ciclo.
  */
-type Turbina = { ok: boolean; pas: number; bobinas: number; ef: number; bonus: number; portas: Vector3[]; tomadas: Vector3[]; tam: number[]; ultimo: number; acum?: number };
+type Turbina = {
+  ok: boolean; pas: number; bobinas: number; ef: number; bonus: number; portas: Vector3[]; tomadas: Vector3[]; tam: number[]; ultimo: number; acum?: number;
+  min?: Vector3; max?: Vector3; resto?: number; // 1.64.0 (turbina de antes ganha min e max na primeira conferida)
+};
 const CASCA = new Set(["cl:carcaca_turbina", "cl:vidro_turbina", "cl:controlador_turbina", "cl:mancal_rotor", "cl:tomada_turbina", "cl:porta_fluido_turbina"]);
 const vazia = (): Turbina => ({ ok: false, pas: 0, bobinas: 0, ef: 0, bonus: 1, portas: [], tomadas: [], tam: [0, 0, 0], ultimo: 0 });
 const k3 = (p: Vector3) => `${p.x},${p.y},${p.z}`;
@@ -30,13 +36,16 @@ function bloco(dim: Dimension, p: Vector3): Block | undefined {
   }
 }
 
-function validar(c: Block): { t?: Turbina; erro?: string } {
+/** `longe`: um pedaço está num chunk descarregado, não dá para saber. `dono`: o Controlador que vale nesta caixa. */
+function validar(c: Block): { t?: Turbina; erro?: string; longe?: boolean; dono?: Vector3 } {
   const fila = [c.location], vistos = new Set<string>(), partes: Vector3[] = [];
+  let longe = false;
   while (fila.length && partes.length < 6 * TURBINA.ladoMax * TURBINA.ladoMax) {
     const p = fila.shift()!;
     if (vistos.has(k3(p))) continue;
     vistos.add(k3(p));
     const b = bloco(c.dimension, p);
+    if (!b) longe = true;
     if (!b || !CASCA.has(b.typeId)) continue;
     partes.push(p);
     for (const [dx, dy, dz] of V6) fila.push({ x: p.x + dx, y: p.y + dy, z: p.z + dz });
@@ -44,16 +53,20 @@ function validar(c: Block): { t?: Turbina; erro?: string } {
   const min = { x: Math.min(...partes.map((p) => p.x)), y: Math.min(...partes.map((p) => p.y)), z: Math.min(...partes.map((p) => p.z)) };
   const max = { x: Math.max(...partes.map((p) => p.x)), y: Math.max(...partes.map((p) => p.y)), z: Math.max(...partes.map((p) => p.z)) };
   const tam = [max.x - min.x + 1, max.y - min.y + 1, max.z - min.z + 1];
+  if (longe) return { erro: "tamanho", longe };
   if (tam.some((n) => n < TURBINA.ladoMin || n > TURBINA.ladoMax)) return { erro: "tamanho" };
-  const t: Turbina = { ...vazia(), tam };
+  const t: Turbina = { ...vazia(), tam, min, max };
+  let dono: Vector3 | undefined;
   const eixos: Vector3[] = [], mancais: Vector3[] = [], dentro = new Map<string, string>();
   for (let x = min.x; x <= max.x; x++) for (let y = min.y; y <= max.y; y++) for (let z = min.z; z <= max.z; z++) {
     const planos = Number(x === min.x || x === max.x) + Number(y === min.y || y === max.y) + Number(z === min.z || z === max.z);
-    const id = bloco(c.dimension, { x, y, z })?.typeId ?? "";
+    const id = bloco(c.dimension, { x, y, z })?.typeId;
+    if (id === undefined) return { erro: "dentro", longe: true };
     if (planos >= 2) {
       if (id !== "cl:carcaca_turbina") return { erro: "bordas" };
     } else if (planos === 1) {
       if (!CASCA.has(id)) return { erro: "faces" };
+      if (id === "cl:controlador_turbina") dono ??= { x, y, z };
       if (id === "cl:mancal_rotor") mancais.push({ x, y, z });
       if (id === "cl:tomada_turbina") t.tomadas.push({ x, y, z });
       if (id === "cl:porta_fluido_turbina") t.portas.push({ x, y, z });
@@ -83,13 +96,38 @@ function validar(c: Block): { t?: Turbina; erro?: string } {
   t.ef = (soma / t.bobinas) * Math.min(1, t.bobinas / Math.max(1, Math.ceil(t.pas / 2)));
   t.bonus = bonus / t.bobinas;
   t.ok = true;
-  return { t };
+  return { t, dono };
 }
 
 const lerT = (c: Block) => ler<Turbina>("turbina", c, vazia());
-function ciclo(c: Block): void {
+// As turbinas que estão rodando: controlador → caixa e quando foi conferida.
+const vivas = new Map<string, { dim: string; c: Vector3; min: Vector3; max: Vector3; em: number }>();
+const CONFERE = 1200; // ticks
+const chaveC = (c: Block) => `${c.dimension.id}|${k3(c.location)}`;
+function viva(c: Block, t: Turbina): void {
+  vivas.set(chaveC(c), { dim: c.dimension.id, c: { ...c.location }, min: t.min!, max: t.max!, em: system.currentTick });
+}
+/** A turbina como está agora, ou nada se não dá para rodar neste ciclo. */
+function conferida(c: Block): Turbina | undefined {
   const t = lerT(c);
-  if (!t.ok) return;
+  if (!t.ok) return undefined;
+  const v = vivas.get(chaveC(c));
+  if (v && system.currentTick - v.em < CONFERE) return [v.min.x, v.max.x].every((x) => [v.min.z, v.max.z].every((z) => bloco(c.dimension, { x, y: c.y, z }))) ? t : undefined;
+  const nova = validar(c);
+  if (nova.longe) return undefined; // um pedaço está descarregado
+  vivas.delete(chaveC(c));
+  if (!nova.t || (nova.dono && k3(nova.dono) !== k3(c.location))) {
+    gravar("turbina", c, nova.t ? undefined : { ...t, ok: false });
+    const dono = nova.t && bloco(c.dimension, nova.dono!);
+    if (dono && !lerT(dono).ok) gravar("turbina", dono, { ...nova.t!, ultimo: 0 }); // quem estava ligado era o segundo Controlador
+    return undefined;
+  }
+  viva(c, nova.t);
+  return { ...nova.t, ultimo: t.ultimo, resto: t.resto };
+}
+function ciclo(c: Block): void {
+  const t = conferida(c);
+  if (!t) return;
   const dim = c.dimension;
   const cabe = t.pas * TURBINA.mbPorPa * ENERGIA.ticksPorCiclo;
   let vapor = 0;
@@ -104,12 +142,9 @@ function ciclo(c: Block): void {
   t.ultimo = 0;
   if (vapor > 0) {
     const e = (vapor * TURBINA.rfPorMb * t.ef * t.bonus) / ENERGIA.rfPorUnidade;
-    let saiu = 0;
-    for (const p of t.tomadas) {
-      const tb = bloco(dim, p);
-      if (tb) saiu += gerar(tb, Math.ceil((e - saiu) / Math.max(1, t.tomadas.length)));
-      if (saiu >= e) break;
-    }
+    const total = e + (t.resto ?? 0), inteiro = Math.floor(total + 1e-9); // a fração de E fica para o próximo ciclo
+    t.resto = Math.max(0, total - inteiro);
+    const saiu = gerarPor(t.tomadas.map((p) => bloco(dim, p)).filter((b): b is Block => b?.typeId === "cl:tomada_turbina"), inteiro);
     t.ultimo = e;
     if (saiu > 0) {
       const j = dim.getPlayers({ location: c.center(), maxDistance: 32, closest: 1 })[0];
@@ -122,13 +157,19 @@ function ciclo(c: Block): void {
 async function menu(j: Player, c: Block): Promise<void> {
   const v = validar(c);
   const antes = lerT(c);
+  const dono = v.dono && k3(v.dono) !== k3(c.location) ? bloco(c.dimension, v.dono) : undefined;
+  if (dono) {
+    gravar("turbina", c, undefined); // segundo Controlador da mesma caixa: abre a tela do primeiro
+    return menu(j, dono);
+  }
   if (!v.t) {
     gravar("turbina", c, { ...antes, ok: false });
     await new ActionFormData().title({ translate: "cl.tb.titulo" }).body({ translate: "cl.tb.invalida", with: { rawtext: [{ translate: `cl.tb.erro.${v.erro}` }] } }).button({ translate: "cl.br.fechar" }).show(j);
     return;
   }
-  const t: Turbina = { ...v.t, ultimo: antes.ultimo };
+  const t: Turbina = { ...v.t, ultimo: antes.ultimo, resto: antes.resto };
   gravar("turbina", c, t);
+  viva(c, t);
   registrarAcao(j, "er_turbina");
   const vapor = t.portas.reduce((s, p) => s + lerEm<number>("vapor", c.dimension, p, 0), 0);
   const corpo: RawMessage[] = [
@@ -136,6 +177,7 @@ async function menu(j: Player, c: Block): Promise<void> {
     { text: "\n" },
     { translate: "cl.tb.estado", with: [String(Math.round(vapor)), rf(t.ultimo)] },
   ];
+  if (!t.tomadas.length) corpo.push({ text: "\n" }, { translate: "cl.br.sem_tomada" });
   await new ActionFormData().title({ translate: "cl.tb.titulo" }).body({ rawtext: corpo }).button({ translate: "cl.br.fechar" }).show(j);
 }
 
@@ -183,7 +225,15 @@ export function registrarTurbina(): void {
     }
   });
   registrarDetalhe("cl:porta_fluido_turbina", (b) => ({ text: `§7${Math.round(lerEm<number>("vapor", b.dimension, b.location, 0))} mB` }));
-  quebrado(({ block, brokenBlockPermutation }) => {
-    if (brokenBlockPermutation.type.id === "cl:controlador_turbina") gravarEm("turbina", block.dimension, block.location, undefined);
+  limparAoQuebrar(["cl:controlador_turbina"], ["turbina"]);
+  limparAoQuebrar(["cl:porta_fluido_turbina"], ["vapor"]);
+  // Quebrar qualquer bloco da caixa (também as bobinas, que são blocos do jogo) desmonta a turbina.
+  quebrado(({ block: { x, y, z }, dimension }) => {
+    for (const [k, v] of vivas) {
+      if (v.dim !== dimension.id || x < v.min.x || x > v.max.x || y < v.min.y || y > v.max.y || z < v.min.z || z > v.max.z) continue;
+      vivas.delete(k);
+      const c = bloco(dimension, v.c);
+      if (c?.typeId === "cl:controlador_turbina") gravar("turbina", c, { ...lerT(c), ok: false });
+    }
   });
 }

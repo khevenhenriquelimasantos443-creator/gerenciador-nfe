@@ -7,6 +7,7 @@ export type ReceitaJson = {
   grade?: ReadonlyArray<string>;
   chaves?: Readonly<Record<string, string>>;
   ingredientes?: ReadonlyArray<{ item: string; qtd: number }>;
+  volta?: ReadonlyArray<{ item: string; qtd: number }>;
   estacoes: ReadonlyArray<string>;
 };
 export type InfoItem = { pt: string; en: string; icone?: string };
@@ -30122,6 +30123,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "m": "minecraft:milk_bucket",
    "x": "minecraft:sugar"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 3
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -38406,6 +38413,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "R": "minecraft:redstone",
    "X": "cl:revestimento_aco"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 2
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -44535,6 +44548,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "B": "minecraft:lava_bucket",
    "G": "minecraft:glass"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 2
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -45916,6 +45935,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "b": "minecraft:brick",
    "i": "minecraft:iron_ingot"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 1
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -47338,6 +47363,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "M": "minecraft:milk_bucket",
    "w": "minecraft:wheat"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 1
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -48754,6 +48785,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "S": "minecraft:water_bucket",
    "B": "minecraft:lava_bucket"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 5
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -48912,6 +48949,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "E": "cl:estrutura_maquina",
    "R": "cl:circuito"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 1
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -53216,6 +53259,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "m": "minecraft:milk_bucket",
    "s": "minecraft:sweet_berries"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 2
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -53331,6 +53380,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "w": "#minecraft:planks",
    "b": "cl:balde_creosoto"
   },
+  "volta": [
+   {
+    "item": "minecraft:bucket",
+    "qtd": 1
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]

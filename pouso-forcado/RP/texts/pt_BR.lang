@@ -2921,7 +2921,7 @@ cl.br.invalido=§cReator incompleto: %s
 cl.br.erro.tamanho=tem que ser uma caixa de 3x3x3 a 7x7x7 feita de peças do reator.
 cl.br.erro.bordas=as arestas e os cantos têm que ser de Carcaça do Reator.
 cl.br.erro.faces=as faces só podem ter carcaça, vidro, controlador, portas, tomadas e barras de controle (em cima).
-cl.br.erro.dentro=por dentro só barras de combustível, ar, água ou grafite.
+cl.br.erro.dentro=por dentro só barras de combustível, ar, água, vidro ou blocos de grafite, ferro, cobre, estanho, bronze, aço, ouro, diamante, esmeralda ou netherita.
 cl.br.erro.coluna=cada coluna de barras de combustível vai do chão ao teto de dentro, com uma Barra de Controle em cima.
 cl.br.erro.sem_barra=precisa de pelo menos uma coluna de barras de combustível.
 cl.br.ok=%s x %s x %s  ·  %s barras  ·  moderador %s
@@ -2936,7 +2936,7 @@ cl.br.insercao=Barra de Controle: %s inserida (toque: mais 10; agachado: menos 1
 cl.br.porta=Porta de Acesso: ponha Lingotes de Yellorium ou Blutônio num baú encostado (ou toque com eles); a cianita sai no baú.
 cl.br.tomada=Tomada de Energia: leva a energia do reator para os cabos, baterias e células encostados nela.
 cl.br.refrigeracao=Porta de Refrigeração: baldes de água num baú encostado dobram a energia (1 balde a cada 10 ciclos).
-cl.br.reprocessador=Reprocessador: 2 Lingotes de Cianita + 1 balde de água no baú de cima = 1 Lingote de Blutônio.
+cl.br.reprocessador=Reprocessador: 2 Lingotes de Cianita + 1 balde de água no baú de cima = 1 Lingote de Blutônio. 2 de Blutônio + 1 Cianita = 1 Ludicrita; depois, do mesmo jeito, Ridiculita e Inanita.
 cl.capitulo.reator.nome=Reator (Big Reactors)
 cl.capitulo.reator.desc=Yellorium da poeira, um reator de até 7x7x7 e o reprocessamento da cianita.
 cl.missao.br_yellorium.titulo=Yellorium
@@ -4310,7 +4310,7 @@ cl.eio9.alma_ruim=Essa alma não serve aqui.
 cl.eio9.frasco_pegou=Alma guardada: %s.
 cl.eio9.frasco_nao=Essa criatura não cabe no frasco.
 cl.eio9.funil=Funil de Impulso: passa o que está no baú de cima para o de baixo (16 RF por item).
-cl.eio9.carregador=Carregador com Fio: carrega cajados, Eletroímã e baterias do baú de cima e passa para o de baixo.
+cl.eio9.carregador=Carregador com Fio: carrega os itens com energia do baú de cima (cajados, Eletroímã, jetpacks...) e passa para o de baixo.
 cl.eio9.carregador_sem_fio=Carregador Sem Fio: carrega os itens de energia de quem estiver a até %s blocos.
 cl.eio9.obelisco_xp.titulo=Obelisco de XP
 cl.eio9.obelisco_xp.corpo=Guardado: %s pontos de XP (%s níveis). Você: nível %s.

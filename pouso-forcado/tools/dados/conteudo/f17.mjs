@@ -25,7 +25,8 @@ export default {
     maq("serraria", "Serraria", "Sawmill", "amarelo", "serra"),
     maq("extrusora_ignea", "Extrusora Ígnea", "Igneous Extruder", "laranja", "x"),
     maq("precipitador_glacial", "Precipitador Glacial", "Glacial Precipitator", "azul", "floco"),
-    maq("dinamo_redstone", "Dínamo de Redstone", "Enervation Dynamo", "vermelho", "raio"),
+    // 1.64.0: quebrar leva o combustível no item (levarNoItem, scripts/util/item_guarda.ts): sem o saque comum.
+    { ...maq("dinamo_redstone", "Dínamo de Redstone", "Enervation Dynamo", "vermelho", "raio"), loot: "loot_tables/cl/vazio.json" },
     // 1.2.0: a célula não solta o item pelo jogo; o script solta com a carga escrita (scripts/maquinas/energia_extra.ts).
     ...CELULAS.map(([id, pt, en, luz]) => ({ id: `celula_energia_${id}`, pt: `Célula de Energia ${pt}`, en: `${en} Energy Cell`, tipo: "maquina", luz, glifo: "raio", comp: "cl:celula_energia", girar: false, loot: "loot_tables/cl/vazio.json" })),
     { id: "tesseract", pt: "Tesseract", en: "Tesseract", tipo: "maquina", luz: "violeta", glifo: "cristal", comp: "cl:tesseract", girar: false, dureza: 3 },

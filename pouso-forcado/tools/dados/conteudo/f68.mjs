@@ -55,10 +55,11 @@ export default {
     ...(["teletransportador_portatil", "leitor_sismico"].includes(i.id) ? { pilha: 1 } : {}),
   })),
   blocos: [
-    ...D.caixas.map((c) => ({ id: c.id, pt: c.pt, en: c.en, tipo: "cubo", cor: "#5a6a5a", dureza: 3, comp: "cl:gaveta", ...MK })),
+    ...D.caixas.map((c) => ({ id: c.id, pt: c.pt, en: c.en, tipo: "cubo", cor: "#5a6a5a", dureza: 3, comp: "cl:gaveta", loot: "loot_tables/cl/vazio.json", ...MK })), // leva tudo no item (1.64.0)
     ...D.transmissores.map(transmissor),
     ...D.maquinas.map((m) => ({
       id: m.id, pt: m.pt, en: m.en, tipo: m.id === "moldura_teletransportador" ? "cubo" : "maquina", luz: LUZ[m.id], glifo: "engrenagem", ...MK,
+      ...(["bomba_eletrica", "plenificador_fluidico"].includes(m.id) ? { loot: "loot_tables/cl/vazio.json" } : {}), // leva o líquido no item (1.64.0)
       ...(TICK[m.id] ? { comp: "cl:mk_util", tick: TICK[m.id] } : {}), ...(m.id === "moldura_teletransportador" ? { girar: false, luzEmite: 4 } : {}),
       extra: modelo(m.modelo),
     })),

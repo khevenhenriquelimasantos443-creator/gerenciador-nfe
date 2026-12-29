@@ -7,7 +7,8 @@ import { definirEstado, lerEstado } from "../util/blocos.js";
 import { gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { particula } from "../util/efeitos.js";
 import { rf, rfPorTick } from "../util/energia.js";
-import { cargaDe, consumir, gerar } from "../util/rede.js";
+import { produzir } from "../util/maquina.js";
+import { cargaDe, consumir, gerar, redeAceita } from "../util/rede.js";
 import { peneirar } from "./peneira.js";
 
 /*
@@ -60,8 +61,8 @@ export const painelSolar: BlockCustomComponent = {
 export const gerador: BlockCustomComponent = {
   onTick(e) {
     const c = lerEstado<number>(e.block, COMBUSTIVEL);
-    if (c <= 0) return;
-    if (gerar(e.block, ENERGIA.geradorPorCiclo) > 0) {
+    if (c <= 0 || !redeAceita(e.block)) return;
+    if (produzir(e.block, ENERGIA.geradorPorCiclo) > 0) {
       definirEstado(e.block, COMBUSTIVEL, c - 1);
       particula(e.dimension, "cl:fumaca", { x: e.block.x + 0.5, y: e.block.y + 1.4, z: e.block.z + 0.5 });
     }
@@ -72,7 +73,7 @@ export const gerador: BlockCustomComponent = {
     const c = lerEstado<number>(e.block, COMBUSTIVEL);
     const mao = itemNaMao(jogador);
     const valor = mao ? ENERGIA.combustivel[mao.typeId] : undefined;
-    if (valor && c < ENERGIA.geradorMax) {
+    if (valor && c + valor <= ENERGIA.geradorMax) { // 1.64.0: só entra se couber inteiro (o que passava do máximo se perdia)
       gastarDaMao(jogador);
       definirEstado(e.block, COMBUSTIVEL, Math.min(ENERGIA.geradorMax, c + valor));
       e.dimension.playSound("fire.ignite", e.block.center());
