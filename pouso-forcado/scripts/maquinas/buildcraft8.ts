@@ -10,6 +10,7 @@ import { comum } from "../util/itens.js";
 import { entrada, entregar, gastarCE, produzir } from "../util/maquina.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { redeAceita } from "../util/rede.js";
+import { temDentro } from "./buildcraft.js";
 
 /*
  * 1.43.0: BuildCraft 8 (números do código do mod, em MJ; 1 MJ = 10 RF; 1 E = 4.000 RF; o gasto é em cE = 40 RF).
@@ -241,7 +242,8 @@ export const enchedor: BlockCustomComponent = {
       const alvo = b.dimension.getBlock(p);
       if (!alvo) break;
       if (o.p === "limpar") {
-        if (!alvo.isAir && !INTOCAVEIS.has(alvo.typeId) && !(alvo.x === b.x && alvo.y === b.y && alvo.z === b.z)) {
+        // 1.64.0: contorna baú, barril e caixa de shulker, como a Pedreira (o que estava na caixa sumia).
+        if (!alvo.isAir && !INTOCAVEIS.has(alvo.typeId) && !temDentro(alvo) && !(alvo.x === b.x && alvo.y === b.y && alvo.z === b.z)) {
           if (!gastarCE(b, custoQuebrar(alvo.typeId) * MJ_CE)) break;
           alvo.setType("minecraft:air");
           feitos++;

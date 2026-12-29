@@ -160,7 +160,7 @@ const SOLTA: Readonly<Record<string, [string, number]>> = {
   "minecraft:emerald_ore": ["minecraft:emerald", 1], "minecraft:deepslate_emerald_ore": ["minecraft:emerald", 1],
 };
 /** Baú, barril, fornalha, caixa de shulker...: a pedreira contorna (o que há dentro cairia no poço, e a shulker sairia vazia). */
-const temDentro = (b: Block): boolean => b.typeId.endsWith("shulker_box") || !!b.getComponent("minecraft:inventory");
+export const temDentro = (b: Block): boolean => b.typeId.endsWith("shulker_box") || !!b.getComponent("minecraft:inventory");
 type Cursor = { a: number; c: number; y: number; fim?: boolean };
 function oQueSolta(id: string): ItemStack | undefined {
   const [item, n] = SOLTA[id] ?? [id, 1];

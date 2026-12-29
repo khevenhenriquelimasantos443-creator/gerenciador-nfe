@@ -28,7 +28,7 @@ const gravadosEm = (b: Block): string[] => ler<string[]>("padroes", b, []);
 const padroesDe = (b: Block): string[] => gravadosEm(b).filter((id) => RECEITA.has(id));
 
 /** Ingredientes por fabricação: chave ("minecraft:x" ou "#tag") → quantidade. */
-function ingredientes(r: ReceitaJson): Map<string, number> {
+export function ingredientes(r: ReceitaJson): Map<string, number> {
   const m = new Map<string, number>();
   if (r.grade && r.chaves) {
     for (const linha of r.grade) for (const c of linha) if (c !== " " && r.chaves[c]) m.set(r.chaves[c], (m.get(r.chaves[c]) ?? 0) + 1);

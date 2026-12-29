@@ -1,47 +1,51 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:c_gleaming_salad_block"
     },
     "tags": [
       "crafting_table"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABA",
+      "CDE",
+      "FGF"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:glow_berries"
       },
-      {
+      "B": {
         "item": "minecraft:honey_bottle"
       },
-      {
-        "item": "minecraft:glow_berries"
-      },
-      {
+      "C": {
         "item": "cl:tomate"
       },
-      {
+      "D": {
         "item": "minecraft:golden_carrot"
       },
-      {
+      "E": {
         "item": "minecraft:beetroot"
       },
-      {
+      "F": {
         "item": "cl:repolho"
       },
-      {
+      "G": {
         "item": "minecraft:bowl"
-      },
-      {
-        "item": "cl:repolho"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:salada_brilhante",
-      "count": 1
-    }
+    "result": [
+      {
+        "item": "cl:salada_brilhante",
+        "count": 1
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      }
+    ]
   }
 }

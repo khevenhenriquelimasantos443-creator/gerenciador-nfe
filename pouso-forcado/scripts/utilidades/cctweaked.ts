@@ -4,6 +4,7 @@ import { DADOS_F58 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler } from "../util/dados.js";
+import { limparAoQuebrar } from "../util/explosao.js";
 import { abrirUmMenu } from "../util/menus.js";
 
 /*
@@ -157,6 +158,7 @@ export const altoFalanteComp: BlockCustomComponent = {
 };
 
 export function registrarCcTweaked(): void {
+  limparAoQuebrar(["cl:alto_falante"], ["som"]); // 1.64.0: a nota escolhida não fica para o próximo bloco
   // Teste no servidor: scriptevent cl:teste_cct <monitor x y z texto|imprimir titulo|texto|livro>.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {
     if (id !== "cl:teste_cct" || !(j instanceof Player)) return;

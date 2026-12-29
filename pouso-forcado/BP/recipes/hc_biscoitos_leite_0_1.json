@@ -1,25 +1,33 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_biscoitos_leite_0_1"
     },
     "tags": [
       "cl_tigela_mistura"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "AB"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:milk_bucket"
       },
-      {
+      "B": {
         "item": "minecraft:cookie"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:biscoitos_leite"
-    }
+    "result": [
+      {
+        "item": "cl:biscoitos_leite"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

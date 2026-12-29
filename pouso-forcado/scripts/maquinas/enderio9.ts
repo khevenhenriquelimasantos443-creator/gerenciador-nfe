@@ -12,7 +12,7 @@ import { rf } from "../util/energia.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { maoDe } from "../util/jogadores.js";
 import { limparAoQuebrar } from "../util/explosao.js";
-import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { guardarNoItem, levarNoItem, registrarNoProprio, resumoDe } from "../util/item_guarda.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, quantoCabe, saida, tirar } from "../util/maquina.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
@@ -75,7 +75,7 @@ export function capacidadeDaPilha(i: ItemStack): number | undefined {
   return typeof c === "function" ? c(i) : c;
 }
 export const capacidadeItem = (id: string): number | undefined => (CAPACIDADE[id] === undefined ? undefined : typeof CAPACIDADE[id] === "number" ? (CAPACIDADE[id] as number) : 1);
-const PROP_RF = "eio_rf";
+export const PROP_RF = "eio_rf";
 export const cargaItem = (i: ItemStack): number => (i.getDynamicProperty(PROP_RF) as number | undefined) ?? 0;
 export function definirCarga(i: ItemStack, v: number): void {
   const cap = capacidadeDaPilha(i) ?? 0;
@@ -983,6 +983,17 @@ export function registrarEnderIO9(): void {
   levarNoItem([`${NS}:gerador_energizado`], ["eio_gerador"], (c) => {
     const g = c.eio_gerador as Spawner | undefined;
     return g?.alma ? { rawtext: [{ text: "§7" }, nomeEntidade(g.alma)] } : undefined;
+  });
+  // 1.64.0: a alma do Gerador Quebrado passa para o Gerador Energizado feito com ele (ShapedEntityStorageRecipe do mod).
+  registrarNoProprio([`${NS}:gerador_quebrado`], {
+    prop: PROP_ALMA,
+    passar(de, para) {
+      const alma = de.getDynamicProperty(PROP_ALMA) as string;
+      if (para.typeId !== `${NS}:gerador_energizado` || NAO_CABE.has(alma)) return false;
+      const g: Spawner = { alma, monstro: de.getDynamicProperty(PROP_MONSTRO) !== false, rf: 0 };
+      guardarNoItem(para, { eio_gerador: g }, { rawtext: [{ text: "§7" }, nomeEntidade(alma)] });
+      return true;
+    },
   });
   levarNoItem([`${NS}:obelisco_xp`], ["eio_xp"], resumoDe("eio_xp", "XP"));
   limparAoQuebrar([`${NS}:estacao_agricola`], ["eio_fazenda"]);

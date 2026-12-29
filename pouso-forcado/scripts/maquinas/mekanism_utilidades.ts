@@ -871,7 +871,8 @@ export function registrarMekanismUtilidades(): void {
     return f?.q && f.mb > 0 ? { rawtext: [{ text: "§7" }, fluidoTexto(f)] } : undefined;
   };
   levarNoItem(["cl:bomba_eletrica"], ["mkb"], (c) => doTanque(c, "mkb"));
-  levarNoItem(["cl:plenificador_fluidico"], ["mkpl"], (c) => doTanque(c, "mkpl"));
+  // 1.64.0: na bancada, a Bomba vira Plenificador com o líquido dentro (receita com dados do mod): lá ele se chama mkpl.
+  levarNoItem(["cl:plenificador_fluidico"], ["mkpl"], (c) => doTanque(c, "mkpl"), { velho: (c) => (c.mkb ? { mkpl: c.mkb } : c), grupo: () => "mkb" });
   // Com o que cada transmissor liga.
   const ids = Object.keys(D.transmissores);
   registrarLigacao(ids, (b, v) => {

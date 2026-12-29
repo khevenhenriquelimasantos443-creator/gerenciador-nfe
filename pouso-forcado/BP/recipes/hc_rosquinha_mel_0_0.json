@@ -1,28 +1,36 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_rosquinha_mel_0_0"
     },
     "tags": [
       "cl_panela"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABC"
+    ],
+    "key": {
+      "A": {
         "item": "cl:oleo_cozinha"
       },
-      {
+      "B": {
         "item": "cl:massa_liquida"
       },
-      {
+      "C": {
         "item": "minecraft:honey_bottle"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:rosquinha_mel"
-    }
+    "result": [
+      {
+        "item": "cl:rosquinha_mel"
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      }
+    ]
   }
 }

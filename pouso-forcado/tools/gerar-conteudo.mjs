@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FACE, PADRAO, hex, icone, png, vidroCom } from "./pintura.mjs";
+import { comForma, voltaDe } from "./recipientes.mjs";
 
 // Toda receita aparece no livro de receitas desde o começo (1.3.2): o livro vira o "JEI" do inventário.
 const SEMPRE = { context: "AlwaysUnlocked" };
@@ -39,13 +40,12 @@ const origem = {};
 const ingrediente = (i) => (i.startsWith("#") ? { tag: i.slice(1) } : { item: i });
 const resultado1 = (r) => (r.qtd ? { item: r.resultado, count: r.qtd } : { item: r.resultado });
 // r.devolve: itens que voltam junto (o balde vazio do creosoto, 1.13.0); só a receita com forma aceita mais de um resultado.
-// 1.53.1: receita com forma que gasta balde cheio do jogo (água, lava, leite) devolve o balde vazio, um por balde usado.
-const BALDES = new Set(["minecraft:water_bucket", "minecraft:lava_bucket", "minecraft:milk_bucket"]);
+// 1.53.1: receita com forma que gasta balde cheio do jogo devolve o vazio. 1.64.0: garrafa de mel e cilindro também, e a receita
+// sem forma que gasta um deles vira com forma (tools/recipientes.mjs).
 function devolveAuto(r) {
   if (r.tipo !== "shaped" || r.devolve) return r.devolve;
-  const letras = Object.entries(r.chave).filter(([, v]) => BALDES.has(v)).map(([k]) => k);
-  const n = r.padrao.join("").split("").filter((c) => letras.includes(c)).length;
-  return n ? Array(n).fill("minecraft:bucket") : undefined;
+  const volta = voltaDe(r.padrao.join("").split("").map((l) => r.chave[l]).filter(Boolean));
+  return volta.length ? volta : undefined;
 }
 const resultado = (r) => {
   const d = devolveAuto(r);
@@ -53,6 +53,7 @@ const resultado = (r) => {
 };
 
 function receita(r) {
+  if (r.tipo === "shapeless" && voltaDe(r.ingredientes).length) r = { ...r, tipo: "shaped", ...comForma(r.ingredientes) };
   const desc = { identifier: `cl:c_${r.id}` };
   let corpo;
   if (r.tipo === "shaped") {

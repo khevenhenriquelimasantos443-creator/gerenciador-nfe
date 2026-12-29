@@ -7,7 +7,7 @@ import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
 import { rf, rfPorTick } from "../util/energia.js";
 import { darAoJogador, emPilhas, gastarDaMao, itemNaMao } from "../util/inventario.js";
-import { levarNoItem, resumoDe } from "../util/item_guarda.js";
+import { levarNoItem, registrarNoProprio, resumoDe } from "../util/item_guarda.js";
 import { contar, entrada, entregar, gastarCE, primeiro, produzir, saida, tirar } from "../util/maquina.js";
 import { gerar, redeAceita, registrarArmazem, retirar } from "../util/rede.js";
 import { toqueNovo } from "../util/toque.js";
@@ -587,6 +587,16 @@ function converter(j: Player, alvo: Entity): void {
 }
 
 export function registrarPowahCompleto(): void {
+  // 1.64.0: a bateria feita com outra sai com a carga dela, como as células.
+  registrarNoProprio(D.niveis.map((n) => `cl:bateria_pw_${n}`), {
+    prop: "pw_e",
+    solto: true,
+    passar(de, para) {
+      if (!ehBateria(para.typeId)) return false;
+      carregarBateria(para, Math.min(capBateria(para), cargaBateria(para) + cargaBateria(de)));
+      return true;
+    },
+  });
   registrarArmazem(ENDER, {
     carga: (b) => canalDe(b).e,
     capacidade: (b) => canalDe(b).cap,

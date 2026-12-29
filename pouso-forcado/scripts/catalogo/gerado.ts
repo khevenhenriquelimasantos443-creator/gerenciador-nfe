@@ -25842,21 +25842,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_batata_recheada",
   "resultado": "cl:batata_recheada",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:baked_potato",
+   "B": "minecraft:cooked_beef",
+   "C": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "minecraft:baked_potato",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:cooked_beef",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -27265,17 +27265,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_bloco_placa_ferro_enferrujada",
   "resultado": "cl:bloco_placa_ferro_enferrujada",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "cl:bloco_placa_ferro",
+   "B": "minecraft:water_bucket"
+  },
+  "volta": [
    {
-    "item": "cl:bloco_placa_ferro",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:water_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -32401,25 +32404,23 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_eio_enderios",
   "resultado": "cl:enderios",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB",
+   "CD"
+  ],
+  "chaves": {
+   "A": "minecraft:bowl",
+   "B": "minecraft:milk_bucket",
+   "C": "minecraft:wheat",
+   "D": "cl:po_perola_ender"
+  },
+  "volta": [
    {
-    "item": "minecraft:bowl",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:wheat",
-    "qtd": 1
-   },
-   {
-    "item": "cl:po_perola_ender",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -35748,37 +35749,27 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_gleaming_salad_block",
   "resultado": "cl:salada_brilhante",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABA",
+   "CDE",
+   "FGF"
+  ],
+  "chaves": {
+   "A": "minecraft:glow_berries",
+   "B": "minecraft:honey_bottle",
+   "C": "cl:tomate",
+   "D": "minecraft:golden_carrot",
+   "E": "minecraft:beetroot",
+   "F": "cl:repolho",
+   "G": "minecraft:bowl"
+  },
+  "volta": [
    {
-    "item": "minecraft:glow_berries",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:honey_bottle",
-    "qtd": 1
-   },
-   {
-    "item": "cl:tomate",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:golden_carrot",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:beetroot",
-    "qtd": 1
-   },
-   {
-    "item": "cl:repolho",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:bowl",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -35836,18 +35827,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_honey_cookie",
   "resultado": "cl:biscoito_mel",
   "qtd": 8,
-  "ingredientes": [
+  "grade": [
+   "ABB"
+  ],
+  "chaves": {
+   "A": "minecraft:honey_bottle",
+   "B": "minecraft:wheat"
+  },
+  "volta": [
    {
-    "item": "minecraft:honey_bottle",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
-   },
-   {
-    "item": "minecraft:wheat",
-    "qtd": 2
    }
   ],
   "estacoes": [
@@ -35855,29 +35849,25 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_honey_glazed_ham_block",
   "resultado": "cl:presunto_mel",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABA",
+   "ACA",
+   "DED"
+  ],
+  "chaves": {
+   "A": "minecraft:sweet_berries",
+   "B": "minecraft:honey_bottle",
+   "C": "cl:presunto_defumado",
+   "D": "cl:arroz_cozido",
+   "E": "minecraft:bowl"
+  },
+  "volta": [
    {
-    "item": "minecraft:sweet_berries",
-    "qtd": 4
-   },
-   {
-    "item": "minecraft:honey_bottle",
-    "qtd": 1
-   },
-   {
-    "item": "cl:presunto_defumado",
-    "qtd": 1
-   },
-   {
-    "item": "cl:arroz_cozido",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:bowl",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -38256,18 +38246,22 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_milk_bottle",
   "resultado": "cl:garrafa_leite",
   "qtd": 4,
-  "ingredientes": [
+  "grade": [
+   "ABB",
+   "BB "
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "minecraft:glass_bottle"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
-   },
-   {
-    "item": "minecraft:glass_bottle",
-    "qtd": 4
    }
   ],
   "estacoes": [
@@ -44724,6 +44718,12 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
    "H": "cl:pastilha_polonio",
    "P": "cl:base_modulo"
   },
+  "volta": [
+   {
+    "item": "cl:cilindro_vazio",
+    "qtd": 2
+   }
+  ],
   "estacoes": [
    "crafting_table"
   ]
@@ -49912,21 +49912,22 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_pw_dielectric_paste",
   "resultado": "cl:pasta_dieletrica",
   "qtd": 24,
-  "ingredientes": [
+  "grade": [
+   "AAA",
+   "BBC"
+  ],
+  "chaves": {
+   "A": "#minecraft:coals",
+   "B": "minecraft:clay_ball",
+   "C": "minecraft:lava_bucket"
+  },
+  "volta": [
    {
-    "item": "#minecraft:coals",
-    "qtd": 3
-   },
-   {
-    "item": "minecraft:clay_ball",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:lava_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -52966,29 +52967,25 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:c_shepherds_pie_block",
   "resultado": "cl:torta_pastor",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABA",
+   "CCC",
+   "DED"
+  ],
+  "chaves": {
+   "A": "minecraft:baked_potato",
+   "B": "minecraft:milk_bucket",
+   "C": "minecraft:cooked_mutton",
+   "D": "cl:cebola",
+   "E": "minecraft:bowl"
+  },
+  "volta": [
    {
-    "item": "minecraft:baked_potato",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:cooked_mutton",
-    "qtd": 3
-   },
-   {
-    "item": "cl:cebola",
-    "qtd": 2
-   },
-   {
-    "item": "minecraft:bowl",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -55387,17 +55384,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_achocolatado_0_1",
   "resultado": "cl:achocolatado",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "cl:cacau_po",
+   "B": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "cl:cacau_po",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -55406,13 +55406,19 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_acucar_mel_0_0",
   "resultado": "minecraft:sugar",
   "qtd": 8,
-  "ingredientes": [
+  "grade": [
+   "A"
+  ],
+  "chaves": {
+   "A": "minecraft:honey_bottle"
+  },
+  "volta": [
    {
-    "item": "minecraft:honey_bottle",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -55817,17 +55823,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_biscoitos_leite_0_1",
   "resultado": "cl:biscoitos_leite",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "minecraft:cookie"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:cookie",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -56002,21 +56011,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_broa_milho",
   "resultado": "cl:broa_milho",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "cl:fuba",
+   "B": "minecraft:egg",
+   "C": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "cl:fuba",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:egg",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -56196,17 +56205,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_caramelo_0_1",
   "resultado": "cl:caramelo",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "minecraft:sugar",
+   "B": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "minecraft:sugar",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -56672,13 +56684,19 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_creme_leite_0_1",
   "resultado": "cl:creme_leite",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "A"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -58233,21 +58251,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_hc2_chocolate_quente_0_1",
   "resultado": "cl:chocolate_quente",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "cl:cacau_po",
+   "C": "cl:marshmallow"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:cacau_po",
-    "qtd": 1
-   },
-   {
-    "item": "cl:marshmallow",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -58540,13 +58558,19 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_iogurte_0_1",
   "resultado": "cl:iogurte",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "A"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -58919,13 +58943,19 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_leite_fresco_0_0",
   "resultado": "cl:leite_fresco",
   "qtd": 8,
-  "ingredientes": [
+  "grade": [
+   "A"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -59024,17 +59054,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_manteiga",
   "resultado": "cl:manteiga",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "cl:sal"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:sal",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -60604,17 +60637,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_muffin_mel_0_0",
   "resultado": "cl:muffin_mel",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "minecraft:honey_bottle",
+   "B": "cl:massa_liquida"
+  },
+  "volta": [
    {
-    "item": "minecraft:honey_bottle",
-    "qtd": 1
-   },
-   {
-    "item": "cl:massa_liquida",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -60889,21 +60925,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_ovos_mexidos_0_1",
   "resultado": "cl:ovos_mexidos",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:egg",
+   "B": "minecraft:milk_bucket",
+   "C": "cl:sal"
+  },
+  "volta": [
    {
-    "item": "minecraft:egg",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:sal",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -60930,17 +60966,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_panquecas",
   "resultado": "cl:panquecas",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "cl:massa_liquida",
+   "B": "minecraft:milk_bucket"
+  },
+  "volta": [
    {
-    "item": "cl:massa_liquida",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:milk_bucket",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -61099,25 +61138,23 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_pemmican",
   "resultado": "cl:pemmican",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB",
+   "CD"
+  ],
+  "chaves": {
+   "A": "cl:amendoim",
+   "B": "cl:fruta_cacto",
+   "C": "minecraft:cooked_beef",
+   "D": "minecraft:honey_bottle"
+  },
+  "volta": [
    {
-    "item": "cl:amendoim",
-    "qtd": 1
-   },
-   {
-    "item": "cl:fruta_cacto",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:cooked_beef",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:honey_bottle",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -61569,17 +61606,20 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_queijo",
   "resultado": "cl:queijo",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "AB"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "cl:sal"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:sal",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -61933,21 +61973,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_rosquinha_mel_0_0",
   "resultado": "cl:rosquinha_mel",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "cl:oleo_cozinha",
+   "B": "cl:massa_liquida",
+   "C": "minecraft:honey_bottle"
+  },
+  "volta": [
    {
-    "item": "cl:oleo_cozinha",
-    "qtd": 1
-   },
-   {
-    "item": "cl:massa_liquida",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:honey_bottle",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],
@@ -64589,21 +64629,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_sorvete_0_2",
   "resultado": "cl:sorvete",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "cl:sal",
+   "C": "minecraft:ice"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:sal",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:ice",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -64612,21 +64652,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_sorvete_0_3",
   "resultado": "cl:sorvete",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:milk_bucket",
+   "B": "cl:sal",
+   "C": "minecraft:snowball"
+  },
+  "volta": [
    {
-    "item": "minecraft:milk_bucket",
-    "qtd": 1
-   },
-   {
-    "item": "cl:sal",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:snowball",
+    "item": "minecraft:bucket",
     "qtd": 1
    }
   ],
@@ -65165,21 +65205,21 @@ export const RECEITAS_JSON: ReadonlyArray<ReceitaJson> = [
   ]
  },
  {
-  "tipo": "sem_forma",
+  "tipo": "bancada",
   "id": "cl:hc_torta_mel_0_0",
   "resultado": "cl:torta_mel",
   "qtd": 1,
-  "ingredientes": [
+  "grade": [
+   "ABC"
+  ],
+  "chaves": {
+   "A": "minecraft:sugar",
+   "B": "minecraft:honey_bottle",
+   "C": "cl:massa"
+  },
+  "volta": [
    {
-    "item": "minecraft:sugar",
-    "qtd": 1
-   },
-   {
-    "item": "minecraft:honey_bottle",
-    "qtd": 1
-   },
-   {
-    "item": "cl:massa",
+    "item": "minecraft:glass_bottle",
     "qtd": 1
    }
   ],

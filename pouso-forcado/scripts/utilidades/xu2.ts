@@ -4,6 +4,7 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { ferirPor } from "../util/dano.js";
 import { registrarDetalhe, lerGrande, gravarGrande } from "../util/dados.js";
+import { registrarNoProprio } from "../util/item_guarda.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { toqueNovo } from "../util/toque.js";
 
@@ -225,6 +226,7 @@ export const tochaMagnumComp = protetor(64, 32, "cl.xu2.magnum");
 export const candelabroComp = protetor(16, 16, "cl.xu2.candelabro");
 
 export function registrarXu2(): void {
+  registrarNoProprio(["cl:laco_dourado"], { prop: "cl:laco" }); // 1.64.0: com um bicho dentro, não vira o Laço Amaldiçoado
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
     const { block: b, player: j, blockFace } = ev;

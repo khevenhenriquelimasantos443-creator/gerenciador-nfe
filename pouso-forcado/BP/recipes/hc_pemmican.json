@@ -1,31 +1,40 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_pemmican"
     },
     "tags": [
       "cl_panela"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "AB",
+      "CD"
+    ],
+    "key": {
+      "A": {
         "item": "cl:amendoim"
       },
-      {
+      "B": {
         "item": "cl:fruta_cacto"
       },
-      {
+      "C": {
         "item": "minecraft:cooked_beef"
       },
-      {
+      "D": {
         "item": "minecraft:honey_bottle"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:pemmican"
-    }
+    "result": [
+      {
+        "item": "cl:pemmican"
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      }
+    ]
   }
 }

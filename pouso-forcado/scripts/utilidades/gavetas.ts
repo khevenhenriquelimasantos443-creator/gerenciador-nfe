@@ -393,7 +393,8 @@ export function registrarGavetas(): void {
       const g = c[T] as Gav | undefined;
       return g && (g.s.some(Boolean) || g.up?.length || g.trava) ? `§7${g.s.reduce((s, x) => s + (x?.n ?? 0), 0)}` : undefined;
     },
-    { criativo: true, velho: (c) => (c.s ? { [T]: c } : c) },
+    // Só as Caixas (Bins) sobem de nível na bancada; a Compactadora conta de outro jeito.
+    { criativo: true, velho: (c) => (c.s ? { [T]: c } : c), grupo: (id) => (fixa(id) ? "caixa" : id) },
   );
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
     if (block.typeId === "cl:gaveta_compactadora") registrarAcao(player, "sd_compacta");

@@ -1,28 +1,36 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_sorvete_0_2"
     },
     "tags": [
       "cl_tigela_mistura"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABC"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:milk_bucket"
       },
-      {
+      "B": {
         "item": "cl:sal"
       },
-      {
+      "C": {
         "item": "minecraft:ice"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:sorvete"
-    }
+    "result": [
+      {
+        "item": "cl:sorvete"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

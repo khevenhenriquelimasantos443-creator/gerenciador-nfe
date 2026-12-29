@@ -29,8 +29,16 @@
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:modulo_gelo"
-    }
+    "result": [
+      {
+        "item": "cl:modulo_gelo"
+      },
+      {
+        "item": "cl:cilindro_vazio"
+      },
+      {
+        "item": "cl:cilindro_vazio"
+      }
+    ]
   }
 }

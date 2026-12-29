@@ -1,47 +1,45 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:c_shepherds_pie_block"
     },
     "tags": [
       "crafting_table"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABA",
+      "CCC",
+      "DED"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:baked_potato"
       },
-      {
+      "B": {
         "item": "minecraft:milk_bucket"
       },
-      {
-        "item": "minecraft:baked_potato"
-      },
-      {
+      "C": {
         "item": "minecraft:cooked_mutton"
       },
-      {
-        "item": "minecraft:cooked_mutton"
-      },
-      {
-        "item": "minecraft:cooked_mutton"
-      },
-      {
+      "D": {
         "item": "cl:cebola"
       },
-      {
+      "E": {
         "item": "minecraft:bowl"
-      },
-      {
-        "item": "cl:cebola"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:torta_pastor",
-      "count": 1
-    }
+    "result": [
+      {
+        "item": "cl:torta_pastor",
+        "count": 1
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

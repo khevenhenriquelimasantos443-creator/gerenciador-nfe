@@ -6,7 +6,7 @@ import { gravarJson, lerJson } from "../util/dados.js";
 import { avisarErro } from "../util/erros.js";
 import { quebrado } from "../util/explosao.js";
 import { carregarItem, esquecerItem, ItemSalvo, salvarItem } from "../util/itens.js";
-import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
+import { codigoDoItem, guardarNoItem, lerCodigo, registrarConteudo } from "../util/item_guarda.js";
 
 /*
  * 1.32.0: os baús do Iron Chests (Cobre 45, Ferro 54, Ouro 81, Diamante/Cristal/Obsidiana 108, Terra 1). Um bloco
@@ -226,6 +226,10 @@ export const bauGrandeComp: BlockCustomComponent = {
 
 const pendente = new Map<string, { cod?: string; tick: number; nome?: string }>();
 export function registrarBausGrandes(): void {
+  // 1.64.0: na bancada, o baú do Iron Chests sobe de nível com tudo dentro; os outros (Barril Pessoal, armários) não têm nível.
+  const comNivel = Object.keys(DADOS_F51.baus);
+  registrarConteudo(comNivel.map((t) => `cl:${t}`), "bau", (resumo, para) => (resumo.text ?? "").replace(/\/\d+$/, `/${total(para)}`));
+  for (const t of Object.keys(TAMANHO)) if (!comNivel.includes(t)) registrarConteudo([`cl:${t}`], t);
   // Pôr o baú: a entidade nasce com o que o item guardava.
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     const i = ev.itemStack;

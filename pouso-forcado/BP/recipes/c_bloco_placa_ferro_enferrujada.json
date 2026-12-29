@@ -1,25 +1,33 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:c_bloco_placa_ferro_enferrujada"
     },
     "tags": [
       "crafting_table"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "AB"
+    ],
+    "key": {
+      "A": {
         "item": "cl:bloco_placa_ferro"
       },
-      {
+      "B": {
         "item": "minecraft:water_bucket"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:bloco_placa_ferro_enferrujada"
-    }
+    "result": [
+      {
+        "item": "cl:bloco_placa_ferro_enferrujada"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

@@ -32,6 +32,35 @@ export function lerCodigo<T>(linha: string | undefined, apagar = true): T | unde
   return v;
 }
 
+// Quem leva a mesma coisa na descrição (o Tanque Básico e o Avançado, a Caixa Básica e a Elite): item → grupo.
+const grupos = new Map<string, { grupo: string; ajustar?: (resumo: RawMessage, para: string) => RawMessage | string }>();
+/** Diz que estes itens levam conteúdo; os do mesmo grupo aceitam o conteúdo um do outro (utilidades/bancada_cheia.ts). */
+export function registrarConteudo(ids: Iterable<string>, grupo: string, ajustar?: (resumo: RawMessage, para: string) => RawMessage | string): void {
+  for (const id of ids) grupos.set(id, { grupo, ajustar });
+}
+export const grupoDoConteudo = (id: string): string | undefined => grupos.get(id)?.grupo;
+/** Passa o conteúdo de um item para outro que guarda a mesma coisa. Falso: não guarda. */
+export function passarConteudo(de: ItemStack, para: ItemStack): boolean {
+  const cod = codigoDoItem(de), g = grupos.get(de.typeId);
+  if (!cod || !g || g.grupo !== grupoDoConteudo(para.typeId)) return false;
+  const resumo = de.getRawLore()[0];
+  para.setLore([g.ajustar?.(resumo, para.typeId) ?? resumo, cod]);
+  para.nameTag = de.nameTag;
+  return true;
+}
+
+/*
+ * 1.64.0: item que não empilha e guarda algo nele mesmo (o baú do Carrinho, o bicho do Laço, a carga da bateria).
+ * `passar`: põe no item novo o que o velho levava (falso = o novo não serve). `solto`: é só carga ou gás, e pode se perder
+ * quando ele vira outra coisa, como no mod.
+ */
+type NoProprio = { prop: string; passar?: (de: ItemStack, para: ItemStack) => boolean; solto?: boolean };
+const noProprio = new Map<string, NoProprio>();
+export function registrarNoProprio(ids: Iterable<string>, dado: NoProprio): void {
+  for (const id of ids) noProprio.set(id, dado);
+}
+export const dadoNoProprio = (id: string): NoProprio | undefined => noProprio.get(id);
+
 /*
  * 1.64.0: máquina que guarda líquido, alma, combustível ou XP leva tudo no item, como nos mods (Ender IO, Thermal, Powah!):
  * quebrar solta o bloco com o conteúdo, e pôr de novo devolve. O bloco não pode ter o saque comum (loot vazio nos dados do
@@ -47,6 +76,8 @@ type Opcoes = {
   criativo?: boolean;
   /** O bloco foi posto de volta com o conteúdo (acertar o que aparece nele). */
   posto?: (b: Block, c: Conteudo) => void;
+  /** Quem aceita o conteúdo de quem ao subir de nível na bancada (sem isto: os que levam os mesmos dados). */
+  grupo?: (id: string) => string;
 };
 type Leva = Opcoes & { tipos: readonly string[]; resumo: (c: Conteudo) => string | RawMessage | undefined };
 const leva = new Map<string, Leva>();
@@ -57,7 +88,10 @@ const naMao = new Map<string, { cod?: string; tick: number }>();
  */
 export function levarNoItem(ids: Iterable<string>, tipos: readonly string[], resumo: Leva["resumo"], opcoes: Opcoes = {}): void {
   if (!leva.size) ligar();
-  for (const id of ids) leva.set(id, { ...opcoes, tipos, resumo });
+  for (const id of ids) {
+    leva.set(id, { ...opcoes, tipos, resumo });
+    registrarConteudo([id], opcoes.grupo?.(id) ?? tipos.join("+"));
+  }
 }
 /** Para os que guardam um número: "§7<n> <unidade>", ou nada se está vazio. */
 export const resumoDe = (tipo: string, unidade: string, vezes = 1): Leva["resumo"] => (c) => {

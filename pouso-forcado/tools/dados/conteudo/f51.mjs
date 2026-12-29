@@ -90,6 +90,7 @@ export default {
     "cl.bau.pagina": ["Página %s de %s", "Page %s of %s"],
     "cl.bau.dica": ["Baú grande: agachado e tocando troca de página; bater guarda o baú com tudo dentro (como uma caixa de shulker).", "Big chest: sneak and tap to change page; hit it to pick it up with everything inside (like a shulker box)."],
     "cl.bau.melhorou": ["O baú virou %s, sem perder nada.", "The chest became %s, keeping everything."],
+    "cl.bancada.cheio": ["§e%s§r está com coisa dentro: esvazie antes de usar numa receita. Os ingredientes voltaram.", "§e%s§r still has something inside: empty it before using it in a recipe. The ingredients were returned."],
     "cl.bau.duplo": ["Separe o baú duplo antes de melhorar.", "Split the double chest before upgrading."],
     "cl.bau.errado": ["Esta melhoria é para %s.", "This upgrade is for %s."],
     "cl.bau.conteudo": ["§7%s itens guardados", "§7%s items stored"],

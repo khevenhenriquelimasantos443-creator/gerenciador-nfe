@@ -1,28 +1,36 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_ovos_mexidos_0_1"
     },
     "tags": [
       "cl_frigideira"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABC"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:egg"
       },
-      {
+      "B": {
         "item": "minecraft:milk_bucket"
       },
-      {
+      "C": {
         "item": "cl:sal"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:ovos_mexidos"
-    }
+    "result": [
+      {
+        "item": "cl:ovos_mexidos"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

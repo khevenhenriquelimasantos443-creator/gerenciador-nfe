@@ -90,6 +90,7 @@ import { COMPONENTES_EIO9, registrarEnderIO9 } from "./maquinas/enderio9.js";
 import { cristalBrotandoComp, mudaSlimeComp, slimeCongeladoComp } from "./tinkers/slime.js";
 import { registrarArmas } from "./tinkers/armas.js";
 import { registrarArtefatos } from "./utilidades/artefatos.js";
+import { registrarBancadaCheia } from "./utilidades/bancada_cheia.js";
 import { bauGrandeComp, registrarBausGrandes } from "./utilidades/baus_grandes.js";
 import { gavetaComp, registrarGavetas } from "./utilidades/gavetas.js";
 import { registrarJetpacks } from "./utilidades/jetpacks.js";
@@ -411,6 +412,7 @@ registrarLimpezaTelasTinkers();
 registrarEspacos();
 registrarArtefatos(); // 1.31.0: Artifacts (Tela de Artefatos)
 registrarBausGrandes(); // 1.32.0: Iron Chests
+registrarBancadaCheia(); // 1.64.0: bloco cheio na bancada
 registrarGavetas(); // 1.32.0: Storage Drawers
 registrarJetpacks(); // 1.33.0: Iron Jetpacks
 registrarFarmersNovo(); // 1.34.0: Farmer's Delight 1.3.0

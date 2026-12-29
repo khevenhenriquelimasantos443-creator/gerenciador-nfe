@@ -113,3 +113,79 @@ Cada linha é um erro confirmado antes de corrigir. **Onde** é o arquivo e a li
 | PF-158 | baixa | `maquinas/reator.ts:46`, `turbina.ts:33` | Dois controladores na mesma caixa rendiam em dobro | Recusa mais de um, com aviso | leitura |
 | PF-159 | baixa | `maquinas/mekanism_nuclear.ts`, `mekanism_equipamentos.ts:47` | A Dissipação de Laser se instalava e não fazia nada; Tosquia, Servo e Cor também, sem aviso | A Dissipação funciona, com os números do mod; a Estação avisa que as outras três não têm efeito no Bedrock | leitura; **testar no jogo** |
 | PF-160 | baixa | `maquinas/mekanism_equipamentos.ts:409`, `turbina.ts:82`, `reator.ts:137` | Miudezas: carga parcial não passava, turbina sem Tomada não avisava, reator com barras em 100% gastava água | Corrigidas | leitura |
+
+## Fase 5: bancada, Tinkers, PneumaticCraft, Create, Farmer's Delight e outras máquinas
+
+| ID | Gravidade | Onde (1.63.3) | O que acontecia e por quê | Correção | Verificação |
+|---|---|---|---|---|---|
+| PF-161 | **crítica** | receitas de bancada (95) | Usar na bancada um bloco CHEIO (baú grande, caixa, gaveta, tanque, célula de energia) apagava o que ele levava: a receita casa só pelo tipo, e o item novo nascia vazio | Ao subir de nível o conteúdo passa para o novo, como no Mekanism; se vira outra coisa, a receita é desfeita e um aviso pede para esvaziar. No Fabricador movido a redstone não há como | teste `bancada_cheia`; **testar no jogo** |
+| PF-162 | **crítica** | `armazenamento/jabba.ts`, `utilidades/xu2.ts`, `maquinas/enderio9.ts` | Na bancada, o Carrinho com um baú, o Laço com um bicho e o Gerador Quebrado com alma também perdiam o que levavam (e o jetpack e a bateria, a carga) | Carrinho, alma e carga passam para o item novo; o Laço com bicho não vira ingrediente | teste `bancada_cheia`; **testar no jogo** |
+| PF-163 | **crítica** | `tinkers/mesas.ts:142`, `tinkers/ferramenta.ts:122` | Montar certas ferramentas de Cacto ou Obsidiana gastava as peças e não dava nada: o item não existe | A bancada só oferece o que existe | leitura |
+| PF-164 | **crítica** | `tinkers/fundicao.ts:440` | Molde com metal que não tem aquela peça gastava o metal e apagava o molde (27 combinações) | A torneira só despeja o que existe | teste `fundicao_regras` |
+| PF-165 | **crítica** | `tinkers/tracos.ts:206`, `tinkers/ferramenta.ts:383` | Autofundir, Magnético e parecidos mexiam em todo item perto do bloco quebrado: fundiam ou levavam o que já estava no chão | Só valem para o que acabou de cair daquele bloco | teste `tc_area` |
+| PF-166 | **crítica** | `tinkers/extras_tc.ts:212` | A Mochila de Porco apagava o Robit com o inventário e devolvia um animal "novo": sem dono, sela, baú, cor ou vida | Guarda o animal inteiro e recusa o Robit | teste `porco` |
+| PF-167 | **crítica** | `tinkers/fundicao.ts:678` | Quebrar Fusor, Ligador, Aquecedor ou Controlador apagava o metal, os itens e o combustível, ou os deixava para o próximo bloco no lugar | Sai em itens o que dá; o Tanque leva a lava nele | teste `fundicao_regras` |
+| PF-168 | **crítica** | `tinkers/ferramenta.ts:117` | Ferramenta quebrada ficava a 1 ponto de sumir de vez no próximo golpe | A barra nunca chega ao fim; as antigas são consertadas ao carregar | teste `tc_durabilidade` |
+| PF-169 | **crítica** | `tinkers/ferramenta.ts:261` | A Marreta quebrava o Baú do Tesouro da Lua: sem o Núcleo de Salto não há como zerar | Uma lista só do que ninguém quebra (`INTOCAVEIS`) | teste `tc_area` |
+| PF-170 | **crítica** | `maquinas/pneumatic.ts:278` | A Interface da Câmara de Pressão apagava o que não cabia no baú: lia a posição depois de apagar o item | O que não cabe fica na câmara | teste `ar_regras` |
+| PF-171 | **crítica** | `maquinas/mfr.ts:175` | Colheitadeira sem energia no meio da passada perdia o que já tinha colhido | Entrega e para | leitura |
+| PF-172 | **crítica** | `maquinas/create.ts:235` | Lavar 64 Ferros Triturados dava 64 pepitas em vez de 576 | Solta quantas pilhas precisar | teste `create_regras` |
+| PF-173 | **crítica** | `maquinas/immersive.ts:308` | Quebrar o Moinho de Vento apagava as velas de lona | Voltam com ele | leitura |
+| PF-174 | **crítica** | `maquinas/farmers.ts:110` | A Panela aceitava ferramenta encantada, mochila ou livro e devolvia um novo, de fábrica | Só entra ingrediente | teste `cozinha_regras` |
+| PF-175 | **crítica** | `maquinas/farmers.ts`, `maquinas/farmers_novo.ts:109` | Quebrar Cesto, Panela, Fogão ou Tábua não soltava nada do que tinham | Soltam tudo | teste `cozinha_regras` |
+| PF-176 | **crítica** | `maquinas/pneumatic.ts:286` | A Interface despejava o baú inteiro na câmara sem pressão, e em 5 minutos o jogo apagava tudo | Só põe o que a pressão de agora transforma, aos poucos | teste `ar_regras` |
+| PF-177 | **crítica** | `maquinas/buildcraft.ts:187` | A Pedreira quebrava baú e caixa de shulker: o conteúdo caía no buraco ou sumia | Contorna o que tem inventário | leitura |
+| PF-178 | alta | `tinkers/ferramenta.ts:262` | Arenito contava como terra: a Marreta pulava quase tudo no deserto | Usa as etiquetas de ferramenta do jogo | teste `tc_area` |
+| PF-179 | alta | `tinkers/ferramenta.ts:396`, `tinkers/tracos.ts:294` | Colher com Foice ou área perdia a colheita das plantas do add-on, o saque do meteorito e o dos geradores | A quebra por script avisa os mesmos sistemas que a do jogador | testes `tc_area` e `colheita_hc` |
+| PF-180 | alta | `tinkers/ferramenta.ts:381` | Autofundir com Magnético não fundia: o ímã levava antes | Funde e depois puxa | leitura |
+| PF-181 | alta | `maquinas/farmers.ts:115` | Pôr e tirar um balde da Panela dava um balde a mais por volta | O vazio só volta com o prato pronto | teste `cozinha_regras` |
+| PF-182 | alta | `maquinas/pneumatic.ts:157`, `maquinas/fora_tela.ts` | Não dava para desligar o compressor de ar: a janela de espaços cobria o toque, e o tubo explodia | Os três compressores ligam e desligam com a mão vazia, como diz o aviso | teste `ar_regras`; **testar no jogo** |
+| PF-183 | alta | `maquinas/immersive.ts:51` | Forno de Coque e Alto-Forno na divisa de dois chunks se desmontavam quando o jogador se afastava | Pedaço não carregado não conta como falta de tijolo | leitura |
+| PF-184 | média | `galacticraft/maquinas.ts`, `utilidades/cctweaked.ts` | Compressor, Coletor, Distribuidor, Carregador de Combustível e Alto-falante deixavam no lugar o carvão aceso, o oxigênio, o combustível ou a nota: a próxima máquina posta ali nascia com eles | O que não vai no item sai com o bloco; o validador acusa dado novo que ninguém apaga | teste `restos_bloco` (os 250 blocos que gravam algo) |
+| PF-185 | média | `maquinas/buildcraft8.ts:246` | O Enchedor no modo Limpar apagava a caixa de shulker com tudo dentro | Contorna o que tem inventário, como a Pedreira | leitura |
+| PF-186 | média | `tinkers/mesas.ts:326`, `config.ts:580` | Sorte II e III e Expandido II eram impossíveis: cada nível cobrava 1 dos espaços de habilidade, e só existe 1 | Só o primeiro nível cobra, como no mod | leitura |
+| PF-187 | média | `tinkers/mesas.ts:142` | Ferramenta que pede duas peças iguais saía com uma | Conta as iguais | leitura |
+| PF-188 | média | `tinkers/ferramenta.ts:410` | Arma quebrada batia com todos os bônus | Quebrada, não dá bônus | teste `tc_durabilidade` |
+| PF-189 | média | `tinkers/ferramenta.ts:266` | Expandido não funcionava na Pá, no Machado e na Foice | Cada ferramenta usa a etiqueta dela | leitura |
+| PF-190 | média | `tinkers/tracos.ts:106` | Golpeada e Ruína dos Artrópodes ignoravam os monstros do add-on | A família do bicho também conta | leitura; **testar no jogo** |
+| PF-191 | média | `tinkers/tracos.ts` | Oito traços apareciam na ferramenta e não faziam nada | A ferramenta mostra "(sem efeito no Bedrock)" ao lado deles | leitura |
+| PF-192 | média | `tinkers/fundicao.ts:558` | Bloco de Slime travava o Fusor para sempre | Não entra, e o que estava preso sai | teste `fundicao_regras` |
+| PF-193 | média | `tinkers/fundicao.ts:515` | No Fusor e no Ligador só saía o primeiro metal: a liga ficava presa atrás da sobra | Sai o metal que a mesa aceita | teste `fundicao_regras` |
+| PF-194 | média | `tinkers/mesas.ts:29`, `tinkers/fundicao.ts:67`, `tinkers/extras_tc.ts:25` | Nomes crus nos menus ("item.minecraft:redstone.name") | Usam o nome do jogo | leitura; **testar no jogo** |
+| PF-195 | média | `tinkers/ferramenta.ts:370`, `config.ts:608` | A Sorte só contava minérios que não existem neste mundo | Vale para os minérios do add-on | leitura |
+| PF-196 | média | `tinkers/fundicao.ts:257` | Fundição sem lava ou cheia parava sem dizer nada | Avisa, com os textos que já existiam | leitura; **testar no jogo** |
+| PF-197 | média | `tinkers/ferramenta.ts:175` | Inquebrável e Remendo da mesa de encantamentos não valiam nas ferramentas | Valem | leitura; **testar no jogo** |
+| PF-198 | média | `maquinas/buildcraft8.ts:96` | O Poço de Mineração sem baú apagava o que cavava, e com o baú quase cheio duplicava | Sem baú, sobe para cima dele; só sobe o que não coube | leitura |
+| PF-199 | média | `maquinas/pneumatic.ts:106` | Tirar tubos com ar fazia a pressão disparar e o compressor explodir | O ar do tubo sai com ele | teste `ar_regras` |
+| PF-200 | média | `maquinas/immersive12.ts:147` | Refinaria e Campânula gastavam energia com a saída cheia | Conferem antes | leitura |
+| PF-201 | média | `maquinas/mfr.ts:217` | A Fertilizadora cobrava por cada bloco olhado: horta madura gastava sem parar | Cobra só pela planta que vai crescer | teste `mfr_regras` |
+| PF-202 | média | `maquinas/create.ts:141` | Rotação acima de 64 RPM só aumentava o estresse: nenhuma máquina ficava mais rápida | O trabalho acompanha o RPM | teste `create_regras` |
+| PF-203 | média | `maquinas/farmers_novo.ts:29` | Torta posta onde outra foi quebrada nascia com as fatias da antiga | As porções saem com o bloco | teste `cozinha_regras` |
+| PF-204 | média | `maquinas/farmers_novo.ts:119` | O Cesto enchia com 27 itens soltos, não 27 pilhas | Soma nas pilhas iguais | teste `cozinha_regras` |
+| PF-205 | média | `maquinas/buildcraft8.ts:220` | Enchedor posto no lugar de um antigo retomava sozinho a obra antiga e apagava o que foi construído | A obra sai com o bloco | teste `restos_bloco` |
+| PF-206 | média | `blocos/plantacao.ts`, `maquinas/farmers_novo.ts`, `utilidades/quark4.ts` | Cesto de Bambu perdia o conteúdo na segunda quebra, o banquete sumia sem dar a sobra e o Cocho perdia a ração com o inventário cheio | Corrigidos | teste `cozinha_regras`; leitura |
+| PF-207 | média | `maquinas/decoracao.ts:245`, `maquinas/mekanism_nuclear.ts:125` | No limite de 10 áreas do jogo, o Carregador de Chunks, a Âncora e o Estabilizador diziam "ligado" sem carregar nada | Conferem a resposta do comando e avisam | teste `mfr_regras`; leitura |
+| PF-208 | baixa | `tools/gerar-conteudo.mjs`, `tools/gerar-harvestcraft.mjs` | 29 receitas engoliam o balde, a garrafa ou o cilindro | Devolvem o vazio (por isso têm posição fixa na bancada), e o validador acusa receita nova que não devolva | script |
+| PF-209 | baixa | `tinkers/fundicao.ts:458` | Peça de material com nome composto (Ouro Rosa…) não dava molde: 208 das 432 | O nome é lido inteiro | teste `fundicao_regras` |
+| PF-210 | baixa | `tinkers/extras_tc.ts:54` | A Enciclopédia mostrava só a receita do primeiro nível | Mostra a de cada nível | leitura |
+| PF-211 | baixa | `tinkers/ferramenta.ts:105` | A descrição não contava o nível de mineração do Diamante e da Netherita | Conta | leitura |
+| PF-212 | baixa | `tinkers/tracos.ts:324` | Brilho punha uma luz ao abrir baú ou porta | Só ao tocar em bloco sem tela | leitura; **testar no jogo** |
+| PF-213 | baixa | `tinkers/ferramenta.ts:229` | Ferramenta com Renascer podia sumir do chão ao recarregar o chunk | Ao recarregar, ela renasce na hora, com a idade zerada | leitura |
+| PF-214 | baixa | `tinkers/ferramenta.ts:392` | Com 1 ponto de vida a ferramenta quebrava a área inteira | Para quando acaba | teste `tc_durabilidade` |
+| PF-215 | baixa | `RP/texts/pt_BR.lang:5071` | O livro ensinava uma liga que pede água, que nenhum item derrete | Texto corrigido | leitura |
+| PF-216 | baixa | `tinkers/fundicao.ts:285`, `tinkers/mesas.ts:330` | Modificador com garrafa ou balde não devolvia o vazio | Devolve | leitura |
+| PF-217 | baixa | `tinkers/ferramenta.ts:472` | Vinculada à Alma pegava a ferramenta de outro jogador que morresse perto, e sair na tela de morte a perdia | Só a do dono, guardada no mundo até ele renascer | leitura; **testar com 2 jogadores** |
+| PF-218 | baixa | `tinkers/ferramenta.ts:289` | O Martelo de Veio não seguia redstone acesa | Compara sem o "aceso" | leitura |
+| PF-219 | baixa | `maquinas/pneumatic.ts:269` | A Interface punha e tirava Ferro Comprimido e gelo sem parar | Fica o que ainda serve a uma receita | teste `ar_regras` |
+| PF-220 | baixa | `maquinas/pneumatic.ts:94` | Trocar o combustível do Compressor Líquido mudava o rendimento do que restava | Cada um rende o seu | teste `ar_regras` |
+| PF-221 | baixa | `maquinas/create.ts:198` | Lavar lã branca dava lã branca sem fim (e a missão contava) | Lavam as 15 cores | teste `create_regras` |
+| PF-222 | baixa | `maquinas/farmers.ts:91` | A Panela pedia "tigela ou garrafa" para a Abóbora Recheada, que sai na abóbora | O aviso diz o recipiente certo | leitura |
+| PF-223 | baixa | `maquinas/farmers_novo.ts:190` | A Ração não devolvia a tigela e valia em lobo selvagem | Devolve, e só em bicho domado | teste `cozinha_regras`; **testar no jogo** |
+| PF-224 | baixa | `maquinas/decoracao.ts:92` | Cinzel com 1 uso convertia até 128 blocos | Para quando acaba | teste `mfr_regras` |
+| PF-225 | baixa | `maquinas/buildcraft.ts:148`, `maquinas/buildcraft8.ts:36` | Pedreira e Poço tiravam a marca de terreno pronto no fundo do mundo | Está na lista do que ninguém quebra | leitura |
+| PF-226 | baixa | `maquinas/immersive12.ts:204` | A Campânula parava se a primeira semente do baú não tinha o solo dela | Procura o primeiro par que serve | leitura |
+| PF-227 | baixa | `maquinas/create.ts:53` | Eixos continuavam girando sem nada que os movesse | A rede vizinha é recalculada | teste `create_regras`; **testar no jogo** |
+| PF-228 | baixa | `maquinas/buildcraft8.ts`, `maquinas/immersive12.ts`, `maquinas/create.ts`, `maquinas/decoracao.ts:123` | Doze dados de máquina ficavam no lugar ao quebrar (o Poço novo começava fundo, o óleo sumia) | O óleo e o combustível vão no item; o resto sai | testes `quebra_guarda` e `restos_bloco` |
+| PF-229 | baixa | `maquinas/farmers.ts:222` | Faca em trigo verde dava palha sem fim | Só no maduro | teste `cozinha_regras` |
+| PF-230 | baixa | `maquinas/farmers_novo.ts:119` | Cesto cheio regravava a lista inteira a cada segundo | Só grava se mudou | leitura |
+| PF-231 | baixa | `maquinas/mfr.ts:255` | O Triturador contava a morte de monstro que sobreviveu ao golpe | Conta quem morreu | teste `mfr_regras` |

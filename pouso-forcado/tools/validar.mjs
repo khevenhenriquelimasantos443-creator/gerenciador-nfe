@@ -11,6 +11,7 @@ import { lerEstrutura } from "./nbt-ler.mjs";
 import { conferirNomes, conferirPublicado } from "./nomes-salvos.mjs";
 import { lerPng } from "./png.mjs";
 import { curta, receitasIguais } from "./receitas-iguais.mjs";
+import { voltaDe } from "./recipientes.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TUDO = process.argv.includes("--tudo");
@@ -499,6 +500,13 @@ for (const [r, d] of dosJson("BP/recipes")) {
     for (const y of x.ingredients) entradaDe(y, r);
   } else for (const k of ["input", "base", "addition", "template", "reagent"]) if (x[k]) entradaDe(x[k], r);
   if (["minecraft:recipe_shaped", "minecraft:recipe_shapeless"].includes(tipo) && !x.unlock) erro("receita sem unlock (o jogo recusa)", r);
+  {
+    // 1.64.0: balde, garrafa ou cilindro cheio que a receita gasta tem de voltar vazio.
+    const gasta = tipo === "minecraft:recipe_shaped" ? x.pattern.join("").split("").map((l) => x.key[l]) : (x.ingredients ?? []).flatMap((y) => Array(y.count ?? 1).fill(y));
+    const falta = voltaDe(gasta.filter(Boolean).map((y) => (typeof y === "string" ? y : y.item ?? "")));
+    for (const y of resultados.slice(1)) for (let k = 0; k < (y.count ?? 1); k++) falta.includes(y.item) && falta.splice(falta.indexOf(y.item), 1);
+    if (falta.length) erro("receita que gasta balde, garrafa ou cilindro cheio e não devolve o vazio", `${r}: ${falta.join(", ")}`);
+  }
   for (const u of Array.isArray(x.unlock) ? x.unlock : []) entradaDe(u, `${r}, unlock`);
 }
 {

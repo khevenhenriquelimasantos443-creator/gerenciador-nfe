@@ -11,10 +11,10 @@ import { INTOCAVEIS, quebrarCom } from "../util/blocos.js";
 import { aoFerir } from "../util/dano.js";
 import { avisarErro } from "../util/erros.js";
 import { darAoJogador, gastarDaMao } from "../util/inventario.js";
-import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
+import { codigoDoItem, guardarNoItem, lerCodigo, registrarNoProprio } from "../util/item_guarda.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { capacidadeDe, cargaDe, coletarNaRede } from "../util/rede.js";
-import { capacidadeDaPilha, cargaItem, definirCarga, registrarItemComEnergia } from "./enderio9.js";
+import { capacidadeDaPilha, cargaItem, definirCarga, PROP_RF, registrarItemComEnergia } from "./enderio9.js";
 import { bloco } from "./mfr.js";
 import { definirDefesaLaser } from "./mekanism_nuclear.js";
 import { nomeQuimico, pontaDe } from "./mekanism_quimica.js";
@@ -513,6 +513,16 @@ export function registrarEquipamentos(): void {
   registrarItemComEnergia("cl:arco_eletrico", RF(G.BOW_MAX_ENERGY ?? 120000));
   registrarItemComEnergia("cl:corredores_livres", RF(G.FREE_RUNNERS_MAX_ENERGY ?? 64000));
   registrarItemComEnergia("cl:corredores_livres_blindados", RF(G.FREE_RUNNERS_MAX_ENERGY ?? 64000));
+  // 1.64.0: os Blindados saem com a carga dos usados neles, como no mod.
+  registrarNoProprio(["cl:corredores_livres"], {
+    prop: PROP_RF,
+    solto: true,
+    passar(de, para) {
+      if (para.typeId !== "cl:corredores_livres_blindados") return false;
+      definirCarga(para, cargaItem(de));
+      return true;
+    },
+  });
   registrarItemComEnergia("cl:leitor_rede", RF(G.NETWORK_READER_MAX_ENERGY ?? 60000));
   // Blindagem contra radiação nas peças da MekaSuit (como a roupa Hazmat: 25% por peça).
   registrarProtecao((j) => {

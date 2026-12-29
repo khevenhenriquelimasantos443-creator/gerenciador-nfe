@@ -4,6 +4,7 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { registrarNoProprio } from "../util/item_guarda.js";
 import { entrada, saida } from "../util/maquina.js";
 import { toqueNovo } from "../util/toque.js";
 import { InventarioMapa, Mapa, registrarInventario, simples } from "./virtual.js";
@@ -253,6 +254,16 @@ function usosLore(item: ItemStack): RawMessage[] {
 }
 
 export function registrarJabba(): void {
+  // 1.64.0: o Carrinho carregado vira o de diamante com o baú dentro (antes o baú e os itens sumiam na bancada).
+  registrarNoProprio(["cl:carrinho"], {
+    prop: "carga",
+    passar(de, para) {
+      if (para.typeId !== "cl:carrinho_diamante") return false;
+      para.setDynamicProperty("carga", de.getDynamicProperty("carga"));
+      para.setLore([de.getRawLore()[0], ...usosLore(para)]);
+      return true;
+    },
+  });
   world.afterEvents.entityHitBlock.subscribe(({ damagingEntity, hitBlock }) => {
     if (hitBlock.typeId === ID && damagingEntity instanceof Player) tirar(damagingEntity, hitBlock, damagingEntity.isSneaking);
   });

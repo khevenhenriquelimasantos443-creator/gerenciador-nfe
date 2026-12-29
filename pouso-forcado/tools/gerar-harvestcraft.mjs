@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gerarPng } from "./png.mjs";
+import { comForma, voltaDe } from "./recipientes.mjs";
 
 // Toda receita aparece no livro de receitas desde o começo (1.3.2): o livro vira o "JEI" do inventário.
 const SEMPRE = { context: "AlwaysUnlocked" };
@@ -590,6 +591,14 @@ const comida = (fome, bebida = false) => ({
 const pilhaHO = (fome) => (fome <= 2 ? 16 : fome <= 5 ? 8 : 4);
 const receita = (nome, corpo) => json(`BP/recipes/hc_${nome}.json`, { format_version: "1.20.10", ...corpo });
 const ingrediente = (i) => (i.startsWith("#") ? { tag: i.slice(1) } : { item: i });
+// 1.64.0: a que gasta balde de leite ou garrafa de mel devolve o vazio, e para isso sai com forma (tools/recipientes.mjs).
+const semForma = (id, em, ings, resultado, qtd) => {
+  const comum = { description: { identifier: `cl:hc_${id}` }, tags: [em ? `cl_${em}` : "crafting_table"] }, pronto = qtd > 1 ? { item: resultado, count: qtd } : { item: resultado };
+  const volta = voltaDe(ings);
+  if (!volta.length) return receita(id, { "minecraft:recipe_shapeless": { ...comum, ingredients: ings.map(ingrediente), unlock: SEMPRE, result: pronto } });
+  const { padrao, chave } = comForma(ings);
+  receita(id, { "minecraft:recipe_shaped": { ...comum, pattern: padrao, key: Object.fromEntries(Object.entries(chave).map(([k, v]) => [k, ingrediente(v)])), unlock: SEMPRE, result: [pronto, ...volta.map((item) => ({ item }))] } });
+};
 
 const valores = {}; // id -> [fome, sat] (para o Hunger Overhaul do script)
 const bebidas = {}, temperaturas = {}, origem = [];
@@ -699,23 +708,11 @@ for (const f of D.comidas) {
     if (f.agua) bebidas[`cl:${f.id}`] = f.agua;
     if (f.temp) temperaturas[`cl:${f.id}`] = f.temp;
   }
-  receita(f.id, {
-    "minecraft:recipe_shapeless": {
-      description: { identifier: `cl:hc_${f.id}` }, tags: [f.em ? `cl_${f.em}` : "crafting_table"],
-      ingredients: f.ingredientes.map(ingrediente), unlock: SEMPRE,
-      result: f.qtd ? { item: resultado, count: f.qtd } : { item: resultado },
-    },
-  });
+  semForma(f.id, f.em, f.ingredientes, resultado, f.qtd);
 }
 // ---------- 1.47.0: HarvestCraft 2 (hortas silvestres, árvores frutíferas, comidas do Food Core) ----------
 const hexDe = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
 const COR = Object.fromEntries([...D.culturas, ...H2.culturas, ...H2.arvores].map((c) => [c.produto ?? `cl:${c.id}`, c.cor]));
-const semForma = (id, em, ings, resultado, qtd) => receita(id, {
-  "minecraft:recipe_shapeless": {
-    description: { identifier: `cl:hc_${id}` }, tags: [em ? `cl_${em}` : "crafting_table"], ingredients: ings.map(ingrediente), unlock: SEMPRE,
-    result: qtd > 1 ? { item: resultado, count: qtd } : { item: resultado },
-  },
-});
 // Forno, defumador e fogueira (como no HC2); o forno do Bedrock não aceita etiqueta: uma receita por alternativa.
 const forno = (id, de, resultado) => de.filter((d) => !d.startsWith("#")).forEach((d, k) => receita(`${id}_forno${k || ""}`, {
   "minecraft:recipe_furnace": { description: { identifier: `cl:hc_${id}_forno${k || ""}` }, tags: ["furnace", "smoker", "campfire", "soul_campfire"], input: d, output: resultado },

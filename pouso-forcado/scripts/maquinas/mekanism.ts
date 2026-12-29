@@ -5,6 +5,7 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler } from "../util/dados.js";
 import { darAoJogador } from "../util/inventario.js";
+import { registrarNoProprio } from "../util/item_guarda.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, tirar } from "../util/maquina.js";
 import { peitoDe } from "../util/jogadores.js";
 import { intervalo } from "../util/perfil.js";
@@ -171,6 +172,16 @@ function cuidarJetpack(j: Player): void {
 }
 
 export function registrarMekanism(): void {
+  // 1.64.0: o Jetpack Blindado sai com o hidrogênio do Jetpack usado nele, como no mod.
+  registrarNoProprio(["cl:jetpack"], {
+    prop: "cl:h2",
+    solto: true,
+    passar(de, para) {
+      if (para.typeId !== "cl:jetpack_blindado") return false;
+      gravarJet(para, combustivel(de));
+      return true;
+    },
+  });
   intervalo("mekanism", () => {
     for (const j of world.getPlayers()) cuidarJetpack(j);
   }, 2);

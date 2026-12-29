@@ -16,7 +16,7 @@ Se a sessão parar, **continue por este arquivo**. Pedido do dono: auditar e cor
 | 2. Referências cruzadas (validador em `tools/`) | **pronta** |
 | 3. Receitas e progressão | **pronta** |
 | 4. Sobrevivência e missões | **pronta** |
-| 5. Máquinas, energia e armazenamento | em andamento |
+| 5. Máquinas, energia e armazenamento | **pronta**, menos a leitura de `scripts/utilidades/` |
 | 6. Veículos, Lua, mobs e mundo | falta |
 | 7. Scripts | falta |
 | 8. Arte, interface, textos e licenças | falta |
@@ -107,27 +107,21 @@ Lido inteiro: `scripts/jogador/`, `scripts/blocos/`, `scripts/mundo/` (menos a L
 - **O espião dos testes** (`tools/teste/espiao.js`): os testes agora leem os dados salvos e chamam as funções do add-on. Só existe no mundo de testes, não vai no `.mcaddon`.
 - Testes novos: `guardar_igual`, `guardar_grande`, `guardar_corpo`, `sobrevivencia`, `saco_dormir`, `slime_dia`, `capsula`, `decolagem`, `aviao_retomado`, `entrega_dupla` (118 ao todo). Todos passam na 26.30.5 e na 26.71.1.
 
-## Fase 5: máquinas, energia e armazenamento (em andamento)
+## Fase 5: máquinas, energia e armazenamento
 
-**A lista completa (PF-058 a PF-160) está em `RELATORIO_BUGS.md`**: 103 erros corrigidos na parte 1 (energia, armazenamento, Mekanism, QIO, reatores e o que os testes novos acharam).
-Os da parte 2 (Tinkers, ar comprimido, cozinha, Create, MineFactory, Chisel e áreas carregadas) já estão no código e entram na lista no fim da fase.
-
-Já no código, com teste: quebra de bloco que solta tudo de qualquer jeito, rede de energia, Powah!, Ender IO, Thermal, química e estruturas do Mekanism, QIO, Robit, Meka-Tool, Caixa de Papelão,
-condutos, Terminal, fabricação automática, gavetas, baús e barris, plantações do HarvestCraft, dano a mais no golpe, pistão, Tinkers inteiro (com a fundição), PneumaticCraft, Farmer's Delight, Create,
-MineFactory, Chisel e o limite de 10 áreas carregadas.
+**A lista completa (PF-058 a PF-231) está em `RELATORIO_BUGS.md`**: 174 erros corrigidos em três partes: (1) energia, armazenamento, Mekanism, QIO e reatores; (2) Tinkers, ar comprimido, cozinha, Create,
+MineFactory, Chisel e áreas carregadas; (3) item cheio usado na bancada, receitas que engoliam o balde e dados que ficavam no lugar do bloco.
 
 - Testes novos: `quebra_guarda`, `quebra_jeitos`, `energia_regras`, `bau_duplo`, `autofab`, `mb_regras`, `quimica_regras`, `qio_pilhas`, `robit_regras`, `caixa_papelao`, `meka_modulos`, `mergulho`,
-  `tc_area`, `tc_durabilidade`, `porco`, `colheita_hc`, `fundicao_regras`, `ar_regras`, `cozinha_regras`, `create_regras`, `mfr_regras` (139 ao todo). Passam na 26.30.5 e na 26.71.1, com os antigos que estas mudanças tocam.
-- Conferências novas no build: `tools/contexto-restrito.mjs` (nada muda o mundo dentro de evento "antes"), `tools/gerar-pistao.mjs`, bloco que guarda algo ou é peça de estrutura tem componente e não anda com pistão, plantação sem código.
+  `tc_area`, `tc_durabilidade`, `porco`, `colheita_hc`, `fundicao_regras`, `ar_regras`, `cozinha_regras`, `create_regras`, `mfr_regras`, `bancada_cheia`, `restos_bloco` (141 ao todo). Passam na 26.30.5 e na
+  26.71.1, com os antigos que estas mudanças tocam.
+- Conferências novas no build: `tools/contexto-restrito.mjs` (nada muda o mundo dentro de evento "antes"), `tools/gerar-pistao.mjs`, bloco que guarda algo ou é peça de estrutura tem componente e não anda com pistão, plantação sem código,
+  receita que não devolve o recipiente (`tools/recipientes.mjs`), dado de bloco que ninguém apaga (`tools/nomes-salvos.mjs`).
+- **Bloco cheio na bancada** (`scripts/utilidades/bancada_cheia.ts`): o jogo não avisa o script quando alguém fabrica; ele acompanha o inventário de quem tocou na bancada. O teste imita a tela: **a tela de verdade precisa de teste no
+  jogo**. No Fabricador movido a redstone não há como proteger.
 - **Medido no servidor:** `tickingarea add circle` com raio 1 carrega 3×3 chunks; passar de 10 áreas no mundo não dá erro, só `successCount` 0; o nome vale por dimensão. Dois achados do relatório de leitura caíram por isso.
 
-**Falta corrigir** (confirmado por leitura):
-
-| Onde | O que é | Ideia da correção |
-|---|---|---|
-| receitas `c_bau_*`, `c_mkc_*_tank_*` e outras 30 | **crítico**: usar baú grande, gaveta, barril ou tanque CHEIO na bancada apaga o conteúdo | copiar o código do conteúdo para o item novo (só o jogo confirma) |
-| 28 receitas com balde ou garrafa | o recipiente não volta (o jogo não aceita 2 resultados em receita sem forma) | as de 1 ingrediente viram receita com forma; as outras são limite do jogo |
-| vários | dado por posição que ninguém apaga quando o bloco some (`gas`, `som`, `comb`, `o2`, `raio`, `queima`, `cocho`) | `limparAoQuebrar`, e uma regra no validador |
+**Falta ler e corrigir:** `scripts/utilidades/` (quark, quark4, robô, cctweaked, artefatos, waystones, xu2, extrautils, tochas).
 
 **Fase 6, já lido e confirmado** (Lua, foguete e aeronaves):
 
@@ -145,7 +139,7 @@ MineFactory, Chisel e o limite de 10 áreas carregadas.
 | `mundo/aeronaves.ts:57-81, 148, 308-328` | balde de lava ganho ou perdido; consumo 20 vezes menor do que o dito |
 | `mundo/relevo.ts` `registrarRelevo` | com dois jogadores longe, só o primeiro ganha a decoração do deserto |
 
-- Fase 7: PF-010, a segunda cópia do pack (PF-002) e a leitura de `utilidades/` (quark, robô, waystones, artefatos, Extra Utilities).
+- Fase 7: PF-010 e a segunda cópia do pack (PF-002).
 
 ## Achados
 

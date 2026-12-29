@@ -1,28 +1,36 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_hc2_chocolate_quente_0_1"
     },
     "tags": [
       "cl_cacarola"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABC"
+    ],
+    "key": {
+      "A": {
         "item": "minecraft:milk_bucket"
       },
-      {
+      "B": {
         "item": "cl:cacau_po"
       },
-      {
+      "C": {
         "item": "cl:marshmallow"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:chocolate_quente"
-    }
+    "result": [
+      {
+        "item": "cl:chocolate_quente"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

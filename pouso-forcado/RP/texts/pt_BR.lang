@@ -5250,6 +5250,7 @@ entity.cl:bau_grande.name=Baú
 cl.bau.pagina=Página %s de %s
 cl.bau.dica=Baú grande: agachado e tocando troca de página; bater guarda o baú com tudo dentro (como uma caixa de shulker).
 cl.bau.melhorou=O baú virou %s, sem perder nada.
+cl.bancada.cheio=§e%s§r está com coisa dentro: esvazie antes de usar numa receita. Os ingredientes voltaram.
 cl.bau.duplo=Separe o baú duplo antes de melhorar.
 cl.bau.errado=Esta melhoria é para %s.
 cl.bau.conteudo=§7%s itens guardados

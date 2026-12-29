@@ -5249,6 +5249,7 @@ entity.cl:bau_grande.name=Chest
 cl.bau.pagina=Page %s of %s
 cl.bau.dica=Big chest: sneak and tap to change page; hit it to pick it up with everything inside (like a shulker box).
 cl.bau.melhorou=The chest became %s, keeping everything.
+cl.bancada.cheio=§e%s§r still has something inside: empty it before using it in a recipe. The ingredients were returned.
 cl.bau.duplo=Split the double chest before upgrading.
 cl.bau.errado=This upgrade is for %s.
 cl.bau.conteudo=§7%s items stored

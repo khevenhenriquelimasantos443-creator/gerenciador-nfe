@@ -1,28 +1,36 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "cl:hc_broa_milho"
     },
     "tags": [
       "cl_frigideira"
     ],
-    "ingredients": [
-      {
+    "pattern": [
+      "ABC"
+    ],
+    "key": {
+      "A": {
         "item": "cl:fuba"
       },
-      {
+      "B": {
         "item": "minecraft:egg"
       },
-      {
+      "C": {
         "item": "minecraft:milk_bucket"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "result": {
-      "item": "cl:broa_milho"
-    }
+    "result": [
+      {
+        "item": "cl:broa_milho"
+      },
+      {
+        "item": "minecraft:bucket"
+      }
+    ]
   }
 }

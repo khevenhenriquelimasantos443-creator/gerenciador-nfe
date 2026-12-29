@@ -93,8 +93,54 @@ export function nomesDoCodigo(raiz = RAIZ) {
     const m = /^cl:(\w+):\*:\*,\*,\*$/.exec(k);
     if (m) (saida.por_bloco[m[1]] ??= new Set()), saida.propriedades[k].forEach((x) => saida.por_bloco[m[1]].add(x)), delete saida.propriedades[k];
   }
-  return Object.fromEntries(Object.entries(saida).map(([g, o]) => [g, Object.fromEntries(Object.keys(o).sort().map((k) => [k, [...o[k]].sort()]))]));
+  const nomes = Object.fromEntries(Object.entries(saida).map(([g, o]) => [g, Object.fromEntries(Object.keys(o).sort().map((k) => [k, [...o[k]].sort()]))]));
+
+  // 1.64.0: quem apaga o dado de um bloco quando ele some de qualquer jeito (jogador, explosão, máquina, líquido): as listas de
+  // levarNoItem e limparAoQuebrar, ou uma gravação de "nada" alcançada a partir de quebrado() ou do onBreak de um componente.
+  const limpos = new Set(), vistas = new Set();
+  const limpo = (e) => valores(e).forEach((v) => limpos.add(/^cl:(\w+):/.exec(v)?.[1] ?? v));
+  const podeSerNada = (e) => {
+    if (!e) return false;
+    const t = ck.getTypeAtLocation(e);
+    return !!(t.flags & ts.TypeFlags.Undefined) || !!(t.isUnion?.() && t.types.some((x) => x.flags & ts.TypeFlags.Undefined));
+  };
+  const corpo = (e) => {
+    if (ts.isArrowFunction(e) || ts.isFunctionExpression(e)) return e;
+    const d = simbolo(ts.isPropertyAccessExpression(e) ? e.name : e)?.valueDeclaration;
+    if (!d || d.getSourceFile().isDeclarationFile) return undefined;
+    if (ts.isFunctionDeclaration(d) || ts.isMethodDeclaration(d)) return d;
+    const ini = ts.isVariableDeclaration(d) || ts.isPropertyAssignment(d) ? d.initializer : undefined;
+    return ini && (ts.isArrowFunction(ini) || ts.isFunctionExpression(ini)) ? ini : undefined;
+  };
+  const DADO = { gravar: [0, 2], gravarEm: [0, 3], gravarJson: [1, 2], setDynamicProperty: [0, 1] }; // onde estão o nome e o valor
+  const seguir = (f) => {
+    // Dentro de util/dados.ts o nome é sempre um parâmetro (valeria para todos): conta quem chama.
+    if (!f?.body || vistas.has(f) || rel(f.getSourceFile()) === "util/dados.ts") return;
+    vistas.add(f);
+    andar(f.body, (n) => {
+      if (!ts.isCallExpression(n)) return;
+      const nome = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : ts.isIdentifier(n.expression) ? n.expression.text : "";
+      if (DADO[nome] && podeSerNada(n.arguments[DADO[nome][1]])) limpo(n.arguments[DADO[nome][0]]);
+      seguir(corpo(n.expression));
+      for (const a of n.arguments) if (ts.isIdentifier(a)) seguir(corpo(a));
+    });
+  };
+  for (const s of fontes) andar(s, (n) => {
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+      const nome = n.expression.text, lista = n.arguments[1];
+      if (nome === "quebrado" && n.arguments[0]) seguir(corpo(n.arguments[0]));
+      if ((nome === "levarNoItem" || nome === "limparAoQuebrar") && lista && ts.isArrayLiteralExpression(lista)) lista.elements.forEach((x) => limpo(x));
+    }
+    if ((ts.isPropertyAssignment(n) || ts.isMethodDeclaration(n)) && ts.isIdentifier(n.name) && n.name.text === "onBreak") seguir(ts.isMethodDeclaration(n) ? n : corpo(n.initializer));
+  });
+  if (vistas.size < 60) throw new Error(`nomes salvos: só ${vistas.size} funções de quebra achadas; a busca deve ter falhado`);
+  return { ...nomes, limpos };
 }
+/** Dados por posição que não precisam sumir com o bloco, e por quê. */
+const FICAM = {
+  mklq: "quanto falta para o laser quebrar um bloco qualquer do mundo; o laser apaga quando ele quebra",
+  gas: "das câmaras antigas do Mekanism, que nenhum bloco usa mais (as de hoje guardam em mk10_q)",
+};
 
 const LISTA = join(RAIZ, "tools/dados/nomes_salvos.json");
 export const listaSalva = () => (existsSync(LISTA) ? JSON.parse(readFileSync(LISTA, "utf8")) : { propriedades: {}, por_bloco: {}, marcas: {} });
@@ -115,6 +161,7 @@ export function conferirNomes() {
     for (const n of Object.keys(codigo[grupo])) {
       if (!lista[grupo][n]) problemas.push(["nome salvo novo fora da lista (rode node tools/nomes-salvos.mjs --gravar e escreva na seção 9 da passagem)", `${n} (${grupo}, ${codigo[grupo][n].join(", ")})`]);
       if (!noDoc(n)) problemas.push(["nome salvo que a seção 9 da passagem não cita", `${n} (${grupo}, ${codigo[grupo][n].join(", ")})`]);
+      if (grupo === "por_bloco" && !codigo.limpos.has(n) && !FICAM[n]) problemas.push(["dado de bloco que ninguém apaga quando ele some (o próximo bloco posto ali nasce com ele): use limparAoQuebrar ou levarNoItem", `${n} (${codigo[grupo][n].join(", ")})`]);
     }
   }
   return problemas;

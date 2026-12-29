@@ -6,6 +6,7 @@ import { DADOS_F26 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { limparAoQuebrar } from "../util/explosao.js";
 import { darAoJogador } from "../util/inventario.js";
 import { cabe, contar, entrada, entregar, gastarCE, primeiro, tirar } from "../util/maquina.js";
 import { feito, maquina } from "../maquinas/thermal.js";
@@ -291,6 +292,11 @@ export const bancadaNasa: BlockCustomComponent = {
 };
 
 export function registrarMaquinasGC(): void {
+  // 1.64.0: o que a máquina guarda some com ela, como no Galacticraft (antes ficava no lugar, e a próxima posta ali nascia cheia).
+  limparAoQuebrar(["cl:compressor"], ["queima"]);
+  limparAoQuebrar(["cl:coletor_oxigenio", "cl:compressor_oxigenio"], ["o2"]);
+  limparAoQuebrar(["cl:distribuidor_oxigenio"], ["o2", "raio"]);
+  limparAoQuebrar(["cl:carregador_combustivel"], ["comb"]);
   registrarDetalhe("cl:coletor_oxigenio", (b) => ({ translate: "cl.gc.coletor", with: [String(Math.floor(ler<number>("o2", b, 0)))] }));
   registrarDetalhe("cl:compressor_oxigenio", (b) => ({ translate: "cl.gc.compressor_ox", with: [String(Math.floor(ler<number>("o2", b, 0)))] }));
   registrarDetalhe("cl:distribuidor_oxigenio", (b) => ({ translate: "cl.gc.distribuidor", with: [String(Math.floor(ler<number>("o2", b, 0))), String(Math.floor(ler<number>("raio", b, 0)))] }));

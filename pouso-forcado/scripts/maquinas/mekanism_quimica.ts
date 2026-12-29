@@ -3,7 +3,7 @@ import { nomeDe, registrarNoCatalogo, Receita } from "../catalogo/catalogo.js";
 import { DADOS_F66, DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
-import { codigoDoItem, guardarNoItem, lerCodigo } from "../util/item_guarda.js";
+import { codigoDoItem, guardarNoItem, lerCodigo, registrarConteudo } from "../util/item_guarda.js";
 import { cabe, contar, entrada, entregar, tirar } from "../util/maquina.js";
 import { aceitarMelhorias, gastarMk, rodarMk, textoMelhorias } from "./mekanism_upgrades.js";
 import { maquina } from "./thermal.js";
@@ -431,7 +431,9 @@ export function registrarMekanismQuimica(): void {
     const t = ler<Tanque>("mkt", b, { mb: 0 });
     return t.q && t.mb > 0 ? { rawtext: [{ text: `${t.mb} mB ` }, nomeQ(t.q)] } : { translate: "cl.mkq.vazio" };
   });
-  // Tanque quebrado leva o conteúdo; posto de novo, devolve.
+  // Tanque quebrado leva o conteúdo; posto de novo, devolve. Na bancada, sobe de nível com ele (1.64.0).
+  registrarConteudo(Object.keys(D.tanques).filter((id) => id.startsWith("cl:tanque_quimico_")), "tanque_quimico");
+  registrarConteudo(Object.keys(D.tanques).filter((id) => id.startsWith("cl:tanque_fluido_")), "tanque_fluido");
   quebrado(({ player, block, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;
     if (!D.tanques[id]) return;
