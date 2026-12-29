@@ -5,6 +5,7 @@
 #   SERVIDORES=4   quantos servidores ao mesmo tempo (cada um usa uns 600 MB de memória)
 #   PORTA=22000    primeira porta (usa duas por servidor)
 #   API=2.9.0-beta,2.2.0-beta   versões beta de @minecraft/server e server-ui (o padrão é o do servidor 26.70+; estas são da 26.30)
+#   MANTER=1       não apaga as cópias do servidor no fim (cada uma ocupa uns 180 MB)
 # Registros em <pasta de trabalho>/<teste>.txt e o resumo em resultado.json.
 import json, os, queue, re, shutil, subprocess, sys, threading, time
 
@@ -56,9 +57,17 @@ def um(pasta, n):
     return r[0]
 
 
+def copiar(de, para):
+    # O programa do servidor tem 250 MB e ninguém escreve nele: um atalho no lugar da cópia.
+    if os.path.basename(de) != "bedrock_server": return shutil.copy2(de, para)
+    if os.path.lexists(para): os.remove(para)
+    try: os.link(de, para)
+    except OSError: shutil.copy2(de, para)
+
+
 def trabalhar(i):
     pasta = f"{TRAB}/servidor{i}"
-    shutil.copytree(BDS, pasta, symlinks=True, ignore=shutil.ignore_patterns("worlds", "ContentLog*"), dirs_exist_ok=True)
+    shutil.copytree(BDS, pasta, symlinks=True, ignore=shutil.ignore_patterns("worlds", "ContentLog*"), dirs_exist_ok=True, copy_function=copiar)
     s = open(pasta + "/server.properties").read()
     for chave, valor in {"server-port": PORTA + i * 2, "server-portv6": PORTA + 1 + i * 2, "content-log-file-enabled": "true",
                          "content-log-console-output-enabled": "true", "allow-cheats": "true",
@@ -82,5 +91,7 @@ def trabalhar(i):
 os.makedirs(TRAB, exist_ok=True)
 ts = [threading.Thread(target=trabalhar, args=(i,)) for i in range(QTD)]
 [t.start() for t in ts]; [t.join() for t in ts]
+if not os.environ.get("MANTER"):
+    for i in range(QTD): shutil.rmtree(f"{TRAB}/servidor{i}", ignore_errors=True)
 print(f"FIM. {len(RES) - len(ruins)} de {len(RES)} passaram. Não passaram:", ruins or "nenhum")
 sys.exit(1 if ruins else 0)

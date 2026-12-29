@@ -113,6 +113,11 @@ export default {
   },
   dados: {
     porcoes: Object.fromEntries([...TORTAS.map(([id, p]) => [id, [p, 4, false]]), ...BANQUETES.map(([id, p, n]) => [id, [p, n, id !== "cl:travessa_rolinhos"]])]),
+    // O que cai do banquete já servido (loot_table/blocks do mod); inteiro, cai ele mesmo. A torta, como o bolo, não solta nada.
+    sobras: {
+      "cl:frango_assado": ["minecraft:bowl", "minecraft:bone_meal"], "cl:presunto_mel": ["minecraft:bowl", "minecraft:bone"], "cl:torta_pastor": ["minecraft:bowl"],
+      "cl:salada_brilhante": ["minecraft:bowl"], "cl:travessa_rolinhos": ["minecraft:bowl"], "cl:abobora_recheada": [],
+    },
     // Recipientes do FD: as bebidas em garrafa, a ração em tigela, a abóbora recheada servida na própria abóbora.
     panela: [
       ...D.panela.map((r) => ({ ...r, recipiente: { "cl:sidra_maca": "minecraft:glass_bottle", "cl:creme_baga_brilhante": "minecraft:glass_bottle", "cl:chocolate_quente": "minecraft:glass_bottle", "cl:racao_cachorro": "minecraft:bowl" }[r.sai] ?? null })),

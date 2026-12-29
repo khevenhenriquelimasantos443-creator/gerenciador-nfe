@@ -195,33 +195,31 @@ export const colheitadeira = maquina("cl:colheitadeira", (b) => {
 });
 
 // ---------- Fertilizadora (e o fertilizante na mão) ----------
+/** Ainda tem o que crescer? (1.64.0: a planta madura do HarvestCraft gastava fertilizante à toa.) */
+function podeAdubar(a: Block): boolean {
+  if (PLANTAS_HC.has(a.typeId)) return lerEstado<number>(a, "cl:estagio") < 2;
+  const g = lerEstado<number>(a, "growth") as number | undefined; // só nas plantas do jogo
+  if (g !== undefined) return g < 7;
+  return a.typeId.endsWith("_sapling") && lerEstado<boolean>(a, "age_bit") === false;
+}
 export function adubar(a: Block): boolean {
+  if (!podeAdubar(a)) return false;
   if (crescerPlantacao(a, 1)) return true;
-  const g = (() => {
-    try {
-      return lerEstado<number>(a, "growth") as number | undefined;
-    } catch {
-      return undefined;
-    }
-  })();
-  if (g !== undefined && g < 7) {
-    definirEstado(a, "growth", Math.min(7, g + 2 + Math.floor(Math.random() * 3)));
-    return true;
-  }
-  if (a.typeId.endsWith("_sapling") && lerEstado<boolean>(a, "age_bit") === false) {
-    definirEstado(a, "age_bit", true);
-    return true;
-  }
-  return false;
+  const g = lerEstado<number>(a, "growth") as number | undefined;
+  if (g !== undefined) definirEstado(a, "growth", Math.min(7, g + 2 + Math.floor(Math.random() * 3)));
+  else definirEstado(a, "age_bit", true);
+  return true;
 }
 
 export const fertilizadora = maquina("cl:fertilizadora", (b) => {
   const ent = entrada(b);
   if (!ent || (contar(ent, "cl:fertilizante") === 0 && contar(ent, "minecraft:bone_meal") === 0)) return "parada";
-  const candidatas = area(b).pos.map((p) => bloco(b.dimension, p)).filter((a): a is Block => !!a && !a.isAir);
-  for (const a of candidatas.sort(() => Math.random() - 0.5)) {
+  for (const p of area(b).pos.sort(() => Math.random() - 0.5)) {
+    const a = bloco(b.dimension, p);
+    if (!a || !podeAdubar(a)) continue;
+    // 1.64.0: paga só pela planta que vai crescer (antes, por cada bloco olhado: uma horta madura gastava energia sem parar).
     if (!gastarCE(b, MFR.adubarCE)) return "sem_energia";
-    if (!adubar(a)) continue;
+    adubar(a);
     if (!tirar(ent, "cl:fertilizante")) tirar(ent, "minecraft:bone_meal");
     b.dimension.spawnParticle("minecraft:crop_growth_emitter", a.center());
     return "ok";
@@ -256,10 +254,10 @@ export const triturador = maquina("cl:triturador_monstros", (b) => {
   let mortes = 0, bateu = 0;
   for (const e of alvos.slice(0, MFR.triturarMax)) {
     if (!gastarCE(b, MFR.triturarCE)) break;
-    const vida = e.getComponent("minecraft:health")?.currentValue ?? 0;
-    e.applyDamage(MFR.triturarDano);
+    const feriu = e.applyDamage(MFR.triturarDano);
     bateu++;
-    if (vida <= MFR.triturarDano) mortes++;
+    // 1.64.0: conta quem morreu mesmo (armadura e resistência diminuem o golpe).
+    if (feriu && (!e.isValid || (e.getComponent("minecraft:health")?.currentValue ?? 0) <= 0)) mortes++;
   }
   if (!bateu) return "sem_energia";
   if (mortes) {

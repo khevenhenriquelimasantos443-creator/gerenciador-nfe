@@ -1,4 +1,4 @@
-import { Dimension, GameMode, ItemStack, RawMessage, system, Vector3, world } from "@minecraft/server";
+import { Block, Dimension, GameMode, ItemStack, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { gravarEm, gravarJson, lerEm, lerJson } from "./dados.js";
 import { quebrado } from "./explosao.js";
 
@@ -45,6 +45,8 @@ type Opcoes = {
   velho?: (c: Conteudo) => Conteudo;
   /** No criativo, cheio também cai (como a caixa de shulker). */
   criativo?: boolean;
+  /** O bloco foi posto de volta com o conteúdo (acertar o que aparece nele). */
+  posto?: (b: Block, c: Conteudo) => void;
 };
 type Leva = Opcoes & { tipos: readonly string[]; resumo: (c: Conteudo) => string | RawMessage | undefined };
 const leva = new Map<string, Leva>();
@@ -96,5 +98,6 @@ function ligar(): void {
     const c = lido && l.velho ? l.velho(lido) : lido;
     // O que ficou de um bloco antigo (mundos de antes da 1.64.0) sai: o bloco nasce só com o que o item trouxe.
     for (const t of l.tipos) gravarEm(t, block.dimension, block.location, c?.[t]);
+    if (c) l.posto?.(block, c);
   });
 }

@@ -42,6 +42,7 @@
         "explosion_resistance": 10
       },
       "minecraft:map_color": "#555a63",
+      "minecraft:loot": "loot_tables/cl/vazio.json",
       "cl:aquecedor": {},
       "minecraft:movable": {
         "movement_type": "immovable"

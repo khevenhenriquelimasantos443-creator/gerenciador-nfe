@@ -32,7 +32,7 @@ export default {
   blocos: [
     parede("tijolos_refratarios", "Tijolos Refratários", "Seared Bricks"),
     { id: "controlador_fundicao", pt: "Controlador da Fundição", en: "Smeltery Controller", tipo: "maquina", luz: "laranja", glifo: "chama", comp: "cl:fundicao", tick: 20, dureza: 2.5, resistencia: 10 },
-    parede("tanque_refratario", "Tanque Refratário", "Seared Tank", { padrao: "rebitado", comp: "cl:tanque_refratario", estados: { "cl:nivel": { values: { min: 0, max: 4 } } } }),
+    parede("tanque_refratario", "Tanque Refratário", "Seared Tank", { padrao: "rebitado", loot: "loot_tables/cl/vazio.json", comp: "cl:tanque_refratario", estados: { "cl:nivel": { values: { min: 0, max: 4 } } } }),
     parede("dreno_fundicao", "Dreno", "Smeltery Drain", { padrao: "entalhado" }),
     { id: "vidro_refratario", pt: "Vidro Refratário", en: "Seared Glass", tipo: "vidro", cor: "#7e8794", dureza: 2, resistencia: 10 },
     parede("torneira", "Torneira", "Faucet", { padrao: "rebitado", comp: "cl:torneira" }),

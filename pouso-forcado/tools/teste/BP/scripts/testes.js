@@ -722,6 +722,13 @@ teste("enderio9", 760, (t) => {
   // Fogo em rocha matriz: 80% de chance de 1 a 3 grãos em cada uma.
   const rochas = [{ x: 1, y: 1, z: 6 }, { x: 2, y: 1, z: 6 }, { x: 3, y: 1, z: 6 }];
   for (const r of rochas) t.setBlockType("minecraft:bedrock", r);
+  // Conta na hora em que caem: o fogo da rocha do lado pode queimar o que saiu da primeira.
+  let graos = 0;
+  const ouvirGraos = world.afterEvents.entitySpawn.subscribe(({ entity: e }) => {
+    if (!e.isValid || e.typeId !== "minecraft:item") return;
+    const i = e.getComponent("minecraft:item").itemStack, { x, y, z } = e.location, o = t.worldLocation({ x: 2, y: 2, z: 6 });
+    if (i.typeId === "cl:graos_infinito" && Math.hypot(x - o.x, y - o.y, z - o.z) < 5) graos += i.amount;
+  });
   rochas.forEach((r, k) => t.runAfterDelay([5, 70, 90][k], () => {
     inv.setItem(0, new ItemStack("minecraft:flint_and_steel", 1));
     j.selectedSlotIndex = 0;
@@ -767,8 +774,7 @@ teste("enderio9", 760, (t) => {
   t.runAfterDelay(60, () => (aguaDeVolta = quantos(j, "minecraft:water_bucket")));
   t.runAfterDelay(720, () => {
     const dim = t.getDimension();
-    const graos = dim.getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 2, y: 2, z: 6 }), maxDistance: 4 })
-      .map((e) => e.getComponent("minecraft:item").itemStack).filter((p) => p.typeId === "cl:graos_infinito").reduce((n, p) => n + p.amount, 0);
+    world.afterEvents.entitySpawn.unsubscribe(ouvirGraos);
     const r = {
       almario: noBau(bau(t, { x: 1, y: 1, z: 1 }), "cl:almario"),
       ferroBruto: noBau(bau(t, { x: 3, y: 1, z: 1 }), "minecraft:raw_iron"),
@@ -777,7 +783,7 @@ teste("enderio9", 760, (t) => {
       motor: t.getBlock({ x: 4, y: 2, z: 4 }).permutation.getState("cl:carga"),
       aguaDeVolta,
       trigo: noBau(bau(t, { x: 6, y: 1, z: 6 }), "minecraft:wheat"),
-      graos: graos + quantos(j, "cl:graos_infinito") + noBau(bau(t, { x: 6, y: 1, z: 6 }), "cl:graos_infinito"),
+      graos,
       rochas: rochas.map((r) => t.getBlock(r).typeId + "/" + t.getBlock({ ...r, y: 2 }).typeId).join(" "),
       zumbiSumiu: !zumbi.isValid,
     };
@@ -1324,7 +1330,7 @@ teste("tinkers3_extras", 420, (t) => {
 
 // 1.31.0: Artefatos (Visão Noturna e Força pelos óculos e pela luva; Pantufas de Coelho tiram o dano de queda;
 // Frasco de Antídoto corta o veneno para 5 s; Aquecedor de Picareta funde o minério) e a mochila que guarda na mão.
-teste("artefatos", 260, (t) => {
+teste("artefatos", 400, (t) => {
   const j = robo(t, { x: 2.5, y: 2, z: 2.5 });
   const inv = j.getComponent("minecraft:inventory").container;
   const cmd = (c) => { try { j.runCommand(c); } catch (e) { log(`artefatos: ${c} -> ${e}`); } };
@@ -1355,9 +1361,12 @@ teste("artefatos", 260, (t) => {
     j.selectedSlotIndex = 1;
     j.lookAtBlock({ x: 2, y: 2, z: 5 });
     j.breakBlock({ x: 2, y: 2, z: 5 }, Direction.North);
+    quandoQuebrar(0);
   });
   let drops = [];
-  t.runAfterDelay(170, () => {
+  // O robô às vezes demora mais para quebrar: espera o minério sair (até 9 s).
+  const quandoQuebrar = (n) => (n < 90 && t.getBlock({ x: 2, y: 2, z: 5 }).typeId === "minecraft:iron_ore" ? t.runAfterDelay(2, () => quandoQuebrar(n + 1)) : t.runAfterDelay(15, guardar));
+  const guardar = () => {
     drops = t.getDimension().getEntities({ type: "minecraft:item", location: t.worldLocation({ x: 2.5, y: 2.5, z: 5.5 }), maxDistance: 3 }).map((e) => e.getComponent("item")?.itemStack.typeId);
     // Mochila na mão: guarda o que está fora da barra rápida.
     inv.setItem(2, new ItemStack("cl:mochila", 1));
@@ -1365,8 +1374,9 @@ teste("artefatos", 260, (t) => {
     inv.setItem(20, new ItemStack("minecraft:cobblestone", 30));
     j.selectedSlotIndex = 2;
     cmd("scriptevent cl:teste_mochila_mao");
-  });
-  t.runAfterDelay(180, () => {
+    t.runAfterDelay(10, conferir);
+  };
+  const conferir = () => {
     const pedra = quantos(j, "minecraft:cobblestone");
     const lore = inv.getItem(2)?.getLore() ?? [];
     log(`artefatos: efeitos=${JSON.stringify(efeitos)} veneno=${veneno} vida depois da queda=${vida} drops=${JSON.stringify(drops)} lingote no robô=${quantos(j, "minecraft:iron_ingot")} cru=${quantos(j, "minecraft:raw_iron")} minério=${t.getBlock({ x: 2, y: 2, z: 5 }).typeId} pedra no robô=${pedra} mochila=${JSON.stringify(lore)}`);
@@ -1376,7 +1386,7 @@ teste("artefatos", 260, (t) => {
     t.assert(drops.includes("minecraft:iron_ingot") || quantos(j, "minecraft:iron_ingot") > 0, "o Aquecedor de Picareta não fundiu");
     t.assert(pedra === 0 && lore.join("").includes("2/27"), "a mochila da mão não guardou");
     t.succeed();
-  });
+  };
 });
 
 // 1.32.0: Iron Chests (o baú de ferro vira entidade com páginas, bater guarda com tudo, a melhoria troca o baú normal
@@ -4536,7 +4546,7 @@ const DENTRO = {
   gaveta: { s: [{ t: "minecraft:iron_ingot", n: 100 }] }, pw_comb: 3, pw_agua: 900, th_rf: 1200, th_creosoto: 500, motor: 2, dinamo: 2, eio_xp: 300,
   eio_tanque: { f: "minecraft:water", mb: 3000 }, eio_dreno: { f: "minecraft:water", mb: 3000 }, eio_cuba: { ent: "minecraft:water", mbE: 500, mbS: 0 },
   eio_motor: { alma: "minecraft:pig", mb: 100 }, eio_gerador: { alma: "minecraft:zombie", rf: 50 }, mkq: { t: { oxygen: 1500 }, v: 1, b: 0 },
-  mkla: 5000, mklt: 777, mkb: { q: "water", mb: 1000 }, mkpl: { q: "water", mb: 1000 }, mk10_q: { oxygen: 200 }, ie_oleo: 700, ie_etanol: 700,
+  mkla: 5000, mklt: 777, tanque: 3000, aquecedor: 1600, panela: { itens: [], prog: 0, pronto: { id: "cl:sopa_cebola", n: 2 } }, mkb: { q: "water", mb: 1000 }, mkpl: { q: "water", mb: 1000 }, mk10_q: { oxygen: 200 }, ie_oleo: 700, ie_etanol: 700,
 };
 // Todo bloco que leva o conteúdo no item: tirado por uma máquina (/setblock destroy) ou trocado por um script (setType), cai UM
 // item com o conteúdo e nada fica guardado no lugar; posto de novo, volta igual.
@@ -5239,5 +5249,438 @@ teste("colheita_hc", 600, async (t) => {
   log(`colheita_hc: ${lista.length} plantações, erros: ${erros.join(" | ") || "nenhum"}; meteorito ${JSON.stringify(r)}`);
   t.assert(!erros.length, `${erros.length} plantações com erro: ${erros.slice(0, 3).join(" | ")}`);
   t.assert(`${r.posta}` === "8,0" && r.caida[0] === 8 && r.caida[1] >= 8, `meteorito: posta ${r.posta}, caída ${r.caida}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: fundição do Tinkers ----------
+// Nenhum molde, peça ou osso com líquido nenhum dá um item que não existe; toda peça vira molde; mesa travada por uma versão
+// antiga devolve o metal; o Ligador entrega a liga mesmo com sobra na frente; o que não cabe no Fusor vazio não trava a fila;
+// quebrar solta o que dá para virar item e não deixa nada no lugar.
+teste("fundicao_regras", 900, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 5.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, F = 'M["tinkers/fundicao"]';
+  const por = (id, p) => dim.setBlockType(w(p), id);
+  const tira = (p) => { const q = w(p); dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`); };
+  const tocar = async (p) => { j.selectedSlotIndex = 8; j.lookAtBlock(p); j.interactWithBlock(p, Direction.Up); await t.idle(4); };
+  r.naoExiste = await espiar(`(()=>{const g=M["conteudo/gerado"].DADOS_F15,P=Object.keys(g.pecas),L=[...Object.keys(g.materiais),"ouro","estanho","latao","zinco","aluminio","argila","magma","veneno","sangue_blaze","slime"],I=["cl:molde_lingote","cl:molde_pepita","cl:molde_areia_lingote","minecraft:bone","cl:osso_necrotico",...P.flatMap((p)=>["cl:molde_"+p,"cl:molde_areia_"+p,...(g.pecaMats[p]??[]).map((m)=>"cl:peca_"+p+"_"+m)])],ruim=[];let n=0;for(const i of I)for(const l of L){const x=${F}.fundir(l,i,false);if(x&&x!=="nao_serve"){n++;if(!mc.ItemTypes.get(x[0]))ruim.push(l+"+"+i)}}return [n,ruim.length,ruim.slice(0,3)]})()`);
+  r.semMolde = await espiar(`(()=>{const g=M["conteudo/gerado"].DADOS_F15,l=[];for(const p of Object.keys(g.pecas))for(const m of g.pecaMats[p]??[]){const x=${F}.fundir("ouro","cl:peca_"+p+"_"+m,false);if(x==="nao_serve"||x[0]!=="cl:molde_"+p)l.push(p+"_"+m)}return l.slice(0,5)})()`);
+  // Mesa travada (até a 1.63.3): Cabeça de Pá de Cobalto não existe.
+  const mesa = { x: 3, y: 2, z: 4 };
+  por("cl:mesa_fundicao", mesa);
+  await espiar(porDado(t, "mesa", mesa, { item: "cl:molde_cabeca_pa", pronto: "cl:peca_cabeca_pa_cobalto" }));
+  await t.idle(2);
+  await tocar(mesa);
+  r.travada = [quantos(j, "cl:lingote_cobalto")];
+  await tocar(mesa);
+  r.travada.push(quantos(j, "cl:molde_cabeca_pa"), await espiar(dado(t, "mesa", mesa)));
+  // Ligador com sobra de estanho na frente do bronze.
+  const lig = { x: 5, y: 3, z: 3 }, tor = { x: 5, y: 3, z: 4 }, mesa2 = { x: 5, y: 2, z: 4 };
+  por("cl:ligador", lig);
+  por("cl:torneira", tor);
+  por("cl:mesa_fundicao", mesa2);
+  await espiar(porDado(t, "ligador", lig, { metais: [["estanho", 96], ["bronze", 432]] }));
+  await espiar(porDado(t, "mesa", mesa2, { item: "cl:molde_lingote" }));
+  await tocar(tor);
+  r.liga = [(await espiar(dado(t, "mesa", mesa2)))?.pronto, JSON.stringify((await espiar(dado(t, "ligador", lig)))?.metais)];
+  limpar(t);
+  tira(lig);
+  await t.idle(3);
+  r.ligador = [noChao(t, lig, 4, "cl:lingote_bronze"), noChao(t, lig, 4, "cl:lingote_estanho"), noChao(t, lig, 4, "cl:ligador"), await espiar(dado(t, "ligador", lig))];
+  limpar(t);
+  // Fusor: fila e metal caem; o Bloco de Slime preso sai, e o que vem depois derrete.
+  const fus = { x: 1, y: 3, z: 1 }, fogo = { x: 1, y: 2, z: 1 }, cima = { x: 1, y: 4, z: 1 };
+  por("cl:aquecedor", fogo);
+  por("cl:fusor", fus);
+  por("minecraft:chest", cima);
+  await espiar(porDado(t, "aquecedor", fogo, 1600));
+  await espiar(porDado(t, "fusor", fus, { metais: [], entrada: ["minecraft:slime", "minecraft:honey_bottle"] }));
+  bau(t, cima).addItem(new ItemStack("minecraft:slime", 2));
+  bau(t, cima).addItem(new ItemStack("minecraft:iron_ingot", 1));
+  await t.idle(90);
+  r.fusor = [JSON.stringify((await espiar(dado(t, "fusor", fus)))?.metais), noChao(t, fus, 5, "minecraft:slime"), noChao(t, fus, 5, "minecraft:glass_bottle"), noBau(bau(t, cima), "minecraft:slime"), await espiar(dado(t, "aquecedor", fogo))];
+  por("minecraft:air", cima);
+  await t.idle(1);
+  limpar(t);
+  await espiar(porDado(t, "fusor", fus, { metais: [["ferro", 290], ["obsidiana", 1000]], entrada: ["minecraft:raw_iron", "cl:lingote_cobalto"] }));
+  tira(fus);
+  await t.idle(3);
+  r.quebrou = [["minecraft:iron_ingot", "minecraft:obsidian", "minecraft:raw_iron", "cl:lingote_cobalto", "cl:fusor"].map((i) => noChao(t, fus, 4, i)), await espiar(dado(t, "fusor", fus))];
+  limpar(t);
+  // Controlador com metal: 300 mB de Manyullyn são 2 lingotes.
+  const con = { x: 6, y: 2, z: 1 };
+  por("cl:controlador_fundicao", con);
+  await espiar(porDado(t, "fundicao", con, { ok: false, h: 1, cap: 2592, tanques: [], drenos: [], metais: [["manyullyn", 300], ["argila", 500]] }));
+  tira(con);
+  await t.idle(3);
+  r.controlador = [noChao(t, con, 4, "cl:lingote_manyullyn"), noChao(t, con, 4, "minecraft:clay_ball"), noChao(t, con, 4, "cl:controlador_fundicao"), await espiar(dado(t, "fundicao", con))];
+  log(`fundicao_regras: ${JSON.stringify(r)}`);
+  t.assert(r.naoExiste[0] > 900 && r.naoExiste[1] === 0, `a mesa promete item que não existe: ${r.naoExiste}`);
+  t.assert(!r.semMolde.length, `peça que não vira molde: ${r.semMolde}`);
+  t.assert(`${r.travada}` === "2,1,", `mesa travada: ${r.travada}`);
+  t.assert(r.liga[0] === "cl:lingote_bronze" && r.liga[1] === '[["estanho",96],["bronze",288]]', `o Ligador não entregou o bronze: ${r.liga}`);
+  t.assert(`${r.ligador}` === "2,0,1,", `Ligador quebrado: ${r.ligador}`);
+  t.assert(r.fusor[0] === '[["mel",250],["ferro",144]]' && r.fusor[1] === 1 && r.fusor[2] === 1 && r.fusor[3] === 2 && r.fusor[4] === 1200, `Fusor com slime: ${r.fusor}`);
+  t.assert(`${r.quebrou}` === "2,1,1,1,1,", `Fusor quebrado: ${r.quebrou}`);
+  t.assert(`${r.controlador}` === "2,2,1,", `Controlador quebrado: ${r.controlador}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: ar comprimido (PneumaticCraft) ----------
+// A mão vazia liga e desliga o compressor; tirar um tubo não faz a pressão saltar; trocar o combustível do Líquido não cria nem
+// apaga ar; a Interface só põe o que a pressão faz, devolve tudo com o baú cheio e não some com nada; item parado na câmara dura.
+teste("ar_regras", 1200, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 3.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, A = { x: 7, y: 2, z: 1 };
+  const por = (id, p) => dim.setBlockType(w(p), id);
+  const tira = (p) => { const q = w(p); dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`); };
+  const tocar = async (p, item, face = Direction.Up) => { if (item) inv.setItem(1, item); j.selectedSlotIndex = item ? 1 : 8; j.lookAtBlock(p); j.interactWithBlock(p, face); await t.idle(4); };
+  por("cl:compressor_ar", A);
+  for (const z of [2, 3, 4]) por("cl:tubo_pressao", { x: 7, y: 2, z });
+  await t.idle(45);
+  const comp = () => espiar(dado(t, "comp", A));
+  let d = await comp();
+  r.volume = [d.vol];
+  await espiar(porDado(t, "comp", A, { ...d, ar: 16000 })); // 2 bar
+  await t.idle(25);
+  tira({ x: 7, y: 2, z: 3 });
+  await t.idle(45);
+  d = await comp();
+  r.volume.push(d.vol, +(d.ar / d.vol).toFixed(2));
+  await tocar(A);
+  r.toque = [(await comp()).desligado];
+  await tocar(A);
+  r.toque.push((await comp()).desligado, dim.getEntities({ type: "cl:maquina_tela", location: t.worldLocation(A), maxDistance: 2 }).length);
+  // Líquido: sobra de petróleo (100 s a 0,25) e um balde de biodiesel (a 0,8).
+  const L = { x: 7, y: 2, z: 6 };
+  por("cl:compressor_liquido", L);
+  await espiar(porDado(t, "comp", L, { ar: 0, comb: 100, taxa: 0.25, desligado: true }));
+  await tocar(L, new ItemStack("cl:balde_biodiesel", 1));
+  d = await espiar(dado(t, "comp", L));
+  r.liquido = [d.taxa, Math.round((d.comb * d.taxa * 200) / 1000), quantos(j, "minecraft:bucket")];
+  // Câmara 3×3×3 com a Interface no baú.
+  const V = { x: 2, y: 2, z: 1 }, B = { x: 1, y: 2, z: 3 };
+  caixaOca(t, { x: 0, y: 1, z: 0 }, { x: 2, y: 3, z: 2 }, "cl:parede_camara", { "2,2,1": "cl:valvula_camara", "1,2,2": "cl:interface_camara" });
+  por("minecraft:chest", B);
+  await tocar(V, undefined, Direction.East);
+  const min = await espiar(dado(t, "valv", V)), chave = `${MUNDO},${JSON.stringify(min)}`;
+  const cam = await espiar(`M["util/dados"].lerEm("camara",${chave},null)`);
+  r.camara = cam?.vol;
+  const pressao = (b) => espiar(`M["util/dados"].gravarEm("camara",${chave},${JSON.stringify({ ...cam, ar: b * cam.vol })})`);
+  const dentro = (id) => noChao(t, { x: 1.5, y: 2.5, z: 1.5 }, 1.2, id), c = () => bau(t, B);
+  const encher = (id, n) => { for (let k = 0; k < c().size; k++) c().setItem(k, k < n ? new ItemStack(id, 64) : undefined); };
+  // Sem pressão, nada entra.
+  encher("minecraft:stone", 27);
+  await t.idle(45);
+  r.semPressao = [noBau(c(), "minecraft:stone"), dentro("minecraft:stone")];
+  // Com 1,5 bar e o baú cheio: a soma não muda, e nunca há mais que duas pilhas do ingrediente lá dentro.
+  await pressao(1.5);
+  let mais = 0;
+  for (let k = 0; k < 12; k++) { await t.idle(20); mais = Math.max(mais, dentro("minecraft:stone")); }
+  const soma = () => noBau(c(), "minecraft:stone") + noBau(c(), "cl:pedra_comprimida") + dentro("minecraft:stone") + dentro("cl:pedra_comprimida");
+  r.cheio = [soma(), mais, noBau(c(), "cl:pedra_comprimida") + dentro("cl:pedra_comprimida") >= 20];
+  // Baú cheio de outra coisa e um produto lá dentro: espera, não some.
+  await pressao(0);
+  encher("minecraft:cobblestone", 27);
+  limpar(t, { x: 1.5, y: 2.5, z: 1.5 }, 1.2);
+  t.spawnItem(new ItemStack("cl:transistor", 16), { x: 1.5, y: 2.4, z: 1.5 });
+  await t.idle(65);
+  r.produto = [dentro("cl:transistor")];
+  // Abre um espaço: sai para o baú.
+  c().setItem(0, undefined);
+  await t.idle(25);
+  r.produto.push(dentro("cl:transistor"), noBau(c(), "cl:transistor"));
+  // Item parado: a válvula o põe de novo (o relógio de 5 minutos do jogo recomeça).
+  t.spawnItem(new ItemStack("minecraft:diamond", 3), { x: 1.5, y: 2.4, z: 1.5 });
+  await t.idle(5);
+  const renovar = async () => { await espiar(`M["maquinas/pneumatic"].renovarItens(${MUNDO},M["util/dados"].lerEm("camara",${chave},null))`); await t.idle(2); return caidosEm(t, { x: 1.5, y: 2.5, z: 1.5 }, 1.2).filter(([i]) => i.typeId === "minecraft:diamond").map(([i, e]) => [i.amount, e.id]); };
+  const um = await renovar(), dois = await renovar();
+  r.parado = [um[0]?.[0], dois[0]?.[0], um[0]?.[1] !== dois[0]?.[1], dois.length];
+  log(`ar_regras: ${JSON.stringify(r)}`);
+  t.assert(`${r.volume}` === "8000,6000,2", `tirar o tubo mudou a pressão: ${r.volume}`);
+  t.assert(r.toque[0] === true && !r.toque[1] && r.toque[2] === 0, `o toque de mão vazia não liga e desliga: ${r.toque}`);
+  t.assert(r.liquido[0] === 0.8 && Math.abs(r.liquido[1] - 1005) <= 1 && r.liquido[2] === 1, `combustível trocado: ${r.liquido}`);
+  t.assert(`${r.semPressao}` === "1728,0", `a Interface pôs itens sem pressão: ${r.semPressao}`);
+  t.assert(r.cheio[0] === 1728 && r.cheio[1] <= 128 && r.cheio[2], `baú cheio: ${r.cheio}`);
+  t.assert(`${r.produto}` === "16,0,16", `produto na câmara com o baú cheio: ${r.produto}`);
+  t.assert(`${r.parado}` === "3,3,true,1", `item parado na câmara: ${r.parado}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: cozinha (Farmer's Delight) ----------
+// A panela recusa o que não é ingrediente, devolve o balde quando o prato fica pronto e leva o prato pronto dentro dela; tábua,
+// fogão e os dois cestos soltam o que têm; o cesto junta pilhas; banquete inteiro volta e servido deixa a tigela; ração só para
+// bicho domado; palha só de trigo maduro.
+teste("cozinha_regras", 1800, async (t) => {
+  const j = robo(t, { x: 4.5, y: 2, z: 4.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {}, P = { x: 2, y: 2, z: 3 }; // longe do robô, que cata do chão
+  const por = (id, p) => dim.setBlockType(w(p), id);
+  const tira = (p) => { const q = w(p); dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`); };
+  const tocar = async (p, item) => { if (item) inv.setItem(1, item); j.selectedSlotIndex = item ? 1 : 8; j.lookAtBlock(p); j.interactWithBlock(p, Direction.Up); await t.idle(3); };
+  const conta = (id) => quantos(j, id) + noChao(t, { x: 4, y: 2, z: 4 }, 8, id);
+  por("minecraft:magma", { ...P, y: 1 });
+  por("cl:panela_cozinha", P);
+  const espada = new ItemStack("minecraft:diamond_sword", 1);
+  espada.nameTag = "Minha";
+  await tocar(P, espada);
+  r.espada = [inv.getItem(1)?.nameTag, await espiar(dado(t, "panela", P))];
+  for (const i of ["cl:cebola", "cl:cebola", "minecraft:bread", "minecraft:milk_bucket"]) await tocar(P, new ItemStack(i, 1));
+  r.leite = [(await espiar(dado(t, "panela", P)))?.itens?.length, conta("minecraft:bucket")];
+  await t.idle(230);
+  r.leite.push(JSON.stringify((await espiar(dado(t, "panela", P)))?.pronto), conta("minecraft:bucket"));
+  // Quebrada com prato pronto (e, num mundo antigo, com ingredientes junto).
+  await espiar(porDado(t, "panela", P, { itens: ["cl:tomate"], prog: 40, pronto: { id: "cl:sopa_cebola", n: 3 } }));
+  limpar(t);
+  j.selectedSlotIndex = 8;
+  tira(P);
+  await t.idle(3);
+  const caidas = caidosEm(t, P, 4).filter(([i]) => i.typeId === "cl:panela_cozinha");
+  r.quebrada = [caidas.length, caidas[0] && comCodigo(caidas[0][0]), noChao(t, P, 4, "cl:tomate"), await espiar(dado(t, "panela", P))];
+  if (caidas[0]) {
+    inv.setItem(1, caidas[0][0].clone());
+    limpar(t);
+    j.selectedSlotIndex = 1;
+    j.lookAtBlock({ ...P, y: 1 });
+    j.useItemInSlotOnBlock(1, { ...P, y: 1 }, Direction.Up);
+    await t.idle(4);
+    r.quebrada.push(JSON.stringify(await espiar(dado(t, "panela", P))));
+  }
+  tira(P);
+  limpar(t);
+  // Tábua, Fogão e cestos.
+  const T = { x: 1, y: 2, z: 5 }, F = { x: 1, y: 2, z: 4 }, C = [{ x: 6, y: 2, z: 1 }, { x: 1, y: 2, z: 1 }];
+  por("cl:tabua_cortar", T);
+  por("cl:fogao", F);
+  await tocar(T, new ItemStack("cl:repolho", 1));
+  await espiar(porDado(t, "fogao", F, [{ id: "minecraft:beef", t: 20 }, { id: "minecraft:beef", t: 40 }]));
+  inv.setItem(1, undefined);
+  tira(T);
+  tira(F);
+  await t.idle(3);
+  r.soltou = [noChao(t, T, 4, "cl:repolho"), noChao(t, F, 4, "minecraft:beef"), await espiar(dado(t, "tabua", T)), await espiar(dado(t, "fogao", F))];
+  limpar(t);
+  por("cl:cesto", C[0]);
+  por("cl:cesto_bambu", C[1]);
+  // Um cesto antigo cheio de pilhas de 1 volta a caber.
+  await espiar(porDado(t, "cesto", C[0], Array.from({ length: 27 }, () => ({ t: "minecraft:wheat", n: 1 }))));
+  const jogar = async (p, item) => { t.spawnItem(item, { x: p.x + 0.5, y: p.y + 1.1, z: p.z + 0.5 }); await t.idle(35); };
+  await jogar(C[0], new ItemStack("minecraft:wheat", 40));
+  await jogar(C[1], new ItemStack("minecraft:wheat", 30));
+  await jogar(C[1], new ItemStack("minecraft:wheat", 40));
+  const nomeado = new ItemStack("minecraft:wheat", 2);
+  nomeado.nameTag = "Especial";
+  await jogar(C[1], nomeado);
+  const ns = async (p) => JSON.stringify(((await espiar(dado(t, "cesto", p))) ?? []).map((s) => s.n));
+  r.cestos = [await ns(C[0]), await ns(C[1])];
+  tira(C[0]);
+  tira(C[1]);
+  await t.idle(3);
+  r.cestos.push(noChao(t, C[0], 2.5, "minecraft:wheat"), noChao(t, C[1], 2.5, "minecraft:wheat"), caidosEm(t, C[1], 2.5).filter(([i]) => i.nameTag === "Especial").length);
+  limpar(t);
+  // Banquetes e torta.
+  const Q = { x: 1, y: 2, z: 6 }, chao = () => caidosEm(t, Q, 2.5).map(([i]) => `${i.typeId.split(":")[1]}${i.amount}`).sort().join("+");
+  const quebra = async (id, servidas) => { por(id, Q); if (servidas) await espiar(porDado(t, "porcoes", Q, 4 - servidas)); tira(Q); await t.idle(3); const s = chao(); limpar(t); return s; };
+  r.banquete = [await quebra("cl:frango_assado", 0), await quebra("cl:frango_assado", 1), await quebra("cl:presunto_mel", 2), await quebra("cl:abobora_recheada", 1), await quebra("cl:abobora_recheada", 0), await quebra("cl:torta_maca", 0)];
+  por("cl:frango_assado", Q);
+  await espiar(porDado(t, "porcoes", Q, 1));
+  await tocar(Q, new ItemStack("minecraft:bowl", 1));
+  r.ultima = [t.getBlock(Q).typeId, quantos(j, "cl:prato_frango_assado"), conta("minecraft:bowl"), conta("minecraft:bone_meal"), conta("cl:frango_assado")];
+  limpar(t);
+  for (let s = 1; s < 9; s++) inv.setItem(s, undefined);
+  // Rações.
+  // O robô não consegue tocar num bicho (nenhum evento sai): o teste chama o que o toque chamaria.
+  const racao = async (tipo, item, domar) => {
+    const e = t.spawn(tipo, { x: 5.5, y: 2, z: 5.5 });
+    e.addEffect("slowness", 400, { amplifier: 200, showParticles: false });
+    await t.idle(3);
+    if (domar) e.getComponent("minecraft:tameable")?.tame(j) ?? e.getComponent("minecraft:tamemount")?.tameToPlayer(false, j);
+    await t.idle(3);
+    inv.setItem(1, new ItemStack(item, 1));
+    j.selectedSlotIndex = 1;
+    await espiar(`(()=>{const e=world.getEntity(${JSON.stringify(e.id)}),F=M["maquinas/farmers_novo"];if(F.aceitaRacao("${item}",e))F.darRacao(j,e,"${item}")})()`, j);
+    await t.idle(4);
+    const s = [quantos(j, item), quantos(j, "minecraft:bowl"), e.isValid ? ["speed", "strength", "jump_boost", "regeneration"].map((n) => e.getEffect(n)?.amplifier ?? "-").join("") : "morto"].join(",");
+    if (e.isValid) e.remove();
+    for (const k of [1, 2, 3]) inv.setItem(k, undefined);
+    return s;
+  };
+  r.racao = [await racao("minecraft:wolf", "cl:racao_cachorro", false), await racao("minecraft:wolf", "cl:racao_cachorro", true), await racao("minecraft:horse", "cl:racao_cavalo", true)];
+  // Palha: broto não, trigo maduro sim.
+  const Z = { x: 4, y: 2, z: 2 };
+  por("minecraft:farmland", { ...Z, y: 1 });
+  r.palha = [];
+  for (const g of [0, 7]) {
+    dim.setBlockPermutation(w(Z), BlockPermutation.resolve("minecraft:wheat", { growth: g }));
+    inv.setItem(1, new ItemStack("cl:faca_ferro", 1));
+    j.selectedSlotIndex = 1;
+    await quebrarJa(t, j, Z, Direction.Up);
+    await t.idle(10);
+    r.palha.push(conta("cl:palha"));
+  }
+  log(`cozinha_regras: ${JSON.stringify(r)}`);
+  t.assert(r.espada[0] === "Minha" && r.espada[1] === null, `a panela levou a espada: ${r.espada}`);
+  t.assert(`${r.leite}` === '4,0,{"id":"cl:sopa_cebola","n":1},1', `balde do leite: ${r.leite}`);
+  t.assert(`${r.quebrada.slice(0, 4)}` === "1,true,1,", `panela quebrada: ${r.quebrada}`);
+  t.assert(r.quebrada[4] === '{"itens":[],"prog":0,"pronto":{"id":"cl:sopa_cebola","n":3}}', `o prato não voltou com a panela: ${r.quebrada[4]}`);
+  t.assert(`${r.soltou}` === "1,2,,", `tábua e fogão: ${r.soltou}`);
+  t.assert(`${r.cestos}` === "[64,3],[64,6,2],67,72,1", `cestos: ${r.cestos}`);
+  t.assert(r.banquete.join("|") === "frango_assado1|bone_meal1+bowl1|bone1+bowl1||abobora_recheada1|", `banquetes: ${r.banquete.join("|")}`);
+  t.assert(`${r.ultima}` === "minecraft:air,1,1,1,0", `última porção: ${r.ultima}`);
+  t.assert(r.racao[0].startsWith("1,0,") && r.racao[1] === "0,1,00--" && r.racao[2] === "0,0,1-0-", `rações: ${r.racao.join(" | ")}`);
+  t.assert(`${r.palha}` === "0,1", `palha: ${r.palha}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: Create ----------
+// Rotação alta faz mais (32 chapas em 5 s a 256 RPM); o Ventilador não corta as pepitas em 64; lã colorida fica branca e a branca
+// fica quieta; sem fonte, os eixos param; nada fica guardado no lugar de uma peça tirada.
+teste("create_regras", 900, async (t) => {
+  const j = robo(t, { x: 1.5, y: 2, z: 6.5 });
+  const dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {};
+  const por = (id, p, estado) => (estado ? dim.setBlockPermutation(w(p), BlockPermutation.resolve(id, estado)) : dim.setBlockType(w(p), id));
+  const tira = (p) => { const q = w(p); dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`); };
+  // Moinho com 40 velas: 5 RPM, 2.560 SU; o Controlador leva a 256 RPM (Prensa: 2.048 SU).
+  for (let x = 0; x < 8; x++) for (let z = 0; z < 5; z++) por("cl:vela_moinho", { x, y: 5, z });
+  const M0 = { x: 3, y: 2, z: 1 }, CV = { x: 4, y: 2, z: 1 }, PR = { x: 5, y: 2, z: 1 };
+  por("cl:rolamento_moinho", M0);
+  por("cl:controlador_velocidade", CV);
+  await espiar(porDado(t, "rpm", CV, 256));
+  por("minecraft:chest", { ...PR, y: 1 });
+  por("minecraft:chest", { ...PR, y: 3 });
+  bau(t, { ...PR, y: 3 }).addItem(new ItemStack("minecraft:iron_ingot", 32));
+  por("cl:prensa_mecanica", PR);
+  await t.idle(105);
+  r.prensa = [noBau(bau(t, { ...PR, y: 1 }), "cl:chapa_ferro"), noBau(bau(t, { ...PR, y: 3 }), "minecraft:iron_ingot")];
+  await espiar(porDado(t, "trabalho", PR, 5));
+  tira(PR);
+  tira(CV);
+  await t.idle(3);
+  r.limpo = [await espiar(dado(t, "trabalho", PR)), await espiar(dado(t, "rpm", CV))];
+  limpar(t);
+  // Ventilador (5 RPM, sopra para o leste): água presa na frente e os itens depois do vidro.
+  const V = { x: 3, y: 2, z: 2 }, agua = { x: 4, y: 2, z: 2 }, solto = { x: 6.5, y: 2.1, z: 2.5 };
+  for (const p of [{ x: 4, y: 2, z: 1 }, { x: 4, y: 2, z: 3 }, { x: 5, y: 2, z: 2 }, { x: 4, y: 1, z: 2 }]) por("minecraft:glass", p);
+  por("minecraft:water", agua);
+  t.spawnItem(new ItemStack("cl:triturado_ferro", 64), solto);
+  por("cl:ventilador", V, { "minecraft:cardinal_direction": "east" });
+  for (let k = 0; k < 10 && noChao(t, solto, 3, "cl:triturado_ferro"); k++) await t.idle(20);
+  await t.idle(5);
+  r.pepitas = [noChao(t, solto, 3, "cl:triturado_ferro"), noChao(t, solto, 4, "minecraft:iron_nugget")];
+  limpar(t);
+  t.spawnItem(new ItemStack("minecraft:red_wool", 10), solto);
+  for (let k = 0; k < 10 && noChao(t, solto, 3, "minecraft:red_wool"); k++) await t.idle(20);
+  const branca = () => caidosEm(t, solto, 3).filter(([i]) => i.typeId === "minecraft:white_wool").map(([i, e]) => [i.amount, e.id]);
+  const antes = branca();
+  await t.idle(130);
+  const depois = branca();
+  r.la = [antes[0]?.[0], depois[0]?.[0], !!antes[0] && antes[0][1] === depois[0]?.[1]];
+  limpar(t);
+  // Eixo ligado à fonte; a máquina e depois a fonte saem.
+  const E = { x: 3, y: 2, z: 0 }, gira = () => t.getBlock(E).permutation.getState("cl:girando");
+  por("cl:eixo", E);
+  await t.idle(45);
+  r.eixo = [gira()];
+  tira(V);
+  await t.idle(25);
+  r.eixo.push(gira());
+  tira(M0);
+  await t.idle(5);
+  r.eixo.push(gira());
+  // Manivela: gira 2 s e para.
+  const MA = { x: 2, y: 2, z: 5 }, E2 = { x: 3, y: 2, z: 5 };
+  por("cl:manivela", MA);
+  por("cl:eixo", E2);
+  j.selectedSlotIndex = 8;
+  j.lookAtBlock(MA);
+  j.interactWithBlock(MA, Direction.South);
+  await t.idle(5);
+  r.manivela = [t.getBlock(E2).permutation.getState("cl:girando")];
+  await t.idle(55);
+  r.manivela.push(t.getBlock(E2).permutation.getState("cl:girando"));
+  log(`create_regras: ${JSON.stringify(r)}`);
+  t.assert(`${r.prensa}` === "32,0", `a Prensa a 256 RPM fez ${r.prensa}`);
+  t.assert(`${r.limpo}` === ",", `ficou guardado: ${r.limpo}`);
+  t.assert(`${r.pepitas}` === "0,576", `lavagem de 64 Ferros Triturados: ${r.pepitas}`);
+  t.assert(`${r.la}` === "10,10,true", `lã: ${r.la}`);
+  t.assert(`${r.eixo}` === "true,true,false", `eixo: ${r.eixo}`);
+  t.assert(`${r.manivela}` === "true,false", `manivela: ${r.manivela}`);
+  t.succeed();
+});
+
+// ---------- 1.64.0: MineFactory, cinzel e áreas carregadas ----------
+// Horta madura não gasta energia nem fertilizante; um broto gasta 960 RF e um fertilizante; o Triturador só conta quem morreu.
+// Cinzel com 1 uso muda um bloco e quebra. Sem vaga para a área, o Carregador avisa e fica desligado.
+teste("mfr_regras", 1500, async (t) => {
+  const j = robo(t, { x: 6.5, y: 2, z: 5.5 });
+  const inv = j.getComponent("minecraft:inventory").container, dim = t.getDimension(), w = (p) => t.worldBlockLocation(p), r = {};
+  const por = (id, p, estado) => (estado ? dim.setBlockPermutation(w(p), BlockPermutation.resolve(id, estado)) : dim.setBlockType(w(p), id));
+  const F = { x: 2, y: 2, z: 0 }, bat = { x: 1, y: 2, z: 0 };
+  for (let x = 1; x <= 3; x++) for (let z = 1; z <= 3; z++) {
+    por("minecraft:farmland", { x, y: 1, z });
+    por("minecraft:wheat", { x, y: 2, z }, { growth: 7 });
+  }
+  const hc = (await espiar('M["harvest/gerado"].CULTURAS[0].planta'));
+  por(hc, { x: 2, y: 2, z: 2 }, { "cl:estagio": 2 });
+  bateriasEm(t, bat);
+  por("minecraft:chest", { ...F, y: 3 });
+  bau(t, { ...F, y: 3 }).addItem(new ItemStack("cl:fertilizante", 10));
+  por("cl:fertilizadora", F, { "minecraft:cardinal_direction": "north" });
+  await t.idle(210);
+  const adubo = () => noBau(bau(t, { ...F, y: 3 }), "cl:fertilizante");
+  r.madura = [cargaBat(t, bat), adubo(), await espiar(dado(t, "ce", F)), await espiar(`M["maquinas/mfr"].adubar(${la(t, { x: 2, y: 2, z: 2 })})`)];
+  por("minecraft:wheat", { x: 3, y: 2, z: 3 }, { growth: 0 });
+  for (let k = 0; k < 12 && adubo() === 10; k++) await t.idle(10);
+  r.broto = [cargaBat(t, bat), adubo(), await espiar(dado(t, "ce", F)), t.getBlock({ x: 3, y: 2, z: 3 }).permutation.getState("growth") >= 2];
+  por("minecraft:air", F);
+  // Triturador: 1 endermite (8 de vida) morre; um zumbi com resistência não conta.
+  const TR = { x: 5, y: 2, z: 0 };
+  por("cl:triturador_monstros", TR, { "minecraft:cardinal_direction": "north" });
+  bateriasEm(t, { x: 6, y: 2, z: 0 });
+  const casa = { x: 5.5, y: 2, z: 2.5 };
+  const z = t.spawn("minecraft:zombie", casa), s = t.spawn("minecraft:endermite", casa);
+  for (const e of [z, s]) {
+    e.addTag("cl:do_addon"); // de dia, monstro sem a marca some
+    e.addEffect("slowness", 2000, { amplifier: 200, showParticles: false });
+  }
+  z.addEffect("resistance", 2000, { amplifier: 4, showParticles: false });
+  z.addEffect("fire_resistance", 2000, { showParticles: false });
+  z.getComponent("minecraft:health").setCurrentValue(5);
+  await t.idle(220);
+  r.triturador = [(await espiar(dado(t, "mfr", TR)))?.mortes, s.isValid, z.isValid && z.getComponent("minecraft:health").currentValue];
+  if (z.isValid) z.remove();
+  por("minecraft:air", TR);
+  // Cinzel de diamante no painel 3×3, com 1 uso.
+  for (let x = 4; x <= 6; x++) for (let y = 2; y <= 4; y++) por("minecraft:sandstone", { x, y, z: 7 });
+  const cinzel = new ItemStack("cl:cinzel_diamante", 1), dur = cinzel.getComponent("minecraft:durability");
+  dur.damage = dur.maxDurability - 1;
+  cinzel.setDynamicProperty("cl:modo", "painel");
+  inv.setItem(1, cinzel);
+  j.selectedSlotIndex = 1;
+  const alvo = w({ x: 5, y: 3, z: 7 });
+  j.runCommand(`scriptevent cl:teste_ch cinzelar ${alvo.x} ${alvo.y} ${alvo.z}`);
+  await t.idle(3);
+  let mudou = 0;
+  for (let x = 4; x <= 6; x++) for (let y = 2; y <= 4; y++) if (t.getBlock({ x, y, z: 7 }).typeId !== "minecraft:sandstone") mudou++;
+  r.cinzel = [mudou, inv.getItem(1)?.typeId ?? "nada"];
+  // Áreas carregadas: enche as vagas do mundo (as outras provas podem usar algumas).
+  const C = { x: 6, y: 2, z: 3 }, ligado = () => t.getBlock(C).permutation.getState("cl:ligado"), minhas = [];
+  const q = w(C), area = (n) => dim.runCommand(`tickingarea add ${q.x} ${q.y} ${q.z} ${q.x} ${q.y} ${q.z} ${n}`).successCount;
+  while (minhas.length < 12 && area(`tr_${minhas.length}`)) minhas.push(`tr_${minhas.length}`);
+  por("cl:carregador_chunks", C);
+  const tocar = async () => { j.selectedSlotIndex = 8; j.lookAtBlock(C); j.interactWithBlock(C, Direction.South); await t.idle(3); };
+  await tocar();
+  r.carregador = [ligado()];
+  dim.runCommand(`tickingarea remove ${minhas.pop()}`);
+  await tocar();
+  r.carregador.push(ligado());
+  dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`);
+  await t.idle(3);
+  r.carregador.push(area("tr_livre")); // a vaga voltou
+  for (const n of [...minhas, "tr_livre"]) dim.runCommand(`tickingarea remove ${n}`);
+  log(`mfr_regras: ${JSON.stringify(r)}`);
+  t.assert(`${r.madura}` === "15,10,,false", `horta madura: ${r.madura}`);
+  t.assert(`${r.broto}` === "14,9,76,true", `um broto: ${r.broto}`);
+  t.assert(`${r.triturador}` === "1,false,5", `Triturador: ${r.triturador}`);
+  t.assert(`${r.cinzel}` === "1,nada", `cinzel com 1 uso: ${r.cinzel}`);
+  t.assert(`${r.carregador}` === "false,true,1", `Carregador de Chunks: ${r.carregador}`);
   t.succeed();
 });

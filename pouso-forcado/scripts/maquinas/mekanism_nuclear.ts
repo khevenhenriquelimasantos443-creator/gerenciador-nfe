@@ -2,6 +2,7 @@ import { Block, BlockCustomComponent, EntityDamageCause, GameMode, ItemStack, Pl
 import { ModalFormData } from "@minecraft/server-ui";
 import { DADOS_F69 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
+import { carregarArea, nomeDaArea, soltarArea } from "../util/areas.js";
 import { blocoComoItem, INTOCAVEIS } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
 import { codigoDoItem, guardarNoItem, lerCodigo, levarNoItem } from "../util/item_guarda.js";
@@ -177,23 +178,14 @@ function amplificador(b: Block, coleta: boolean): void {
 }
 
 // ---------- Estabilizador Dimensional ----------
-const area = (b: Vector3) => `mkest_${b.x}_${b.y}_${b.z}`.replace(/-/g, "m");
+const area = (p: Vector3) => nomeDaArea("mkest", p);
 function estabilizador(b: Block): void {
   const ligado = ler<boolean>("mkes", b, false);
   const tem = gastarCE(b, ce(5000 * 100)); // ciclo de 100 tiques
   if (tem && !ligado) {
-    try {
-      b.dimension.runCommand(`tickingarea add circle ${b.x} ${b.y} ${b.z} 0 ${area(b)}`);
-      gravar("mkes", b, true);
-    } catch {
-      // já tem 10 áreas
-    }
+    if (carregarArea(b.dimension, area(b), b.location, 0)) gravar("mkes", b, true); // sem vaga, tenta de novo no próximo ciclo
   } else if (!tem && ligado) {
-    try {
-      b.dimension.runCommand(`tickingarea remove ${area(b)}`);
-    } catch {
-      // não existia
-    }
+    soltarArea(b.dimension, area(b));
     gravar("mkes", b, false);
   }
 }
@@ -298,13 +290,7 @@ export function registrarNuclear(): void {
       block.dimension.spawnItem(item, block.center());
       return;
     }
-    if (id === "cl:estabilizador_dimensional") {
-      try {
-        block.dimension.runCommand(`tickingarea remove ${area(block.location)}`);
-      } catch {
-        // não existia
-      }
-    }
+    if (id === "cl:estabilizador_dimensional") soltarArea(block.dimension, area(block.location));
   });
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (ev.itemStack?.typeId === "cl:barril_residuos_radioativos") pendente.set(ev.player.id, { cod: codigoDoItem(ev.itemStack), tick: system.currentTick });

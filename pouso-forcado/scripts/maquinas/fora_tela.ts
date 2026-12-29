@@ -9,4 +9,6 @@ export const FORA = new Set<string>([
   "cl:ancora_viagem", "cl:esteira", "cl:esteira_animal", "cl:tanque_fluido", "cl:tanque_fluido_pressurizado", "cl:alarme_industrial",
   "cl:manivela", "cl:roda_dagua", "cl:rolamento_moinho", "cl:controlador_velocidade", "cl:mo", "cl:rodas_trituradoras", "cl:prensa_mecanica",
   "cl:misturador_mecanico", "cl:ventilador", "cl:furadeira", "cl:barril_residuos_radioativos",
+  // 1.64.0: a mão vazia liga e desliga (com os espaços na frente, não havia como desligar).
+  "cl:compressor_ar", "cl:compressor_ar_avancado", "cl:compressor_liquido",
 ]);

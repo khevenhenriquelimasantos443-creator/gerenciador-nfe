@@ -30,6 +30,7 @@
         "explosion_resistance": 10
       },
       "minecraft:map_color": "#4a3a30",
+      "minecraft:loot": "loot_tables/cl/vazio.json",
       "cl:tanque_refratario": {},
       "minecraft:movable": {
         "movement_type": "immovable"

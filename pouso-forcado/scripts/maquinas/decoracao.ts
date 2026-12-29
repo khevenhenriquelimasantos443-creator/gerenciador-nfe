@@ -1,6 +1,7 @@
-import { Block, BlockCustomComponent, BlockTypes, Direction, EquipmentSlot, GameMode, ItemStack, Player, RawMessage, system, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, BlockTypes, Direction, EquipmentSlot, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { DADOS_F23, DADOS_F64 } from "../conteudo/gerado.js";
+import { carregarArea, nomeDaArea, soltarArea } from "../util/areas.js";
 import { cabe, entrada, entregar, tirar } from "../util/maquina.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
@@ -10,7 +11,7 @@ import { darAoJogador } from "../util/inventario.js";
 import { ItemSalvo, carregarItem, salvarItem } from "../util/itens.js";
 import { toqueNovo } from "../util/toque.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { quebrado } from "../util/explosao.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
 
 /*
  * Fase 23: Chisel, BiblioCraft e ChickenChunks.
@@ -35,19 +36,21 @@ for (const lista of Object.values(FAMILIAS)) for (const id of lista) FAMILIA_DE.
 const nome = (id: string): RawMessage => ({ translate: new ItemStack(id, 1).localizationKey });
 
 // ---------- Cinzel ----------
-function gastarCinzel(j: Player): void {
-  if (j.getGameMode() === GameMode.Creative) return;
+/** Gasta 1 uso. Devolve se ainda há cinzel na mão. */
+function gastarCinzel(j: Player): boolean {
+  if (j.getGameMode() === GameMode.Creative) return true;
   const inv = j.getComponent("minecraft:inventory")?.container;
   const c = inv?.getItem(j.selectedSlotIndex);
   const dur = c?.getComponent("minecraft:durability");
-  if (!inv || !c || !dur) return;
+  if (!inv || !c || !dur) return false;
   if (dur.damage + 1 >= dur.maxDurability) {
     inv.setItem(j.selectedSlotIndex, undefined);
     j.playSound("random.break");
-    return;
+    return false;
   }
   dur.damage++;
   inv.setItem(j.selectedSlotIndex, c);
+  return true;
 }
 
 // 1.45.0: os cinzéis do Chisel 1.18 e os modos (ChiselMode): o de ferro só um bloco; o de diamante também painel 3×3,
@@ -91,8 +94,8 @@ function cinzelarBloco(j: Player, b: Block, face: Direction = Direction.Up): voi
   const blocos = MODOS[mao?.typeId ?? "cl:cinzel"]?.includes(modo) ? alvos(b, modo, face) : [b];
   for (const v of blocos) {
     v.setType(prox);
-    gastarCinzel(j);
     registrarAcao(j, "cinzelar");
+    if (!gastarCinzel(j)) break; // 1.64.0: quebrou no meio, para (antes o resto saía de graça)
   }
   b.dimension.playSound("dig.stone", b.center(), { pitch: 1.4 });
 }
@@ -237,18 +240,8 @@ export const luminaria: BlockCustomComponent = {
 };
 
 // ---------- ChickenChunks ----------
-const nomeArea = (b: Block) => `cl_cc_${b.x}_${b.y}_${b.z}`.replace(/-/g, "m");
-function ligarCarregador(b: Block, ligar: boolean): boolean {
-  try {
-    if (ligar) {
-      if (b.typeId === "cl:carregador_chunks") b.dimension.runCommand(`tickingarea add circle ${b.x} ${b.y} ${b.z} 1 ${nomeArea(b)} true`);
-      else b.dimension.runCommand(`tickingarea add ${b.x} ${b.y} ${b.z} ${b.x} ${b.y} ${b.z} ${nomeArea(b)} true`);
-    } else b.dimension.runCommand(`tickingarea remove ${nomeArea(b)}`);
-    return true;
-  } catch {
-    return false;
-  }
-}
+const CARREGADORES: Readonly<Record<string, number>> = { "cl:carregador_chunks": 1, "cl:carregador_pontual": 0 }; // raio em chunks
+const nomeArea = (p: Vector3) => nomeDaArea("cl_cc", p);
 
 export const carregador: BlockCustomComponent = {
   onPlayerInteract(e) {
@@ -257,12 +250,12 @@ export const carregador: BlockCustomComponent = {
     const b = e.block;
     const ligado = lerEstado<boolean>(b, "cl:ligado");
     if (!ligado) {
-      if (!ligarCarregador(b, true)) return aviso(j, "cl.cc.limite", 5);
+      if (!carregarArea(b.dimension, nomeArea(b), b.location, CARREGADORES[b.typeId] ?? 0, true)) return aviso(j, "cl.cc.limite", 5);
       definirEstado(b, "cl:ligado", true);
       registrarAcao(j, "carregador");
       return aviso(j, { translate: "cl.cc.ligado", with: { rawtext: [{ translate: b.typeId === "cl:carregador_chunks" ? "cl.cc.area_3x3" : "cl.cc.area_1" }] } }, 5);
     }
-    ligarCarregador(b, false);
+    soltarArea(b.dimension, nomeArea(b));
     definirEstado(b, "cl:ligado", false);
     aviso(j, "cl.cc.desligado");
   },
@@ -315,14 +308,9 @@ export function registrarDecoracao(): void {
       }
       gravarEm("cabide", dim, p, undefined);
     }
-    if (id === "cl:carregador_chunks" || id === "cl:carregador_pontual") {
-      try {
-        dim.runCommand(`tickingarea remove ${`cl_cc_${p.x}_${p.y}_${p.z}`.replace(/-/g, "m")}`);
-      } catch {
-        // já não existia
-      }
-    }
+    if (id in CARREGADORES) soltarArea(dim, nomeArea(p));
   });
+  limparAoQuebrar(["cl:cinzel_automatico"], ["ch_alvo"]);
   registrarDetalhe(Object.keys(LIMITE), (b) => {
     const d = ler<Guarda>("guarda", b, { itens: [] });
     if (!d.itens.length) return undefined;

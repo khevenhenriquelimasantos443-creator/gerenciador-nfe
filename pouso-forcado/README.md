@@ -822,7 +822,7 @@ O Tinkers' Construct 3.12.1 (o mais novo) entrando inteiro, em partes. Nesta: ma
   (arranca cabeças). Peças novas: Cabeça de Enxó e Lâmina Grande. As ferramentas usam as peças do TC3 (a Espada é
   lâmina pequena + 2 cabos, por exemplo).
 - **Cobalto** no Nether (precisa de ferramenta de ferro) e as **ligas do TC3** na Fundição: Ferro-Porco (ferro + sopa de
-  carne de animais derretidos + mel), Hepatizão, Manyullyn, Slime da Rainha e obsidiana (água + lava).
+  carne de animais derretidos + mel), Hepatizão, Manyullyn e Slime da Rainha.
 - **Materiais compostos**: peça na Mesa de Fundição + líquido = outro material (pedra + argila = pedra carbonizada,
   madeira + obsidiana = nahuatl, pedra + estanho = pedra branca...). Bacia com tábua + obsidiana = bloco de Nahuatl.
 - Osso Necrótico dos Esqueletos Wither. Arte do TC3 em tudo (pintada com as paletas do mod).
@@ -993,7 +993,7 @@ Nada muda no jogo; os scripts fazem menos trabalho à toa (medido no servidor de
 
 ## Novidades da 1.12.0 (Farmer's Delight e Quark)
 
-- **Farmer's Delight** (números de FoodValues.java e receitas do código público, arte original): **facas** (sílex, ferro, ouro e diamante), **Tábua de Cortar** (ponha o ingrediente e toque com a faca: repolho em folhas, carne em carne moída, frango em pedaços, porco em bacon, peixe em fatias, abóbora em fatias, massa em macarrão, trigo em palha), **Panela de Cozinha** (em cima de fogo, fogueira, lava, magma ou Fogão; toque com até 6 ingredientes; pratos de tigela se servem com uma tigela; agache de mão vazia para esvaziar), **Fogão** (aquece a panela e assa 6 comidas em cima), **repolho** (plantação nova), caixotes, palha, lona e corda, e ~45 comidas. Os pratos dão **Nutrição** (a fome não baixa) e as sopas e ensopados também **Conforto** (sem lentidão, fraqueza nem fome), com as durações do mod.
+- **Farmer's Delight** (números de FoodValues.java e receitas do código público, arte original): **facas** (sílex, ferro, ouro e diamante), **Tábua de Cortar** (ponha o ingrediente e toque com a faca: repolho em folhas, carne em carne moída, frango em pedaços, porco em bacon, peixe em fatias, abóbora em fatias, massa em macarrão, trigo em palha), **Panela de Cozinha** (em cima de fogo, fogueira, lava, magma ou Fogão; toque com até 6 ingredientes; o balde do leite volta quando o prato fica pronto; pratos de tigela se servem com uma tigela; agache de mão vazia para esvaziar; quebrada, ela leva o prato pronto dentro), **Fogão** (aquece a panela e assa 6 comidas em cima), **repolho** (plantação nova), caixotes, palha, lona e corda, e ~45 comidas. Os pratos dão **Nutrição** (a fome não baixa) e as sopas e ensopados também **Conforto** (sem lentidão, fraqueza nem fome), com as durações do mod.
 - **Quark** (arte original): caixotes e sacos de armazenamento, blocos de carvão vegetal, cana, cacto e gravetos, **jaspe** e **xisto** (com polido, tijolos, entalhado e pilar), vidro emoldurado, placa de ferro, grade, palha trançada, lanterna de papel, lâmpada de pedra; o **Picarango** (arremessa, quebra o bloco que acerta e volta); **colheita com toque** (planta madura colhe e replanta), **portas duplas** e a **corda** (pule dentro para subir; toque uma corda com outra para estender para baixo).
 - Correção: o toque com Regador ou Varinha marcava o toque para os outros scripts.
 - Capítulos **Farmer's Delight** e **Quark** no Diário.
@@ -1219,7 +1219,7 @@ Na época do Crash Landing (1.6.4) o Mekanism tinha dois add-ons, o **Generators
 - **Estante** (16 livros), **Prateleira** (4 pilhas), **Suporte de Ferramentas** (4 ferramentas ou armas), **Expositor** (1 pilha): toque com o item para pôr, com a mão vazia para tirar o último. Quebrar solta tudo. Olhando para eles, a linha de cima mostra o que guardam.
 - **Cabide de Armadura**: toque para trocar a sua armadura inteira pela que está nele.
 - **Lanterna** e **Lâmpada**: toque liga e desliga a luz (nível 15).
-- **Carregador de Chunks** (3x3 chunks) e **Carregador Pontual** (1 chunk): toque liga/desliga. Usa as áreas carregadas do próprio jogo ("tickingarea"), que são no máximo 10 por mundo; quebrar o bloco desliga.
+- **Carregador de Chunks** (3x3 chunks) e **Carregador Pontual** (1 chunk): toque liga/desliga. Usa as áreas carregadas do próprio jogo ("tickingarea"), que são no máximo 10 por mundo (sem vaga, ele avisa e fica desligado); quebrar o bloco desliga.
 - Capítulo novo no Diário: **Decoração (Chisel e BiblioCraft)**, 5 missões.
 
 ## Reator (Fase 22: Big Reactors)
@@ -1250,7 +1250,7 @@ Na época do Crash Landing (1.6.4) o Mekanism tinha dois add-ons, o **Generators
 - **Rede**: o compressor (5.000 mL), os **Tubos de Pressão** (1.000 mL; avançados 4.000 mL) e as câmaras ligadas por uma válvula. A pressão é igual na rede toda: bar = ar ÷ volume.
   - Tubos comuns: perigo acima de 5 bar e o compressor não passa de 7. Só tubos avançados: perigo acima de 20, máximo 25. **No perigo, a cada segundo há 5% de chance de um tubo estourar** (explosão).
 - **Câmara de Pressão**: cubo oco de 3x3x3 a 5x5x5 feito de Paredes, Vidros, Válvulas e Interfaces, vazio por dentro (16.000 mL por bloco interno). Toque na **Válvula** para conferir; ligue um tubo nela.
-  - Jogue os itens dentro (ou use a **Interface**, que puxa de um baú encostado e devolve os produtos para ele).
+  - Jogue os itens dentro (ou use a **Interface**, que puxa de um baú encostado e devolve os produtos para ele; ela só puxa o que a pressão de agora já faz).
 
 | Receita | Pressão |
 |---|---|

@@ -6,6 +6,7 @@ import { registrarAcao } from "../missoes/progresso.js";
 import { temSeda } from "../tinkers/ferramenta.js";
 import { INTOCAVEIS } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { darAoJogador } from "../util/inventario.js";
 import { comum } from "../util/itens.js";
 import { nascerDoAddon } from "../util/nascer.js";
 import { intervalo } from "../util/perfil.js";
@@ -228,8 +229,8 @@ function encherCocho(j: Player, b: Block): void {
   if (!mao) {
     if (!d?.n) return;
     const n = Math.min(64, d.n);
-    j.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(d.id, n));
     gravar("cocho", b, d.n - n > 0 ? { id: d.id, n: d.n - n } : undefined);
+    darAoJogador(j, d.id, n); // 1.64.0: com o inventário cheio, cai aos pés (antes sumia)
     return;
   }
   if (!COMIDA[mao.typeId] || (d && d.n > 0 && d.id !== mao.typeId)) return;

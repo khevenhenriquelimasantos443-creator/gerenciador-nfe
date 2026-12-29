@@ -6,9 +6,9 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { gravar, ler, lerEm, gravarEm } from "../util/dados.js";
 import { avisarErro } from "../util/erros.js";
-import { quebrado } from "../util/explosao.js";
+import { quebrado, semAviso } from "../util/explosao.js";
 import { darAoJogador, gastarDaMao } from "../util/inventario.js";
-import { carregarItem, ItemSalvo, salvarItem } from "../util/itens.js";
+import { carregarItem, comum, ItemSalvo, salvarItem, simples } from "../util/itens.js";
 import { abrirUmMenu } from "../util/menus.js";
 
 /*
@@ -18,6 +18,8 @@ import { abrirUmMenu } from "../util/menus.js";
  * presunto dos porcos (com faca); rações para cachorro e cavalo. Tudo por evento ou pelo tick do próprio bloco.
  */
 const PORCOES = DADOS_F53.porcoes as unknown as Readonly<Record<string, readonly [string, number, boolean]>>;
+// O que fica do banquete servido (as tabelas de saque do mod). Inteiro, ele volta como item; a torta, como o bolo, não volta.
+const SOBRAS = DADOS_F53.sobras as unknown as Readonly<Record<string, readonly string[]>>;
 const SELVAGENS = new Set<string>(DADOS_F53.selvagens as unknown as string[]);
 const FACA = (i?: ItemStack) => !!i?.typeId.startsWith("cl:faca_");
 
@@ -32,15 +34,18 @@ export const porcoesComp: BlockCustomComponent = {
     const mao = j.getComponent("minecraft:inventory")?.container?.getItem(j.selectedSlotIndex);
     if (tigela && mao?.typeId !== "minecraft:bowl")
       return aviso(j, { translate: "cl.fd.porcoes", with: { rawtext: [nomeDe(b.typeId), { text: String(resta) }, { translate: "cl.fd.com_tigela" }] } }, 3);
-    if (tigela && j.getGameMode() !== GameMode.Creative) gastarDaMao(j);
+    if (tigela) gastarDaMao(j);
     // A travessa de rolinhos serve um de cada (fatia de alga, salmão, bacalhau).
     const item = b.typeId === "cl:travessa_rolinhos" ? ["cl:fatia_rolo_alga", "cl:rolinho_salmao", "cl:rolinho_bacalhau"][resta % 3] : porcao;
     darAoJogador(j, item, 1);
     j.playSound("random.eat", { volume: 0.4 });
     registrarAcao(j, PORCOES[b.typeId][2] ? "fd2_banquete" : "fd2_torta");
     if (resta <= 1) {
+      const { dimension: dim } = b, centro = b.center(), sobras = SOBRAS[b.typeId] ?? [];
       gravar("porcoes", b, undefined);
+      semAviso(b);
       b.setType("minecraft:air");
+      for (const s of sobras) dim.spawnItem(new ItemStack(s, 1), centro);
     } else gravar("porcoes", b, resta - 1);
   },
 };
@@ -110,6 +115,25 @@ export const redeComp: BlockCustomComponent = {
 
 // ---------- Cesto ----------
 const CESTO_MAX = 27;
+const CESTOS: ReadonlySet<string> = new Set(["cl:cesto", "cl:cesto_bambu"]);
+/** Soma `n` itens comuns nas pilhas iguais e, se preciso, em pilhas novas (1.64.0: cada item solto ocupava uma pilha inteira). */
+function somar(lista: ItemSalvo[], t: string, n: number): boolean {
+  const max = new ItemStack(t, 1).maxAmount, iguais = lista.filter((p) => p.t === t && p.n < max && simples(p));
+  if (iguais.reduce((s, p) => s + max - p.n, 0) + (CESTO_MAX - lista.length) * max < n) return false;
+  for (const p of iguais) {
+    const q = Math.min(max - p.n, n);
+    p.n += q;
+    n -= q;
+  }
+  for (; n > 0; n -= max) lista.push({ t, n: Math.min(n, max) });
+  return true;
+}
+/** Cestos de antes da 1.64.0, cheios de pilhas de 1: junta as iguais. */
+function juntar(lista: ItemSalvo[]): ItemSalvo[] {
+  const nova: ItemSalvo[] = [];
+  for (const p of lista) if (!simples(p) || !somar(nova, p.t, p.n)) nova.push(p);
+  return nova;
+}
 export const cestoComp: BlockCustomComponent = {
   onTick({ block: b }) {
     let itens;
@@ -119,14 +143,19 @@ export const cestoComp: BlockCustomComponent = {
       return;
     }
     if (!itens.length) return;
-    const lista = lerEm<ItemSalvo[]>("cesto", b.dimension, b.location, []);
-    if (lista.length >= CESTO_MAX) return;
+    let lista = lerEm<ItemSalvo[]>("cesto", b.dimension, b.location, []);
+    if (lista.length >= CESTO_MAX) lista = juntar(lista);
     // 1.64.0: primeiro grava, depois tira do chão; o que não puder ser guardado inteiro fica no chão.
     const levados: Entity[] = [];
     for (const e of itens) {
-      if (lista.length >= CESTO_MAX) break;
       try {
-        const s = salvarItem(e.getComponent("minecraft:item")?.itemStack, b);
+        const i = e.getComponent("minecraft:item")?.itemStack;
+        if (!i) continue;
+        if (comum(i)) {
+          if (somar(lista, i.typeId, i.amount)) levados.push(e);
+          continue;
+        }
+        const s = lista.length < CESTO_MAX ? salvarItem(i, b) : null;
         if (!s) continue;
         lista.push(s);
         levados.push(e);
@@ -150,8 +179,8 @@ async function abrirCesto(j: Player, b: Block): Promise<void> {
   if (r.canceled || r.selection === undefined) return;
   // 1.64.0: com o menu aberto o Cesto continua juntando e outro jogador pode ter tirado: só vale se ainda é o mesmo item.
   const agora = lerEm<ItemSalvo[]>("cesto", b.dimension, b.location, []);
-  const s = agora[r.selection];
-  if (!s || JSON.stringify(s) !== JSON.stringify(lista[r.selection])) return;
+  const s = agora[r.selection], visto = lista[r.selection];
+  if (!s || !visto || (simples(s) && simples(visto) ? s.t !== visto.t : JSON.stringify(s) !== JSON.stringify(visto))) return;
   agora.splice(r.selection, 1);
   gravarEm("cesto", b.dimension, b.location, agora.length ? agora : undefined);
   const it = carregarItem(s, b);
@@ -183,6 +212,20 @@ const COMER: Readonly<Record<string, (j: Player) => void>> = {
   "cl:salada_nether": (j) => Math.random() < 0.3 && j.addEffect("nausea", 240, { amplifier: 0 }),
 };
 
+// Rações: quem come cada uma e os efeitos (DogFoodItem e HorseFeedItem do mod). Só bicho domado.
+const RACOES: Readonly<Record<string, { bichos: readonly string[]; efeitos: readonly (readonly [string, number])[] }>> = {
+  "cl:racao_cachorro": { bichos: ["minecraft:wolf"], efeitos: [["speed", 0], ["strength", 0], ["resistance", 0]] },
+  "cl:racao_cavalo": { bichos: ["minecraft:horse", "minecraft:donkey", "minecraft:mule"], efeitos: [["speed", 1], ["jump_boost", 0]] },
+};
+export const aceitaRacao = (id: string, alvo: Entity): boolean => !!RACOES[id]?.bichos.includes(alvo.typeId) && alvo.hasComponent("minecraft:is_tamed");
+export function darRacao(j: Player, alvo: Entity, id: string): void {
+  alvo.getComponent("minecraft:health")?.resetToMaxValue();
+  for (const [ef, amplifier] of RACOES[id].efeitos) alvo.addEffect(ef, 6000, { amplifier });
+  gastarDaMao(j);
+  if (id === "cl:racao_cachorro" && j.getGameMode() !== GameMode.Creative) darAoJogador(j, "minecraft:bowl"); // a tigela volta
+  aviso(j, { translate: "cl.fd.racao", with: { rawtext: [{ translate: `entity.${alvo.typeId.replace("minecraft:", "")}.name` }] } }, 3);
+}
+
 export function registrarFarmersNovo(): void {
   world.afterEvents.itemCompleteUse.subscribe(({ itemStack, source: j }) => {
     const f = COMER[itemStack.typeId];
@@ -202,19 +245,11 @@ export function registrarFarmersNovo(): void {
   });
   // Rações: cachorro domado e cavalo ganham vida e força (5 min, como no mod).
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-    const id = ev.itemStack?.typeId;
-    if (id !== "cl:racao_cachorro" && id !== "cl:racao_cavalo") return;
-    const alvo = ev.target, j = ev.player;
-    const certo = id === "cl:racao_cachorro" ? alvo.typeId === "minecraft:wolf" : ["minecraft:horse", "minecraft:donkey", "minecraft:mule"].includes(alvo.typeId);
-    if (!certo) return;
+    const id = ev.itemStack?.typeId, { target: alvo, player: j } = ev;
+    if (!id || !aceitaRacao(id, alvo)) return;
     ev.cancel = true;
     system.run(() => {
-      if (!alvo.isValid) return;
-      const h = alvo.getComponent("minecraft:health");
-      if (h) h.resetToMaxValue();
-      for (const ef of id === "cl:racao_cachorro" ? ["speed", "strength", "resistance"] : ["speed", "jump_boost", "regeneration"]) alvo.addEffect(ef, 6000, { amplifier: 0 });
-      if (j.getGameMode() !== GameMode.Creative) gastarDaMao(j);
-      aviso(j, { translate: "cl.fd.racao", with: { rawtext: [{ translate: `entity.${alvo.typeId.replace("minecraft:", "")}.name` }] } }, 3);
+      if (alvo.isValid) darRacao(j, alvo, id);
     });
   });
   // Rede de Segurança: cair nela não machuca.
@@ -236,16 +271,20 @@ export function registrarFarmersNovo(): void {
   });
   // 1.64.0: quebrar o Cesto solta o que ele juntou (antes, sumia tudo). Torta ou banquete quebrado e composto não deixam a
   // conta antiga para o próximo bloco posto no lugar.
-  quebrado(({ block: b, dimension: dim, brokenBlockPermutation }) => {
+  quebrado(({ player, block: b, dimension: dim, brokenBlockPermutation }) => {
     const id = brokenBlockPermutation.type.id;
-    if (id === "cl:cesto") {
+    if (CESTOS.has(id)) {
       const lista = lerEm<ItemSalvo[]>("cesto", dim, b.location, []);
       gravarEm("cesto", dim, b.location, undefined);
       for (const s of lista) {
         const i = carregarItem(s, b);
         if (i) dim.spawnItem(i, b.center());
       }
-    } else if (id in PORCOES) gravarEm("porcoes", dim, b.location, undefined);
-    else if (id === "cl:composto_organico") gravarEm("composto", dim, b.location, undefined);
+    } else if (id in PORCOES) {
+      const total = PORCOES[id][1], inteiro = lerEm<number>("porcoes", dim, b.location, total) >= total;
+      gravarEm("porcoes", dim, b.location, undefined);
+      if (SOBRAS[id] && player.getGameMode() !== GameMode.Creative) for (const s of inteiro ? [id] : SOBRAS[id]) dim.spawnItem(new ItemStack(s, 1), b.center());
+    }
+    if (id === "cl:composto_organico") gravarEm("composto", dim, b.location, undefined);
   });
 }

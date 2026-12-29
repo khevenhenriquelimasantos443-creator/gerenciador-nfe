@@ -92,7 +92,7 @@ export default {
     comida("costeletas_assadas", "Costeletas Assadas", "Roasted Mutton Chops", 14, 0.75, T),
   ],
   blocos: [
-    { id: "panela_cozinha", pt: "Panela de Cozinha", en: "Cooking Pot", tipo: "maquina", luz: "laranja", glifo: "chama", comp: "cl:panela_cozinha", tick: 20, girar: false },
+    { id: "panela_cozinha", pt: "Panela de Cozinha", en: "Cooking Pot", tipo: "maquina", luz: "laranja", glifo: "chama", comp: "cl:panela_cozinha", tick: 20, girar: false, loot: "loot_tables/cl/vazio.json" },
     { id: "tabua_cortar", pt: "Tábua de Cortar", en: "Cutting Board", tipo: "cubo", cor: "#a07c48", padrao: "liso", dureza: 1, girar: false, comp: "cl:tabua_cortar",
       geometria: { ossos: { tabua: [[[-7, 0, -6], [14, 1, 12]]] } }, extra: { "minecraft:collision_box": { origin: [-7, 0, -6], size: [14, 1, 12] }, "minecraft:selection_box": { origin: [-7, 0, -6], size: [14, 2, 12] } } },
     { id: "fogao", pt: "Fogão", en: "Stove", tipo: "maquina", luz: "laranja", glifo: "chama", comp: "cl:fogao", tick: 20, luzEmite: 13 },
@@ -176,7 +176,7 @@ export default {
     "cl.fd.cozinhando": ["Cozinhando %s (%s%%).", "Cooking %s (%s%%)."],
     "cl.fd.sem_fogo": ["Ponha fogo, fogueira, lava, magma ou um Fogão embaixo.", "Put fire, a campfire, lava, magma or a Stove underneath."],
     "cl.fd.sem_receita": ["Nenhuma receita com esses ingredientes (agache e toque para esvaziar).", "No recipe with these ingredients (sneak and tap to empty)."],
-    "cl.fd.pronto": ["Pronto: %s× %s. Toque com o recipiente (tigela ou garrafa) para servir.", "Done: %s× %s. Tap with the container (bowl or bottle) to serve."],
+    "cl.fd.pronto": ["Pronto: %s× %s. Para servir, toque com este item na mão: %s.", "Done: %s× %s. To serve, tap with this item in hand: %s."],
     "cl.fd.pronto_mao": ["Pronto: %s× %s. Toque para pegar.", "Done: %s× %s. Tap to take."],
     "cl.fd.tabua": ["Tábua de Cortar: %s. Toque com uma faca para cortar.", "Cutting Board: %s. Tap with a knife to cut."],
     "cl.fd.tabua_vazia": ["Ponha um ingrediente na tábua e corte com uma faca.", "Put an ingredient on the board and cut it with a knife."],

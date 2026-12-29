@@ -5,6 +5,7 @@ import { THERMAL, TINKERS } from "../config.js";
 import { DADOS_F50 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { darAoJogador } from "../util/inventario.js";
 import { abrirUmMenu } from "../util/menus.js";
 import { ajustarDrops, anotarChao, chaoAnotado } from "../tinkers/tracos.js";
 
@@ -268,7 +269,7 @@ export function registrarArtefatos(): void {
         const fome = j.getComponent("minecraft:player.hunger");
         if (fome && fome.currentValue >= 2) {
           fome.setCurrentValue(fome.currentValue - 2);
-          j.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack("minecraft:ender_pearl", 1));
+          darAoJogador(j, "minecraft:ender_pearl");
         }
       });
   });

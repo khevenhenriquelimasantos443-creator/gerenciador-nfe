@@ -5,6 +5,8 @@ import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { INTOCAVEIS, vizinhos } from "../util/blocos.js";
 import { gravar, ler, registrarDetalhe } from "../util/dados.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
+import { emPilhas } from "../util/inventario.js";
 import { cabe, contar, entrada, entregar, primeiro, tirar } from "../util/maquina.js";
 
 /*
@@ -14,7 +16,8 @@ import { cabe, contar, entrada, entregar, primeiro, tirar } from "../util/maquin
  * Ventilador 2). A rede roda no RPM da fonte mais rápida (ou no do Controlador de Velocidade); se o estresse passar da
  * capacidade, tudo para (sobrecarga). Eixos e engrenagens que giram trocam para a textura do rotor animado.
  * Simplificações: as peças ligam com qualquer vizinha (sem conferir o eixo) e todas giram no mesmo RPM.
- * O trabalho das máquinas anda RPM a cada segundo: a 32 RPM a Prensa faz 1 chapa por segundo e a Mó 1 farinha a cada 2 s.
+ * O trabalho das máquinas anda RPM a cada segundo: a 32 RPM a Prensa faz 1 chapa por segundo e a Mó 1 farinha a cada 2 s
+ * (1.64.0: e a 256 RPM, 8 vezes mais; antes passava de uma operação por segundo só no estresse).
  * Custo: cada máquina, a cada segundo, percorre a rede (até 128 peças); o resultado vale para toda a rede naquele tick.
  */
 const TRANSMISSORES = new Set(["cl:eixo", "cl:engrenagem", "cl:engrenagem_grande", "cl:caixa_engrenagens"]);
@@ -90,6 +93,14 @@ export function rede(origem: Block): Rede {
   }
   return r;
 }
+/** Confere de novo as redes encostadas numa peça que saiu (ou parou): sem máquina nelas, ninguém mais pararia os eixos. */
+function refazerRedes(pecas: Block[]): void {
+  for (const b of pecas) {
+    if (!b.isValid || !CINETICOS.has(b.typeId)) continue;
+    cache.delete(chave(b));
+    rede(b);
+  }
+}
 const estado = (r: Rede): RawMessage =>
   r.sobrecarga ? { translate: "cl.cr.sobrecarga", with: [String(r.estresse), String(r.cap)] }
   : r.rpm > 0 ? { translate: "cl.cr.rede", with: [String(r.rpm), String(r.estresse), String(r.cap)] }
@@ -137,18 +148,19 @@ export const MISTURAS: ReadonlyArray<{ entra: ReadonlyArray<[string, number]>; s
     .map((r) => ({ entra: [...new Set(r.entra)].map((id): [string, number] => [id, r.entra.filter((x) => x === id).length]), sai: [r.sai[0][0], r.sai[0][1]] as [string, number] })),
 ];
 
-/** Máquina do Create: o trabalho anda o RPM da rede a cada segundo; ao passar de `custo`, faz uma operação. */
-function maquinaCreate(custo: number, fazer: (b: Block) => boolean): BlockCustomComponent {
+/** Máquina do Create: o trabalho anda o RPM da rede a cada segundo; a cada `custo`, uma operação (`umaVez`: no máximo uma por segundo). */
+function maquinaCreate(custo: number, fazer: (b: Block) => boolean, umaVez = false): BlockCustomComponent {
   return {
     onTick(e) {
       const b = e.block;
       const r = rede(b);
       if (r.rpm <= 0) return;
       let t = ler<number>("trabalho", b, 0) + r.rpm;
-      if (t < custo) return void gravar("trabalho", b, t);
-      t -= custo;
-      if (!fazer(b)) t = 0;
-      gravar("trabalho", b, Math.min(t, custo));
+      while (t >= custo) {
+        t = umaVez ? 0 : t - custo;
+        if (!fazer(b)) t = 0; // sem o que fazer (ou sem espaço), não acumula
+      }
+      gravar("trabalho", b, t || undefined);
     },
     onPlayerInteract(e) {
       if (e.player) aviso(e.player, estado(rede(e.block)), 4);
@@ -236,7 +248,7 @@ export const ventilador = maquinaCreate(20, (b) => {
       for (const [id, n, c] of s) {
         let q = 0;
         for (let k = 0; k < pilha.amount; k++) if (Math.random() < c) q += n;
-        if (q) b.dimension.spawnItem(new ItemStack(id, Math.min(64, q)), local);
+        for (const p of emPilhas(id, q)) b.dimension.spawnItem(p, local);
       }
     } else {
       const s = COZINHAR[pilha.typeId];
@@ -251,7 +263,7 @@ export const ventilador = maquinaCreate(20, (b) => {
     if (j) for (let k = 0; k < Math.min(feitos, 8); k++) registrarAcao(j, "lavar");
   }
   return true;
-});
+}, true);
 
 // Furadeira: quebra o bloco da frente (soltando o que ele dá), mais rápido quanto maior o RPM.
 export const furadeira = maquinaCreate(64, (b) => {
@@ -265,11 +277,18 @@ export const furadeira = maquinaCreate(64, (b) => {
 // ---------- Fontes e controlador (toque) ----------
 export const manivela: BlockCustomComponent = {
   onPlayerInteract(e) {
-    const j = e.player;
-    girada.set(chave(e.block), system.currentTick);
+    const j = e.player, b = e.block, k = chave(b);
+    girada.set(k, system.currentTick);
+    cache.delete(k); // a rede deste tick foi vista com ela parada
+    // 1.64.0: 2 s depois do último toque ela para, e os eixos com ela (antes seguiam girando na tela até alguém tocar numa peça).
+    system.runTimeout(() => {
+      if (system.currentTick - (girada.get(k) ?? -999) <= 40) return;
+      girada.delete(k);
+      refazerRedes([b]);
+    }, 45);
     if (!j) return;
     j.playSound("random.click", { volume: 0.4, pitch: 0.8 });
-    const r = rede(e.block);
+    const r = rede(b);
     aviso(j, r.sobrecarga ? estado(r) : { translate: "cl.cr.manivela" }, 2);
     if (r.estresse > 0 && !r.sobrecarga) registrarAcao(j, "manivela");
   },
@@ -319,6 +338,14 @@ export function registrarCreate(): void {
     const p = inv?.getItem(s);
     if (inv && p?.typeId === itemStack.typeId) inv.setItem(s, p.amount > 1 ? Object.assign(p, { amount: p.amount - 1 }) : undefined);
   });
+  quebrado(({ block, brokenBlockPermutation }) => {
+    if (!CINETICOS.has(brokenBlockPermutation.type.id)) return;
+    cache.delete(chave(block));
+    girada.delete(chave(block));
+    system.run(() => refazerRedes(vizinhos(block)));
+  });
+  limparAoQuebrar(Object.keys(IMPACTO), ["trabalho"]);
+  limparAoQuebrar([CONTROLADOR], ["rpm"]);
   registrarDetalhe([...Object.keys(IMPACTO), ...FONTES, CONTROLADOR], (b) => {
     const r = rede(b);
     return { text: r.sobrecarga ? `§c${r.estresse}/${r.cap} SU` : `§7${r.rpm} RPM, ${r.estresse}/${r.cap} SU` };

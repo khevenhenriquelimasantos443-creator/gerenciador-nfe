@@ -1,6 +1,7 @@
-import { Block, BlockPermutation, GameMode, ItemStack, Player, RawMessage, system, world } from "@minecraft/server";
+import { Block, BlockPermutation, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
+import { carregarArea, nomeDaArea, soltarArea } from "../util/areas.js";
 import { gravar, gravarEm, ler, lerEm } from "../util/dados.js";
 import { gastarCE } from "../util/maquina.js";
 import { feito } from "./thermal.js";
@@ -76,30 +77,20 @@ export function textoMelhorias(b: Block): RawMessage | undefined {
   return { rawtext: partes.flatMap((k, i) => [{ text: i ? ", " : "" }, { translate: `item.${ITEM_DE[k]}.name` }, { text: (MELHORIAS[ITEM_DE[k]][1] > 1 ? ` ${u[k]}` : "") }]) };
 }
 
-function areaAncora(b: { x: number; y: number; z: number }) {
-  return `mkanc_${b.x}_${b.y}_${b.z}`.replace(/-/g, "m");
-}
+const areaAncora = (p: Vector3) => nomeDaArea("mkanc", p);
 // Raio da Âncora, em chunks: o da máquina; o Minerador Digital precisa de todo o raio de mineração (como no mod).
 const raioDaAncora = new Map<string, (b: Block) => number>();
 export const definirRaioAncora = (id: string, raio: (b: Block) => number): void => void raioDaAncora.set(id, raio);
-function ligarAncora(b: Block): void {
+/** Devolve se o mundo ainda tinha vaga para a área. */
+function ligarAncora(b: Block): boolean {
   const raio = Math.max(0, Math.min(4, raioDaAncora.get(b.typeId)?.(b) ?? 0));
-  b.dimension.runCommand(`tickingarea add circle ${b.x} ${b.y} ${b.z} ${raio} ${areaAncora(b)}`);
+  return carregarArea(b.dimension, areaAncora(b), b.location, raio);
 }
 /** A área mudou de tamanho: refaz a Âncora desta máquina (se tiver). */
 export function refazerAncora(b: Block): void {
-  if (!melhorias(b).ancora) return;
-  try {
-    b.dimension.runCommand(`tickingarea remove ${areaAncora(b)}`);
-  } catch {
-    // não existia
-  }
-  try {
-    ligarAncora(b);
-  } catch {
-    const j = b.dimension.getPlayers({ location: b.center(), maxDistance: 16, closest: 1 })[0];
-    if (j) aviso(j, "cl.mku.ancora_cheia", 4);
-  }
+  if (!melhorias(b).ancora || ligarAncora(b)) return;
+  const j = b.dimension.getPlayers({ location: b.center(), maxDistance: 16, closest: 1 })[0];
+  if (j) aviso(j, "cl.mku.ancora_cheia", 4);
 }
 function instalar(j: Player, b: Block, id: string): boolean {
   const [k, max] = MELHORIAS[id];
@@ -112,13 +103,9 @@ function instalar(j: Player, b: Block, id: string): boolean {
     aviso(j, { translate: "cl.mku.cheia", with: { rawtext: [{ translate: `item.${id}.name` }] } }, 3);
     return false;
   }
-  if (k === "ancora") {
-    try {
-      ligarAncora(b);
-    } catch {
-      aviso(j, "cl.mku.ancora_cheia", 4);
-      return false;
-    }
+  if (k === "ancora" && !ligarAncora(b)) {
+    aviso(j, "cl.mku.ancora_cheia", 4);
+    return false;
   }
   u[k] = (u[k] ?? 0) + 1;
   gravar("mk_upg", b, u);
@@ -208,13 +195,7 @@ export function registrarMelhorias(): void {
     gravarEm("mk_upg", block.dimension, block.location, undefined);
     gravarEm("mk_cred", block.dimension, block.location, undefined);
     for (const [k, n] of Object.entries(u) as [keyof Upg, number][]) if (n > 0) block.dimension.spawnItem(new ItemStack(ITEM_DE[k], n), block.center());
-    if (u.ancora) {
-      try {
-        block.dimension.runCommand(`tickingarea remove ${areaAncora(block)}`);
-      } catch {
-        /* já não existia */
-      }
-    }
+    if (u.ancora) soltarArea(block.dimension, areaAncora(block.location));
   });
   // Teste no servidor: scriptevent cl:teste_mku <instalar <item>|subir <instalador>|ver> <x y z>.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: j }) => {

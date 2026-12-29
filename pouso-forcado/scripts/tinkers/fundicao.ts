@@ -1,15 +1,16 @@
-import { Block, BlockCustomComponent, Dimension, GameMode, ItemStack, Player, RawMessage, Vector3, system, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, Dimension, GameMode, ItemStack, ItemTypes, Player, RawMessage, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { FUNDICAO } from "../config.js";
 import { DADOS_F15, DADOS_F45, DADOS_F46 } from "../conteudo/gerado.js";
-import { Receita, registrarNoCatalogo } from "../catalogo/catalogo.js";
+import { Receita, nomeDe as nomeItem, registrarNoCatalogo } from "../catalogo/catalogo.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { definirEstado, lerEstado } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
-import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { darAoJogador, emPilhas, gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { levarNoItem, resumoDe } from "../util/item_guarda.js";
 import { abrirUmMenu } from "../util/menus.js";
-import { quebrado } from "../util/explosao.js";
+import { limparAoQuebrar, quebrado } from "../util/explosao.js";
 
 /*
  * Fundição do Tinkers' Construct (Fase 16). Multibloco validado só ao tocar no controlador:
@@ -22,6 +23,8 @@ import { quebrado } from "../util/explosao.js";
  * Saída: Torneira encostada num Dreno, em cima de uma Mesa (molde de lingote, pepita ou peça) ou Bacia (bloco).
  * Molde: ponha uma peça, lingote ou pepita na mesa e derrame 288 mB de ouro.
  * Quebrar qualquer bloco refratário desmonta as fundições em volta (até tocar no controlador de novo).
+ * 1.64.0: quebrar o Controlador, o Fusor ou o Ligador solta em itens o que dá para virar item (o resto do líquido se perde,
+ * como no mod); o Tanque e o Aquecedor levam a lava e o fogo no item.
  * Custo: 1 busca de itens no interior por segundo por fundição pronta.
  */
 type Loja = { metais: [string, number][] };
@@ -53,6 +56,16 @@ const D45 = DADOS_F45 as unknown as {
 };
 // Lingotes e blocos dos metais novos (o resto vem de FUNDICAO.lingote/bloco).
 const NOVOS = new Set(["cobalto", "ferro_porco", "hepatizon", "manyullyn", "slime_rainha", "aco_slime", "slime_brasa", "slime_cavaleiro"]);
+const PECA_MATS = DADOS_F15.pecaMats as unknown as Readonly<Record<string, readonly string[]>>;
+/** Nem toda peça existe em todo material (Cabeça de Pá, Guarda Larga e Travessa só em 12). */
+const existePeca = (peca: string, material: string) => (PECA_MATS[peca] ?? []).includes(material);
+/** O que não vira lingote: o item de volta e quantos mB ele vale. */
+const SOLIDO: Readonly<Record<string, readonly [string, number]>> = {
+  ametista: ["minecraft:amethyst_shard", 144], detrito: ["minecraft:netherite_scrap", 144], quartzo: ["minecraft:quartz", 100], magma: ["minecraft:magma_cream", 250],
+  obsidiana: ["minecraft:obsidian", 1000], argila: ["minecraft:clay_ball", 250], pedra_refrataria: ["cl:tijolo_refratario", 250], pedra_chamuscada: ["cl:tijolo_chamuscado", 250],
+  slime: ["minecraft:slime_ball", 250], slime_ceu: ["cl:bola_slime_ceu", 250], slime_ender: ["cl:bola_slime_ender", 250], icor: ["cl:bola_slime_icor", 250],
+  sangue_blaze: ["cl:bola_slime_sangue", 50],
+};
 const lingoteDe = (m: string) => FUNDICAO.lingote[m] ?? (NOVOS.has(m) || ["osmio", "aluminio", "zinco", "latao"].includes(m) ? `cl:lingote_${m}` : undefined);
 const blocoDe = (m: string) => FUNDICAO.bloco[m] ?? (NOVOS.has(m) ? `cl:bloco_${m}` : undefined);
 const PECA_IDS = Object.keys(DADOS_F15.pecas).sort((a, b) => b.length - a.length);
@@ -64,7 +77,6 @@ function pecaDe(id: string): [string, string] | undefined {
   return p ? [p, resto.slice(p.length + 1)] : undefined;
 }
 const nomeMetal = (m: string): RawMessage => ({ translate: `cl.fun.metal.${m}` });
-const nomeItem = (id: string): RawMessage => ({ translate: `item.${id}.name` });
 const indice = () => (JSON.parse((world.getDynamicProperty("cl:fundicoes") as string | undefined) ?? "[]") as string[]);
 
 function valorDe(id: string): readonly [string, number] | undefined {
@@ -187,12 +199,25 @@ export function ligas(f: Loja): void {
   }
 }
 
+// 1.64.0: sem lava ou cheia, a fundição parava sem dizer nada, e o jogo apagava em 5 minutos o que ficou no chão dela.
+const avisadas = new Map<string, number>();
+function avisarParada(c: Block, texto: string): void {
+  const k = `${c.dimension.id}:${c.x},${c.y},${c.z}`;
+  if (system.currentTick - (avisadas.get(k) ?? -200) < 200) return;
+  const quem = c.dimension.getPlayers({ location: c.center(), maxDistance: 16, closest: 1 })[0];
+  if (!quem) return;
+  if (avisadas.size > 64) avisadas.clear();
+  avisadas.set(k, system.currentTick);
+  aviso(quem, texto, 4);
+}
+
 function tick(c: Block): void {
   const f = lerF(c);
   if (!f.ok) return;
   const [dx, dz] = DIRS[lerEstado<string>(c, "minecraft:cardinal_direction")] ?? [0, -1];
   const canto = { x: c.x + dx * 2 - 1, y: c.y, z: c.z + dz * 2 - 1 };
-  let derreteu = 0, mudou = false;
+  const frente = { x: c.x + 0.5 - dx, y: c.y + 0.5, z: c.z + 0.5 - dz };
+  let derreteu = 0, mudou = false, parou: string | undefined;
   // 1.26.0 (TC3 entity_melting): animais de fazenda no interior tomam dano e viram sopa de carne.
   for (const e of c.dimension.getEntities({ location: canto, volume: { x: 3, y: f.h, z: 3 }, excludeTypes: ["minecraft:item", "minecraft:player"] })) {
     const liq = D45.bichos[e.typeId];
@@ -224,6 +249,7 @@ function tick(c: Block): void {
         if (!it || !v || total(f) + v[1] > f.cap || !gastarLava(c.dimension, f, FUNDICAO.lavaPorItem)) continue;
         somar(f, v[0], v[1]);
         if (fantastica(c)) subproduto(f, it.typeId, v);
+        devolverVazio(c.dimension, it.typeId, 1, frente);
         if (it.amount > 1) {
           it.amount--;
           inv.setItem(k, it);
@@ -255,8 +281,15 @@ function tick(c: Block): void {
     const v = valorDe(pilha.typeId);
     if (!v) continue;
     let n = 0;
-    while (n < pilha.amount && derreteu < FUNDICAO.derretePorSegundo && total(f) + v[1] <= f.cap) {
-      if (!gastarLava(c.dimension, f, FUNDICAO.lavaPorItem)) break;
+    while (n < pilha.amount && derreteu < FUNDICAO.derretePorSegundo) {
+      if (total(f) + v[1] > f.cap) {
+        parou = "cl.fun.cheia";
+        break;
+      }
+      if (!gastarLava(c.dimension, f, FUNDICAO.lavaPorItem)) {
+        parou = "cl.fun.sem_lava";
+        break;
+      }
       somar(f, v[0], v[1]);
       if (fantastica(c)) subproduto(f, pilha.typeId, v);
       n++;
@@ -264,9 +297,11 @@ function tick(c: Block): void {
     }
     if (n > 0) {
       consumirEntidade(e, pilha, n);
+      devolverVazio(c.dimension, pilha.typeId, n, frente);
       mudou = true;
     }
   }
+  if (parou) avisarParada(c, parou);
   if (!mudou) return;
   if (!fantastica(c)) ligas(f); // a Fundição Fantástica não faz liga (TC3)
   gravar(T, c, f);
@@ -291,6 +326,11 @@ function consumirEntidade(e: { location: Vector3; dimension: Dimension; remove()
     p.amount = resto;
     dim.spawnItem(p, onde);
   }
+}
+
+/** A garrafa do mel volta (sai pela frente do controlador, fora da fundição). */
+function devolverVazio(dim: Dimension, id: string, n: number, onde: Vector3): void {
+  if (id === "minecraft:honey_bottle") for (const p of emPilhas("minecraft:glass_bottle", n)) dim.spawnItem(p, onde);
 }
 
 async function menuControlador(j: Player, c: Block): Promise<void> {
@@ -373,11 +413,24 @@ export const tanqueComp: BlockCustomComponent = {
 const serveNaMesa = (id: string): boolean =>
   id.startsWith("cl:molde_") || pecaDe(id) !== undefined || /_ingot$|^cl:lingote_|_nugget$/.test(id) || id === "minecraft:sand" || id === "minecraft:red_sand" || D45.mesa.some((x) => x.item === id);
 
+/**
+ * O que a mesa entrega. Até a 1.63.3 ela aceitava molde e metal de peça que não existe (Cabeça de Pá de Cobalto): o metal ia
+ * embora e a mesa travava. Nas que ficaram assim, o metal volta em lingotes (ou a peça que foi mergulhada).
+ */
+function entrega(id: string): ItemStack[] {
+  if (ItemTypes.get(id)) return [new ItemStack(id, 1)];
+  const [peca, material] = pecaDe(id) ?? ["", ""];
+  const l = PECAS[peca] && lingoteDe(material);
+  if (l) return [new ItemStack(l, PECAS[peca].custo)];
+  const de = D45.compostos.find((x) => x.vira === material && existePeca(peca, x.de))?.de;
+  return de ? [new ItemStack(`cl:peca_${peca}_${de}`, 1)] : [];
+}
+
 function tocarMesa(j: Player, b: Block, bacia: boolean): void {
   const tipo = bacia ? "bacia" : "mesa";
   const m = ler<Mesa>(tipo, b, {});
   if (m.pronto) {
-    darAoJogador(j, m.pronto);
+    for (const i of entrega(m.pronto)) darAoJogador(j, i);
     gravar(tipo, b, m.item ? { item: m.item } : undefined);
     j.playSound("random.pop");
     return;
@@ -426,7 +479,7 @@ export const mesaComp: BlockCustomComponent = { onPlayerInteract: (e) => e.playe
 export const baciaComp: BlockCustomComponent = { onPlayerInteract: (e) => e.player && tocarMesa(e.player, e.block, true) };
 
 /** O que sai de `metal` sobre o que está na mesa (ou na bacia): [resultado, mB, consome o item?]. */
-function fundir(metal: string, item: string | undefined, bacia: boolean): [string, number, boolean] | undefined | "nao_serve" {
+export function fundir(metal: string, item: string | undefined, bacia: boolean): [string, number, boolean] | undefined | "nao_serve" {
   if (bacia) {
     // Bacia com tábua + obsidiana = Nahuatl (TC3); vazia = bloco do metal.
     const b = D45.bacia.find((x) => x.liquido === metal && item?.endsWith(`_${x.base}`));
@@ -437,7 +490,7 @@ function fundir(metal: string, item: string | undefined, bacia: boolean): [strin
   // Material composto (TC3): a peça mergulhada no líquido vira a peça do outro material.
   const pm = pecaDe(item);
   const comp = pm && D45.compostos.find((x) => x.de === pm[1] && x.liquido === metal);
-  if (pm && comp && PECAS[pm[0]]) return [`cl:peca_${pm[0]}_${comp.vira}`, comp.mb * PECAS[pm[0]].custo, true];
+  if (pm && comp && PECAS[pm[0]] && existePeca(pm[0], comp.vira)) return [`cl:peca_${pm[0]}_${comp.vira}`, comp.mb * PECAS[pm[0]].custo, true];
   // 1.64.0: osso mergulhado (TC3): osso + veneno, osso necrótico + sangue de blaze.
   const osso = D45.mesa.find((x) => x.item === item && x.liquido === metal);
   if (osso) return [osso.vira, osso.mb, true];
@@ -446,23 +499,24 @@ function fundir(metal: string, item: string | undefined, bacia: boolean): [strin
   if (item === "cl:molde_areia_lingote") return lingoteDe(metal) ? [lingoteDe(metal)!, 144, true] : "nao_serve";
   if (item.startsWith("cl:molde_areia_")) {
     const peca = item.slice("cl:molde_areia_".length);
-    return PECAS[peca] && METAIS_FERRAMENTA.has(metal) ? [`cl:peca_${peca}_${metal}`, PECAS[peca].custo * 144, true] : "nao_serve";
+    return PECAS[peca] && METAIS_FERRAMENTA.has(metal) && existePeca(peca, metal) ? [`cl:peca_${peca}_${metal}`, PECAS[peca].custo * 144, true] : "nao_serve";
   }
   if (item === "cl:molde_pepita") return FUNDICAO.pepita[metal] ? [FUNDICAO.pepita[metal], 16, false] : "nao_serve";
   if (item.startsWith("cl:molde_")) {
     const peca = item.slice("cl:molde_".length);
-    return PECAS[peca] && METAIS_FERRAMENTA.has(metal) ? [`cl:peca_${peca}_${metal}`, PECAS[peca].custo * 144, false] : "nao_serve";
+    return PECAS[peca] && METAIS_FERRAMENTA.has(metal) && existePeca(peca, metal) ? [`cl:peca_${peca}_${metal}`, PECAS[peca].custo * 144, false] : "nao_serve";
   }
   // Fazer molde: ouro derramado sobre peça, lingote ou pepita.
   if (metal !== "ouro") return "nao_serve";
-  const peca = /^cl:peca_(.+)_[a-z]+$/.exec(item)?.[1];
+  const peca = pm?.[0];
   const molde = peca && PECAS[peca] ? `cl:molde_${peca}` : /_ingot$|^cl:lingote_/.test(item) ? "cl:molde_lingote" : /_nugget$/.test(item) ? "cl:molde_pepita" : undefined;
   return molde ? [molde, FUNDICAO.ouroParaMolde, true] : "nao_serve";
 }
 
 // 1.29.0: de onde a torneira tira (dreno de uma fundição, ou Fusor/Ligador encostado) e onde cai (mesa ou bacia
 // embaixo, ou pelo Canal até a primeira mesa/bacia livre, como os canais do TC3).
-type Fonte = { loja: Loja; salvar: (l: Loja) => void };
+// `livre`: Fusor e Ligador não têm menu para escolher o que sai; vale o primeiro líquido que serve para o que está na mesa.
+type Fonte = { loja: Loja; livre?: boolean; salvar: (l: Loja) => void };
 function fonteDa(t: Block): Fonte | undefined {
   for (const b of [t.north(), t.south(), t.east(), t.west()]) {
     if (!b) continue;
@@ -477,7 +531,7 @@ function fonteDa(t: Block): Fonte | undefined {
     if (b.typeId === "cl:fusor" || b.typeId === "cl:ligador") {
       const k = b.typeId === "cl:fusor" ? "fusor" : "ligador";
       const l = ler<Loja>(k, b, { metais: [] });
-      return { loja: l, salvar: (x) => gravar(k, b, { ...ler<object>(k, b, {}), metais: x.metais }) };
+      return { loja: l, livre: true, salvar: (x) => gravar(k, b, { ...ler<object>(k, b, {}), metais: x.metais }) };
     }
   }
   return undefined;
@@ -512,7 +566,8 @@ export const torneiraComp: BlockCustomComponent = {
     const fonte = fonteDa(t);
     if (!fonte) return aviso(j, "cl.fun.torneira_sem", 5);
     if (fonte.loja.metais.length === 0) return aviso(j, "cl.fun.vazia", 5);
-    const [metal, tem] = fonte.loja.metais[0]; // sai o que está mais embaixo (o primeiro que derreteu)
+    // Da fundição sai o que está mais embaixo (o primeiro que derreteu, ou o que o menu pôs embaixo).
+    const saem = fonte.livre ? fonte.loja.metais : fonte.loja.metais.slice(0, 1);
     let ultimo: string | RawMessage = "cl.fun.mesa_vazia";
     for (const alvo of alvos) {
       const bacia = BACIAS.has(alvo.typeId);
@@ -522,17 +577,15 @@ export const torneiraComp: BlockCustomComponent = {
         ultimo = { translate: "cl.fun.pronto", with: { rawtext: [nomeItem(m.pronto)] } };
         continue;
       }
-      const r = fundir(metal, m.item, bacia);
-      if (r === undefined) continue;
-      if (r === "nao_serve") {
-        ultimo = "cl.fun.nao_serve";
+      const opcoes = saem.map(([liquido, tem]) => ({ liquido, tem, r: fundir(liquido, m.item, bacia) }));
+      if (opcoes[0].r === undefined) continue; // mesa sem molde
+      const servem = opcoes.flatMap(({ liquido, tem, r }) => (r && r !== "nao_serve" ? [{ liquido, tem, r }] : []));
+      const vai = servem.find(({ tem, r }) => tem >= r[1]);
+      if (!vai) {
+        ultimo = servem.length ? { translate: "cl.fun.pouco_metal", with: [String(servem[0].r[1])] } : "cl.fun.nao_serve";
         continue;
       }
-      const [sai, mb, consome] = r;
-      if (tem < mb) {
-        ultimo = { translate: "cl.fun.pouco_metal", with: [String(mb)] };
-        continue;
-      }
+      const metal = vai.liquido, [sai, mb, consome] = vai.r;
       tirar(fonte.loja, metal, mb);
       fonte.salvar(fonte.loja);
       gravar(tipo, alvo, { item: consome ? undefined : m.item, pronto: sai });
@@ -557,6 +610,13 @@ const COMBUSTIVEL: Readonly<Record<string, number>> = {
 };
 const CAP_FUSOR = 1296, CAP_LIGADOR = 2592, CUSTO_FUSOR = 200;
 type Fusor = Loja & { entrada: string[] };
+/** O que o item rende no Fusor (minério sem dobrar): [líquido, mB]. */
+function noFusor(id: string): readonly [string, number] | undefined {
+  const v = valorDe(id);
+  return v && [v[0], /raw_|_ore$|bruto|minerio/.test(id) ? Math.round(v[1] / 2) : v[1]];
+}
+/** 1.64.0: o que não cabe nem no Fusor vazio (Bloco de Slime) não entra: ele travava a fila para sempre. */
+const cabeNoFusor = (id: string) => (noFusor(id)?.[1] ?? Infinity) <= CAP_FUSOR;
 export const aquecedorComp: BlockCustomComponent = {
   onPlayerInteract({ block, player: j }) {
     if (!j) return;
@@ -584,7 +644,7 @@ export const fusorComp: BlockCustomComponent = {
     }
     for (let k = 0; bau && k < bau.size && f.entrada.length < 3; k++) {
       const it = bau.getItem(k);
-      if (!it || !valorDe(it.typeId)) continue;
+      if (!it || !cabeNoFusor(it.typeId)) continue;
       f.entrada.push(it.typeId);
       if (it.amount > 1) {
         it.amount--;
@@ -592,20 +652,22 @@ export const fusorComp: BlockCustomComponent = {
       } else bau.setItem(k, undefined);
       mudou = true;
     }
+    // O Bloco de Slime que já estava preso na fila (mundos de antes da 1.64.0) sai por cima.
+    while (f.entrada.length && !cabeNoFusor(f.entrada[0])) {
+      const id = f.entrada.shift()!;
+      if (ItemTypes.get(id)) block.dimension.spawnItem(new ItemStack(id, 1), { x: block.x + 0.5, y: block.y + 1.2, z: block.z + 0.5 });
+      mudou = true;
+    }
     const aq = block.below();
     const fogo = aq?.typeId === "cl:aquecedor" ? ler<number>("aquecedor", aq, 0) : 0;
     if (f.entrada.length && fogo >= CUSTO_FUSOR) {
-      const id = f.entrada[0];
-      const v = valorDe(id);
-      const mb = v ? (/raw_|_ore$|bruto|minerio/.test(id) ? Math.round(v[1] / 2) : v[1]) : 0;
-      if (v && total(f) + mb <= CAP_FUSOR) {
+      const id = f.entrada[0], [liquido, mb] = noFusor(id)!;
+      if (total(f) + mb <= CAP_FUSOR) {
         f.entrada.shift();
-        somar(f, v[0], mb);
+        somar(f, liquido, mb);
+        devolverVazio(block.dimension, id, 1, { x: block.x + 0.5, y: block.y + 1.2, z: block.z + 0.5 });
         gravar("aquecedor", aq!, fogo - CUSTO_FUSOR);
         block.dimension.playSound("bucket.fill_lava", block.center(), { volume: 0.3 });
-        mudou = true;
-      } else if (!v) {
-        f.entrada.shift();
         mudou = true;
       }
     }
@@ -615,7 +677,7 @@ export const fusorComp: BlockCustomComponent = {
     if (!j) return;
     const f = ler<Fusor>("fusor", block, { metais: [], entrada: [] });
     const mao = itemNaMao(j);
-    if (mao && valorDe(mao.typeId) && f.entrada.length < 3) {
+    if (mao && cabeNoFusor(mao.typeId) && f.entrada.length < 3) {
       gastarDaMao(j);
       f.entrada.push(mao.typeId);
       gravar("fusor", block, f);
@@ -654,7 +716,22 @@ function descrever(l: Loja): RawMessage[] {
   return l.metais.flatMap(([m, v], i) => [{ text: i ? ", " : "" }, nomeMetal(m), { text: ` ${v} mB` }]);
 }
 
+/** Quebrou o que guarda líquido: o que dá para virar item cai no lugar. */
+function soltarLiquidos(dim: Dimension, onde: Vector3, l: Loja | undefined): void {
+  for (const [m, mb] of l?.metais ?? []) {
+    const lingote = lingoteDe(m), s = lingote ? ([lingote, 144] as const) : SOLIDO[m];
+    if (s) for (const p of emPilhas(s[0], Math.floor(mb / s[1]))) dim.spawnItem(p, onde);
+  }
+}
+
 export function registrarFundicao(): void {
+  // 1.64.0: o Tanque leva a lava no item, como no mod; o Aquecedor, o fogo que ainda tem.
+  levarNoItem(TANQUES, ["tanque"], resumoDe("tanque", "mB"), {
+    posto: (b, c) => definirEstado(b, "cl:nivel", Math.ceil(((c.tanque as number | undefined) ?? 0) / 1000)),
+  });
+  levarNoItem(["cl:aquecedor"], ["aquecedor"], resumoDe("aquecedor", "s", 1 / 20));
+  limparAoQuebrar(["cl:fusor"], ["fusor"]);
+  limparAoQuebrar(["cl:ligador"], ["ligador"]);
   // 1.26.0 (TC3, loot_modifiers/wither_bone): os ossos do Esqueleto Wither viram Osso Necrótico.
   world.afterEvents.entityDie.subscribe(
     ({ deadEntity }) => {
@@ -681,21 +758,27 @@ export function registrarFundicao(): void {
     if (MESAS.has(id) || BACIAS.has(id)) {
       const tipo = MESAS.has(id) ? "mesa" : "bacia";
       const m = lerEm<Mesa>(tipo, dim, p, {});
-      for (const it of [m.item, m.pronto]) if (it) dim.spawnItem(new ItemStack(it, 1), block.center());
       gravarEm(tipo, dim, p, undefined);
+      for (const it of [m.item, m.pronto]) if (it) for (const i of entrega(it)) dim.spawnItem(i, block.center());
+    }
+    if (id === "cl:fusor" || id === "cl:ligador") {
+      const f = lerEm<Partial<Fusor> | undefined>(id === "cl:fusor" ? "fusor" : "ligador", dim, p, undefined);
+      for (const it of f?.entrada ?? []) if (ItemTypes.get(it)) dim.spawnItem(new ItemStack(it, 1), block.center());
+      soltarLiquidos(dim, block.center(), f as Loja | undefined);
     }
     if (!PAREDE.has(id) && !PAREDE_CHAMUSCADA.has(id) && id !== "cl:tijolos_refratarios") return;
-    if (TANQUES.has(id)) gravarEm("tanque", dim, p, undefined);
     if (DRENOS.has(id)) gravarEm("dreno", dim, p, undefined);
-    // Desmonta as fundições perto (o metal fica guardado no controlador).
+    const controlador = id === "cl:controlador_fundicao" || id === "cl:controlador_fundicao_fantastica";
+    if (controlador) {
+      soltarLiquidos(dim, block.center(), lerEm<Fundicao | undefined>(T, dim, p, undefined));
+      gravarEm(T, dim, p, undefined);
+    }
+    // Desmonta as fundições perto (o metal fica guardado no controlador, se não foi ele que quebrou).
     const vivas: string[] = [];
     for (const k of indice()) {
       const [d, xyz] = [k.slice(0, k.lastIndexOf(":")), k.slice(k.lastIndexOf(":") + 1)];
       const [x, y, z] = xyz.split(",").map(Number);
-      if ((id === "cl:controlador_fundicao" || id === "cl:controlador_fundicao_fantastica") && d === dim.id && x === p.x && y === p.y && z === p.z) {
-        gravarEm(T, dim, p, undefined);
-        continue;
-      }
+      if (controlador && d === dim.id && x === p.x && y === p.y && z === p.z) continue;
       vivas.push(k);
       if (d === dim.id && Math.abs(x - p.x) <= 4 && Math.abs(z - p.z) <= 4 && p.y >= y - 1 && p.y <= y + FUNDICAO.maxCamadas) {
         const f = lerEm<Fundicao | undefined>(T, dim, { x, y, z }, undefined);
@@ -714,12 +797,9 @@ export function registrarFundicao(): void {
       { maquina, maquinaId: "cl:controlador_fundicao", entradas: [{ item: "cl:ferro_quebrado", qtd: 2 }], saidas: [{ item: "minecraft:iron_ingot", qtd: 1 }], nota: { translate: "cl.fun.cat_dobra" } },
     ];
     // 1.26.0: as ligas do Tinkers 3, com um item de cada líquido (metal: lingotes; o resto, o item que derrete nele).
-    const ITEM: Readonly<Record<string, [string, number]>> = {
+    const ITEM: Readonly<Record<string, readonly [string, number]>> = {
+      ...SOLIDO, mel: ["minecraft:honey_bottle", 250], sopa_carne: ["minecraft:beef", 50], agua: ["minecraft:water_bucket", 1000], lava: ["minecraft:lava_bucket", 1000],
       ferro: ["minecraft:iron_ingot", 144], cobre: ["minecraft:copper_ingot", 144], ouro: ["minecraft:gold_ingot", 144], cobalto: ["cl:lingote_cobalto", 144],
-      detrito: ["minecraft:netherite_scrap", 144], quartzo: ["minecraft:quartz", 100], magma: ["minecraft:magma_cream", 250], mel: ["minecraft:honey_bottle", 250],
-      obsidiana: ["minecraft:obsidian", 1000], pedra_refrataria: ["cl:tijolo_refratario", 250], pedra_chamuscada: ["cl:tijolo_chamuscado", 250],
-      sopa_carne: ["minecraft:beef", 50], agua: ["minecraft:water_bucket", 1000], lava: ["minecraft:lava_bucket", 1000],
-      slime_ceu: ["cl:bola_slime_ceu", 250], slime_ender: ["cl:bola_slime_ender", 250], icor: ["cl:bola_slime_icor", 250],
     };
     for (const l of D45.ligas) {
       const ent = Object.entries(l.entra);
@@ -727,18 +807,17 @@ export function registrarFundicao(): void {
       r.push({ maquina, maquinaId: "cl:controlador_fundicao", entradas: ent.map(([k, n]) => ({ item: ITEM[k][0], qtd: Math.max(1, Math.round(n / ITEM[k][1])) })), saidas: [{ item: lingoteDe(l.sai[0])!, qtd: Math.round(l.sai[1] / 144) }], nota: { translate: l.entra.sopa_carne ? "cl.fun.cat_liga_sopa" : "cl.fun.cat_liga" } });
     }
     const mesa = { translate: "tile.cl:mesa_fundicao.name" };
-    const pecaMats = DADOS_F15.pecaMats as unknown as Readonly<Record<string, readonly string[]>>;
     for (const p of Object.keys(PECAS)) {
-      const base = (pecaMats[p] ?? []).includes("silex") ? "silex" : pecaMats[p]?.[0];
+      const base = existePeca(p, "silex") ? "silex" : PECA_MATS[p]?.[0];
       if (base) r.push({ maquina: mesa, maquinaId: "cl:mesa_fundicao", entradas: [{ item: `cl:peca_${p}_${base}`, qtd: 1 }, { item: "minecraft:gold_ingot", qtd: 2 }], saidas: [{ item: `cl:molde_${p}`, qtd: 1 }], nota: { translate: "cl.fun.cat_molde" } });
       for (const m of METAIS_FERRAMENTA) {
         const l = lingoteDe(m);
-        if (l && (pecaMats[p] ?? []).includes(m))
+        if (l && existePeca(p, m))
           r.push({ maquina: mesa, maquinaId: "cl:mesa_fundicao", entradas: [{ item: `cl:molde_${p}`, qtd: 1 }, { item: l, qtd: PECAS[p].custo }], saidas: [{ item: `cl:peca_${p}_${m}`, qtd: 1 }], nota: { translate: "cl.fun.cat_peca" } });
       }
       // 1.26.0: materiais compostos (peça + líquido).
       for (const c of D45.compostos)
-        if ((pecaMats[p] ?? []).includes(c.de) && (pecaMats[p] ?? []).includes(c.vira))
+        if (existePeca(p, c.de) && existePeca(p, c.vira))
           r.push({ maquina: mesa, maquinaId: "cl:mesa_fundicao", entradas: [{ item: `cl:peca_${p}_${c.de}`, qtd: 1 }], saidas: [{ item: `cl:peca_${p}_${c.vira}`, qtd: 1 }], nota: { translate: "cl.fun.cat_composto_n", with: { rawtext: [{ text: String(c.mb * PECAS[p].custo) }, { translate: `cl.fun.metal.${c.liquido}` }] } } });
     }
     for (const x of D45.mesa)
@@ -753,7 +832,7 @@ export function registrarFundicao(): void {
   registrarDetalhe("cl:fusor", (b) => ({ rawtext: descrever(ler<Loja>("fusor", b, { metais: [] })) }));
   registrarDetalhe("cl:ligador", (b) => ({ rawtext: descrever(ler<Loja>("ligador", b, { metais: [] })) }));
   registrarDetalhe("cl:aquecedor", (b) => ({ translate: "cl.fun.aquecedor", with: [String(Math.round(ler<number>("aquecedor", b, 0) / 20))] }));
-  registrarDetalhe("cl:tanque_refratario", (b) => ({ translate: "cl.fun.tanque", with: [String(ler<number>("tanque", b, 0)), String(FUNDICAO.tanqueMax)] }));
+  registrarDetalhe([...TANQUES], (b) => ({ translate: "cl.fun.tanque", with: [String(ler<number>("tanque", b, 0)), String(FUNDICAO.tanqueMax)] }));
   registrarDetalhe(["cl:mesa_fundicao", "cl:bacia_fundicao", "cl:mesa_fundicao_chamuscada", "cl:bacia_fundicao_chamuscada"], (b) => {
     const m = ler<Mesa>(MESAS.has(b.typeId) ? "mesa" : "bacia", b, {});
     if (m.pronto) return { translate: "cl.fun.pronto", with: { rawtext: [nomeItem(m.pronto)] } };

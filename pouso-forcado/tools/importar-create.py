@@ -40,6 +40,9 @@ TAGS = {
 }
 
 
+CORES = ["orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
+
+
 def um(x):
     if isinstance(x, list):
         alts = [a for a in (um(i) for i in x) if a]
@@ -83,7 +86,9 @@ for tipo in ("milling", "crushing", "pressing", "mixing", "splashing", "haunting
         if not sai or sai[0][2] < 1:
             pulou.append(f"{tipo}/{nome}")
             continue
-        lista.append({"entra": ings, "sai": sai, "calor": j.get("heat_requirement")})
+        # Lavar lã: a etiqueta vale por todas as cores (a branca, que viraria ela mesma, fica fora).
+        for entra in [[f"minecraft:{c}_wool"] for c in CORES] if tipo == "splashing" and nome == "wool" else [ings]:
+            lista.append({"entra": entra, "sai": sai, "calor": j.get("heat_requirement")})
     proc[tipo] = lista
 
 receitas = []

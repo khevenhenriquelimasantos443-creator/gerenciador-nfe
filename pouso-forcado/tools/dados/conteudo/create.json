@@ -1911,7 +1911,189 @@
    },
    {
     "entra": [
-     "minecraft:white_wool"
+     "minecraft:orange_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:magenta_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:light_blue_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:yellow_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:lime_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:pink_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:gray_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:light_gray_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:cyan_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:purple_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:blue_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:brown_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:green_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:red_wool"
+    ],
+    "sai": [
+     [
+      "minecraft:white_wool",
+      1,
+      1
+     ]
+    ],
+    "calor": null
+   },
+   {
+    "entra": [
+     "minecraft:black_wool"
     ],
     "sai": [
      [

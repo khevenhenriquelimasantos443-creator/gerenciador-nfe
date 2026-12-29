@@ -2,15 +2,18 @@ import { Block, BlockCustomComponent, GameMode, ItemStack, Player, system, world
 import { DADOS_F33, DADOS_F53 } from "../conteudo/gerado.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
-import { gravar, ler, registrarDetalhe } from "../util/dados.js";
-import { darAoJogador, gastarDaMao } from "../util/inventario.js";
+import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
+import { quebrado } from "../util/explosao.js";
+import { darAoJogador, gastarDaMao, soltarEmCima } from "../util/inventario.js";
+import { levarNoItem } from "../util/item_guarda.js";
 import { intervalo } from "../util/perfil.js";
 
 /*
  * Farmer's Delight (1.12.0):
  * - Panela de Cozinha: em cima de fogo, fogueira, lava, magma ou Fogão. Tocar com um ingrediente o põe dentro (até 6);
  *   com os ingredientes certos ela cozinha (100 a 200 ticks, como no mod) e o prato fica esperando: tocar com uma tigela
- *   serve (os pratos de tigela pedem a tigela, como no mod). Agachado e de mão vazia, esvazia.
+ *   serve (os pratos de tigela pedem a tigela, como no mod). Agachado e de mão vazia, esvazia. O balde do leite e a tigela
+ *   do molho voltam quando o prato fica pronto; quebrada, solta os ingredientes e leva o prato pronto dentro dela.
  * - Tábua de Cortar: põe um ingrediente tocando com ele; tocar com uma faca corta (gasta 1 de durabilidade).
  * - Fogão: esquenta a panela e assa até 6 comidas cruas em cima (600 ticks, como a fogueira).
  * - Efeitos: Nutrição (a fome não baixa: 1 ponto de saturação a cada 30 s) e Conforto (tira lentidão, fraqueza e fome).
@@ -46,6 +49,11 @@ const ehFaca = (id?: string) => !!id?.startsWith("cl:faca_");
 // ---------- Panela ----------
 type Panela = { itens: string[]; prog: number; pronto?: { id: string; n: number } };
 const lerPanela = (b: Block) => ler<Panela>("panela", b, { itens: [], prog: 0 });
+const gravarPanela = (b: Block, p: Panela) => gravar("panela", b, p.itens.length || p.pronto ? p : undefined);
+// 1.64.0: só entra o que está em alguma receita. A panela guarda o ID de cada um: uma ferramenta ou uma mochila que entrasse por
+// engano voltava nova e vazia.
+const INGREDIENTES = new Set(RECEITAS.flatMap((r) => r.ingr.flat()));
+const RESTO: Readonly<Record<string, string>> = { "minecraft:milk_bucket": "minecraft:bucket", "cl:molho_tomate": "minecraft:bowl" };
 function receitaDe(itens: string[]): Receita | undefined {
   return RECEITAS.find((r) => {
     if (r.ingr.length !== itens.length) return false;
@@ -71,13 +79,15 @@ export const panela: BlockCustomComponent = {
     b.dimension.spawnParticle("minecraft:basic_smoke_particle", { x: b.x + 0.5, y: b.y + 1.1, z: b.z + 0.5 });
     if (p.prog >= r.tempo) {
       p.pronto = { id: r.sai, n: (p.pronto?.n ?? 0) + (r.n ?? 1) };
+      const restos = p.itens.map((i) => RESTO[i]).filter((i) => i);
       p.itens = [];
       p.prog = 0;
+      gravarPanela(b, p);
+      for (const i of restos) soltarEmCima(b.dimension, b.location, i, 1);
       b.dimension.playSound("bubble.pop", b.center());
       const j = b.dimension.getPlayers({ location: b.center(), maxDistance: 12, closest: 1 })[0];
       if (j) registrarAcao(j, "cozinhar");
-    }
-    gravar("panela", b, p);
+    } else gravarPanela(b, p);
   },
   onPlayerInteract(e) {
     const j = e.player;
@@ -87,19 +97,18 @@ export const panela: BlockCustomComponent = {
     const item = mao(j);
     if (p.pronto) {
       const rec = RECIPIENTE.get(p.pronto.id);
-      const precisa = !!rec;
-      if (rec && item?.typeId !== rec) return aviso(j, { translate: "cl.fd.pronto", with: { rawtext: [{ text: String(p.pronto.n) }, nome(p.pronto.id)] } }, 3);
-      if (precisa && j.getGameMode() !== GameMode.Creative) gastarDaMao(j);
+      if (rec && item?.typeId !== rec) return aviso(j, { translate: "cl.fd.pronto", with: { rawtext: [{ text: String(p.pronto.n) }, nome(p.pronto.id), nome(rec)] } }, 4);
+      if (rec) gastarDaMao(j);
       darAoJogador(j, p.pronto.id, 1);
       p.pronto.n--;
       if (p.pronto.n <= 0) p.pronto = undefined;
-      gravar("panela", b, p);
+      gravarPanela(b, p);
       return;
     }
-    if (!item) {
-      if (j.isSneaking && p.itens.length) {
+    if (!item || !INGREDIENTES.has(item.typeId)) {
+      if (!item && j.isSneaking && p.itens.length) {
+        gravarPanela(b, { itens: [], prog: 0 });
         for (const i of p.itens) darAoJogador(j, i, 1);
-        gravar("panela", b, { itens: [], prog: 0 });
         return;
       }
       const r = receitaDe(p.itens);
@@ -107,14 +116,11 @@ export const panela: BlockCustomComponent = {
         : { translate: "cl.fd.cozinhando", with: { rawtext: [nome(r.sai), { text: String(Math.floor((p.prog / r.tempo) * 100)) }] } };
       return aviso(j, { translate: "cl.fd.panela", with: { rawtext: [{ text: String(p.itens.length) }, estado] } }, 4);
     }
-    if (p.itens.length >= 6 || ehFaca(item.typeId)) return;
+    if (p.itens.length >= 6) return;
     p.itens.push(item.typeId);
     p.prog = 0;
-    if (j.getGameMode() !== GameMode.Creative) {
-      gastarDaMao(j);
-      if (item.typeId.endsWith("_bucket")) darAoJogador(j, "minecraft:bucket", 1);
-    }
-    gravar("panela", b, p);
+    gastarDaMao(j);
+    gravarPanela(b, p);
     j.playSound("bucket.fill_water", { volume: 0.4, pitch: 1.4 });
   },
 };
@@ -172,7 +178,7 @@ export const fogao: BlockCustomComponent = {
     for (const a of l) a.t += 20;
     const prontos = l.filter((a) => a.t >= 600);
     for (const a of prontos) b.dimension.spawnItem(new ItemStack(ASSAR[a.id] ?? a.id, 1), { x: b.x + 0.5, y: b.y + 1.2, z: b.z + 0.5 });
-    gravar("fogao", b, l.filter((a) => a.t < 600));
+    gravar("fogao", b, l.length > prontos.length ? l.filter((a) => a.t < 600) : undefined);
     b.dimension.spawnParticle("minecraft:basic_smoke_particle", { x: b.x + 0.5, y: b.y + 1.1, z: b.z + 0.5 });
   },
   onPlayerInteract(e) {
@@ -219,8 +225,29 @@ export function registrarFarmers(): void {
   world.afterEvents.playerBreakBlock.subscribe(({ player, brokenBlockPermutation, block, itemStackBeforeBreak }) => {
     if (!ehFaca(itemStackBeforeBreak?.typeId) || player.getGameMode() === GameMode.Creative) return;
     const t = brokenBlockPermutation.type.id;
-    const chance = t === "minecraft:wheat" ? 1 : t === "minecraft:short_grass" || t === "minecraft:tall_grass" || t === "minecraft:fern" ? 0.2 : 0;
+    // Trigo só maduro, como no mod (1.64.0: o broto também dava, e a semente voltava: palha sem fim).
+    const chance = t === "minecraft:wheat" ? (brokenBlockPermutation.getState("growth") === 7 ? 1 : 0) : t === "minecraft:short_grass" || t === "minecraft:tall_grass" || t === "minecraft:fern" ? 0.2 : 0;
     if (Math.random() < chance) block.dimension.spawnItem(new ItemStack("cl:palha", 1), block.center());
+  });
+  // 1.64.0: quebrar a panela, a tábua ou o fogão solta o que está neles (antes sumia, e o próximo bloco posto no lugar nascia
+  // com aquilo). O prato pronto vai dentro da panela, como no mod.
+  levarNoItem(["cl:panela_cozinha"], ["panela"], (c) => {
+    const pronto = (c.panela as Panela | undefined)?.pronto;
+    return pronto && { rawtext: [{ text: `§7${pronto.n}× ` }, nome(pronto.id)] };
+  }, {
+    antes: (c, dim, onde) => {
+      const p = c.panela as Panela | undefined;
+      for (const i of p?.itens.splice(0) ?? []) dim.spawnItem(new ItemStack(i, 1), { x: onde.x + 0.5, y: onde.y + 0.5, z: onde.z + 0.5 });
+      if (p) p.prog = 0;
+    },
+  });
+  quebrado(({ block: b, dimension: dim, brokenBlockPermutation }) => {
+    const id = brokenBlockPermutation.type.id;
+    if (id !== "cl:tabua_cortar" && id !== "cl:fogao") return;
+    const em = lerEm<string | undefined>("tabua", dim, b.location, undefined);
+    const itens = [...lerEm<Assando[]>("fogao", dim, b.location, []).map((a) => a.id), ...(em ? [em] : [])];
+    for (const t of ["tabua", "fogao"]) gravarEm(t, dim, b.location, undefined);
+    for (const i of itens) dim.spawnItem(new ItemStack(i, 1), b.center());
   });
   registrarDetalhe("cl:panela_cozinha", (b) => {
     const p = lerPanela(b);

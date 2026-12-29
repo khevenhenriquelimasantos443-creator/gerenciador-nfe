@@ -1,11 +1,11 @@
-import { Block, BlockCustomComponent, Dimension, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
+import { Block, BlockCustomComponent, Dimension, Entity, GameMode, ItemStack, Player, RawMessage, system, Vector3, world } from "@minecraft/server";
 import { PNEUMATIC } from "../config.js";
 import { registrarNoCatalogo } from "../catalogo/catalogo.js";
 import { aviso } from "../jogador/hud.js";
 import { registrarAcao } from "../missoes/progresso.js";
 import { vizinhos } from "../util/blocos.js";
 import { gravar, gravarEm, ler, lerEm, registrarDetalhe } from "../util/dados.js";
-import { gastarDaMao, itemNaMao } from "../util/inventario.js";
+import { darAoJogador, gastarDaMao, itemNaMao } from "../util/inventario.js";
 import { toqueNovo } from "../util/toque.js";
 import { entrada, inv, primeiro, tirar } from "../util/maquina.js";
 import { quebrado } from "../util/explosao.js";
@@ -18,11 +18,13 @@ import { quebrado } from "../util/explosao.js";
  *   Toque com a mão vazia: liga/desliga.
  * - Câmara de Pressão: cubo oco de 3x3x3 a 5x5x5 (paredes, vidros, válvulas, interfaces), conferido ao
  *   tocar na válvula. A cada segundo, os itens jogados dentro viram o que a receita manda se a pressão der.
- * - Interface: puxa de um baú encostado para dentro da câmara e devolve os produtos para ele.
+ * - Interface: puxa de um baú encostado para dentro da câmara e devolve os produtos para ele. Só põe o que a pressão de
+ *   agora já transforma, e pouco de cada vez (1.64.0: antes despejava o baú inteiro no chão da câmara).
  * - Manômetro: toque num bloco de ar comprimido para ver a pressão.
  * Custo: uma busca pela rede de tubos (até PNEUMATIC.maxBlocosRede) por compressor por segundo.
  */
-type Compressor = { ar: number; comb: number; desligado?: boolean; taxa?: number };
+// `vol`: o volume da rede no último ciclo (1.64.0).
+type Compressor = { ar: number; comb: number; desligado?: boolean; taxa?: number; vol?: number };
 type Camara = { min: Vector3; max: Vector3; vol: number; ar: number; principal: Vector3 };
 const TUBOS = new Set(["cl:tubo_pressao", "cl:tubo_pressao_avancado"]);
 const CAMARA = new Set(["cl:parede_camara", "cl:vidro_camara", "cl:valvula_camara", "cl:interface_camara"]);
@@ -41,11 +43,12 @@ const camaraDe = (b: Block) => camaraEm(b.dimension, ler<Vector3 | undefined>("v
 const bar = (ar: number, vol: number) => (vol > 0 ? ar / vol : 0);
 const fmt = (n: number) => n.toFixed(2);
 
-/** A rede de tubos a partir do compressor: quantos tubos de cada tipo e as válvulas encostadas. */
-function rede(c: Block): { comuns: Block[]; avancados: Block[]; camaras: Vector3[] } {
+/** A rede de tubos a partir do compressor: quantos tubos de cada tipo e as válvulas encostadas. `inteira`: nada descarregado. */
+function rede(c: Block): { comuns: Block[]; avancados: Block[]; camaras: Vector3[]; inteira: boolean } {
   const comuns: Block[] = [], avancados: Block[] = [], camaras = new Map<string, Vector3>();
   const vistos = new Set([k3(c.location)]);
   const fila = vizinhos(c);
+  let inteira = fila.length === 6;
   while (fila.length && comuns.length + avancados.length < PNEUMATIC.maxBlocosRede) {
     const b = fila.shift()!;
     if (vistos.has(k3(b.location))) continue;
@@ -57,9 +60,11 @@ function rede(c: Block): { comuns: Block[]; avancados: Block[]; camaras: Vector3
     }
     if (!TUBOS.has(b.typeId)) continue;
     (b.typeId === "cl:tubo_pressao" ? comuns : avancados).push(b);
-    fila.push(...vizinhos(b));
+    const perto = vizinhos(b);
+    if (perto.length < 6) inteira = false;
+    fila.push(...perto);
   }
-  return { comuns, avancados, camaras: [...camaras.values()] };
+  return { comuns, avancados, camaras: [...camaras.values()], inteira };
 }
 
 // 1.44.0 (PneumaticCraft: Repressurized 8.2): os três compressores (PneumaticValues): o comum (10 mL/t, 5.000 mL), o
@@ -79,20 +84,30 @@ const TIPOS: Readonly<Record<string, Tipo>> = {
 };
 export const COMPRESSORES = new Set(Object.keys(TIPOS));
 const tipoDe = (c: Block) => TIPOS[c.typeId] ?? TIPOS["cl:compressor_ar"];
+/** O volume do compressor e dos tubos. Com parte da rede descarregada vale o de antes: o ar continua lá. */
+function volumeDaRede(c: Block, d: Compressor, r: ReturnType<typeof rede>): number {
+  const v = tipoDe(c).vol + r.comuns.length * PNEUMATIC.volumeTubo + r.avancados.length * PNEUMATIC.volumeTuboAvancado;
+  return r.inteira ? v : Math.max(v, d.vol ?? 0);
+}
 
 function pressaoDoCompressor(c: Block): { p: number; limite: "comum" | "avancado"; r: ReturnType<typeof rede> } {
   const r = rede(c);
   const d = ler<Compressor>("comp", c, { ar: 0, comb: 0 });
-  const vol = tipoDe(c).vol + r.comuns.length * PNEUMATIC.volumeTubo + r.avancados.length * PNEUMATIC.volumeTuboAvancado;
-  return { p: bar(d.ar, vol), limite: r.comuns.length === 0 && r.avancados.length > 0 ? "avancado" : "comum", r };
+  const vol = volumeDaRede(c, d, r);
+  return { p: bar(d.ar, Math.max(vol, d.vol ?? 0)), limite: r.comuns.length === 0 && r.avancados.length > 0 ? "avancado" : "comum", r };
 }
 
 function abastecer(c: Block, d: Compressor, id: string): boolean {
   const t = tipoDe(c);
   const seg = t.combustivel(id);
   if (!seg) return false;
+  if (t.liquido) {
+    // 1.64.0: trocar o combustível não muda o ar que o resto do outro ainda rende (os segundos são refeitos na taxa nova).
+    const taxa = LIQUIDOS[id][1];
+    d.comb = Math.round((d.comb * (d.taxa ?? 1)) / taxa);
+    d.taxa = taxa;
+  }
   d.comb += seg;
-  if (t.liquido) d.taxa = LIQUIDOS[id][1];
   return true;
 }
 const balde = (id: string) => id === "minecraft:lava_bucket" || !!LIQUIDOS[id];
@@ -102,8 +117,12 @@ export const compressor: BlockCustomComponent = {
     const c = e.block;
     const t = tipoDe(c);
     const d = ler<Compressor>("comp", c, { ar: 0, comb: 0 });
+    const antes = JSON.stringify(d);
     const r = rede(c);
-    const volRede = t.vol + r.comuns.length * PNEUMATIC.volumeTubo + r.avancados.length * PNEUMATIC.volumeTuboAvancado;
+    const volRede = volumeDaRede(c, d, r);
+    // 1.64.0: o ar de um tubo tirado vai embora com ele. Antes ficava todo no que sobrava: a pressão saltava e estourava.
+    if (d.vol && volRede < d.vol) d.ar *= volRede / d.vol;
+    d.vol = volRede;
     const camaras = r.camaras.map((ch) => [ch, camaraEm(c.dimension, ch)!] as const);
     const limite = r.comuns.length === 0 && r.avancados.length > 0 ? "avancado" : "comum";
     // Combustível
@@ -125,8 +144,9 @@ export const compressor: BlockCustomComponent = {
     // Pressão igual na rede toda.
     const p = bar(total, vol);
     d.ar = p * volRede;
-    for (const [ch, cam] of camaras) gravarEm("camara", c.dimension, ch, { ...cam, ar: p * cam.vol });
-    gravar("comp", c, d);
+    // Parado e com a pressão igual, nada muda: não regrava.
+    for (const [ch, cam] of camaras) if (Math.abs(p * cam.vol - cam.ar) > 0.01) gravarEm("camara", c.dimension, ch, { ...cam, ar: p * cam.vol });
+    if (JSON.stringify(d) !== antes) gravar("comp", c, d);
     // Perigo: um tubo estoura.
     if (p > PNEUMATIC.perigo[limite]) {
       c.dimension.spawnParticle("minecraft:basic_smoke_particle", { x: c.x + 0.5, y: c.y + 1.2, z: c.z + 0.5 });
@@ -153,7 +173,7 @@ export const compressor: BlockCustomComponent = {
     const mao = itemNaMao(j);
     if (mao && abastecer(c, d, mao.typeId)) {
       gastarDaMao(j);
-      if (balde(mao.typeId)) j.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack("minecraft:bucket", 1));
+      if (balde(mao.typeId) && j.getGameMode() !== GameMode.Creative) darAoJogador(j, "minecraft:bucket");
     } else if (!mao) d.desligado = !d.desligado;
     gravar("comp", c, d);
     const { p, limite } = pressaoDoCompressor(c);
@@ -251,10 +271,30 @@ function processar(v: Block, cam: Camara): void {
   }
 }
 
+// Item solto some em 5 minutos; no mod a câmara guarda os itens. Uma vez por minuto, a válvula põe de novo no mesmo lugar os que
+// já estavam dentro no minuto anterior (1.64.0).
+const parados = new Set<string>(); // id da entidade
+export function renovarItens(dim: Dimension, cam: Camara): void {
+  if (parados.size > 512) parados.clear();
+  for (const e of itensDentro(dim, cam)) {
+    if (!parados.delete(e.id)) {
+      parados.add(e.id);
+      continue;
+    }
+    const s = e.getComponent("minecraft:item")?.itemStack;
+    if (!s) continue;
+    const onde = { ...e.location };
+    e.remove();
+    dim.spawnItem(s, onde);
+  }
+}
+
 export const valvula: BlockCustomComponent = {
   onTick(e) {
     const cam = camaraDe(e.block);
-    if (cam && k3(cam.principal) === k3(e.block.location)) processar(e.block, cam);
+    if (!cam || k3(cam.principal) !== k3(e.block.location)) return;
+    processar(e.block, cam);
+    if (system.currentTick % 1200 < 20) renovarItens(e.block.dimension, cam);
   },
   onPlayerInteract(e) {
     const j = e.player;
@@ -267,6 +307,7 @@ export const valvula: BlockCustomComponent = {
 };
 
 const PRODUTOS = new Set(PNEUMATIC.receitas.map((r) => r.sai[0]));
+const POR_VEZ = 4; // receitas por segundo da câmara (processar)
 export const interfaceCamara: BlockCustomComponent = {
   onTick(e) {
     const b = e.block;
@@ -274,22 +315,41 @@ export const interfaceCamara: BlockCustomComponent = {
     if (!cam) return;
     const fora = vizinhos(b).map((v) => (CAMARA.has(v.typeId) ? undefined : inv(v))).find((c) => c);
     if (!fora) return;
-    // Devolve os produtos.
+    const p = bar(cam.ar, cam.vol);
+    const soltos: [Entity, ItemStack][] = [], dentro = new Map<string, number>(), noBau = new Map<string, number>();
     for (const it of itensDentro(b.dimension, cam)) {
       const s = it.getComponent("minecraft:item")?.itemStack;
-      if (!s || !PRODUTOS.has(s.typeId)) continue;
-      const sobra = fora.addItem(s);
-      it.remove();
-      if (sobra) b.dimension.spawnItem(sobra, it.location);
-      return;
+      if (!s) continue;
+      soltos.push([it, s]);
+      dentro.set(s.typeId, (dentro.get(s.typeId) ?? 0) + s.amount);
     }
-    // Põe 1 pilha para dentro (só ingredientes de receita).
-    for (let s = 0; s < fora.size; s++) {
-      const p = fora.getItem(s);
-      if (!p || !PNEUMATIC.receitas.some((r) => r.entra.some(([id]) => id === p.typeId))) continue;
-      fora.setItem(s, undefined);
-      b.dimension.spawnItem(p, { x: (cam.min.x + cam.max.x) / 2 + 0.5, y: cam.min.y + 1.2, z: (cam.min.z + cam.max.z) / 2 + 0.5 });
-      return;
+    for (let k = 0; k < fora.size; k++) {
+      const s = fora.getItem(k);
+      if (s) noBau.set(s.typeId, (noBau.get(s.typeId) ?? 0) + s.amount);
+    }
+    const prontas = RECEITAS.filter((r) => p >= r.bar); // as que a pressão de agora faz
+    const comTudo = prontas.filter((r) => r.entra.every(([id, n]) => (dentro.get(id) ?? 0) + (noBau.get(id) ?? 0) >= n));
+    // O que é produto de uma receita e ingrediente de outra (ferro comprimido, gelo) só vai, ou fica, para uma que dê para fazer:
+    // senão a Interface o punha e tirava sem parar.
+    const usam = (id: string) => (PRODUTOS.has(id) ? comTudo : prontas).flatMap((r) => r.entra.filter(([i]) => i === id).map(([, n]) => n));
+    // Devolve os produtos. 1.64.0: o que não cabe no baú fica na câmara (o resto de uma pilha sumia).
+    for (const [it, s] of soltos) {
+      if (!PRODUTOS.has(s.typeId) || usam(s.typeId).length) continue;
+      const sobra = fora.addItem(s);
+      if (sobra?.amount === s.amount) continue;
+      const onde = { ...it.location };
+      it.remove();
+      if (sobra) b.dimension.spawnItem(sobra, onde);
+    }
+    // Põe uma pilha de cada ingrediente que está para acabar lá dentro.
+    for (let k = 0; k < fora.size; k++) {
+      const s = fora.getItem(k);
+      if (!s) continue;
+      const precisa = Math.max(0, ...usam(s.typeId)) * POR_VEZ, tem = dentro.get(s.typeId) ?? 0;
+      if (tem >= precisa) continue;
+      dentro.set(s.typeId, tem + s.amount);
+      fora.setItem(k, undefined);
+      b.dimension.spawnItem(s, { x: (cam.min.x + cam.max.x) / 2 + 0.5, y: cam.min.y + 1.2, z: (cam.min.z + cam.max.z) / 2 + 0.5 });
     }
   },
   onPlayerInteract(e) {
